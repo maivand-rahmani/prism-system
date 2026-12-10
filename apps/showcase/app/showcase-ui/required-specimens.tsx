@@ -238,7 +238,9 @@ export function RequiredSpecimen({ system, name }: { system: RegisteredSystem; n
       return (
         <Component>
           <nav className="specimen-sidebar-nav" aria-label="Project pages">
-            <Link href="#showcase-tabs">Overview</Link>
+            <Link href="#showcase-tabs" aria-current="page">
+              Overview
+            </Link>
             <Link href="#showcase-tabs">Files</Link>
           </nav>
           <section className="specimen-sidebar-workspace">

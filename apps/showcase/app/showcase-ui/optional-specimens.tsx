@@ -186,6 +186,10 @@ export function OptionalSpecimen({
               <Table.Cell>Atlas</Table.Cell>
               <Table.Cell>On track</Table.Cell>
             </Table.Row>
+            <Table.Row data-state="selected">
+              <Table.Cell>Meridian</Table.Cell>
+              <Table.Cell>Review</Table.Cell>
+            </Table.Row>
           </Table.Body>
         </Table>
       );

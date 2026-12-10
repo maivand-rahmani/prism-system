@@ -16,6 +16,7 @@ type IconLoader = () => Promise<unknown>;
  * no import at all.
  */
 const iconLoaders: Readonly<Record<string, IconLoader>> = {
+  "system-a": () => import("@prism-system/ui-system-a/icons"),
   "system-plr": () => import("@prism-system/ui-system-plr/icons"),
 };
 

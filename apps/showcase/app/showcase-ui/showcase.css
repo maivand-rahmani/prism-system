@@ -238,6 +238,10 @@ body {
   min-height: 20px;
   min-width: 0;
   overflow-wrap: anywhere;
+  /* A preview owns inline fixed specimens (for example a toast viewport) so a
+     catalog tile never paints over its neighbours. Portaled overlays are
+     unaffected because they render at the document root. */
+  transform: translateZ(0);
 }
 
 .specimen-preview > * {
@@ -957,7 +961,7 @@ body {
 .icon-grid {
   display: grid;
   gap: 5px;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1002,8 +1006,9 @@ body {
   font-family: var(--showcase-mono);
   font-size: 11px;
   line-height: 1.25;
-  overflow-wrap: anywhere;
-  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 700px) {

@@ -155,7 +155,9 @@ export function IconCatalog({ system }: { system: RegisteredSystem }) {
                       return (
                         <li className="icon-tile is-unavailable" key={name}>
                           <span className="icon-tile-name">{name}</span>
-                          <code className="icon-tile-import">{iconExportName(name)}</code>
+                          <code className="icon-tile-import" title={iconExportName(name)}>
+                            {iconExportName(name)}
+                          </code>
                           <span className="icon-catalog-status icon-catalog-status--error">
                             Missing export
                           </span>
@@ -168,7 +170,9 @@ export function IconCatalog({ system }: { system: RegisteredSystem }) {
                           <Icon size={28} aria-hidden="true" />
                         </span>
                         <span className="icon-tile-name">{name}</span>
-                        <code className="icon-tile-import">{iconExportName(name)}</code>
+                        <code className="icon-tile-import" title={iconExportName(name)}>
+                          {iconExportName(name)}
+                        </code>
                       </li>
                     );
                   })}

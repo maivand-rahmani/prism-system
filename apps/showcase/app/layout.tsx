@@ -5,6 +5,7 @@ import "@prism-system/ui-system-a/styles.css";
 import "@prism-system/ui-system-b/styles.css";
 import "@prism-system/ui-system-plr/styles.css";
 // @prism-system:styles:end
+import "./fonts.css";
 import "./showcase.css";
 
 export const metadata: Metadata = {
