@@ -83,7 +83,7 @@ const V4_PACKAGE = SYSTEM_A.package;
 /** The live V4 System A version; the fixture manifest version is authoritative. */
 const V4_VERSION = SYSTEM_A.version;
 const V4_AVAILABLE_OPTIONAL = "Grid";
-const V4_UNAVAILABLE_OPTIONAL = "Skeleton";
+const V4_UNAVAILABLE_OPTIONAL = "TagGroup";
 
 const managedCss = (packageName, extra = []) =>
   [
@@ -302,6 +302,8 @@ function createConsumer(
     exportsMap["./tailwind.css"] = "./dist/tailwind.css";
     exportsMap["./styles.css"] = "./dist/index.css";
   }
+  const iconExport = manifest.exports?.["./icons"];
+  if (iconExport !== undefined) exportsMap["./icons"] = iconExport;
   writeJson(join(packageDir, "package.json"), {
     name: manifest.package,
     version: manifest.version,
@@ -312,6 +314,7 @@ function createConsumer(
     writeFile(packageDir, "dist/tailwind.css", "/* tailwind bridge */\n");
     writeFile(packageDir, "dist/index.css", "/* styles */\n");
   }
+  if (iconExport !== undefined) writeFile(packageDir, "dist/icons/index.mjs", "/* icons */\n");
 
   if (tailwind !== null) {
     const tailwindDir = join(root, "node_modules", "tailwindcss");
@@ -554,13 +557,16 @@ test("components reports the V4 catalog offline as stable JSON", async (t) => {
   ]);
   assert.deepEqual(report.capabilities.categories.composition.optional, ["Grid", "Section"]);
   assert.ok(report.capabilities.categories.composition.available.includes("Grid"));
-  assert.deepEqual(report.capabilities.categories.composition.unavailable, ["Section"]);
+  assert.ok(report.capabilities.categories.composition.available.includes("Section"));
+  assert.deepEqual(report.capabilities.categories.composition.unavailable, []);
   assert.deepEqual(report.requested, null);
   assert.deepEqual(snapshot(root), before, "components must not write");
 });
 
 test("components resolves an available and an unavailable optional", async (t) => {
-  const { root } = createConsumer(t, { manifest: SYSTEM_A });
+  const withoutTagGroup = structuredClone(SYSTEM_A);
+  delete withoutTagGroup.components.TagGroup;
+  const { root } = createConsumer(t, { manifest: withoutTagGroup });
 
   const available = await runBin(["components", V4_AVAILABLE_OPTIONAL, "--cwd", root, "--json"]);
   assert.equal(available.exitCode, 0);
@@ -595,7 +601,7 @@ test("components rejects an unknown name and prints a human catalog", async (t) 
   assert.equal(text.exitCode, 0);
   assert.match(text.stdout, /component catalog \(contract version 4\)/);
   assert.match(text.stdout, /capability categories:/);
-  assert.match(text.stdout, /composition: 7\/8 available; unavailable: Section/);
+  assert.match(text.stdout, /composition: 8\/8 available/);
   assert.match(text.stdout, /forms: 6\/6 available/);
   assert.match(text.stdout, /Button\s+\[required\] available/);
 });
@@ -1055,11 +1061,11 @@ test("use --tailwind --dry-run --json forwards the CSS import plan", async (t) =
 
 const upgradeFrom = structuredClone(SYSTEM_A);
 upgradeFrom.version = "1.1.0";
+delete upgradeFrom.components.TagGroup;
 
 const upgradeTo = structuredClone(SYSTEM_A);
 upgradeTo.version = "2.0.0";
 delete upgradeTo.components.Grid;
-upgradeTo.components.Section = { variants: [], sizes: [], members: [] };
 
 test("upgrade --dry-run --json reports the manifest diff and exact command", async (t) => {
   const registry = await startRegistry(t, {
@@ -1088,7 +1094,7 @@ test("upgrade --dry-run --json reports the manifest diff and exact command", asy
   assert.equal(report.fromVersion, "1.1.0");
   assert.equal(report.toVersion, "2.0.0");
   assert.deepEqual(report.diff.components.removed, ["Grid"]);
-  assert.deepEqual(report.diff.components.added, ["Section"]);
+  assert.deepEqual(report.diff.components.added, ["TagGroup"]);
   assert.deepEqual(report.command.args, INSTALL_ARGS(V4_PACKAGE, "2.0.0", registry.registry));
   assert.deepEqual(
     report.plannedChanges.map((change) => change.kind),

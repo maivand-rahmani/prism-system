@@ -163,17 +163,24 @@ test("a manifest with every optional omitted is valid (absence means unavailable
 });
 
 test("the appended optional components are accepted only when declared", () => {
-  // The checked-in A/B manifests predate the appended names and remain valid
-  // because omission means unavailable, not a second availability declaration.
-  for (const manifest of [systemAManifest, systemBManifest]) {
-    assert.deepEqual(
-      APPENDED_OPTIONAL_COMPONENTS.filter((name) => name in manifest.components),
-      [],
-    );
-    assert.deepEqual(collectManifestFailures(manifest), []);
-  }
+  // Omission means unavailable, so a manifest without the appended names stays
+  // valid (System B), while a system that ships them declares every one (System A).
+  assert.deepEqual(
+    APPENDED_OPTIONAL_COMPONENTS.filter((name) => name in systemBManifest.components),
+    [],
+  );
+  assert.deepEqual(collectManifestFailures(systemBManifest), []);
+  const declaredAppended = APPENDED_OPTIONAL_COMPONENTS.filter(
+    (name) => name in systemAManifest.components,
+  );
+  assert.ok(declaredAppended.length > 0, "System A ships appended capabilities");
+  assert.deepEqual(collectManifestFailures(systemAManifest), []);
 
-  const withAppended = structuredClone(systemAManifest);
+  const withoutAppended = structuredClone(systemAManifest);
+  for (const name of APPENDED_OPTIONAL_COMPONENTS) delete withoutAppended.components[name];
+  assert.deepEqual(collectManifestFailures(withoutAppended), []);
+
+  const withAppended = structuredClone(systemBManifest);
   for (const name of APPENDED_OPTIONAL_COMPONENTS) {
     withAppended.components[name] = { variants: [], sizes: [], members: [] };
   }
@@ -481,25 +488,23 @@ test("canonical icon exports are confined to the reserved icon entrypoint", () =
 /* Released-reader compatibility                                              */
 /* -------------------------------------------------------------------------- */
 
-test("the released schema-5 reader still accepts the unchanged A/B manifests", () => {
-  for (const manifest of [systemAManifest, systemBManifest]) {
-    assert.doesNotThrow(() =>
-      validateReleasedManifest(manifest, {
-        packageName: manifest.package,
-        version: manifest.version,
-      }),
-    );
-  }
+test("the released schema-5 reader still accepts the unchanged System B manifest", () => {
+  assert.doesNotThrow(() =>
+    validateReleasedManifest(systemBManifest, {
+      packageName: systemBManifest.package,
+      version: systemBManifest.version,
+    }),
+  );
 });
 
-test("a released schema-5 reader fails closed on appended optional names", () => {
-  const manifest = withoutOptionalComponents(systemAManifest);
-  manifest.components.Popover = { variants: [], sizes: [], members: [] };
+test("a released schema-5 reader fails closed on System A's appended names", () => {
+  // Declaring the appended optional capabilities requires a reader that knows
+  // them: the documented upgrade-before-install rule for this release.
   assert.throws(
     () =>
-      validateReleasedManifest(manifest, {
-        packageName: manifest.package,
-        version: manifest.version,
+      validateReleasedManifest(systemAManifest, {
+        packageName: systemAManifest.package,
+        version: systemAManifest.version,
       }),
     /components\.Popover is not allowed/,
   );
@@ -702,8 +707,8 @@ test("info exposes visual direction, capabilities, tokens, docs, and Showcase", 
 
   assert.equal(result.contractVersion, CONTRACT_VERSION);
   assert.equal(result.name, "System A");
-  assert.equal(result.design.density, "comfortable");
-  assert.equal(result.design.theme, "light-first");
+  assert.equal(result.design.density, "compact");
+  assert.equal(result.design.theme, "dual");
   assert.ok(result.design.keywords.length > 0);
 
   const implementedOptional = OPTIONAL_COMPONENTS.filter(

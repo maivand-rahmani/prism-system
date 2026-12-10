@@ -1153,17 +1153,19 @@ test("the live Showcase loaders are in sync and the Reference App has none", asy
   assert.equal(iconLoader.action, "unchanged", `${iconLoader.relativePath} is in sync`);
   assert.equal(readFileSync(iconLoader.path, "utf8"), iconLoader.after);
   assert.ok(
+    iconLoader.after.includes('"system-a": () => import("@prism-system/ui-system-a/icons"),'),
+    "the live loader imports the declared System A icon catalog literally",
+  );
+  assert.ok(
     iconLoader.after.includes('"system-plr": () => import("@prism-system/ui-system-plr/icons"),'),
     "the live loader imports the declared PLR icon catalog literally",
   );
   assert.equal(
     (iconLoader.after.match(/import\(/g) ?? []).length,
-    1,
-    "the live loader has exactly one declared icon import",
+    2,
+    "the live loader has exactly the two declared icon imports",
   );
-  assert.doesNotMatch(iconLoader.after, /ui-system-a\/icons/);
   assert.doesNotMatch(iconLoader.after, /ui-system-b\/icons/);
-  assert.doesNotMatch(iconLoader.after, /"system-a":/);
   assert.doesNotMatch(iconLoader.after, /"system-b":/);
 
   assert.ok(

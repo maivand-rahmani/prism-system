@@ -108,6 +108,10 @@ function createConsumer(t, options = {}) {
     manifest.entrypoints["./icons"] = { requirements: [] };
     manifest.exports["./icons"] = iconsTarget;
     manifest.publicApi["./icons"] = icons.map((name) => `${name}Icon`);
+  } else {
+    delete manifest.entrypoints["./icons"];
+    delete manifest.exports["./icons"];
+    delete manifest.publicApi["./icons"];
   }
   if (typeof mutateManifest === "function") mutateManifest(manifest);
 
@@ -430,7 +434,11 @@ test("strict usage findings fail check", (t) => {
 /* -------------------------------------------------------------------------- */
 
 test("required components pass and an absent optional is not a failure", (t) => {
-  const { root } = createConsumer(t);
+  const { root } = createConsumer(t, {
+    mutateManifest: (manifest) => {
+      delete manifest.components.TagGroup;
+    },
+  });
 
   const result = checkDesignSystem({ cwd: root });
 
@@ -442,7 +450,7 @@ test("required components pass and an absent optional is not a failure", (t) => 
     "all required components are available",
   );
   assert.ok(
-    components.report.unavailable.includes("Skeleton"),
+    components.report.unavailable.includes("TagGroup"),
     "an undeclared optional is reported unavailable, not failed",
   );
 });

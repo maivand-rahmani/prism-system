@@ -250,7 +250,8 @@ test("the catalog exposes the exact category inventory with derived availability
 test("category availability follows only the declared component map", () => {
   const withGrid = buildComponentCatalog({ manifest: systemAManifest });
   assert.ok(withGrid.capabilities.categories.composition.available.includes("Grid"));
-  assert.ok(withGrid.capabilities.categories.composition.unavailable.includes("Section"));
+  assert.ok(withGrid.capabilities.categories.composition.available.includes("Section"));
+  assert.deepEqual(withGrid.capabilities.categories.composition.unavailable, []);
 
   const withoutGrid = structuredClone(systemAManifest);
   delete withoutGrid.components.Grid;
@@ -282,8 +283,9 @@ test("systems A and B derive different category availability from one inventory"
     "Sidebar",
     "AspectRatio",
     "Grid",
+    "Section",
   ]);
-  assert.deepEqual(a.capabilities.categories.composition.unavailable, ["Section"]);
+  assert.deepEqual(a.capabilities.categories.composition.unavailable, []);
   assert.deepEqual(b.capabilities.categories.composition.available, [
     "Container",
     "Stack",
@@ -315,8 +317,9 @@ test("systems A and B derive different category availability from one inventory"
     "DescriptionList",
     "Timeline",
     "Meter",
+    "EmptyState",
   ]);
-  assert.deepEqual(a.capabilities.categories["data-display"].unavailable, ["EmptyState"]);
+  assert.deepEqual(a.capabilities.categories["data-display"].unavailable, []);
   assert.deepEqual(b.capabilities.categories["data-display"].available, [
     "Metric",
     "Timeline",
@@ -374,8 +377,10 @@ test("available components expose declared variants, sizes, and compound members
 });
 
 test("undeclared optionals carry no fabricated API metadata", () => {
-  const catalog = buildComponentCatalog({ manifest: systemAManifest });
-  const section = catalog.components.find((component) => component.name === "Section");
+  const manifest = structuredClone(systemAManifest);
+  delete manifest.components.TagGroup;
+  const catalog = buildComponentCatalog({ manifest });
+  const section = catalog.components.find((component) => component.name === "TagGroup");
   assert.equal(section.available, false);
   assert.equal(section.required, false);
   assert.equal(section.optional, true);
@@ -408,8 +413,10 @@ test("requested known component returns its declared API metadata", () => {
 });
 
 test("requested unavailable optional is reported unavailable without metadata", () => {
-  const catalog = buildComponentCatalog({ manifest: systemAManifest, name: "Section" });
-  assert.equal(catalog.requested.name, "Section");
+  const manifest = structuredClone(systemAManifest);
+  delete manifest.components.TagGroup;
+  const catalog = buildComponentCatalog({ manifest, name: "TagGroup" });
+  assert.equal(catalog.requested.name, "TagGroup");
   assert.equal(catalog.requested.available, false);
   assert.equal(catalog.requested.required, false);
   assert.equal(catalog.requested.optional, true);
@@ -492,9 +499,9 @@ test("listDesignSystemComponents reads an installed system end-to-end", (t) => {
     "link",
   ]);
 
-  const unavailable = listDesignSystemComponents({ cwd: root, name: "Section" });
-  assert.equal(unavailable.requested.available, false);
-  assert.equal(unavailable.requested.variants, null);
+  const optional = listDesignSystemComponents({ cwd: root, name: "TagGroup" });
+  assert.equal(optional.requested.available, true);
+  assert.deepEqual(optional.requested.variants, []);
 });
 
 test("listDesignSystemComponents discovers an unconnected consumer via dependency", (t) => {

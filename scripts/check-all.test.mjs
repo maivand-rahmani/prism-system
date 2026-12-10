@@ -130,16 +130,36 @@ test("the declared optional sets match the capability split", () => {
     [...OPTIONAL_SETS["system-a"]],
     [
       "Grid",
+      "Section",
       "Fieldset",
       "Alert",
       "Progress",
+      "Skeleton",
+      "Toast",
       "Accordion",
+      "Avatar",
+      "Breadcrumbs",
       "Pagination",
       "Table",
       "Metric",
       "DescriptionList",
       "Timeline",
       "Meter",
+      "EmptyState",
+      "Popover",
+      "AlertDialog",
+      "ToggleGroup",
+      "Toolbar",
+      "TagGroup",
+      "ListBox",
+      "TreeView",
+      "TimeField",
+      "SearchField",
+      "CheckboxGroup",
+      "RangeSlider",
+      "DateRangePicker",
+      "Spinner",
+      "FileDropzone",
     ],
   );
   assert.deepEqual(
@@ -156,12 +176,12 @@ test("the declared optional sets match the capability split", () => {
       "EmptyState",
     ],
   );
-  // Alert, Metric, and Timeline are the optionals both systems implement; the rest differ.
+  // System A declares the full optional catalog, so it contains every System B optional.
   const a = new Set(OPTIONAL_SETS["system-a"]);
   const b = new Set(OPTIONAL_SETS["system-b"]);
   assert.deepEqual(
     [...a].filter((name) => b.has(name)),
-    ["Alert", "Metric", "Timeline"],
+    [...OPTIONAL_SETS["system-b"]],
   );
   assert.ok([...a, ...b].every((name) => REQUIRED.indexOf(name) === -1));
 });

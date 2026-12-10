@@ -107,6 +107,12 @@ function createConsumer(t, options = {}) {
     manifest.entrypoints["./icons"] = { requirements: [] };
     manifest.exports["./icons"] = iconsTarget;
     manifest.publicApi["./icons"] = icons.map((name) => `${name}Icon`);
+  } else {
+    // The fixture starts from the live System A manifest; a bridge package
+    // without an icon catalog must not inherit one.
+    delete manifest.entrypoints["./icons"];
+    delete manifest.exports["./icons"];
+    delete manifest.publicApi["./icons"];
   }
   if (typeof mutateManifest === "function") mutateManifest(manifest);
 

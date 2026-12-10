@@ -132,16 +132,36 @@ const REQUIRED_COMPONENTS = [
 const OPTIONAL_SET = {
   "system-a": [
     "Grid",
+    "Section",
     "Fieldset",
     "Alert",
     "Progress",
+    "Skeleton",
+    "Toast",
     "Accordion",
+    "Avatar",
+    "Breadcrumbs",
     "Pagination",
     "Table",
     "Metric",
     "DescriptionList",
     "Timeline",
     "Meter",
+    "EmptyState",
+    "Popover",
+    "AlertDialog",
+    "ToggleGroup",
+    "Toolbar",
+    "TagGroup",
+    "ListBox",
+    "TreeView",
+    "TimeField",
+    "SearchField",
+    "CheckboxGroup",
+    "RangeSlider",
+    "DateRangePicker",
+    "Spinner",
+    "FileDropzone",
   ],
   "system-b": [
     "Section",
@@ -155,8 +175,11 @@ const OPTIONAL_SET = {
     "EmptyState",
   ],
 };
-/** A known optional the other system does not declare (must report unavailable). */
-const CROSS_OPTIONAL = { "system-a": "Skeleton", "system-b": "Grid" };
+/**
+ * A known optional the other system does not declare (must report unavailable).
+ * System A declares the full optional catalog, so it has no cross-system miss.
+ */
+const CROSS_OPTIONAL = { "system-b": "Grid" };
 
 const REPO_MUTATION_WATCH = [
   "package.json",
@@ -956,16 +979,23 @@ function verifyConsumer(target) {
     assert(catalog.available.includes(optional), `${target.id} should make ${optional} available`);
   }
   const crossName = CROSS_OPTIONAL[target.id];
-  assert(
-    catalog.unavailable.includes(crossName),
-    `${target.id} should report ${crossName} unavailable`,
-  );
-  const cross = runPackedTools(["components", crossName, "--cwd", dir, "--json"]);
-  assert(cross.status === 0, `${target.id} components ${crossName} failed`);
-  assert(
-    JSON.parse(cross.stdout).requested.available === false,
-    `${target.id} requested ${crossName} availability`,
-  );
+  if (crossName) {
+    assert(
+      catalog.unavailable.includes(crossName),
+      `${target.id} should report ${crossName} unavailable`,
+    );
+    const cross = runPackedTools(["components", crossName, "--cwd", dir, "--json"]);
+    assert(cross.status === 0, `${target.id} components ${crossName} failed`);
+    assert(
+      JSON.parse(cross.stdout).requested.available === false,
+      `${target.id} requested ${crossName} availability`,
+    );
+  } else {
+    assert(
+      catalog.unavailable.length === 0,
+      `${target.id} declares every optional, so none may be unavailable`,
+    );
+  }
   const declared = runPackedTools([
     "components",
     OPTIONAL_SET[target.id][0],
@@ -1197,7 +1227,7 @@ runCheck("packed icons reports the declared catalog offline", () => {
 });
 
 runCheck("packed icons reports absence without implying availability", () => {
-  const target = targets[0];
+  const target = targets.find((candidate) => candidate.id === "system-b");
   const dir = makeConsumer("icon-absent", {
     packageName: target.packageName,
     version: target.version,
@@ -1839,6 +1869,16 @@ try {
       "repeated use --no-skills must not bootstrap the pinned Skills CLI",
     );
 
+    const installedManifestPath = join(
+      installDir,
+      "node_modules",
+      ...targets[0].packageName.split("/"),
+      "design-system.json",
+    );
+    const installedManifestJson = readJsonFile(installedManifestPath);
+    delete installedManifestJson.components.TagGroup;
+    writeJson(installedManifestPath, installedManifestJson);
+
     const upgradeDry = await runPackedToolsAsync([
       "upgrade",
       "system-a",
@@ -1855,7 +1895,7 @@ try {
     assert(upgradeReport.fromVersion === targets[0].version, "upgrade fromVersion");
     assert(upgradeReport.toVersion === "1.2.0", "upgrade toVersion");
     assert(upgradeReport.diff.components.removed.join(",") === "Grid", "upgrade removed diff");
-    assert(upgradeReport.diff.components.added.join(",") === "Section", "upgrade added diff");
+    assert(upgradeReport.diff.components.added.join(",") === "TagGroup", "upgrade added diff");
     assert(upgradeReport.diff.tokens.added.containers.join(",") === "bleed", "upgrade token diff");
     assert(upgradeReport.dryRun === true, "upgrade dry-run flag");
   });
