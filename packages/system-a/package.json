@@ -1,6 +1,6 @@
 {
   "name": "@prism-system/ui-system-a",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "An editorial, quiet-premium design system in warm paper and ink for professional, data-dense business operating systems, built on @prism-system/ui-core.",
   "prismSystem": {
     "name": "System A",
