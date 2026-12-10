@@ -42,12 +42,14 @@
   justify-content: flex-start;
 }
 /* Inactive hover is a 4% ink wash, never a colored fill. */
-:where(.maivand-a-ui)
-  .maivand-a-toggle-group-item:hover:not([data-disabled]):not(:disabled):not([data-state="on"]):not(
-    [aria-pressed="true"]
-  ) {
-  background-color: var(--maivand-a-color-state-hover);
-  color: var(--maivand-a-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-toggle-group-item:hover:not([data-disabled]):not(:disabled):not(
+      [data-state="on"]
+    ):not([aria-pressed="true"]) {
+    background-color: var(--maivand-a-color-state-hover);
+    color: var(--maivand-a-color-text-primary);
+  }
 }
 :where(.maivand-a-ui)
   .maivand-a-toggle-group-item:active:not([data-disabled]):not(:disabled):not(
@@ -66,13 +68,15 @@
   color: var(--maivand-a-color-text-primary);
   font-weight: var(--maivand-a-typography-weight-medium);
 }
-:where(.maivand-a-ui)
-  .maivand-a-toggle-group-item[data-state="on"]:hover:not([data-disabled]):not(:disabled),
-:where(.maivand-a-ui)
-  .maivand-a-toggle-group-item[aria-pressed="true"]:hover:not([data-disabled]):not(:disabled) {
-  background-color: var(--maivand-a-color-surface-raised);
-  border-color: var(--maivand-a-color-border-strong);
-  color: var(--maivand-a-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-toggle-group-item[data-state="on"]:hover:not([data-disabled]):not(:disabled),
+  :where(.maivand-a-ui)
+    .maivand-a-toggle-group-item[aria-pressed="true"]:hover:not([data-disabled]):not(:disabled) {
+    background-color: var(--maivand-a-color-surface-raised);
+    border-color: var(--maivand-a-color-border-strong);
+    color: var(--maivand-a-color-text-primary);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-toggle-group-item:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
@@ -92,6 +96,22 @@
   background-color: var(--maivand-a-color-surface-raised);
   border-color: var(--maivand-a-color-border-default);
   color: var(--maivand-a-color-text-disabled);
+}
+/* Narrow segmented controls take the full row and split it equally; labels
+   ellipsis rather than squeezing the segments below the touch floor. 40rem is
+   the canonical `sm` narrow switch. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-toggle-group:not([data-orientation="vertical"]) {
+    display: flex;
+    width: 100%;
+  }
+  :where(.maivand-a-ui).maivand-a-toggle-group:not([data-orientation="vertical"])
+    .maivand-a-toggle-group-item {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.maivand-a-ui) .maivand-a-toggle-group-item {

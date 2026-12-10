@@ -59,3 +59,21 @@
   height: var(--maivand-a-indicator-size);
   width: var(--maivand-a-indicator-size);
 }
+/* Coarse raises the classification text to the 12px caption floor. The 2px block
+   padding keeps the 20px chip shape at the larger text; the 3px radius is
+   unchanged. It is declared after the size shorthands so it is not reset to 0. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui).maivand-a-badge {
+    font-size: var(--maivand-a-typography-caption-size);
+    padding-block: 0.125rem;
+  }
+}
+/* Below 40rem a long classification label wraps instead of pushing its row
+   wider. Desktop keeps the nowrap classification tag. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-badge {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}

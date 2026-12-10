@@ -130,7 +130,8 @@ section of the live catalog at **`/showcase/system-a`**.
 - **typography** — families, sizes, weights, line heights, letter spacing.
 - **spacing** — scale plus semantic roles (`inline`, `inset`, `stack`, `section`).
 - **containers** — tokenized content widths for `Container`.
-- **breakpoints** — static build-time breakpoints.
+- **breakpoints** — static build-time breakpoints; `sm = 40rem` is the canonical narrow
+  composition switch.
 - **layers** — z-index layers for overlays, modals, toasts, tooltips.
 - **radius**, **shadow** — surface and elevation language.
 - **motion** — durations and easing curves, including reduced-motion behavior.
@@ -146,7 +147,8 @@ modes:
   destructive action set;
 - control, field, icon, table, menu, overlay, and surface metrics;
 - density modes: set `data-prism-density="compact"` or `"spacious"` on the document
-  root (or any wrapper) and every control, table, and surface follows;
+  root (or any wrapper) and every control, table, and surface follows; a coarse pointer
+  floors every interactive target at 44px, and compact never undercuts that floor;
 - typography roles: the `--maivand-a-typography-family-display` constant for Newsreader
   headings and metric figures, `maivand-a-numeric` for tabular figures in financial
   amounts and identifiers, `maivand-a-mono` for codes and hashes.
@@ -159,6 +161,22 @@ one place and still respond to the density modes.
 In a consumer, `prism-ds icons`, `prism-ds tokens [group]`, and
 `prism-ds components [name]` list the shipped names and their CSS/Tailwind names from
 the installed manifest without publishing values.
+
+## Mobile
+
+System A treats mobile as a capability layer on the same Meridian identity. On a coarse
+pointer every interactive target is floored at 44px, text-entry controls compute to
+16px, hover is gated to fine pointers and replaced by press feedback, and floating
+surfaces respect the dynamic viewport and safe-area insets. At `40rem` and below, page
+gutters widen, navigation becomes contained scroll rails, Card/Section footers wrap,
+and Dialog becomes a phone bottom sheet. `data-prism-density="compact"` may tighten
+horizontal rhythm and surface padding, but it cannot shrink a touch target.
+
+Consuming apps own the document: export a viewport with `viewport-fit=cover`,
+initialize the theme before paint, use `100dvh`/`100svh` shells, pad fixed chrome with
+`env(safe-area-inset-*)`, and wrap tables in `.maivand-a-table-scroll`. See
+[MOBILE.md](./MOBILE.md) for the full contract, component behavior, app composition,
+deferrals, and the browser validation matrix.
 
 ## Components
 
@@ -219,7 +237,13 @@ live catalog at **`/showcase/system-a`**, or read them offline with
   (`data-prism-density`); tabular figures come from the documented
   `maivand-a-numeric` typography role rather than local font tweaks.
 - **Layout stays in the product.** `grid`, `flex`, `gap`, positioning, and responsive
-  rules are the product's job; the visual language stays here.
+  rules are the product's job; the visual language stays here. On mobile the product
+  also owns the viewport/safe-area setup, the page shell, table scroll wrappers, and
+  navigation composition. Do not add app-level min-heights to override package touch
+  sizing, and do not patch package CSS.
+- **Mobile is explicit.** Coarse pointers take the 44px target floor automatically;
+  use the package's `.maivand-a-table-scroll` wrapper and put a Dialog close inside the
+  sticky header on a phone. See [MOBILE.md](./MOBILE.md).
 - **Strict usage** disallows arbitrary colors, radius values, and shadows, duplicated
   primitives, large visual overrides, and local replacements for components that
   already exist here.

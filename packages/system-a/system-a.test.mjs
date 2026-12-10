@@ -567,3 +567,183 @@ test("groups, overlays, data, and existing optional capabilities render safely",
     /<meter/,
   );
 });
+
+test("mobile adaptation keeps touch, hover, and floating-surface contracts explicit", () => {
+  // The coarse layer must follow both density blocks and match every density
+  // root/wrapper, so compact can tune rhythm but never shrink a touch target.
+  const coarseStart = semanticsCss.indexOf("@media (pointer: coarse)");
+  assert.ok(coarseStart > 0, "the coarse-pointer layer must exist");
+  assert.ok(
+    coarseStart > semanticsCss.lastIndexOf('[data-prism-density="spacious"]', coarseStart),
+    "the coarse layer must be declared after the density blocks",
+  );
+  const coarseBlock = semanticsCss.slice(coarseStart);
+  for (const declaration of [
+    "--maivand-a-control-height-sm: 2.75rem;",
+    "--maivand-a-control-height-md: 2.875rem;",
+    "--maivand-a-control-height-lg: 3rem;",
+    "--maivand-a-menu-item-height: 2.75rem;",
+    "--maivand-a-selection-hit-size: 2.75rem;",
+    "--maivand-a-tag-height: 2.75rem;",
+    "--maivand-a-list-row-height: 2.75rem;",
+    "--maivand-a-tree-row-height: 2.75rem;",
+    "--maivand-a-typography-input-size: 1rem;",
+  ]) {
+    assert.ok(coarseBlock.includes(declaration), `coarse layer must declare ${declaration}`);
+  }
+  assert.match(coarseBlock, /:root\[data-prism-density\],/);
+  assert.match(coarseBlock, /:root\[data-prism-density="compact"\]/);
+  assert.match(coarseBlock, /:root\[data-prism-density="spacious"\]/);
+  const compactCoarse = coarseBlock.match(
+    /:root\[data-prism-density="compact"\],[\s\S]*?(?=:root\[data-prism-density="spacious"\])/,
+  )?.[0];
+  assert.ok(compactCoarse, "compact coarse block must exist");
+  assert.doesNotMatch(
+    compactCoarse,
+    /--maivand-a-(?:control-height|menu-item-height|selection-hit-size|tag-height|list-row-height|tree-row-height)/,
+    "compact may tune rhythm but never re-declare a touch height",
+  );
+
+  // Theme roots tell native controls and scrollbars which scheme to render.
+  assert.match(semanticsCss, /^:root \{[^}]*color-scheme: light;/m);
+  assert.match(
+    semanticsCss,
+    /:root\[data-prism-theme="dark"\] \{[^}]*color-scheme: dark;/,
+    "the dark theme must declare color-scheme: dark",
+  );
+  for (const token of [
+    "--maivand-a-touch-target",
+    "--maivand-a-switch-hit-size",
+    "--maivand-a-switch-travel-sm",
+    "--maivand-a-switch-travel-md",
+    "--maivand-a-switch-travel-lg",
+    "--maivand-a-container-gutter",
+    "--maivand-a-overlay-gutter",
+    "--maivand-a-overlay-max-height",
+    "--maivand-a-floating-max-height",
+    "--maivand-a-floating-max-width",
+    "--maivand-a-sheet-max-height",
+    "--maivand-a-safe-area-block-start",
+    "--maivand-a-safe-area-block-end",
+    "--maivand-a-safe-area-inline-start",
+    "--maivand-a-safe-area-inline-end",
+  ]) {
+    assert.ok(semanticsCss.includes(`${token}:`), `semantics.css must define ${token}`);
+  }
+
+  // The platform layer owns the browser artifacts no component should re-invent.
+  for (const declaration of [
+    "-webkit-tap-highlight-color: transparent;",
+    "-webkit-text-size-adjust: 100%;",
+    "text-size-adjust: 100%;",
+    "touch-action: manipulation;",
+    "user-select: none;",
+    "overscroll-behavior: contain;",
+  ]) {
+    assert.ok(baseCss.includes(declaration), `base.css must declare ${declaration}`);
+  }
+  assert.match(
+    baseCss,
+    /@media \(pointer: coarse\) \{\s*:where\(\.maivand-a-ui\) :where\([\s\S]*?font-size: var\(--maivand-a-typography-input-size\) !important;/,
+    "text-entry controls need a hard 16px coarse floor",
+  );
+
+  // No component may leave a hover state to become sticky after a tap.
+  const hoverQuery = "@media (hover: hover) and (pointer: fine)";
+  function mediaRanges(source, query) {
+    const ranges = [];
+    let search = 0;
+    for (;;) {
+      const start = source.indexOf(query, search);
+      if (start < 0) return ranges;
+      const brace = source.indexOf("{", start);
+      let depth = 1;
+      let index = brace + 1;
+      while (index < source.length && depth > 0) {
+        if (source[index] === "{") depth += 1;
+        else if (source[index] === "}") depth -= 1;
+        index += 1;
+      }
+      ranges.push([start, index]);
+      search = index;
+    }
+  }
+  const hoverOffenses = [];
+  const hoverSources = [
+    ["src/styles/base.css", baseCss],
+    ...componentCssFiles.map((file) => [file, readFileSync(file, "utf8")]),
+  ];
+  for (const [name, source] of hoverSources) {
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, "");
+    const ranges = mediaRanges(code, hoverQuery);
+    for (const match of code.matchAll(/:hover\b/g)) {
+      if (!ranges.some(([start, end]) => start <= match.index && match.index < end)) {
+        const line = code.slice(0, match.index).split("\n").length;
+        hoverOffenses.push(`${name}:${line}`);
+      }
+    }
+  }
+  assert.deepEqual(hoverOffenses, [], hoverOffenses.join("\n"));
+
+  // Signature mobile treatments: bounded floating surfaces, safe areas, real
+  // scroll rails, and a table wrapper without a new public API.
+  const dialogCss = read("src", "components", "dialog", "dialog.css");
+  assert.match(dialogCss, /@media \(max-width: 30rem\)/);
+  assert.match(dialogCss, /max-height: var\(--maivand-a-sheet-max-height\)/);
+  assert.match(dialogCss, /--maivand-a-safe-area-block-end/);
+  assert.match(dialogCss, /position: sticky/);
+  assert.match(dialogCss, /translateY\(1\.5rem\)/);
+  assert.match(read("src", "components", "alert-dialog", "alert-dialog.css"), /100dvh/);
+  const toastCss = read("src", "components", "toast", "toast.css");
+  assert.match(toastCss, /--maivand-a-safe-area-block-end/);
+  assert.match(toastCss, /--maivand-a-touch-target/);
+  assert.match(
+    read("src", "components", "popover", "popover.css"),
+    /--maivand-a-overlay-max-height/,
+  );
+  assert.match(
+    read("src", "components", "tooltip", "tooltip.css"),
+    /max-width: min\(var\(--maivand-a-overlay-max-width-sm\), var\(--maivand-a-floating-max-width\)\)/,
+  );
+  assert.match(
+    read("src", "components", "select", "select.css"),
+    /:where\(\.maivand-a-ui\)\.maivand-a-select-content \[data-radix-select-viewport\]/,
+    "the viewport cap must match the content element that carries the UI scope",
+  );
+  const dateRangeCss = read("src", "components", "date-range-picker", "date-range-picker.css");
+  assert.match(dateRangeCss, /repeat\(auto-fit, minmax\(min\(8rem, 100%\), 1fr\)\)/);
+  assert.match(dateRangeCss, /--maivand-a-typography-caption-size/);
+  assert.match(read("src", "components", "tabs", "tabs.css"), /overflow-x: auto/);
+  assert.match(
+    read("src", "components", "tabs", "tabs.css"),
+    /overscroll-behavior-inline: contain/,
+  );
+  const tableCss = read("src", "components", "table", "table.css");
+  assert.match(tableCss, /\.maivand-a-table-scroll \{/);
+  assert.match(tableCss, /overflow-x: auto/);
+  assert.match(read("src", "components", "switch", "switch.css"), /--maivand-a-switch-hit-size/);
+  assert.match(read("src", "components", "switch", "switch.css"), /--maivand-a-switch-travel-lg/);
+  assert.match(
+    read("src", "components", "container", "container.css"),
+    /--maivand-a-container-gutter/,
+  );
+  assert.match(read("src", "components", "card", "card.css"), /flex-wrap: wrap/);
+  assert.match(read("src", "components", "badge", "badge.css"), /max-width: 100%/);
+  assert.match(read("src", "components", "skeleton", "skeleton.css"), /animation: none/);
+  assert.match(
+    read("src", "components", "file-dropzone", "file-dropzone.css"),
+    /outline-color: var\(--maivand-a-color-status-danger\)/,
+  );
+
+  // Touch keyboard hints are additive defaults: consumers can still override.
+  const searchField = read("src", "components", "search-field", "SearchField.tsx");
+  for (const attribute of [
+    'enterKeyHint="search"',
+    'autoCapitalize="none"',
+    'autoCorrect="off"',
+    "spellCheck={false}",
+  ]) {
+    assert.ok(searchField.includes(attribute), `SearchField must default ${attribute}`);
+  }
+  assert.match(read("src", "components", "number-field", "NumberField.tsx"), /inputMode="decimal"/);
+});

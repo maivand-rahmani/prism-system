@@ -1,6 +1,10 @@
 /* Popover — Meridian.
    A small opaque paper panel: hairline, 10px overlay radius, large shadow, and
-   a 16px content inset. Rows inside follow the same 32px menu rhythm. */
+   a 16px content inset. Rows inside follow the same 32px menu rhythm.
+
+   The panel is always bounded: it caps itself to the dynamic viewport, scrolls
+   internally with contained overscroll, and wraps long identifiers instead of
+   growing past the edge. Radix owns the anchor and collision placement. */
 
 :where(.maivand-a-ui).maivand-a-popover-content {
   animation: maivand-a-popover-in var(--maivand-a-motion-duration-normal)
@@ -12,12 +16,16 @@
   color: var(--maivand-a-color-text-primary);
   display: grid;
   gap: var(--maivand-a-spacing-scale-2);
+  max-height: var(--maivand-a-overlay-max-height);
   max-width: min(
     var(--maivand-a-overlay-max-width-md),
     calc(100vw - var(--maivand-a-spacing-scale-8))
   );
   min-width: var(--maivand-a-menu-min-width);
   outline: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
   padding: var(--maivand-a-surface-padding);
   transform-origin: var(--radix-popover-content-transform-origin);
   z-index: var(--maivand-a-layers-dropdown);
@@ -55,6 +63,15 @@
 :where(.maivand-a-ui) .maivand-a-popover-arrow {
   fill: var(--maivand-a-color-surface-overlay);
 }
+
+/* Narrow: the panel keeps a full 16px gutter from the screen edge so a
+   collision-shifted popover never touches the viewport. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-popover-content {
+    max-width: var(--maivand-a-floating-max-width);
+  }
+}
+
 @keyframes maivand-a-popover-in {
   from {
     opacity: 0;

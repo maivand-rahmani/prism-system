@@ -38,11 +38,16 @@
   margin: 0;
   min-width: 0;
 }
-/* Below 640px the term sits above its description, in the same reading order. */
+/* Below 640px the term sits above its description, in the same reading order.
+   Long identifiers and values wrap instead of pushing the row past its column. */
 @media (max-width: 40rem) {
   :where(.maivand-a-ui) .maivand-a-description-list-item {
     gap: var(--maivand-a-spacing-scale-1);
     grid-template-columns: 1fr;
+  }
+  :where(.maivand-a-ui) .maivand-a-description-list-term,
+  :where(.maivand-a-ui) .maivand-a-description-list-description {
+    overflow-wrap: anywhere;
   }
   :where(.maivand-a-ui) .maivand-a-description-list-term {
     grid-column: 1;

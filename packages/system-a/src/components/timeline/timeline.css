@@ -72,3 +72,21 @@
   line-height: var(--maivand-a-typography-line-height-normal);
   margin-block-start: var(--maivand-a-spacing-scale-1);
 }
+/* Touch keeps the editorial scale but raises each role to its legibility floor:
+   label 11, title 14, description 12. The time still sits above the title. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-timeline-title {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+  :where(.maivand-a-ui) .maivand-a-timeline-description {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+}
+/* Long titles and descriptions wrap inside the existing 16px inset instead of
+   pushing the page wide. 40rem is the canonical `sm` narrow switch. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-timeline-title,
+  :where(.maivand-a-ui) .maivand-a-timeline-description {
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,6 +1,7 @@
 :where(.maivand-a-ui).maivand-a-container {
   margin-inline: auto;
   max-width: var(--maivand-a-containers-content);
-  padding-inline: var(--maivand-a-spacing-semantic-inline);
+  /* 10px on desktop, 16px at <=40rem: the gutter is a token, not a new rule. */
+  padding-inline: var(--maivand-a-container-gutter);
   width: 100%;
 }

@@ -16,6 +16,8 @@
   font-weight: var(--maivand-a-typography-label-weight);
   justify-self: start;
   letter-spacing: var(--maivand-a-typography-label-tracking);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding-block: 0;
   padding-inline: calc(var(--maivand-a-spacing-scale-1) + var(--maivand-a-border-width) * 2);
   text-transform: uppercase;

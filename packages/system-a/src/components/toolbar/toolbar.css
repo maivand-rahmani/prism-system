@@ -34,10 +34,12 @@
     color var(--maivand-a-transition-control);
   white-space: nowrap;
 }
-:where(.maivand-a-ui) .maivand-a-toolbar-button:hover:not(:disabled):not([aria-disabled="true"]),
-:where(.maivand-a-ui) .maivand-a-toolbar-link:hover:not([aria-disabled="true"]) {
-  background-color: var(--maivand-a-color-state-hover);
-  color: var(--maivand-a-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-toolbar-button:hover:not(:disabled):not([aria-disabled="true"]),
+  :where(.maivand-a-ui) .maivand-a-toolbar-link:hover:not([aria-disabled="true"]) {
+    background-color: var(--maivand-a-color-state-hover);
+    color: var(--maivand-a-color-text-primary);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-toolbar-button:active:not(:disabled):not([aria-disabled="true"]),
 :where(.maivand-a-ui) .maivand-a-toolbar-link:active:not([aria-disabled="true"]) {
@@ -72,6 +74,32 @@
 }
 :where(.maivand-a-ui) .maivand-a-toolbar-toggle-group {
   flex: 0 0 auto;
+}
+/* Touch toolbars raise their labels to the 14px floor; the surrounding 4px
+   padding already leaves room for the focus ring. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-toolbar-button,
+  :where(.maivand-a-ui) .maivand-a-toolbar-link {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+}
+/* Narrow toolbars become one horizontal rail: no wrapping, separators kept,
+   and the strip scrolls under the finger. 40rem is the canonical `sm` switch. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-toolbar:not([data-orientation="vertical"]) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  :where(.maivand-a-ui).maivand-a-toolbar:not([data-orientation="vertical"])::-webkit-scrollbar {
+    display: none;
+  }
+  :where(.maivand-a-ui) .maivand-a-toolbar-button,
+  :where(.maivand-a-ui) .maivand-a-toolbar-link {
+    flex: none;
+    white-space: nowrap;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.maivand-a-ui) .maivand-a-toolbar-button,

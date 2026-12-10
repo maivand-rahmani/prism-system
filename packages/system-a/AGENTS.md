@@ -28,6 +28,19 @@ compose the components rather than replace their visual language.
   buttons, generic blue-purple accents, decorative animation, inconsistent radii,
   oversized display type, and consumer-app styling overrides.
 
+## Mobile behavior
+
+Mobile is a capability layer on the same Meridian identity, not a second visual
+language. Touch sizing and field type are floors in `src/styles/semantics.css` and
+`src/styles/base.css`: a coarse pointer gets at least 44px targets and 16px text-entry
+controls, and density modes may tune rhythm but never shrink a physical target. Every
+`:hover` rule lives under `@media (hover: hover) and (pointer: fine)` and is replaced
+by a token-based press state on touch. Narrow composition uses the canonical `sm =
+40rem` breakpoint; the only documented `30rem` one-off is the Dialog sheet, Toast
+viewport, and AlertDialog action stack. Floating surfaces stay bounded with `dvh` and
+safe-area insets. Do not add a separate mobile theme, a second component catalog, or
+app-level overrides of package CSS. The full contract is in [MOBILE.md](./MOBILE.md).
+
 ## Available components
 
 The package always exports the twenty-nine required components of the current

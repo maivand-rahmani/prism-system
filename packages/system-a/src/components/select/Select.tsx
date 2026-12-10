@@ -24,6 +24,13 @@ import {
 
 import { ChevronDownIcon } from "../../icons/ChevronDown.js";
 
+/**
+ * Popper defaults this package applies to the listbox, kept internal so the
+ * published `SelectContentProps` stays identical to the core contract: the
+ * panel sits 8px below its trigger and keeps 16px from the viewport edge.
+ */
+const SELECT_POPPER_DEFAULTS = { sideOffset: 8, collisionPadding: 16 } as const;
+
 export interface SelectProps extends CoreSelectProps {
   label?: React.ReactNode;
   hint?: React.ReactNode;
@@ -128,6 +135,7 @@ export const SelectContent = React.forwardRef<HTMLDivElement, CoreSelectContentP
       <SelectNamespace.Portal {...(forceMount ? { forceMount: true } : {})}>
         <SelectContentPrimitive
           ref={ref}
+          {...SELECT_POPPER_DEFAULTS}
           className={cn("maivand-a-ui maivand-a-select-content", className)}
           position={position}
           {...props}

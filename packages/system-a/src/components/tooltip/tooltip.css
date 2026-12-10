@@ -1,7 +1,11 @@
 /* Tooltip — Meridian.
    Ink on paper, inverted: the tooltip is a small ink chip with paper text, a
    4px radius, and the medium shadow. No border and no glow; the hairline story
-   is told by the fill, not by an outline. */
+   is told by the fill, not by an outline.
+
+   A tooltip is supplemental at every width. It caps itself to the viewport,
+   wraps long identifiers, and on a coarse pointer the inline trigger carries a
+   44px hit square that does not change the text's line rhythm. */
 
 :where(.maivand-a-ui).maivand-a-tooltip-trigger {
   align-items: center;
@@ -20,9 +24,6 @@
   text-underline-offset: var(--maivand-a-typography-underline-offset);
   transition: color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui).maivand-a-tooltip-trigger:hover {
-  color: var(--maivand-a-color-accent);
-}
 :where(.maivand-a-ui).maivand-a-tooltip-trigger:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
@@ -31,6 +32,10 @@
   background: transparent;
   color: var(--maivand-a-color-accent);
   text-decoration-style: solid;
+}
+/* Press replaces the hover tint on touch. */
+:where(.maivand-a-ui).maivand-a-tooltip-trigger:active {
+  color: var(--maivand-a-color-accent-hover);
 }
 :where(.maivand-a-ui).maivand-a-tooltip-content {
   animation: maivand-a-tooltip-in var(--maivand-a-motion-duration-normal)
@@ -43,8 +48,9 @@
   font-size: var(--maivand-a-typography-size-xs);
   font-weight: var(--maivand-a-typography-weight-normal);
   line-height: var(--maivand-a-typography-line-height-normal);
-  max-width: var(--maivand-a-overlay-max-width-sm);
+  max-width: min(var(--maivand-a-overlay-max-width-sm), var(--maivand-a-floating-max-width));
   outline: 0;
+  overflow-wrap: anywhere;
   padding: calc(var(--maivand-a-spacing-scale-1) + var(--maivand-a-border-width-strong))
     var(--maivand-a-spacing-scale-3);
   text-wrap: pretty;
@@ -58,6 +64,34 @@
   fill: var(--maivand-a-color-surface-inverse);
   stroke: none;
 }
+
+/* Hover is a fine-pointer affordance only. Focus and the open state stay
+   outside this query, so the tooltip keeps a keyboard-only path. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui).maivand-a-tooltip-trigger:hover {
+    color: var(--maivand-a-color-accent);
+  }
+}
+
+/* The trigger is inline text with no padding, so the touch target is a
+   positioned square behind it. It is out of flow and carries no box of its
+   own in layout: the text keeps its exact line height and width. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui).maivand-a-tooltip-trigger {
+    position: relative;
+  }
+  :where(.maivand-a-ui).maivand-a-tooltip-trigger::after {
+    content: "";
+    height: var(--maivand-a-touch-target);
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    min-width: var(--maivand-a-touch-target);
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 100%;
+  }
+}
+
 @keyframes maivand-a-tooltip-in {
   from {
     opacity: 0;

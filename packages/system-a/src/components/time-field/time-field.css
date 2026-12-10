@@ -3,8 +3,17 @@
    native-field rules; this file only dresses the time-specific parts. */
 :where(.maivand-a-ui) .maivand-a-native-control.maivand-a-time-field {
   caret-color: var(--maivand-a-color-action-primary);
+  color-scheme: light;
   font-variant-numeric: lining-nums tabular-nums;
   min-width: 0;
+}
+
+/* The native time picker follows the paper theme, so dark mode opens a dark
+   picker sheet instead of a light one. */
+:root[data-prism-theme="dark"]
+  :where(.maivand-a-ui)
+  .maivand-a-native-control.maivand-a-time-field {
+  color-scheme: dark;
 }
 
 :where(.maivand-a-ui)
@@ -17,12 +26,14 @@
     transform var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-entrance);
 }
 
-:where(.maivand-a-ui)
-  .maivand-a-native-control.maivand-a-time-field:hover:not(
-    :disabled
-  )::-webkit-calendar-picker-indicator {
-  opacity: 1;
-  transform: rotate(-12deg) scale(1.12);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-native-control.maivand-a-time-field:hover:not(
+      :disabled
+    )::-webkit-calendar-picker-indicator {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1.12);
+  }
 }
 
 :where(.maivand-a-ui)

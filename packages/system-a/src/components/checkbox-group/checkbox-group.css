@@ -84,11 +84,13 @@
     border-color var(--maivand-a-transition-control);
   width: 100%;
 }
-:where(.maivand-a-ui)
-  .maivand-a-checkbox-group-item:hover
-  .maivand-a-checkbox-group-input:not(:disabled):not(:checked):not([aria-invalid="true"])
-  + .maivand-a-checkbox-group-box {
-  border-color: var(--maivand-a-color-text-secondary);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-checkbox-group-item:hover
+    .maivand-a-checkbox-group-input:not(:disabled):not(:checked):not([aria-invalid="true"])
+    + .maivand-a-checkbox-group-box {
+    border-color: var(--maivand-a-color-text-secondary);
+  }
 }
 :where(.maivand-a-ui)
   .maivand-a-checkbox-group-input:focus-visible
@@ -136,11 +138,13 @@
   color: var(--maivand-a-color-text-primary);
   font-size: var(--maivand-a-typography-size-md);
   line-height: var(--maivand-a-typography-line-height-normal);
+  overflow-wrap: anywhere;
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-group-description {
   color: var(--maivand-a-color-text-muted);
   font-size: var(--maivand-a-typography-size-xs);
   line-height: var(--maivand-a-typography-line-height-relaxed);
+  overflow-wrap: anywhere;
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-group-item:has(.maivand-a-checkbox-group-input:disabled) {
   cursor: not-allowed;
@@ -182,4 +186,27 @@
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-group-error {
   color: var(--maivand-a-color-status-danger);
+}
+
+/* Touch: the row is the 44px selection target through the grouped token, the
+   label takes the 14px floor, and press reads through the mark or the box edge
+   without adding a general transform. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-checkbox-group-label {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+  :where(.maivand-a-ui) .maivand-a-checkbox-group-description {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input:active:not(:disabled):not(:checked):not([aria-invalid="true"])
+  + .maivand-a-checkbox-group-box {
+  border-color: var(--maivand-a-color-text-secondary);
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input:active:not(:disabled)
+  + .maivand-a-checkbox-group-box
+  .maivand-a-checkbox-group-mark {
+  transform: rotate(45deg) translate(-6%, -8%) scale(0.85);
 }

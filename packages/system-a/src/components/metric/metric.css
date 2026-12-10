@@ -40,3 +40,15 @@
   line-height: var(--maivand-a-typography-line-height-normal);
   margin: 0;
 }
+/* A long figure wraps inside its ledger column instead of pushing the grid
+   wider. The display size stays 32px (4xl); only the overflow behavior changes. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-metric .maivand-a-metric-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.maivand-a-ui).maivand-a-metric .maivand-a-metric-label,
+  :where(.maivand-a-ui).maivand-a-metric .maivand-a-metric-description {
+    overflow-wrap: anywhere;
+  }
+}

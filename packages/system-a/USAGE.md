@@ -237,6 +237,48 @@ For a labelled search box, prefer the declared `SearchField` component over a lo
 input composition; it owns the clear control, label association, hint and error wiring,
 and the keyboard focus order. Check availability in the installed manifest first.
 
+## Mobile composition
+
+Touch sizing is a package concern: on a coarse pointer, controls, menu rows, selection
+hits, tabs, pagination, tags, and slider thumbs resolve to at least 44px, and text-entry
+controls compute to 16px. Do not add app-level `min-height`/`font-size` overrides to
+"fix" a target; use the component and, if something is genuinely missing, change the
+design system.
+
+Two compositions are app-owned:
+
+```tsx
+import { Table } from "@prism-system/ui-system-a";
+
+// Horizontal table overflow; the wrapper ships in @prism-system/ui-system-a/styles.css.
+<div className="maivand-a-table-scroll">
+  <Table>…</Table>
+</div>;
+```
+
+```tsx
+import { Dialog } from "@prism-system/ui-system-a";
+
+// On a phone, keep the close control inside the sticky Dialog header.
+<Dialog>
+  <Dialog.Trigger>New report</Dialog.Trigger>
+  <Dialog.Content>
+    <Dialog.Header>
+      <Dialog.Title>New report</Dialog.Title>
+      <Dialog.Close aria-label="Close">×</Dialog.Close>
+    </Dialog.Header>
+    <div>…</div>
+  </Dialog.Content>
+</Dialog>;
+```
+
+The document itself belongs to the product: a viewport with `viewport-fit=cover`, an
+early theme boot (`data-prism-theme`), `100dvh`/`100svh` shells, canvas-painted
+`html/body`, safe-area padding on fixed chrome, and document `overscroll-behavior`.
+Search and number fields already carry the touch keyboard defaults
+(`enterKeyHint`/`inputMode`); pass your own only when the product needs a different
+keyboard. See [MOBILE.md](./MOBILE.md) for the full matrix and deferrals.
+
 ## Verify the consumer
 
 Run `prism-ds check --cwd . --css <entry.css>` to check configuration, component

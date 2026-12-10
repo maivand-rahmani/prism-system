@@ -17,6 +17,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         ref={ref}
         inputType="number"
         inputClassName="maivand-a-number-field"
+        inputMode="decimal"
         {...props}
       />
     );

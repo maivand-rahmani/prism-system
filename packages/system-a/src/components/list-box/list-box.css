@@ -18,6 +18,7 @@
   min-width: 0;
   outline: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--maivand-a-spacing-scale-1);
   scrollbar-color: color-mix(in srgb, var(--maivand-a-color-border-strong) 60%, transparent)
     transparent;
@@ -28,8 +29,10 @@
   width: 100%;
 }
 
-:where(.maivand-a-ui) .maivand-a-list-box:hover:not(:disabled) {
-  border-color: var(--maivand-a-color-border-strong);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-list-box:hover:not(:disabled) {
+    border-color: var(--maivand-a-color-border-strong);
+  }
 }
 
 :where(.maivand-a-ui) .maivand-a-list-box:focus-visible {
@@ -76,10 +79,24 @@
   font-weight: var(--maivand-a-typography-weight-semibold);
 }
 
-/* Touch lists get taller rows; the native listbox still scrolls within its visible rows. */
+/* Touch lists get taller rows; the native listbox still scrolls within its
+   visible rows and keeps selection, keyboard, and form behavior. Option text
+   uses the same 16px input floor as the base select reset, including options
+   nested in a group where `inherit` would pick up the group's caption size. */
 @media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-list-box {
+    width: 100%;
+  }
+
   :where(.maivand-a-ui) .maivand-a-list-box-option {
+    font-size: var(--maivand-a-typography-input-size);
+    line-height: var(--maivand-a-typography-line-height-relaxed);
+    min-height: var(--maivand-a-list-row-height);
     padding-block: var(--maivand-a-spacing-scale-3);
+  }
+
+  :where(.maivand-a-ui) .maivand-a-list-box-group {
+    font-size: var(--maivand-a-typography-caption-size);
   }
 }
 

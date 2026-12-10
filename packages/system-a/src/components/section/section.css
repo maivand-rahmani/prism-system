@@ -39,3 +39,11 @@
   gap: var(--maivand-a-control-gap);
   padding-block-start: var(--maivand-a-spacing-semantic-stack);
 }
+/* Below 40rem the footer wraps so two actions fit a 320px tile. The section
+   rhythm (`--maivand-a-spacing-semantic-section`, 3rem) and the 24px title stay
+   as the desktop composition: the spec keeps them on phone. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-section-footer {
+    flex-wrap: wrap;
+  }
+}

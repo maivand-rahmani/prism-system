@@ -54,6 +54,7 @@
   padding: 0;
   pointer-events: none;
   position: absolute;
+  touch-action: pan-y;
   z-index: 1;
 }
 :where(.maivand-a-ui) .maivand-a-range-slider-input-start {
@@ -124,12 +125,14 @@
     box-shadow var(--maivand-a-transition-control);
 }
 
-:where(.maivand-a-ui) .maivand-a-range-slider-input:hover:not(:disabled)::-webkit-slider-thumb,
-:where(.maivand-a-ui) .maivand-a-range-slider-input:hover:not(:disabled)::-moz-range-thumb {
-  border-color: var(--maivand-a-color-action-primary-hover);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
-    var(--maivand-a-shadow-sm);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-range-slider-input:hover:not(:disabled)::-webkit-slider-thumb,
+  :where(.maivand-a-ui) .maivand-a-range-slider-input:hover:not(:disabled)::-moz-range-thumb {
+    border-color: var(--maivand-a-color-action-primary-hover);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
+      var(--maivand-a-shadow-sm);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-range-slider-input:active:not(:disabled)::-webkit-slider-thumb {
   cursor: grabbing;
@@ -178,6 +181,17 @@
   color: var(--maivand-a-color-text-secondary);
   font-size: var(--maivand-a-typography-size-sm);
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Touch: the control and both inputs resolve to the 48px large control height,
+   the thumbs to 24 and the track to 6 through the shared coarse layer. The
+   value row takes the 14px floor and can wrap under the track. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-range-slider-values {
+    font-size: var(--maivand-a-typography-size-lg);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

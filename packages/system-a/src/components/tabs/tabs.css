@@ -35,17 +35,23 @@
   position: absolute;
   transition: background-color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui) .maivand-a-tabs-trigger:hover {
-  color: var(--maivand-a-color-text-primary);
-}
 :where(.maivand-a-ui) .maivand-a-tabs-trigger:disabled,
 :where(.maivand-a-ui) .maivand-a-tabs-trigger[data-disabled] {
   color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
 }
-:where(.maivand-a-ui) .maivand-a-tabs-trigger:disabled:hover,
-:where(.maivand-a-ui) .maivand-a-tabs-trigger[data-disabled]:hover {
-  color: var(--maivand-a-color-text-disabled);
+/* Touch has no hover, so the label reaches ink on press instead. */
+:where(.maivand-a-ui) .maivand-a-tabs-trigger:active:not(:disabled):not([data-disabled]) {
+  color: var(--maivand-a-color-text-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-tabs-trigger:hover {
+    color: var(--maivand-a-color-text-primary);
+  }
+  :where(.maivand-a-ui) .maivand-a-tabs-trigger:disabled:hover,
+  :where(.maivand-a-ui) .maivand-a-tabs-trigger[data-disabled]:hover {
+    color: var(--maivand-a-color-text-disabled);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-tabs-trigger:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
@@ -84,6 +90,37 @@
 }
 :where(.maivand-a-ui) .maivand-a-tabs-content[hidden] {
   display: none;
+}
+/* Narrow tabs become a horizontal rail: the list scrolls, triggers never
+   shrink, and the active rule stays painted on the list hairline. Vertical
+   tabs keep their column. 40rem is the canonical `sm` narrow switch. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-tabs-list:not([data-orientation="vertical"]) {
+    gap: var(--maivand-a-spacing-scale-4);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    /* The scroll container clips vertically; the padding keeps the focus ring
+       whole, and the rule below is drawn back onto the list hairline. */
+    padding-block: var(--maivand-a-spacing-scale-1);
+    scroll-padding-inline: var(--maivand-a-spacing-scale-2);
+    scrollbar-width: none;
+  }
+  :where(.maivand-a-ui) .maivand-a-tabs-list:not([data-orientation="vertical"])::-webkit-scrollbar {
+    display: none;
+  }
+  :where(.maivand-a-ui)
+    .maivand-a-tabs-list:not([data-orientation="vertical"])
+    .maivand-a-tabs-trigger {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  :where(.maivand-a-ui)
+    .maivand-a-tabs-list:not([data-orientation="vertical"])
+    .maivand-a-tabs-trigger::after {
+    /* The scrollport clips at the padding edge, so the 2px rule sits in the
+       list's bottom padding and its lower edge meets the hairline. */
+    bottom: calc(-1 * var(--maivand-a-spacing-scale-1));
+  }
 }
 @keyframes maivand-a-fade-in {
   from {

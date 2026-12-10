@@ -28,8 +28,14 @@
     color var(--maivand-a-transition-control);
   width: 100%;
 }
-:where(.maivand-a-ui) .maivand-a-accordion-trigger:hover:not(:disabled) {
-  background: var(--maivand-a-color-state-hover);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-accordion-trigger:hover:not(:disabled) {
+    background: var(--maivand-a-color-state-hover);
+  }
+}
+/* Press feedback is independent of hover. */
+:where(.maivand-a-ui) .maivand-a-accordion-trigger:active:not(:disabled) {
+  background: var(--maivand-a-color-state-active);
 }
 :where(.maivand-a-ui) .maivand-a-accordion-trigger:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
@@ -66,6 +72,17 @@
 }
 :where(.maivand-a-ui) .maivand-a-accordion-content[data-state="closed"] {
   display: none;
+}
+/* Narrow triggers wrap their label instead of clipping it; the chevron stays
+   fixed and the body wraps long values. 40rem is the canonical `sm` switch. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-accordion-trigger {
+    min-width: 0;
+    padding-inline-end: var(--maivand-a-spacing-scale-2);
+  }
+  :where(.maivand-a-ui) .maivand-a-accordion-content {
+    overflow-wrap: anywhere;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.maivand-a-ui) .maivand-a-accordion-trigger::after {

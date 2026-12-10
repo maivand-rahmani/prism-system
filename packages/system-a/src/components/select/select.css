@@ -12,6 +12,7 @@
   gap: var(--maivand-a-control-gap);
   justify-content: space-between;
   min-height: var(--maivand-a-control-height-md);
+  min-width: 0;
   padding: 0 var(--maivand-a-control-padding-md);
   transition:
     background-color var(--maivand-a-transition-control),
@@ -25,6 +26,7 @@
   .maivand-a-label {
   color: var(--maivand-a-color-text-disabled);
 }
+/* A long value ellipsizes inside the trigger; it never widens the field. */
 :where(.maivand-a-ui) .maivand-a-select-value {
   flex: 1;
   min-width: 0;
@@ -53,12 +55,6 @@
 :where(.maivand-a-ui) .maivand-a-select-trigger:disabled .maivand-a-select-chevron,
 :where(.maivand-a-ui) .maivand-a-select-trigger[data-disabled] .maivand-a-select-chevron {
   color: var(--maivand-a-color-text-disabled);
-}
-:where(.maivand-a-ui)
-  .maivand-a-select-trigger:hover:not(:disabled):not([data-disabled]):not(
-    [data-invalid="true"]
-  ):not([aria-invalid="true"]) {
-  border-color: var(--maivand-a-color-border-strong);
 }
 :where(.maivand-a-ui) .maivand-a-select-trigger[data-invalid="true"],
 :where(.maivand-a-ui) .maivand-a-select-trigger[aria-invalid="true"] {
@@ -91,6 +87,24 @@
   color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
 }
+/* Press is a token layer over the resting fill, so the field paper, the open
+   state, and the press wash all survive together. */
+:where(.maivand-a-ui) .maivand-a-select-trigger:active:not(:disabled):not([data-disabled]) {
+  background-image: linear-gradient(
+    var(--maivand-a-color-state-active),
+    var(--maivand-a-color-state-active)
+  );
+}
+/* Hover is a fine-pointer affordance only; the open, focus, invalid, and
+   disabled edges stay outside the query. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-select-trigger:hover:not(:disabled):not([data-disabled]):not(
+      [data-invalid="true"]
+    ):not([aria-invalid="true"]) {
+    border-color: var(--maivand-a-color-border-strong);
+  }
+}
 :where(.maivand-a-ui).maivand-a-select-content {
   animation: maivand-a-pop-in var(--maivand-a-motion-duration-fast)
     var(--maivand-a-motion-easing-entrance);
@@ -98,13 +112,20 @@
   border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
   border-radius: var(--maivand-a-overlay-radius);
   box-shadow: var(--maivand-a-shadow-lg);
+  /* Never a fixed width: the panel follows the trigger (so it may be narrower
+     than the 12rem menu minimum) and the floating max-width keeps it inside
+     the viewport at every breakpoint. */
+  max-width: var(--maivand-a-floating-max-width);
   min-width: var(--radix-select-trigger-width);
   overflow: hidden;
   padding: var(--maivand-a-spacing-scale-1);
   z-index: var(--maivand-a-layers-dropdown);
 }
-:where(.maivand-a-ui) .maivand-a-select-content [data-radix-select-viewport] {
-  max-height: min(22rem, 60vh);
+/* The Radix viewport is the scroll region. Its cap keeps a long list inside
+   the dynamic viewport and `contain` stops the scroll from chaining. */
+:where(.maivand-a-ui).maivand-a-select-content [data-radix-select-viewport] {
+  max-height: var(--maivand-a-floating-max-height);
+  overscroll-behavior: contain;
 }
 :where(.maivand-a-ui) .maivand-a-select-item {
   align-items: center;
@@ -114,7 +135,12 @@
   font-size: var(--maivand-a-typography-size-md);
   min-height: var(--maivand-a-menu-item-height);
   outline: 0;
+  overflow-wrap: anywhere;
   padding: var(--maivand-a-spacing-scale-1) var(--maivand-a-control-padding-sm);
+  white-space: normal;
+}
+:where(.maivand-a-ui) .maivand-a-select-item [data-slot="select-item-text"] {
+  min-width: 0;
 }
 :where(.maivand-a-ui) .maivand-a-select-item[data-highlighted] {
   background: var(--maivand-a-color-state-hover);
@@ -124,6 +150,13 @@
   background: var(--maivand-a-color-state-selected);
   color: var(--maivand-a-color-state-selected-text);
   font-weight: var(--maivand-a-typography-weight-medium);
+}
+/* Press wins over a highlight and composites over a checked fill. */
+:where(.maivand-a-ui) .maivand-a-select-item:active:not([data-disabled]) {
+  background-image: linear-gradient(
+    var(--maivand-a-color-state-active),
+    var(--maivand-a-color-state-active)
+  );
 }
 :where(.maivand-a-ui) .maivand-a-select-item[data-disabled] {
   color: var(--maivand-a-color-text-disabled);
@@ -142,4 +175,21 @@
   background: var(--maivand-a-color-separator);
   height: var(--maivand-a-border-width);
   margin: var(--maivand-a-spacing-scale-1) 0;
+}
+
+/* Coarse pointers: the trigger, the rows, and the item type follow the touch
+   ladder. The trigger's 16px text floor comes from the base reset. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-select-item {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-select-content {
+    animation: none;
+  }
+  :where(.maivand-a-ui) .maivand-a-select-chevron {
+    transition: none;
+  }
 }

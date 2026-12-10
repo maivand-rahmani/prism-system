@@ -49,6 +49,12 @@
       "skillPath": "skills/soft-skill/SKILL.md",
       "computedHash": "f730e4132775f13eea19e3dc39afc6bb453cfc0498872b127ad8f0d47cfd802d"
     },
+    "mobile-native": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "computedHash": "79f5c2ea4d77bcd0fe7116c9ca66bb5f270ca9dff022a5e2d334953b5dff93eb"
+    },
     "modify-design-system": {
       "source": "maivand-rahmani/prism-system",
       "sourceType": "github",

@@ -2,7 +2,10 @@
    The panel is opaque paper: one hairline, the 10px overlay radius, and the
    large shadow over the ink scrim. Header and footer are full-bleed bands
    inside the scrolling panel, so the body keeps a plain 16px inset between
-   them. */
+   them.
+
+   Narrow viewports clamp the panel to the dynamic viewport; at phone width the
+   panel becomes a bottom sheet (one-off query, see the end of the file). */
 
 :where(.maivand-a-ui).maivand-a-dialog-overlay {
   align-items: center;
@@ -30,7 +33,7 @@
   box-shadow: var(--maivand-a-shadow-lg);
   color: var(--maivand-a-color-text-primary);
   left: 50%;
-  max-height: calc(100vh - var(--maivand-a-spacing-scale-12));
+  max-height: calc(100dvh - var(--maivand-a-spacing-scale-12));
   max-width: var(--maivand-a-overlay-max-width-md);
   overflow: auto;
   overscroll-behavior: contain;
@@ -152,5 +155,107 @@
   }
   :where(.maivand-a-ui).maivand-a-dialog-content {
     transform: translate(-50%, -50%);
+  }
+}
+
+/* Narrow (the canonical 40rem `sm`): the panel is clamped to the visible
+   dynamic viewport minus the 16px overlay gutter, so browser chrome showing
+   does not push the footer off-screen. The panel keeps its whole-panel
+   scroll. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-dialog-overlay {
+    padding: var(--maivand-a-overlay-gutter);
+  }
+  :where(.maivand-a-ui).maivand-a-dialog-content {
+    max-height: var(--maivand-a-overlay-max-height);
+    width: calc(100vw - 2 * var(--maivand-a-overlay-gutter));
+  }
+}
+
+/* Phone bottom sheet. 30rem is the single documented one-off from §1 of the
+   mobile spec: Dialog, Toast, and AlertDialog actions use it and no other
+   component may. The panel leaves the centered translate entirely, grows a
+   top-only radius, and turns the header and footer bands into sticky chrome so
+   the title, close control, and actions survive a long body scroll. */
+@media (max-width: 30rem) {
+  :where(.maivand-a-ui).maivand-a-dialog-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  :where(.maivand-a-ui).maivand-a-dialog-content {
+    animation: maivand-a-dialog-sheet-in var(--maivand-a-motion-duration-slow)
+      var(--maivand-a-motion-easing-entrance);
+    border-bottom: 0;
+    border-radius: var(--maivand-a-overlay-radius) var(--maivand-a-overlay-radius) 0 0;
+    inset: auto 0 0;
+    max-height: var(--maivand-a-sheet-max-height);
+    max-width: none;
+    padding-bottom: calc(var(--maivand-a-surface-padding) + var(--maivand-a-safe-area-block-end));
+    transform: none;
+    width: 100%;
+  }
+  :where(.maivand-a-ui).maivand-a-dialog-content[data-state="closed"] {
+    animation: maivand-a-dialog-sheet-out var(--maivand-a-motion-duration-slow)
+      var(--maivand-a-motion-easing-exit) both;
+  }
+  /* With a footer, the footer band owns the safe inset exactly once. */
+  :where(.maivand-a-ui).maivand-a-dialog-content:has(> .maivand-a-dialog-footer) {
+    padding-bottom: 0;
+  }
+  /* The band is full-bleed through a negative block-start margin, so its border
+     edge already sits on the scrollport edge: a plain 0 keeps the whole band
+     (and its 16px inset) visible while the body scrolls under it. */
+  :where(.maivand-a-ui) .maivand-a-dialog-header {
+    background: var(--maivand-a-color-surface-overlay);
+    inset-block-start: 0;
+    position: sticky;
+    z-index: 2;
+  }
+  :where(.maivand-a-ui) .maivand-a-dialog-footer {
+    background: var(--maivand-a-color-surface-footer);
+    inset-block-end: 0;
+    margin-block-end: 0;
+    padding-bottom: calc(var(--maivand-a-spacing-scale-3) + var(--maivand-a-safe-area-block-end));
+    position: sticky;
+    z-index: 2;
+  }
+  /* A close rendered directly in the content (rather than inside the
+     recommended sticky header) still has to sit above the band, or the band's
+     background would cover it. It keeps its absolute placement and scrolls. */
+  :where(.maivand-a-ui).maivand-a-dialog-content > .maivand-a-button.maivand-a-button-ghost {
+    z-index: 3;
+  }
+}
+
+@keyframes maivand-a-dialog-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes maivand-a-dialog-sheet-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* The sheet keeps the reduced-motion block above but must not inherit the
+   centered translate: this rule lands after it in source order, so the sheet
+   stays flush with the bottom edge with no motion. */
+@media (max-width: 30rem) and (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-dialog-content,
+  :where(.maivand-a-ui).maivand-a-dialog-content[data-state="closed"] {
+    animation: none;
+    transform: none;
   }
 }

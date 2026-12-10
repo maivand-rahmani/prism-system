@@ -30,9 +30,11 @@
   cursor: pointer;
   opacity: 0.62;
 }
-:where(.maivand-a-ui) .maivand-a-number-field:hover::-webkit-inner-spin-button,
-:where(.maivand-a-ui) .maivand-a-number-field:hover::-webkit-outer-spin-button {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-number-field:hover::-webkit-inner-spin-button,
+  :where(.maivand-a-ui) .maivand-a-number-field:hover::-webkit-outer-spin-button {
+    opacity: 1;
+  }
 }
 :where(.maivand-a-ui) .maivand-a-number-field:disabled::-webkit-inner-spin-button,
 :where(.maivand-a-ui) .maivand-a-number-field:disabled::-webkit-outer-spin-button {

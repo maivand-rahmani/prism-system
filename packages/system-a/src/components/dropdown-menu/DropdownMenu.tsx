@@ -62,10 +62,15 @@ export const DropdownMenuPortal = ({ forceMount, ...props }: CoreDropdownMenuPor
   <DropdownMenuPortalPrimitive {...props} {...(forceMount ? { forceMount: true } : {})} />
 );
 export const DropdownMenuContent = React.forwardRef<HTMLDivElement, CoreDropdownMenuContentProps>(
-  function DropdownMenuContent({ className, forceMount, ...props }, ref) {
+  function DropdownMenuContent(
+    { className, forceMount, sideOffset = 8, collisionPadding = 16, ...props },
+    ref,
+  ) {
     return (
       <DropdownMenuContentPrimitive
         ref={ref}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn("maivand-a-ui maivand-a-menu-content", className)}
         {...props}
         {...(forceMount ? { forceMount: true } : {})}
@@ -194,13 +199,17 @@ export const DropdownMenuSubTrigger = React.forwardRef<
 export const DropdownMenuSubContent = React.forwardRef<
   HTMLDivElement,
   CoreDropdownMenuSubContentProps
->(function DropdownMenuSubContent({ className, forceMount, align, ...props }, ref) {
+>(function DropdownMenuSubContent(
+  { className, forceMount, align, collisionPadding = 16, ...props },
+  ref,
+) {
   // Radix SubContent accepts only start | end; center is normalized to its default.
   const normalizedAlign = align === "center" ? undefined : align;
   return (
     <DropdownMenuSubContentPrimitive
       ref={ref}
       align={normalizedAlign}
+      collisionPadding={collisionPadding}
       className={cn("maivand-a-ui maivand-a-menu-content", className)}
       {...props}
       {...(forceMount ? { forceMount: true } : {})}

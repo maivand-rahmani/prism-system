@@ -6,27 +6,61 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The document canvas follows the active system and theme, so the notch area
+   and the overscroll rubber band never show a default white sheet. */
+html,
+body {
+  background-color: var(--maivand-a-color-surface-canvas, #f3f1ea);
+}
+
+html:has(.showcase-shell[data-system="system-b"]),
+body:has(.showcase-shell[data-system="system-b"]) {
+  background-color: var(--maivand-b-color-surface-canvas, #111016);
+}
+
+html:has(.showcase-shell[data-system="system-plr"]),
+body:has(.showcase-shell[data-system="system-plr"]) {
+  background-color: var(--maivand-plr-color-surface-canvas, #ece1d0);
+}
+
 body {
   margin: 0;
 }
 
 .showcase-shell {
-  --showcase-canvas: #f6f5f1;
-  --showcase-surface: #fff;
-  --showcase-surface-soft: #eeeee8;
-  --showcase-ink: #252923;
-  --showcase-ink-muted: #6d7169;
-  --showcase-line: #d9ddd5;
-  --showcase-accent: #496b5c;
-  --showcase-accent-soft: #e4ebe5;
+  --showcase-canvas: var(--showcase-light-canvas, #f6f5f1);
+  --showcase-surface: var(--showcase-light-surface, #fff);
+  --showcase-surface-soft: var(--showcase-light-surface-soft, #eeeee8);
+  --showcase-ink: var(--showcase-light-ink, #252923);
+  --showcase-ink-muted: var(--showcase-light-ink-muted, #6d7169);
+  --showcase-line: var(--showcase-light-line, #d9ddd5);
+  --showcase-accent: var(--showcase-light-accent, #496b5c);
+  --showcase-accent-soft: var(--showcase-light-accent-soft, #e4ebe5);
   --showcase-font: system-ui, sans-serif;
   --showcase-mono: ui-monospace, monospace;
   --showcase-radius-small: 6px;
   min-height: 100vh;
-  padding: 6px clamp(16px, 2.5vw, 40px) 8px;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding: max(6px, env(safe-area-inset-top))
+    max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-left));
   background: var(--showcase-canvas);
   color: var(--showcase-ink);
   font-family: var(--showcase-font);
+}
+
+/* Both palettes are emitted on the shell; the same pre-paint attribute that
+   themes the packages selects the Showcase chrome, so there is no flash. */
+:root[data-prism-theme="dark"] .showcase-shell {
+  --showcase-canvas: var(--showcase-dark-canvas, #0f1210);
+  --showcase-surface: var(--showcase-dark-surface, #161a17);
+  --showcase-surface-soft: var(--showcase-dark-surface-soft, #0a0c0b);
+  --showcase-ink: var(--showcase-dark-ink, #ece9df);
+  --showcase-ink-muted: var(--showcase-dark-ink-muted, #8b8c80);
+  --showcase-line: var(--showcase-dark-line, #282d28);
+  --showcase-accent: var(--showcase-dark-accent, #e7e4d9);
+  --showcase-accent-soft: var(--showcase-dark-accent-soft, #1a241f);
 }
 
 .showcase-header,
@@ -227,6 +261,10 @@ body {
 
 .specimen-tile-heading > button {
   flex: none;
+}
+
+.specimen-variant-button {
+  white-space: nowrap;
 }
 
 .specimen-preview {
@@ -1015,15 +1053,181 @@ body {
   .icon-catalog-toolbar {
     grid-template-columns: 1fr;
   }
+  /* The package Tabs list owns the narrow horizontal rail; an app-level wrap
+     would stack the showcase sections into three rows at 320. */
   .showcase-tabs [role="tablist"] {
     align-items: center;
-    flex-wrap: wrap;
-    row-gap: 6px;
   }
 }
 
 @media (max-width: 410px) {
   .icon-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Mobile composition                                                         */
+/*                                                                            */
+/* 40rem is the canonical `sm` breakpoint. The 30rem band is the phone header  */
+/* exception the task requires (two rows below 480px). The 26.875rem band is  */
+/* the phone cutoff where a 375px preview is meaningless.                     */
+/* ------------------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .showcase-shell {
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  /* The header stays in flow on purpose: a two-row control bar pinned to the
+     top would take most of a short phone viewport, and the tab list is already
+     the navigation layer. Keeping one scrolling layer also keeps safe areas
+     simple. */
+  .showcase-header {
+    align-items: center;
+    display: grid;
+    gap: 6px 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .showcase-brand {
+    min-width: 0;
+    padding-top: 0;
+  }
+
+  .brand-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .showcase-actions {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .system-picker-label {
+    align-items: center;
+    flex-direction: row;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .system-picker-label > div {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .showcase-tabs {
+    margin-top: 10px;
+  }
+
+  .variant-gallery {
+    gap: 4px;
+    grid-template-columns: 1fr;
+  }
+
+  .variant-gallery-item {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    overflow-wrap: anywhere;
+    padding: 7px 0;
+  }
+
+  .variant-gallery-item > span {
+    font-size: 11px;
+    min-width: 0;
+  }
+
+  .extension-entry-heading {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .extension-entry-heading > * {
+    min-width: 0;
+  }
+
+  .extension-scenario-controls {
+    gap: 8px;
+  }
+
+  .extension-scenario-toggle,
+  .extension-status-copy {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 30rem) {
+  .showcase-header {
+    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .showcase-actions {
+    grid-column: 1;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .system-picker-label {
+    flex: 1 1 auto;
+  }
+
+  .system-picker-label > div {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .showcase-theme-toggle {
+    flex: none;
+  }
+
+  .brand-name {
+    font-size: 13px;
+  }
+
+  .view-heading {
+    gap: 10px;
+  }
+
+  /* Raise the app-owned label floor without touching package typography. */
+  .catalog-hint,
+  .capability-heading > span,
+  .variant-gallery-item > span,
+  .foundation-system-label,
+  .foundation-icon-sample > span,
+  .extension-status-copy,
+  .extension-scenario-toggle,
+  .specimen-unavailable,
+  .specimen-range output,
+  .specimen-meter span,
+  .foundation-measures span,
+  .foundation-measures small,
+  .foundation-shapes small,
+  .foundation-swatches strong,
+  .foundation-swatches small,
+  .foundation-type .type-family,
+  .foundation-type .type-mono,
+  .foundation-motion-values span,
+  .foundation-motion-values code,
+  .foundation-containers span,
+  .foundation-containers code {
+    font-size: 11px;
+  }
+
+  .foundation-shadows small {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 26.875rem) {
+  /* At 430px and below the extension tile is narrower than 375px, so the width
+     toggle can no longer preview anything; the extension already renders at
+     its real width. This is an app-specific phone cutoff, not a layout scale. */
+  .extension-width-control {
+    display: none;
   }
 }

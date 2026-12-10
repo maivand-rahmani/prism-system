@@ -68,7 +68,7 @@ PopoverAnchor.displayName = "PopoverAnchor";
 
 export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
   function PopoverContent(
-    { className, children, forceMount, onPlaced, sideOffset = 8, collisionPadding = 12, ...props },
+    { className, children, forceMount, onPlaced, sideOffset = 8, collisionPadding = 16, ...props },
     ref,
   ) {
     const contentProps: PopoverContentPrimitiveProps = {

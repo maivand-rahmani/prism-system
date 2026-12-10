@@ -19,6 +19,15 @@
   width: 100%;
 }
 
+/* A coarse pointer gets the still plate: the travelling background repaints on
+   every frame and touch has no hover that would make the motion meaningful. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui).maivand-a-skeleton {
+    animation: none;
+    background-image: none;
+  }
+}
+
 @keyframes maivand-a-skeleton-shimmer {
   from {
     background-position: 100% 0;

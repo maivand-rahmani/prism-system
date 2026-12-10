@@ -12,6 +12,9 @@
    theme is active. */
 
 :root {
+  /* Native scrollbars, pickers, and form chrome follow the paper theme. */
+  color-scheme: light;
+
   /* Surfaces and overlays */
   --maivand-a-color-surface-elevated: var(--maivand-a-color-surface-raised);
   --maivand-a-color-surface-elevated-border: transparent;
@@ -153,6 +156,37 @@
   --maivand-a-field-gap: 0.375rem;
   --maivand-a-field-hint-gap: 0.25rem;
 
+  /* Touch and platform roles. Desktop keeps the resting Meridian values; the
+     coarse-pointer layer below replaces the ones that must meet the 44px floor.
+     Components consume these only in their own coarse-pointer blocks. */
+  --maivand-a-touch-target: 2.75rem;
+  --maivand-a-switch-hit-size: 2.75rem;
+  /* The thumb travel of the 36×20 track and its 32×16 / 44×28 variants. */
+  --maivand-a-switch-travel-sm: 1.125rem;
+  --maivand-a-switch-travel-md: 1rem;
+  --maivand-a-switch-travel-lg: 0.5rem;
+  --maivand-a-tag-height: var(--maivand-a-control-height-sm);
+  --maivand-a-list-row-height: var(--maivand-a-control-height-lg);
+  --maivand-a-tree-row-height: var(--maivand-a-control-height-lg);
+  --maivand-a-typography-input-size: var(--maivand-a-typography-size-lg);
+  --maivand-a-typography-caption-size: var(--maivand-a-typography-size-xs);
+  --maivand-a-container-gutter: var(--maivand-a-spacing-semantic-inline);
+
+  /* Floating surfaces. The gutter is the safe distance from the viewport edge;
+     the maximum height keeps a panel inside the visible dynamic viewport. */
+  --maivand-a-overlay-gutter: var(--maivand-a-spacing-scale-6);
+  --maivand-a-overlay-max-height: calc(100dvh - 2 * var(--maivand-a-overlay-gutter));
+  --maivand-a-floating-max-height: min(22rem, 60dvh);
+  --maivand-a-floating-max-width: calc(100vw - 2 * var(--maivand-a-overlay-gutter));
+  --maivand-a-sheet-max-height: 90dvh;
+
+  /* Safe-area insets. They resolve to 0 without `viewport-fit=cover`, so a
+     consumer that has not opted in loses nothing. */
+  --maivand-a-safe-area-block-start: env(safe-area-inset-top, 0px);
+  --maivand-a-safe-area-block-end: env(safe-area-inset-bottom, 0px);
+  --maivand-a-safe-area-inline-start: env(safe-area-inset-left, 0px);
+  --maivand-a-safe-area-inline-end: env(safe-area-inset-right, 0px);
+
   /* Icon metrics. One stroke, one optical size, one alignment box. */
   --maivand-a-icon-size-sm: 0.875rem;
   --maivand-a-icon-size-md: 1rem;
@@ -239,11 +273,21 @@
   --maivand-a-typography-underline-thickness: 1px;
 }
 
+/* Safe-area insets are physical; the inline aliases flip with the writing
+   direction so a logical inset-inline never puts the notch inset on the wrong
+   side. */
+:root:dir(rtl) {
+  --maivand-a-safe-area-inline-start: env(safe-area-inset-right, 0px);
+  --maivand-a-safe-area-inline-end: env(safe-area-inset-left, 0px);
+}
+
 /* Dark theme: the status palette is tuned for text on deep surfaces, so the
    destructive action fill is mixed back toward the canvas. Bone label text
    keeps a legible ratio instead of the weak contrast a light coral fill gives.
    Shadows deepen because a warm low-alpha shadow disappears on green-black. */
 :root[data-prism-theme="dark"] {
+  color-scheme: dark;
+
   /* A modal scrim must dim a dark canvas, not wash it with the light inverse. */
   --maivand-a-color-overlay-backdrop: color-mix(
     in srgb,
@@ -310,6 +354,80 @@
   --maivand-a-surface-padding-lg: var(--maivand-a-spacing-scale-8);
   --maivand-a-table-cell-padding-block: var(--maivand-a-spacing-scale-3);
   --maivand-a-menu-item-height: 2.25rem;
+}
+
+/* Narrow viewports get a real page inset instead of the 10px desktop inline
+   spacing, and floating surfaces keep a 16px distance from the screen edge.
+   40rem is the canonical `sm` breakpoint. */
+@media (max-width: 40rem) {
+  :root {
+    --maivand-a-container-gutter: var(--maivand-a-spacing-scale-4);
+    --maivand-a-overlay-gutter: var(--maivand-a-spacing-scale-4);
+  }
+}
+
+/* Coarse-pointer metric layer.
+   Touch targets have a physical floor, so this block is declared after both
+   density blocks and matches every density root and wrapper. A compact block
+   has equal specificity and earlier order, so it loses; a spacious block may
+   only add size. Density still tunes horizontal padding, surface rhythm, and
+   table breadth, but it can never shrink a control, menu row, selection hit,
+   table row, tag, or list/tree row below 44px. The density-specific coarse
+   blocks below never re-declare a touch height below that floor. */
+@media (pointer: coarse) {
+  :root,
+  :root[data-prism-density],
+  [data-prism-density] {
+    --maivand-a-control-height-sm: 2.75rem;
+    --maivand-a-control-height-md: 2.875rem;
+    --maivand-a-control-height-lg: 3rem;
+    --maivand-a-control-padding-sm: var(--maivand-a-spacing-scale-3);
+    --maivand-a-control-padding-md: var(--maivand-a-spacing-scale-4);
+    --maivand-a-control-padding-lg: 1.25rem;
+    --maivand-a-menu-item-height: 2.75rem;
+    --maivand-a-selection-hit-size: 2.75rem;
+    --maivand-a-tag-height: 2.75rem;
+    --maivand-a-list-row-height: 2.75rem;
+    --maivand-a-tree-row-height: 2.75rem;
+    --maivand-a-table-cell-padding-block: 0.875rem;
+    --maivand-a-table-cell-padding-inline: var(--maivand-a-spacing-scale-3);
+    --maivand-a-table-head-size: 0.75rem;
+    --maivand-a-slider-thumb-size: 1.5rem;
+    --maivand-a-slider-track-height: 0.375rem;
+    --maivand-a-typography-label-size: 0.6875rem;
+    --maivand-a-typography-caption-size: 0.75rem;
+    --maivand-a-typography-input-size: 1rem;
+    --maivand-a-typography-table-size: 0.875rem;
+  }
+
+  /* Compact keeps its narrow horizontal rhythm; the touch floor owns height. */
+  :root[data-prism-density="compact"],
+  [data-prism-density="compact"] {
+    --maivand-a-control-padding-sm: 0.625rem;
+    --maivand-a-control-padding-md: var(--maivand-a-spacing-scale-3);
+    --maivand-a-control-padding-lg: var(--maivand-a-spacing-scale-4);
+    --maivand-a-field-gap: 0.25rem;
+    --maivand-a-surface-padding: var(--maivand-a-spacing-scale-3);
+    --maivand-a-surface-padding-lg: var(--maivand-a-spacing-scale-4);
+    --maivand-a-table-cell-padding-inline: 0.625rem;
+  }
+
+  /* Spacious may grow above the floor; it never sits below it. */
+  :root[data-prism-density="spacious"],
+  [data-prism-density="spacious"] {
+    --maivand-a-control-height-sm: 2.875rem;
+    --maivand-a-control-height-md: 3rem;
+    --maivand-a-control-height-lg: 3.125rem;
+    --maivand-a-control-padding-sm: var(--maivand-a-spacing-scale-4);
+    --maivand-a-control-padding-md: 1.25rem;
+    --maivand-a-control-padding-lg: 1.5rem;
+    --maivand-a-field-gap: var(--maivand-a-spacing-scale-2);
+    --maivand-a-surface-padding: 1.25rem;
+    --maivand-a-surface-padding-lg: var(--maivand-a-spacing-scale-8);
+    --maivand-a-table-cell-padding-block: var(--maivand-a-spacing-scale-4);
+    --maivand-a-table-cell-padding-inline: var(--maivand-a-spacing-scale-4);
+    --maivand-a-menu-item-height: 3rem;
+  }
 }
 
 /* Tabular numerals for financial amounts, counts, dates, and identifiers.

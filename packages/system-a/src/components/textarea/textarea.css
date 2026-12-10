@@ -18,11 +18,13 @@
     border-color var(--maivand-a-transition-control);
   width: 100%;
 }
-:where(.maivand-a-ui)
-  .maivand-a-textarea:hover:not(:focus):not(:disabled):not([aria-invalid="true"]):not(
-    [data-invalid="true"]
-  ) {
-  border-color: var(--maivand-a-color-border-strong);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-textarea:hover:not(:focus):not(:disabled):not([readonly]):not(
+      [aria-invalid="true"]
+    ):not([data-invalid="true"]) {
+    border-color: var(--maivand-a-color-border-strong);
+  }
 }
 /* Focus lifts the recessed field back to paper, exactly like the Input shell. */
 :where(.maivand-a-ui) .maivand-a-textarea:focus {
@@ -50,6 +52,27 @@
 }
 :where(.maivand-a-ui) .maivand-a-textarea:disabled::placeholder {
   color: var(--maivand-a-color-text-disabled);
+}
+/* Read-only mirrors the Input shell: sunken paper, plain hairline, secondary
+   text, default cursor. It stays focusable, so the focus ring remains. An
+   invalid read-only field keeps its danger edge. */
+:where(.maivand-a-ui)
+  .maivand-a-textarea[readonly]:not([aria-invalid="true"]):not([data-invalid="true"]) {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-text-secondary);
+  cursor: default;
+}
+:where(.maivand-a-ui)
+  .maivand-a-textarea[readonly]:not([aria-invalid="true"]):not([data-invalid="true"]):focus {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+}
+:where(.maivand-a-ui)
+  .maivand-a-textarea[readonly]:not([aria-invalid="true"]):not(
+    [data-invalid="true"]
+  ):focus-visible {
+  border-color: var(--maivand-a-color-border-focus);
 }
 :where(.maivand-a-ui) .maivand-a-textarea::placeholder {
   color: var(--maivand-a-color-text-muted);

@@ -44,12 +44,18 @@
     text-decoration-color var(--maivand-a-transition-control);
   white-space: nowrap;
 }
-:where(.maivand-a-ui) .maivand-a-breadcrumbs-link:hover {
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-link:hover {
+    color: var(--maivand-a-color-accent-hover);
+    text-decoration-color: currentColor;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--maivand-a-typography-underline-thickness);
+    text-underline-offset: var(--maivand-a-typography-underline-offset);
+  }
+}
+/* Touch answers on press with the darker accent, not a lingering hover. */
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-link:active {
   color: var(--maivand-a-color-accent-hover);
-  text-decoration-color: currentColor;
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--maivand-a-typography-underline-thickness);
-  text-underline-offset: var(--maivand-a-typography-underline-offset);
 }
 :where(.maivand-a-ui) .maivand-a-breadcrumbs-link:focus-visible {
   border-radius: var(--maivand-a-radius-sm);
@@ -67,4 +73,42 @@
   padding-block: var(--maivand-a-spacing-scale-1);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Touch targets are full-height links while the slash stays a quiet mark. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-link,
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-current {
+    align-items: center;
+    display: inline-flex;
+    min-height: var(--maivand-a-touch-target);
+  }
+}
+/* Narrow trails scroll horizontally rather than truncating every item: links
+   stay whole, only the current page may ellipsis. 40rem is the canonical `sm`
+   narrow switch. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-list {
+    /* The scroll container clips on both axes; the block padding keeps the
+       focus ring whole around the full-height touch links. */
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding-block: var(--maivand-a-spacing-scale-1);
+    scrollbar-width: none;
+  }
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-list::-webkit-scrollbar {
+    display: none;
+  }
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-item {
+    flex: none;
+  }
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-link {
+    flex: none;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  :where(.maivand-a-ui) .maivand-a-breadcrumbs-current {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

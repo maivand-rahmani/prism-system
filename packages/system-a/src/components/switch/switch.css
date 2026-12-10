@@ -23,17 +23,19 @@
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
 }
-:where(.maivand-a-ui).maivand-a-switch:hover:not(:disabled):not([data-disabled]) {
-  border-color: var(--maivand-a-color-text-muted);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui).maivand-a-switch:hover:not(:disabled):not([data-disabled]) {
+    border-color: var(--maivand-a-color-text-muted);
+  }
+  :where(.maivand-a-ui)
+    .maivand-a-switch[data-state="checked"]:hover:not(:disabled):not([data-disabled]) {
+    background: var(--maivand-a-color-action-primary-hover);
+    border-color: var(--maivand-a-color-action-primary-hover);
+  }
 }
 :where(.maivand-a-ui).maivand-a-switch[data-state="checked"] {
   background: var(--maivand-a-color-action-primary);
   border-color: var(--maivand-a-color-action-primary);
-}
-:where(.maivand-a-ui)
-  .maivand-a-switch[data-state="checked"]:hover:not(:disabled):not([data-disabled]) {
-  background: var(--maivand-a-color-action-primary-hover);
-  border-color: var(--maivand-a-color-action-primary-hover);
 }
 :where(.maivand-a-ui).maivand-a-switch[data-invalid="true"]:not(:focus-visible),
 :where(.maivand-a-ui).maivand-a-switch[aria-invalid="true"]:not(:focus-visible) {
@@ -77,12 +79,13 @@
   transform: translateX(0);
   transition:
     transform var(--maivand-a-transition-control),
+    scale var(--maivand-a-transition-control),
     border-color var(--maivand-a-transition-control),
     box-shadow var(--maivand-a-transition-control);
   width: var(--maivand-a-selection-size);
 }
 :where(.maivand-a-ui).maivand-a-switch[data-state="checked"] .maivand-a-switch-thumb {
-  transform: translateX(calc(var(--maivand-a-switch-width) - var(--maivand-a-switch-height)));
+  transform: translateX(var(--maivand-a-switch-travel-md));
 }
 :where(.maivand-a-ui).maivand-a-switch:disabled .maivand-a-switch-thumb,
 :where(.maivand-a-ui).maivand-a-switch[data-disabled] .maivand-a-switch-thumb {
@@ -98,7 +101,7 @@
   width: calc(var(--maivand-a-selection-size) - var(--maivand-a-spacing-scale-1));
 }
 :where(.maivand-a-ui).maivand-a-switch-sm[data-state="checked"] .maivand-a-switch-thumb {
-  transform: translateX(calc(var(--maivand-a-switch-width) - var(--maivand-a-switch-height)));
+  transform: translateX(var(--maivand-a-switch-travel-sm));
 }
 :where(.maivand-a-ui).maivand-a-switch-lg {
   height: calc(var(--maivand-a-switch-height) + var(--maivand-a-spacing-scale-2));
@@ -109,7 +112,30 @@
   width: calc(var(--maivand-a-selection-size) + var(--maivand-a-spacing-scale-2));
 }
 :where(.maivand-a-ui).maivand-a-switch-lg[data-state="checked"] .maivand-a-switch-thumb {
-  transform: translateX(calc(var(--maivand-a-switch-width) - var(--maivand-a-switch-height)));
+  transform: translateX(var(--maivand-a-switch-travel-lg));
+}
+
+/* Touch: the thumb settles on press. The scale is an individual property so it
+   composes with the size transform instead of replacing it. */
+:where(.maivand-a-ui).maivand-a-switch:active:not(:disabled):not([data-disabled])
+  .maivand-a-switch-thumb {
+  scale: 0.94;
+}
+
+/* A transparent 44×44 hit slop centers on the track without changing the track
+   geometry; the visible switch keeps its 32/36/44 width. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui).maivand-a-switch {
+    position: relative;
+  }
+  :where(.maivand-a-ui).maivand-a-switch::before {
+    block-size: var(--maivand-a-switch-hit-size);
+    content: "";
+    inline-size: var(--maivand-a-switch-hit-size);
+    inset: 0;
+    margin: auto;
+    position: absolute;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

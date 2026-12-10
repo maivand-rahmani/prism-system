@@ -2,7 +2,10 @@
    Same paper overlay as Dialog: opaque raised surface, hairline, 10px radius,
    large shadow, display-serif title, banded header and footer. The decision
    surface stays calm even for destructive confirmation; the destructive weight
-   lives on the action, not on the panel. */
+   lives on the action, not on the panel.
+
+   A confirmation never becomes a bottom sheet: it stays centered at every
+   width, keeps a calm reading column, and only stacks its actions on a phone. */
 
 :where(.maivand-a-ui).maivand-a-alert-dialog-overlay {
   animation: maivand-a-alert-dialog-overlay-in var(--maivand-a-motion-duration-normal)
@@ -25,7 +28,7 @@
   box-shadow: var(--maivand-a-shadow-lg);
   color: var(--maivand-a-color-text-primary);
   left: 50%;
-  max-height: calc(100vh - var(--maivand-a-spacing-scale-12));
+  max-height: calc(100dvh - var(--maivand-a-spacing-scale-12));
   outline: 0;
   overflow: auto;
   overscroll-behavior: contain;
@@ -127,5 +130,44 @@
   }
   :where(.maivand-a-ui).maivand-a-alert-dialog-content {
     transform: translate(-50%, -50%);
+  }
+}
+
+/* Narrow (the canonical 40rem `sm`): the panel is clamped to the dynamic
+   viewport and keeps a 16px gutter, so a long question scrolls inside the
+   panel instead of running under the browser chrome. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-alert-dialog-overlay {
+    padding: var(--maivand-a-overlay-gutter);
+  }
+  :where(.maivand-a-ui).maivand-a-alert-dialog-content {
+    max-height: var(--maivand-a-overlay-max-height);
+    width: min(
+      var(--maivand-a-overlay-max-width-sm),
+      calc(100vw - 2 * var(--maivand-a-overlay-gutter))
+    );
+  }
+}
+
+/* Phone width: the decision stays centered (it never becomes a sheet), the
+   actions stack full width in DOM order so the destructive choice is last and
+   deliberate, and the footer band sticks to the bottom with the safe inset. */
+@media (max-width: 30rem) {
+  :where(.maivand-a-ui).maivand-a-alert-dialog-content:has(> .maivand-a-alert-dialog-footer) {
+    padding-bottom: 0;
+  }
+  :where(.maivand-a-ui) .maivand-a-alert-dialog-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--maivand-a-spacing-scale-2);
+    inset-block-end: 0;
+    margin-block-end: 0;
+    padding-bottom: calc(var(--maivand-a-spacing-scale-3) + var(--maivand-a-safe-area-block-end));
+    position: sticky;
+    z-index: 2;
+  }
+  :where(.maivand-a-ui) .maivand-a-alert-dialog-footer > * {
+    min-height: var(--maivand-a-control-height-md);
+    width: 100%;
   }
 }

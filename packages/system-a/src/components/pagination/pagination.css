@@ -14,7 +14,8 @@
   display: flex;
 }
 /* Page controls are 28px ghost squares on the paper; the active page is the
-   only ink-filled control in the strip. */
+   only ink-filled control in the strip. `control-height-sm` resolves to the
+   44px coarse floor, giving every control a full 44×44 touch square. */
 :where(.maivand-a-ui) .maivand-a-pagination-link,
 :where(.maivand-a-ui) .maivand-a-pagination-current,
 :where(.maivand-a-ui) .maivand-a-pagination-ellipsis {
@@ -36,8 +37,16 @@
     background-color var(--maivand-a-transition-control),
     color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui) .maivand-a-pagination-link:hover {
-  background: var(--maivand-a-color-state-hover);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-pagination-link:hover {
+    background: var(--maivand-a-color-state-hover);
+    color: var(--maivand-a-color-text-primary);
+  }
+}
+/* Press feedback reaches every pointer; the disabled rule below still wins. */
+:where(.maivand-a-ui)
+  .maivand-a-pagination-link:active:not([aria-disabled="true"]):not([data-disabled]) {
+  background: var(--maivand-a-color-state-active);
   color: var(--maivand-a-color-text-primary);
 }
 :where(.maivand-a-ui) .maivand-a-pagination-link:focus-visible {

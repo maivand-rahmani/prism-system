@@ -9,7 +9,15 @@
     color var(--maivand-a-transition-control),
     text-decoration-color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui).maivand-a-link:hover {
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui).maivand-a-link:hover {
+    color: var(--maivand-a-color-accent-hover);
+    text-decoration-color: currentColor;
+  }
+}
+/* Touch has no hover, so the press is the visible feedback. Text stays
+   selectable: a content link is not a control surface. */
+:where(.maivand-a-ui).maivand-a-link:active {
   color: var(--maivand-a-color-accent-hover);
   text-decoration-color: currentColor;
 }

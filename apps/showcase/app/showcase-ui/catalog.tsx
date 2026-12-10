@@ -103,8 +103,9 @@ function SpecimenTile({
             <h2>{name}</h2>
             <Button
               type="button"
+              className="specimen-variant-button"
               variant="link"
-              size="sm"
+              size="md"
               disabled={!available}
               aria-label={`Open all ${name} variants`}
               onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
@@ -112,6 +113,7 @@ function SpecimenTile({
                 onOpenVariants(name);
               }}
             >
+              <span>Variants</span>
               <span aria-hidden="true">↗</span>
             </Button>
           </header>
@@ -371,7 +373,7 @@ export function VariantDialog({
           )}
           <Dialog.Footer>
             <Dialog.Close asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="md">
                 Done
               </Button>
             </Dialog.Close>

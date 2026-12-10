@@ -2,7 +2,10 @@
    A paper slip, not a colored box: opaque raised surface, one hairline, the
    large shadow, and a 2px status rule on the leading edge. The rule follows
    the live role the component already exposes: `status` is the verdigris
-   signal, `alert` is the destructive status. */
+   signal, `alert` is the destructive status.
+
+   On a phone the viewport spans the screen, clears the home indicator, and
+   caps itself to the dynamic viewport (one-off 30rem query, see the end). */
 
 :where(.maivand-a-ui).maivand-a-toast-viewport {
   bottom: var(--maivand-a-spacing-scale-4);
@@ -88,13 +91,14 @@
     background-color var(--maivand-a-transition-control);
 }
 
-:where(.maivand-a-ui) .maivand-a-toast-action:hover {
-  color: var(--maivand-a-color-accent-hover);
-}
-
 :where(.maivand-a-ui) .maivand-a-toast-action:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+/* Press feedback is the only colour change available on touch. */
+:where(.maivand-a-ui) .maivand-a-toast-action:active:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--maivand-a-color-accent-hover);
 }
 
 :where(.maivand-a-ui) .maivand-a-toast-action:disabled {
@@ -124,14 +128,14 @@
   width: var(--maivand-a-control-height-sm);
 }
 
-:where(.maivand-a-ui) .maivand-a-toast-close:hover {
-  background: var(--maivand-a-color-state-hover);
-  color: var(--maivand-a-color-text-primary);
-}
-
 :where(.maivand-a-ui) .maivand-a-toast-close:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-close:active:not(:disabled) {
+  background: var(--maivand-a-color-state-active);
+  color: var(--maivand-a-color-text-primary);
 }
 
 :where(.maivand-a-ui) .maivand-a-toast-close:disabled {
@@ -143,6 +147,55 @@
 :where(.maivand-a-ui) .maivand-a-toast-close-icon {
   height: var(--maivand-a-icon-size-sm);
   width: var(--maivand-a-icon-size-sm);
+}
+
+/* Hover is a fine-pointer affordance only; touch keeps the press state. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-toast-action:hover {
+    color: var(--maivand-a-color-accent-hover);
+  }
+
+  :where(.maivand-a-ui) .maivand-a-toast-close:hover {
+    background: var(--maivand-a-color-state-hover);
+    color: var(--maivand-a-color-text-primary);
+  }
+}
+
+/* Coarse pointers: the close and the action meet the 44px floor and the title
+   reserves the full close square plus its gap. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-toast-title {
+    padding-inline-end: calc(var(--maivand-a-touch-target) + var(--maivand-a-spacing-scale-2));
+  }
+
+  :where(.maivand-a-ui) .maivand-a-toast-action {
+    min-height: var(--maivand-a-touch-target);
+  }
+
+  :where(.maivand-a-ui) .maivand-a-toast-close {
+    height: var(--maivand-a-touch-target);
+    width: var(--maivand-a-touch-target);
+  }
+}
+
+/* Phone: the toast viewport spans the screen instead of sitting in the corner.
+   30rem is the documented phone one-off; the toast itself is full width and
+   the viewport caps itself to the dynamic viewport so a long slip scrolls
+   instead of running under the chrome. */
+@media (max-width: 30rem) {
+  :where(.maivand-a-ui).maivand-a-toast-viewport {
+    bottom: calc(var(--maivand-a-spacing-scale-4) + var(--maivand-a-safe-area-block-end));
+    inset-inline: calc(var(--maivand-a-spacing-scale-4) + var(--maivand-a-safe-area-inline-start))
+      calc(var(--maivand-a-spacing-scale-4) + var(--maivand-a-safe-area-inline-end));
+    max-height: calc(
+      100dvh - var(--maivand-a-safe-area-block-start) - var(--maivand-a-safe-area-block-end) -
+        var(--maivand-a-spacing-scale-8)
+    );
+    max-width: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    width: auto;
+  }
 }
 
 @keyframes maivand-a-toast-in {

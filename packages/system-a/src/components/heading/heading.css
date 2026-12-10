@@ -5,6 +5,8 @@
   font-weight: var(--maivand-a-typography-weight-semibold);
   line-height: var(--maivand-a-typography-line-height-tight);
   margin: 0;
+  /* Titles wrap at every width; an unbroken identifier must not widen the page. */
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 

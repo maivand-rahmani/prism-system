@@ -55,18 +55,20 @@
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
 }
-:where(.maivand-a-ui)
-  .maivand-a-radio-item:hover:not(:disabled):not([data-disabled]):not([data-invalid="true"]):not(
-    [aria-invalid="true"]
-  )::before {
-  border-color: var(--maivand-a-color-text-secondary);
-}
 :where(.maivand-a-ui) .maivand-a-radio-item[data-state="checked"] {
   color: var(--maivand-a-color-text-primary);
 }
-:where(.maivand-a-ui)
-  .maivand-a-radio-item[data-state="checked"]:hover:not(:disabled):not([data-disabled])::before {
-  border-color: var(--maivand-a-color-text-secondary);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-radio-item:hover:not(:disabled):not([data-disabled]):not([data-invalid="true"]):not(
+      [aria-invalid="true"]
+    )::before {
+    border-color: var(--maivand-a-color-text-secondary);
+  }
+  :where(.maivand-a-ui)
+    .maivand-a-radio-item[data-state="checked"]:hover:not(:disabled):not([data-disabled])::before {
+    border-color: var(--maivand-a-color-text-secondary);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-radio-item[data-invalid="true"]::before,
 :where(.maivand-a-ui) .maivand-a-radio-item[aria-invalid="true"]::before {
@@ -94,6 +96,9 @@
   height: var(--maivand-a-radio-dot);
   justify-self: center;
   margin-block-start: var(--maivand-a-radio-dot-inset);
+  transition:
+    opacity var(--maivand-a-transition-control),
+    transform var(--maivand-a-transition-control);
   width: var(--maivand-a-radio-dot);
 }
 /* A force-mounted indicator still hides while its option is unchecked. */
@@ -113,4 +118,23 @@
   grid-area: 1 / 2;
   line-height: var(--maivand-a-typography-line-height-normal);
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Touch: the item already resolves to the 44px selection target; the label
+   takes the 14px floor. Press reads through the dot when checked and the ring
+   edge when empty; the item never takes a general transform. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-radio-item {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+}
+:where(.maivand-a-ui)
+  .maivand-a-radio-item[data-state="unchecked"]:active:not(:disabled):not([data-disabled])::before {
+  border-color: var(--maivand-a-color-text-secondary);
+}
+:where(.maivand-a-ui)
+  .maivand-a-radio-item:active:not(:disabled):not([data-disabled])
+  .maivand-a-radio-indicator {
+  transform: scale(0.85);
 }

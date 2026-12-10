@@ -15,6 +15,7 @@
   min-width: 0;
   outline: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: var(--maivand-a-spacing-scale-2);
   scrollbar-color: color-mix(in srgb, var(--maivand-a-color-border-strong) 60%, transparent)
     transparent;
@@ -35,7 +36,7 @@
   cursor: default;
   display: flex;
   gap: var(--maivand-a-spacing-scale-1);
-  min-height: var(--maivand-a-control-height-lg);
+  min-height: var(--maivand-a-tree-row-height);
   min-width: 0;
   padding-block: var(--maivand-a-spacing-scale-1);
   padding-inline: var(--maivand-a-spacing-scale-2);
@@ -53,18 +54,28 @@
   z-index: 1;
 }
 
-:where(.maivand-a-ui) .maivand-a-tree-view-row:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--maivand-a-color-action-secondary) 45%,
-    var(--maivand-a-color-surface-raised)
-  );
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-tree-view-row:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--maivand-a-color-action-secondary) 45%,
+      var(--maivand-a-color-surface-raised)
+    );
+  }
 }
 
 :where(.maivand-a-ui) .maivand-a-tree-view-item[aria-selected="true"] > .maivand-a-tree-view-row {
   background-color: var(--maivand-a-color-action-secondary);
   color: var(--maivand-a-color-action-secondary-text);
   font-weight: var(--maivand-a-typography-weight-semibold);
+}
+
+/* Press feedback lands on the row, so a tap reads before selection changes;
+   disabled items do not answer. */
+:where(.maivand-a-ui)
+  .maivand-a-tree-view-item:not([aria-disabled="true"])
+  > .maivand-a-tree-view-row:active {
+  background-color: var(--maivand-a-color-state-active);
 }
 
 :where(.maivand-a-ui) .maivand-a-tree-view-item[aria-disabled="true"] > .maivand-a-tree-view-row {
@@ -142,12 +153,35 @@
   .maivand-a-tree-view-group
   > .maivand-a-tree-view-item
   > .maivand-a-tree-view-row {
-  min-height: var(--maivand-a-control-height-lg);
+  min-height: var(--maivand-a-tree-row-height);
 }
 
+/* Touch rows are 44px tall with no extra block padding; the 44px twisty keeps
+   its full hit square by borrowing the row's transparent border box, so the
+   row itself does not grow. */
 @media (pointer: coarse) {
   :where(.maivand-a-ui) .maivand-a-tree-view-row {
-    min-height: var(--maivand-a-control-height-lg);
+    min-height: var(--maivand-a-tree-row-height);
+    padding-block: 0;
+  }
+
+  :where(.maivand-a-ui) .maivand-a-tree-view-twisty {
+    height: var(--maivand-a-touch-target);
+    margin-block: calc(-1 * var(--maivand-a-border-width));
+    width: var(--maivand-a-touch-target);
+  }
+
+  :where(.maivand-a-ui) .maivand-a-tree-view-text {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+}
+
+/* Narrow trees reduce the per-level indent so three levels still leave readable
+   label width. 40rem is the canonical `sm` narrow switch. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-tree-view-group {
+    margin-inline-start: var(--maivand-a-spacing-scale-6);
+    padding-inline-start: var(--maivand-a-spacing-scale-2);
   }
 }
 

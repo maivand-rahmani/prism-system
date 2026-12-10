@@ -67,14 +67,17 @@
   .maivand-a-checkbox-box {
   margin-block-start: 0;
 }
-/* Hover raises the edge toward ink; an already-checked box keeps its ink fill. */
-:where(.maivand-a-ui).maivand-a-checkbox:has(
-    .maivand-a-checkbox-input:hover:not(:disabled):not([aria-checked="true"]):not(
-        [aria-checked="mixed"]
-      ):not([data-state="checked"]):not([data-state="indeterminate"])
-  )
-  .maivand-a-checkbox-box {
-  border-color: var(--maivand-a-color-text-secondary);
+/* Hover raises the edge toward ink; an already-checked box keeps its ink fill.
+   Touch never inherits the hover edge. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui).maivand-a-checkbox:has(
+      .maivand-a-checkbox-input:hover:not(:disabled):not([aria-checked="true"]):not(
+          [aria-checked="mixed"]
+        ):not([data-state="checked"]):not([data-state="indeterminate"])
+    )
+    .maivand-a-checkbox-box {
+    border-color: var(--maivand-a-color-text-secondary);
+  }
 }
 :where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-input:focus-visible)
   .maivand-a-checkbox-box {
@@ -167,11 +170,13 @@
   color: var(--maivand-a-color-text-primary);
   font-size: var(--maivand-a-typography-size-md);
   line-height: var(--maivand-a-typography-line-height-normal);
+  overflow-wrap: anywhere;
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-description {
   color: var(--maivand-a-color-text-muted);
   font-size: var(--maivand-a-typography-size-xs);
   line-height: var(--maivand-a-typography-line-height-normal);
+  overflow-wrap: anywhere;
 }
 
 /* Sizes scale the square itself, not just the hit area. */
@@ -186,6 +191,38 @@
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-input[data-size="lg"] .maivand-a-checkbox-mark {
   font-size: var(--maivand-a-typography-size-sm);
+}
+
+/* Touch: the 44px selection target is the hit area while the square itself
+   stays 16. Press reads through the mark when checked and a darker edge when
+   empty; the control never takes a general transform. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui).maivand-a-checkbox {
+    padding-block: 0;
+  }
+  :where(.maivand-a-ui) .maivand-a-checkbox-copy {
+    align-self: stretch;
+  }
+  :where(.maivand-a-ui) .maivand-a-checkbox-label {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+  :where(.maivand-a-ui) .maivand-a-checkbox-description {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox:has(
+    .maivand-a-checkbox-input:active:not(:disabled):not([aria-checked="true"]):not(
+        [aria-checked="mixed"]
+      ):not([data-state="checked"]):not([data-state="indeterminate"]):not(
+        [aria-invalid="true"]
+      ):not([data-invalid="true"])
+  )
+  .maivand-a-checkbox-box {
+  border-color: var(--maivand-a-color-text-secondary);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-input:active:not(:disabled) .maivand-a-checkbox-mark {
+  transform: scale(0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -36,11 +36,13 @@
     background-color var(--maivand-a-transition-control),
     border-color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui)
-  .maivand-a-search-field-control:hover:not(:has(input:disabled)):not(:has(input:focus)):not(
-    .maivand-a-search-field-control-invalid
-  ) {
-  border-color: var(--maivand-a-color-border-strong);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-search-field-control:hover:not(:has(input:disabled)):not(:has(input:focus)):not(
+      :has(input[readonly])
+    ):not(.maivand-a-search-field-control-invalid) {
+    border-color: var(--maivand-a-color-border-strong);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-search-field-control:has(input:focus) {
   background: var(--maivand-a-color-surface-raised);
@@ -103,8 +105,15 @@
     color var(--maivand-a-transition-control);
   width: var(--maivand-a-selection-hit-size);
 }
-:where(.maivand-a-ui) .maivand-a-search-field-clear:hover {
-  background: var(--maivand-a-color-state-hover);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-search-field-clear:hover {
+    background: var(--maivand-a-color-state-hover);
+    color: var(--maivand-a-color-text-primary);
+  }
+}
+/* The clear control answers on press even where hover never fires. */
+:where(.maivand-a-ui) .maivand-a-search-field-clear:active:not(:disabled) {
+  background: var(--maivand-a-color-state-active);
   color: var(--maivand-a-color-text-primary);
 }
 :where(.maivand-a-ui) .maivand-a-search-field-clear:focus-visible {
@@ -131,6 +140,26 @@
 :where(.maivand-a-ui) .maivand-a-search-field-input:disabled::placeholder {
   color: var(--maivand-a-color-text-disabled);
 }
+/* Read-only mirrors the Input shell: sunken paper, plain hairline, secondary
+   text, no hover edge, and a focus ring that still shows. */
+:where(.maivand-a-ui)
+  .maivand-a-search-field-control:has(.maivand-a-search-field-input[readonly]):not(
+    .maivand-a-search-field-control-invalid
+  ) {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+}
+:where(.maivand-a-ui)
+  .maivand-a-search-field-control:has(.maivand-a-search-field-input[readonly]):not(
+    .maivand-a-search-field-control-invalid
+  ):focus-within {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-focus);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-input[readonly] {
+  color: var(--maivand-a-color-text-secondary);
+  cursor: default;
+}
 :where(.maivand-a-ui) .maivand-a-search-field-hint,
 :where(.maivand-a-ui) .maivand-a-search-field-error {
   font-size: var(--maivand-a-typography-size-xs);
@@ -143,4 +172,21 @@
 }
 :where(.maivand-a-ui) .maivand-a-search-field-error {
   color: var(--maivand-a-color-status-danger);
+}
+
+/* Touch: the shell resolves to 46 through the shared control height, the clear
+   button to the 44px selection hit, and captions to the 12px floor. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-search-field-hint,
+  :where(.maivand-a-ui) .maivand-a-search-field-error {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+}
+
+/* Touch: the input itself must fill the 46px control, not just the text line.
+   Without this the shell measured 46 while the actual input target was 24. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-search-field-input {
+    align-self: stretch;
+  }
 }

@@ -47,9 +47,11 @@
 :where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link) > svg {
   flex: none;
 }
-:where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link):hover {
-  background: var(--maivand-a-color-state-hover);
-  color: var(--maivand-a-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link):hover {
+    background: var(--maivand-a-color-state-hover);
+    color: var(--maivand-a-color-text-primary);
+  }
 }
 :where(.maivand-a-ui).maivand-a-sidebar
   > :first-child
@@ -59,15 +61,17 @@
   color: var(--maivand-a-color-state-selected-text);
   font-weight: var(--maivand-a-typography-weight-medium);
 }
-:where(.maivand-a-ui).maivand-a-sidebar
-  > :first-child
-  :is(a, .maivand-a-link):is(
-    [aria-current="page"],
-    [aria-current="true"],
-    [data-state="active"]
-  ):hover {
-  background: var(--maivand-a-color-state-selected);
-  color: var(--maivand-a-color-state-selected-text);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui).maivand-a-sidebar
+    > :first-child
+    :is(a, .maivand-a-link):is(
+      [aria-current="page"],
+      [aria-current="true"],
+      [data-state="active"]
+    ):hover {
+    background: var(--maivand-a-color-state-selected);
+    color: var(--maivand-a-color-state-selected-text);
+  }
 }
 :where(.maivand-a-ui).maivand-a-sidebar
   > :first-child
@@ -75,6 +79,13 @@
   background: transparent;
   color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
+}
+/* Touch answers on press: a light ink wash over whatever row is current. */
+:where(.maivand-a-ui).maivand-a-sidebar
+  > :first-child
+  :is(a, .maivand-a-link):active:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--maivand-a-color-state-active);
+  color: var(--maivand-a-color-text-primary);
 }
 :where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link):focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
@@ -106,12 +117,23 @@
   margin-block-start: var(--maivand-a-spacing-scale-3);
   padding-block-start: var(--maivand-a-spacing-scale-3);
 }
+/* Coarse pointers get full-height nav rows. The root cannot container-query
+   itself and has no wrapper part (spec §9), so narrow stacking stays
+   viewport-driven; the touch floor itself is height-based. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link) {
+    font-size: var(--maivand-a-typography-size-lg);
+    min-height: var(--maivand-a-touch-target);
+  }
+}
 @media (max-width: 40rem) {
   :where(.maivand-a-ui).maivand-a-sidebar {
     gap: var(--maivand-a-spacing-semantic-stack);
   }
   :where(.maivand-a-ui).maivand-a-sidebar > :first-child {
     border-inline-end: 0;
+    flex-basis: 100%;
+    max-width: none;
   }
   :where(.maivand-a-ui).maivand-a-sidebar > :last-child {
     min-width: 100%;

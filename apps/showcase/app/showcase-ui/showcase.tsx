@@ -12,6 +12,7 @@ import {
 import { Foundations } from "./foundations";
 import { IconCatalog } from "./icon-catalog";
 import { hasDarkTheme, shellThemeStyle, type ThemeMode, withParts } from "./system-theme";
+import { applyTheme, readThemeFromDocument } from "../theme";
 
 export type ShowcaseTab = "required" | "additional" | "icons" | "foundations";
 
@@ -32,6 +33,7 @@ export function Showcase({
   const [systemId, setSystemId] = React.useState(initialSystemId ?? registeredSystems[0]!.id);
   const [activeTab, setActiveTab] = React.useState<ShowcaseTab>(initialTab ?? "required");
   const [mode, setMode] = React.useState<ThemeMode>("light");
+  const [themeReady, setThemeReady] = React.useState(false);
   const [variantName, setVariantName] = React.useState<ComponentName | null>(null);
   const system = getRegisteredSystem(systemId);
   const { Badge, Button, Select } = system.components;
@@ -47,13 +49,17 @@ export function Showcase({
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
 
+  // The boot script already resolved the saved or OS theme before paint; mirror
+  // it into React without writing a preference the user never expressed.
   React.useEffect(() => {
-    setMode(document.documentElement.dataset.prismTheme === "dark" ? "dark" : "light");
+    setMode(readThemeFromDocument());
+    setThemeReady(true);
   }, []);
 
   React.useEffect(() => {
-    document.documentElement.dataset.prismTheme = mode;
-  }, [mode]);
+    if (!themeReady) return;
+    applyTheme(mode, { persist: false });
+  }, [mode, themeReady]);
 
   React.useEffect(() => {
     if (!darkAvailable && mode === "dark") setMode("light");
@@ -63,7 +69,7 @@ export function Showcase({
     <main
       className={`showcase-shell ${system.uiClass}`}
       data-system={system.id}
-      style={shellThemeStyle(system, mode)}
+      style={shellThemeStyle(system)}
     >
       <header className="showcase-header">
         <div className="showcase-brand">
@@ -78,7 +84,7 @@ export function Showcase({
           <div className="system-picker-label">
             <span id="active-system-label">Active system</span>
             <Select value={system.id} onValueChange={setSystemId}>
-              <Select.Trigger aria-labelledby="active-system-label">
+              <Select.Trigger aria-labelledby="active-system-label" size="lg">
                 <Select.Value>{system.name}</Select.Value>
               </Select.Trigger>
               <Select.Content>
@@ -93,11 +99,16 @@ export function Showcase({
           {darkAvailable && (
             <Button
               type="button"
+              className="showcase-theme-toggle"
               variant="ghost"
-              size="sm"
+              size="lg"
               aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
               aria-pressed={mode === "dark"}
-              onClick={() => setMode((current) => (current === "dark" ? "light" : "dark"))}
+              onClick={() => {
+                const next = mode === "dark" ? "light" : "dark";
+                setMode(next);
+                applyTheme(next);
+              }}
             >
               <span aria-hidden="true">{mode === "dark" ? "☼" : "◐"}</span>
             </Button>

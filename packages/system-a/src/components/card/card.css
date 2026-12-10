@@ -21,15 +21,19 @@
     border-color var(--maivand-a-transition-surface),
     box-shadow var(--maivand-a-transition-surface);
 }
-:where(.maivand-a-ui).maivand-a-card-interactive:hover {
-  border-color: var(--maivand-a-color-border-strong);
-  box-shadow: var(--maivand-a-shadow-sm);
+/* Desktop hover is a fine-pointer affordance; touch has no hover to return from. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui).maivand-a-card-interactive:hover {
+    border-color: var(--maivand-a-color-border-strong);
+    box-shadow: var(--maivand-a-shadow-sm);
+  }
 }
 :where(.maivand-a-ui).maivand-a-card-interactive:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
 }
-:where(.maivand-a-ui).maivand-a-card-interactive:active {
+/* The press wash stays outside the hover query: it is the only feedback touch gets. */
+:where(.maivand-a-ui).maivand-a-card-interactive:active:not(:disabled):not([data-disabled]) {
   background-image: linear-gradient(
     var(--maivand-a-color-state-active),
     var(--maivand-a-color-state-active)
@@ -98,4 +102,12 @@
 }
 :where(.maivand-a-ui).maivand-a-card-muted .maivand-a-card-description {
   color: var(--maivand-a-color-text-secondary);
+}
+/* Below 40rem the footer may hold two actions at 320px. The existing
+   `--maivand-a-control-gap` becomes the row gap when the line wraps and the
+   right alignment is kept on every line. Action flex growing is app composition. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-card-footer {
+    flex-wrap: wrap;
+  }
 }

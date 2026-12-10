@@ -68,7 +68,8 @@ function KeyboardSceneShowcase({
       >
         <Button
           type="button"
-          size="sm"
+          className="extension-width-control"
+          size="md"
           variant="outline"
           aria-pressed={narrow}
           onClick={() => setNarrow((value) => !value)}
@@ -77,7 +78,6 @@ function KeyboardSceneShowcase({
         </Button>
         <span className="extension-scenario-toggle">
           <Switch
-            size="sm"
             checked={reducedMotion}
             onCheckedChange={setReducedMotion}
             aria-label="Preview reduced motion"

@@ -12,6 +12,55 @@
   line-height: var(--maivand-a-typography-line-height-normal);
   text-rendering: optimizeLegibility;
 }
+
+/* Platform layer. These declarations remove the browser's touch artifacts and
+   make a control answer on press; they do not change Meridian's appearance.
+   `-webkit-tap-highlight-color` and `-webkit-text-size-adjust` inherit, so the
+   root scope covers every descendant and every portaled overlay. Hover stays a
+   fine-pointer concern inside each component. */
+:where(.maivand-a-ui) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: contain;
+}
+:where(.maivand-a-ui)
+  :where(
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    summary,
+    a[href],
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="file"],
+    label
+  ) {
+  touch-action: manipulation;
+}
+/* Text that is a control should not be selectable or raise the long-press
+   callout; text that is content stays selectable. */
+:where(.maivand-a-ui)
+  :where(
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    summary
+  ) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 :where(.maivand-a-ui) *,
 :where(.maivand-a-ui) *::before,
 :where(.maivand-a-ui) *::after {
@@ -48,8 +97,11 @@
 :where(.maivand-a-ui) .maivand-a-native-control::placeholder {
   color: var(--maivand-a-color-text-muted);
 }
-:where(.maivand-a-ui) .maivand-a-native-control:hover:not(:disabled):not([aria-invalid="true"]) {
-  border-color: var(--maivand-a-color-border-strong);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-native-control:hover:not(:disabled):not([readonly]):not([aria-invalid="true"]) {
+    border-color: var(--maivand-a-color-border-strong);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-native-control:focus-visible {
   border-color: var(--maivand-a-color-border-focus);
@@ -68,6 +120,20 @@
   border-color: var(--maivand-a-color-border-default);
   color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
+  /* iOS dims a disabled control on top of its own disabled color. */
+  -webkit-text-fill-color: var(--maivand-a-color-text-disabled);
+  opacity: 1;
+}
+/* Read-only is inert but readable: it is not a disabled control, so it keeps
+   real secondary text while dropping the editable field affordances. */
+:where(.maivand-a-ui) .maivand-a-native-control[readonly] {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-text-secondary);
+  cursor: default;
+}
+:where(.maivand-a-ui) .maivand-a-native-control[readonly]:focus-visible {
+  border-color: var(--maivand-a-color-border-focus);
 }
 :where(.maivand-a-ui) .maivand-a-native-control[type="file"] {
   color: var(--maivand-a-color-text-secondary);
@@ -82,6 +148,16 @@
   height: var(--maivand-a-border-width);
   margin: 0;
   width: 100%;
+}
+
+/* Coarse pointers cannot focus a 12–14px field without iOS zooming the whole
+   page, so every text-entry control gets a hard 16px floor. The `sm` variants
+   intentionally lose to this rule: a smaller field is never worth a zoomed
+   layout. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) :where(input, select, textarea, .maivand-a-select-trigger) {
+    font-size: var(--maivand-a-typography-input-size) !important;
+  }
 }
 
 /* Reduced motion covers every component root and its descendants. Components

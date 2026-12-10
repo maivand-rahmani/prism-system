@@ -1,6 +1,7 @@
 :where(.maivand-a-ui).maivand-a-center {
   margin-inline: auto;
   max-width: var(--maivand-a-containers-content);
-  padding-inline: var(--maivand-a-spacing-semantic-inline);
+  /* Mirrors Container: 10px desktop, 16px at <=40rem. */
+  padding-inline: var(--maivand-a-container-gutter);
   width: 100%;
 }

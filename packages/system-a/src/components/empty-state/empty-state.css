@@ -39,3 +39,10 @@
   gap: var(--maivand-a-control-gap);
   justify-content: center;
 }
+/* Below 40rem the 32px frame inset leaves too little measure at 320px: the
+   padding becomes 24px, the gap stays 16px, and the 24px display title stays. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-empty-state {
+    padding: var(--maivand-a-spacing-scale-6);
+  }
+}

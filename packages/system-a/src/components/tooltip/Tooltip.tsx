@@ -39,10 +39,15 @@ export const TooltipPortal = ({ forceMount, ...props }: CoreTooltipPortalProps) 
   <TooltipPortalPrimitive {...props} {...(forceMount ? { forceMount: true } : {})} />
 );
 export const TooltipContent = React.forwardRef<HTMLDivElement, CoreTooltipContentProps>(
-  function TooltipContent({ className, forceMount, ...props }, ref) {
+  function TooltipContent(
+    { className, forceMount, sideOffset = 8, collisionPadding = 16, ...props },
+    ref,
+  ) {
     return (
       <TooltipContentPrimitive
         ref={ref}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn("maivand-a-ui maivand-a-tooltip-content", className)}
         {...props}
         {...(forceMount ? { forceMount: true } : {})}

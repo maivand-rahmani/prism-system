@@ -15,6 +15,7 @@
   font-weight: var(--maivand-a-typography-weight-medium);
   letter-spacing: 0;
   line-height: var(--maivand-a-typography-line-height-tight);
+  overflow-wrap: anywhere;
 }
 :where(.maivand-a-ui) .maivand-a-form-field-description,
 :where(.maivand-a-ui) .maivand-a-form-field-error {
@@ -22,6 +23,7 @@
   line-height: var(--maivand-a-typography-line-height-normal);
   margin: 0;
   margin-block-start: calc(var(--maivand-a-field-hint-gap) - var(--maivand-a-field-gap));
+  overflow-wrap: anywhere;
 }
 :where(.maivand-a-ui) .maivand-a-form-field-description {
   color: var(--maivand-a-color-text-muted);
@@ -31,4 +33,19 @@
 }
 :where(.maivand-a-ui) .maivand-a-form-field-control {
   min-width: 0;
+}
+/* Touch: hints and errors take the 12px caption floor; the label is already 12
+   and the gap keeps the shared coarse field rhythm. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-form-field-description,
+  :where(.maivand-a-ui) .maivand-a-form-field-error {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+}
+
+/* Narrow screens: the field owns the full column; no fixed label column. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-form-field {
+    width: 100%;
+  }
 }

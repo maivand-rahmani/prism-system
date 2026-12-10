@@ -1,3 +1,17 @@
+/* Documented scroll wrapper. Put it around the table when a narrow viewport
+   would otherwise push the page wide:
+     <div class="maivand-a-table-scroll">
+       <table class="maivand-a-ui maivand-a-table">…</table>
+     </div>
+   The wrapper owns horizontal overflow only. Because a scroll container on one
+   axis clips the other, the sticky head sticks within this wrapper; give the
+   wrapper a max-height when it must also own the vertical scroll. */
+.maivand-a-table-scroll {
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  overflow-x: auto;
+}
 :where(.maivand-a-ui).maivand-a-table {
   border-collapse: collapse;
   color: var(--maivand-a-color-text-primary);
@@ -34,8 +48,11 @@
   padding: var(--maivand-a-table-cell-padding-block) var(--maivand-a-table-cell-padding-inline);
   vertical-align: middle;
 }
+/* Long values wrap inside a cell; amount cells opt out below and the documented
+   `.maivand-a-table-scroll` wrapper takes the horizontal overflow instead. */
 :where(.maivand-a-ui) .maivand-a-table-cell {
   border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  overflow-wrap: anywhere;
 }
 /* Alternating rows carry the dense ledger without adding a second border. */
 :where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row:nth-child(even) {
@@ -44,8 +61,17 @@
 :where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row {
   transition: background-color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row:hover {
-  background: var(--maivand-a-color-state-hover);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row:hover {
+    background: var(--maivand-a-color-state-hover);
+  }
+}
+/* Only a row that is actually focusable announces itself as interactive and
+   gets press feedback; static ledger rows stay inert. */
+:where(.maivand-a-ui)
+  .maivand-a-table-body
+  .maivand-a-table-row[tabindex]:active:not([aria-disabled="true"]) {
+  background: var(--maivand-a-color-state-active);
 }
 :where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row[data-state="selected"],
 :where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row[aria-selected="true"] {
@@ -57,10 +83,13 @@
 :where(.maivand-a-ui) .maivand-a-table-cell[data-align="end"] {
   text-align: end;
 }
+/* End-aligned amounts stay one line; the scroll wrapper owns the overflow. The
+   coarse table size token makes them 13px on touch without a media query. */
 :where(.maivand-a-ui) .maivand-a-table-cell[data-align="end"] {
   font-family: var(--maivand-a-typography-family-mono);
-  font-size: calc(var(--maivand-a-typography-size-md) - 1px);
+  font-size: calc(var(--maivand-a-typography-table-size) - 1px);
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 :where(.maivand-a-ui) .maivand-a-table-head[data-align="center"],
 :where(.maivand-a-ui) .maivand-a-table-cell[data-align="center"] {

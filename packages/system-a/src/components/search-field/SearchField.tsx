@@ -116,6 +116,10 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
             <SearchIcon />
           </span>
           <input
+            enterKeyHint="search"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             {...props}
             ref={composedRef}
             id={id}

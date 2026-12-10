@@ -1,7 +1,12 @@
 /* DropdownMenu — Meridian.
    The same opaque paper surface as every overlay: hairline, 10px radius,
    large shadow, 4px internal padding, 32px rows with a 4px radius. Labels are
-   the mono data-classification role, not a decorative eyebrow. */
+   the mono data-classification role, not a decorative eyebrow.
+
+   The panel is bounded at every width: it caps to the floating height, keeps a
+   16px gutter, scrolls internally with contained overscroll, and wraps a long
+   label instead of pushing the menu past the viewport. Hover is a fine-pointer
+   affordance; keyboard highlighting, selection, and press are not. */
 
 :where(.maivand-a-ui).maivand-a-menu-content {
   animation: maivand-a-pop-in var(--maivand-a-motion-duration-normal)
@@ -11,7 +16,8 @@
   border-radius: var(--maivand-a-overlay-radius);
   box-shadow: var(--maivand-a-shadow-lg);
   color: var(--maivand-a-color-text-primary);
-  max-height: min(22rem, 60vh);
+  max-height: var(--maivand-a-floating-max-height);
+  max-width: var(--maivand-a-floating-max-width);
   min-width: var(--maivand-a-menu-min-width);
   overflow: auto;
   overscroll-behavior: contain;
@@ -33,17 +39,22 @@
   gap: var(--maivand-a-control-gap);
   min-height: var(--maivand-a-menu-item-height);
   outline: 0;
-  padding: 0 var(--maivand-a-control-padding-sm);
+  overflow-wrap: anywhere;
+  padding: var(--maivand-a-spacing-scale-1) var(--maivand-a-control-padding-sm);
   transition:
     background-color var(--maivand-a-transition-control),
     color var(--maivand-a-transition-control);
   user-select: none;
+  white-space: normal;
+}
+/* A leading icon or status mark keeps its box while the label wraps. */
+:where(.maivand-a-ui) .maivand-a-menu-item :where(svg, img) {
+  flex: none;
 }
 :where(.maivand-a-ui) .maivand-a-menu-item:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: calc(-1 * var(--maivand-a-focus-ring-offset));
 }
-:where(.maivand-a-ui) .maivand-a-menu-item:hover,
 :where(.maivand-a-ui) .maivand-a-menu-item[data-highlighted],
 :where(.maivand-a-ui) .maivand-a-menu-item[data-state="open"] {
   background: var(--maivand-a-color-state-hover);
@@ -54,19 +65,23 @@
   color: var(--maivand-a-color-state-selected-text);
   font-weight: var(--maivand-a-typography-weight-medium);
 }
-:where(.maivand-a-ui) .maivand-a-menu-item[data-state="checked"]:hover,
 :where(.maivand-a-ui) .maivand-a-menu-item[data-state="checked"][data-highlighted] {
   background: var(--maivand-a-color-accent-soft-hover);
   color: var(--maivand-a-color-state-selected-text);
+}
+/* Press wins over a highlight and composites over a checked fill. */
+:where(.maivand-a-ui) .maivand-a-menu-item:active:not([data-disabled]):not(:disabled) {
+  background-image: linear-gradient(
+    var(--maivand-a-color-state-active),
+    var(--maivand-a-color-state-active)
+  );
 }
 :where(.maivand-a-ui) .maivand-a-menu-item[data-disabled],
 :where(.maivand-a-ui) .maivand-a-menu-item:disabled {
   color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
 }
-:where(.maivand-a-ui) .maivand-a-menu-item[data-disabled]:hover,
-:where(.maivand-a-ui) .maivand-a-menu-item[data-disabled][data-highlighted],
-:where(.maivand-a-ui) .maivand-a-menu-item:disabled:hover {
+:where(.maivand-a-ui) .maivand-a-menu-item[data-disabled][data-highlighted] {
   background: transparent;
   color: var(--maivand-a-color-text-disabled);
 }
@@ -82,7 +97,7 @@
 }
 :where(.maivand-a-ui) .maivand-a-menu-indicator {
   color: var(--maivand-a-color-state-selected-text);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 :where(.maivand-a-ui) .maivand-a-menu-separator {
   background: var(--maivand-a-color-separator);
@@ -92,6 +107,41 @@
 :where(.maivand-a-ui) .maivand-a-menu-arrow {
   fill: var(--maivand-a-color-surface-overlay);
 }
+
+/* Hover is a fine-pointer affordance only. The highlight, open, checked, and
+   focus states stay outside this query: a keyboard user depends on them. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-menu-item:hover {
+    background: var(--maivand-a-color-state-hover);
+    color: var(--maivand-a-color-text-primary);
+  }
+  :where(.maivand-a-ui) .maivand-a-menu-item[data-state="checked"]:hover {
+    background: var(--maivand-a-color-accent-soft-hover);
+    color: var(--maivand-a-color-state-selected-text);
+  }
+  :where(.maivand-a-ui) .maivand-a-menu-item[data-disabled]:hover,
+  :where(.maivand-a-ui) .maivand-a-menu-item:disabled:hover {
+    background: transparent;
+    color: var(--maivand-a-color-text-disabled);
+  }
+}
+
+/* Coarse pointers: rows keep the 44px floor (from the shared menu token) and
+   the label grows to the touch type floor. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-menu-item {
+    font-size: var(--maivand-a-typography-size-lg);
+  }
+}
+
+/* Narrow: no fixed width; the panel stays anchored and bounded, and the mono
+   label reads at the same 11px as the coarse label role. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui) .maivand-a-menu-label {
+    font-size: var(--maivand-a-typography-size-xs);
+  }
+}
+
 @keyframes maivand-a-pop-in {
   from {
     opacity: 0;

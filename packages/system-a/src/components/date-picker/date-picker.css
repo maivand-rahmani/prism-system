@@ -32,13 +32,15 @@
   margin-inline-start: var(--maivand-a-control-gap);
   opacity: 0.62;
 }
-:where(.maivand-a-ui) .maivand-a-date-picker::-webkit-calendar-picker-indicator:hover {
-  opacity: 1;
-}
-/* Pseudo-elements cannot take a trailing `:hover`, so the reachable hover
-   affordance is stated on the control. */
-:where(.maivand-a-ui) .maivand-a-date-picker:hover::-webkit-calendar-picker-indicator {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-date-picker::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  /* Pseudo-elements cannot take a trailing `:hover`, so the reachable hover
+     affordance is stated on the control. */
+  :where(.maivand-a-ui) .maivand-a-date-picker:hover::-webkit-calendar-picker-indicator {
+    opacity: 1;
+  }
 }
 :where(.maivand-a-ui) .maivand-a-date-picker:disabled::-webkit-calendar-picker-indicator {
   cursor: not-allowed;

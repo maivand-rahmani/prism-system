@@ -227,7 +227,7 @@ export function ExtensionCatalog({ system }: { system: RegisteredSystem }) {
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
+                    size="md"
                     aria-expanded={expanded}
                     aria-controls={`extension-preview-${system.id}-${name}`}
                     onClick={() =>

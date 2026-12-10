@@ -52,3 +52,11 @@
   box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-status-danger);
   color: var(--maivand-a-color-status-danger);
 }
+/* The description reads at the caption floor on touch; the title stays 13px
+   (`--maivand-a-typography-size-md`). Alert geometry and the 2px rule are
+   unchanged. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-alert-description {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+}

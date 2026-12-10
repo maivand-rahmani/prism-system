@@ -1,15 +1,36 @@
 * {
   box-sizing: border-box;
 }
+
+/* Paint the document canvas from the active theme so the notch and the
+   overscroll edges never fall back to the browser's white sheet. */
+html,
+body {
+  background-color: var(--maivand-a-color-surface-canvas, #f3f1ea);
+}
+
+html:has(.dashboard-shell[data-system="system-b"]),
+body:has(.dashboard-shell[data-system="system-b"]) {
+  background-color: var(--maivand-b-color-surface-canvas, #111016);
+}
+
+html:has(.dashboard-shell[data-system="system-plr"]),
+body:has(.dashboard-shell[data-system="system-plr"]) {
+  background-color: var(--maivand-plr-color-surface-canvas, #ece1d0);
+}
+
 body {
   margin: 0;
 }
+
 .dashboard-shell {
-  background: var(--maivand-a-canvas);
-  color: var(--maivand-a-ink);
+  background: var(--maivand-a-canvas, var(--maivand-a-color-surface-canvas, #f3f1ea));
+  color: var(--maivand-a-ink, var(--maivand-a-color-text-primary, #191c18));
   display: flex;
-  font-family: var(--maivand-a-typography-family-sans);
+  font-family: var(--maivand-a-typography-family-sans, system-ui, sans-serif);
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
 }
 .dashboard-shell[data-system="system-a"] {
   --maivand-a-canvas: var(--maivand-a-color-surface-canvas);
@@ -21,6 +42,21 @@ body {
   --maivand-a-accent-soft: var(--maivand-a-color-action-secondary);
   --maivand-a-accent-strong: var(--maivand-a-color-action-secondary-text);
   font-family: var(--maivand-a-typography-family-sans);
+}
+/* System PLR has no bespoke app rules; mapping the app aliases to its tokens
+   keeps the shell readable instead of transparent-on-white. */
+.dashboard-shell[data-system="system-plr"] {
+  --maivand-a-canvas: var(--maivand-plr-color-surface-canvas);
+  --maivand-a-surface: var(--maivand-plr-color-surface-raised);
+  --maivand-a-ink: var(--maivand-plr-color-text-primary);
+  --maivand-a-ink-muted: var(--maivand-plr-color-text-muted);
+  --maivand-a-line: var(--maivand-plr-color-border-default);
+  --maivand-a-accent: var(--maivand-plr-color-action-primary);
+  --maivand-a-accent-soft: var(--maivand-plr-color-action-secondary);
+  --maivand-a-accent-strong: var(--maivand-plr-color-action-secondary-text);
+  background: var(--maivand-plr-color-surface-canvas);
+  color: var(--maivand-plr-color-text-primary);
+  font-family: var(--maivand-plr-typography-family-sans);
 }
 .dashboard-shell[data-system="system-b"] {
   --maivand-b-canvas: var(--maivand-b-color-surface-canvas);
@@ -41,7 +77,10 @@ body {
   flex: 0 0 242px;
   flex-direction: column;
   min-height: 100vh;
-  padding: 26px 18px 20px;
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding: max(26px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
 }
 [data-system="system-b"] .dashboard-sidebar {
   border-color: var(--maivand-b-line);
@@ -91,6 +130,9 @@ body {
   gap: 11px;
   padding: 10px;
   text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 .nav-link span {
   font-size: 17px;
@@ -180,7 +222,9 @@ body {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  padding: 28px clamp(24px, 4vw, 68px);
+  padding: max(28px, env(safe-area-inset-top))
+    max(clamp(24px, 4vw, 68px), env(safe-area-inset-right)) 28px
+    max(clamp(24px, 4vw, 68px), env(safe-area-inset-left));
 }
 .crumb {
   color: var(--maivand-a-ink-muted);
@@ -206,7 +250,8 @@ body {
 .dashboard-content {
   display: grid;
   gap: 38px;
-  padding: 42px clamp(24px, 4vw, 68px) 70px;
+  padding: 42px max(clamp(24px, 4vw, 68px), env(safe-area-inset-right))
+    max(70px, env(safe-area-inset-bottom)) max(clamp(24px, 4vw, 68px), env(safe-area-inset-left));
 }
 .section-top {
   align-items: flex-end;
@@ -307,7 +352,9 @@ body {
 }
 .activity-table {
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   padding-bottom: 5px;
+  -webkit-overflow-scrolling: touch;
 }
 .activity-head,
 .activity-row {
@@ -544,12 +591,20 @@ body {
   grid-template-columns: 1.2fr 1fr auto;
   gap: 14px;
 }
+.invite-action {
+  display: grid;
+  min-width: 0;
+}
+/* App-owned table wrappers scroll inside their card, never the page. */
+.reference-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
 .dialog-form {
   display: grid;
   gap: 17px;
-}
-.showcase-shell {
-  min-height: 100vh;
 }
 .dashboard-shell[data-system="system-b"] .dashboard-sidebar {
   border-color: var(--maivand-b-line);
@@ -659,7 +714,8 @@ body {
     border-bottom: 1px solid var(--maivand-a-line);
     border-right: 0;
     min-height: auto;
-    padding: 12px 18px 14px;
+    padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 14px
+      max(18px, env(safe-area-inset-left));
   }
   .sidebar-brand {
     padding-bottom: 6px;
@@ -678,8 +734,9 @@ body {
     margin-top: 0;
   }
   .nav-link {
+    min-height: 44px;
+    padding: 0 10px;
     white-space: nowrap;
-    padding: 6px 7px;
   }
   .sidebar-bottom {
     display: grid;
@@ -716,13 +773,15 @@ body {
   .dashboard-topbar {
     align-items: flex-start;
     display: block;
-    padding: 24px;
+    padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 24px
+      max(24px, env(safe-area-inset-left));
   }
   .topbar-actions {
     margin-top: 20px;
   }
   .dashboard-content {
-    padding: 30px 20px 50px;
+    padding: 30px max(20px, env(safe-area-inset-right)) max(50px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
   }
   .invite-grid {
     grid-template-columns: 1fr;
@@ -755,39 +814,96 @@ body {
   }
   .topbar-actions {
     flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
   }
+  /* One deliberate horizontal navigation row: every link keeps a 44px row and
+     the row owns its own scrolling instead of a 3-column icon grid. */
   .dashboard-sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    align-items: stretch;
+    flex-wrap: nowrap;
     gap: 2px;
+    margin-block: -4px;
+    margin-inline: -4px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding-block: 4px;
+    padding-inline: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dashboard-sidebar nav::-webkit-scrollbar {
+    display: none;
   }
   .dashboard-sidebar nav .nav-link {
-    gap: 6px;
-    min-width: 0;
-    padding: 4px 5px;
+    flex: none;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 10px;
   }
   .dashboard-sidebar {
-    padding: 10px 14px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px
+      max(14px, env(safe-area-inset-left));
   }
   .sidebar-brand {
     padding-bottom: 4px;
   }
   .sidebar-bottom {
-    gap: 6px;
-    margin-top: 7px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .sidebar-select,
+  .profile-row,
+  .system-select {
+    grid-column: 1;
+    grid-row: auto;
   }
   .sidebar-select,
   .system-select {
-    gap: 4px;
+    gap: 6px;
+  }
+  .profile-row {
+    padding-top: 10px;
+    border-top: 1px solid var(--maivand-a-line);
   }
   .dashboard-topbar {
-    padding: 18px 20px;
+    padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 18px
+      max(16px, env(safe-area-inset-left));
   }
-  .topbar-actions {
-    margin-top: 14px;
+  .dashboard-topbar h1 {
+    font-size: 24px;
   }
   .dashboard-content {
+    gap: 26px;
     padding-top: 24px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+  .metric-grid {
+    gap: 10px;
+  }
+  .metric-grid .maivand-a-card,
+  .metric-grid .maivand-b-card {
+    min-height: 0;
+  }
+  .metric-label {
+    margin-bottom: 8px;
+  }
+  .metric-value {
+    font-size: 27px;
+    margin-bottom: 10px;
+  }
+  .activity-head,
+  .activity-row {
+    font-size: 12px;
+    padding-inline: 16px;
+  }
+  .dialog-form {
+    gap: 14px;
+  }
+  .invite-grid {
+    gap: 12px;
   }
   .required-primitives-grid {
     grid-template-columns: 1fr;
@@ -800,5 +916,15 @@ body {
   }
   .required-layout-example--sidebar {
     grid-column: auto;
+  }
+}
+
+/* The reference app keeps an always-open Toast specimen to show the optional
+   capability. On a phone that fixed slip sits above the modal layer and would
+   cover a sheet's sticky footer, so the demo toast yields while a dialog is
+   open. This is app composition, not a package styling override. */
+@media (max-width: 30rem) {
+  html:has(.maivand-a-dialog-content[data-state="open"]) .maivand-a-toast-viewport {
+    display: none;
   }
 }

@@ -6,7 +6,9 @@
 :where(.maivand-a-ui) .maivand-a-date-range-fields {
   display: grid;
   gap: var(--maivand-a-spacing-scale-3);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Two-up only while each endpoint keeps a usable 8rem; the intrinsic floor
+     folds the grid to one column in a narrow tile without a new breakpoint. */
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   min-width: 0;
 }
 
@@ -20,6 +22,16 @@
   color: var(--maivand-a-color-text-secondary);
   font-size: var(--maivand-a-typography-size-xs);
   font-weight: var(--maivand-a-typography-weight-medium);
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* The group label and the field copy wrap instead of pushing the grid wider. */
+:where(.maivand-a-ui).maivand-a-date-range > .maivand-a-label,
+:where(.maivand-a-ui).maivand-a-date-range > .maivand-a-hint,
+:where(.maivand-a-ui).maivand-a-date-range > .maivand-a-error {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 :where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input {
@@ -39,9 +51,34 @@
   border-color: var(--maivand-a-color-status-danger);
 }
 
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input-error:focus-visible {
+  outline-color: var(--maivand-a-color-status-danger);
+}
+
 :where(.maivand-a-ui).maivand-a-date-range:has(.maivand-a-date-range-input:focus-visible)
   > .maivand-a-label {
   color: var(--maivand-a-color-action-primary-hover);
+}
+
+/* Touch: per-endpoint labels take the 12px caption floor and the native picker
+   keeps its own indicator. The 46px field height is the base medium control —
+   this file adds no competing height. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-date-range-label {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+  :where(.maivand-a-ui).maivand-a-date-range > .maivand-a-hint,
+  :where(.maivand-a-ui).maivand-a-date-range > .maivand-a-error {
+    font-size: var(--maivand-a-typography-caption-size);
+  }
+}
+
+/* Narrow screens: the range owns the column; the intrinsic 8rem floor above
+   keeps two endpoints side by side only while each stays usable. */
+@media (max-width: 40rem) {
+  :where(.maivand-a-ui).maivand-a-date-range {
+    width: 100%;
+  }
 }
 
 @media (max-width: 30rem) {

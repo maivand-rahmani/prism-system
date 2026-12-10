@@ -173,25 +173,27 @@ export function OptionalSpecimen({
     case "Table": {
       const Table = withParts(Component, "Caption", "Header", "Row", "Head", "Body", "Cell");
       return (
-        <Table aria-label="Project status">
-          <Table.Caption>Current projects</Table.Caption>
-          <Table.Header>
-            <Table.Row>
-              <Table.Head scope="col">Project</Table.Head>
-              <Table.Head scope="col">Status</Table.Head>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            <Table.Row>
-              <Table.Cell>Atlas</Table.Cell>
-              <Table.Cell>On track</Table.Cell>
-            </Table.Row>
-            <Table.Row data-state="selected">
-              <Table.Cell>Meridian</Table.Cell>
-              <Table.Cell>Review</Table.Cell>
-            </Table.Row>
-          </Table.Body>
-        </Table>
+        <div className="maivand-a-table-scroll">
+          <Table aria-label="Project status">
+            <Table.Caption>Current projects</Table.Caption>
+            <Table.Header>
+              <Table.Row>
+                <Table.Head scope="col">Project</Table.Head>
+                <Table.Head scope="col">Status</Table.Head>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              <Table.Row>
+                <Table.Cell>Atlas</Table.Cell>
+                <Table.Cell>On track</Table.Cell>
+              </Table.Row>
+              <Table.Row data-state="selected">
+                <Table.Cell>Meridian</Table.Cell>
+                <Table.Cell>Review</Table.Cell>
+              </Table.Row>
+            </Table.Body>
+          </Table>
+        </div>
       );
     }
     case "Metric": {

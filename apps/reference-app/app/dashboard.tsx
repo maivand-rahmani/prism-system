@@ -3,6 +3,7 @@
 import * as React from "react";
 import { OPTIONAL_COMPONENTS } from "@prism-system/ui-core";
 import { getRegisteredSystem, registeredSystems, type RegisteredSystem } from "./registry";
+import { applyTheme, readThemeFromDocument } from "./theme";
 
 /** Application composition rendered from the shared FormField contract. */
 function ReferenceField({
@@ -623,21 +624,23 @@ function OptionalReference({ system, name }: { system: RegisteredSystem; name: O
     case "Table": {
       const Table = compound(Component, "Table");
       return (
-        <Table aria-label="Work status">
-          <Table.Caption>Work status</Table.Caption>
-          <Table.Header>
-            <Table.Row>
-              <Table.Head scope="col">Item</Table.Head>
-              <Table.Head scope="col">Status</Table.Head>
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            <Table.Row>
-              <Table.Cell>Atlas launch</Table.Cell>
-              <Table.Cell>On track</Table.Cell>
-            </Table.Row>
-          </Table.Body>
-        </Table>
+        <div className="reference-table-scroll">
+          <Table aria-label="Work status">
+            <Table.Caption>Work status</Table.Caption>
+            <Table.Header>
+              <Table.Row>
+                <Table.Head scope="col">Item</Table.Head>
+                <Table.Head scope="col">Status</Table.Head>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              <Table.Row>
+                <Table.Cell>Atlas launch</Table.Cell>
+                <Table.Cell>On track</Table.Cell>
+              </Table.Row>
+            </Table.Body>
+          </Table>
+        </div>
       );
     }
     case "Metric": {
@@ -972,7 +975,7 @@ function Sidebar({
             <strong>Maya Chen</strong>
             <small>Admin</small>
           </span>
-          <Button variant="ghost" size="icon" aria-label="Open profile menu">
+          <Button variant="ghost" size="lg" aria-label="Open profile menu">
             ···
           </Button>
         </div>
@@ -990,7 +993,7 @@ export function Dashboard() {
   const [darkTheme, setDarkTheme] = React.useState(false);
   const system = getRegisteredSystem(systemId);
   React.useEffect(() => {
-    setDarkTheme(document.documentElement.dataset.prismTheme === "dark");
+    setDarkTheme(readThemeFromDocument() === "dark");
   }, []);
   const {
     Button,
@@ -1020,28 +1023,29 @@ export function Dashboard() {
             </h1>
           </div>
           <div className="topbar-actions">
-            <Button variant="ghost" size="icon" aria-label="Search">
+            <Button variant="ghost" size="lg" aria-label="Search">
               ⌕
             </Button>
-            <Button variant="ghost" size="icon" aria-label="Notifications">
+            <Button variant="ghost" size="lg" aria-label="Notifications">
               ♢
             </Button>
             <Button
               variant="ghost"
+              size="lg"
               aria-label={darkTheme ? "Switch to light theme" : "Switch to dark theme"}
               aria-pressed={darkTheme}
               disabled={!hasDarkTheme(system)}
               onClick={() => {
-                setDarkTheme((current) => {
-                  const next = !current;
-                  document.documentElement.dataset.prismTheme = next ? "dark" : "light";
-                  return next;
-                });
+                const next = darkTheme ? "light" : "dark";
+                setDarkTheme(next === "dark");
+                applyTheme(next);
               }}
             >
               {darkTheme ? "Dark theme" : "Light theme"}
             </Button>
-            <Button variant="primary">Share update</Button>
+            <Button variant="primary" size="lg">
+              Share update
+            </Button>
           </div>
         </header>
         <div className="dashboard-content">
@@ -1100,34 +1104,26 @@ export function Dashboard() {
                     Start a focused update for the studio. This is a static reference form.
                   </Dialog.Description>
                 </Dialog.Header>
-                <Card variant="muted">
-                  <Card.Content>
-                    <div className="dialog-form">
-                      <ReferenceField
-                        system={system}
-                        id="reference-report-title"
-                        label="Report title"
-                      >
-                        <Input id="reference-report-title" placeholder="September studio pulse" />
-                      </ReferenceField>
-                      <ReferenceField system={system} id="reference-report-owner" label="Owner">
-                        <Input id="reference-report-owner" defaultValue="Maya Chen" />
-                      </ReferenceField>
-                      <ReferenceField
-                        system={system}
-                        id="reference-notify"
-                        label="Notify the studio"
-                        description="Send a note when the report is ready."
-                      >
-                        <Checkbox
-                          id="reference-notify"
-                          aria-describedby="reference-notify-description"
-                          defaultChecked
-                        />
-                      </ReferenceField>
-                    </div>
-                  </Card.Content>
-                </Card>
+                <div className="dialog-form">
+                  <ReferenceField system={system} id="reference-report-title" label="Report title">
+                    <Input id="reference-report-title" placeholder="September studio pulse" />
+                  </ReferenceField>
+                  <ReferenceField system={system} id="reference-report-owner" label="Owner">
+                    <Input id="reference-report-owner" defaultValue="Maya Chen" />
+                  </ReferenceField>
+                  <ReferenceField
+                    system={system}
+                    id="reference-notify"
+                    label="Notify the studio"
+                    description="Send a note when the report is ready."
+                  >
+                    <Checkbox
+                      id="reference-notify"
+                      aria-describedby="reference-notify-description"
+                      defaultChecked
+                    />
+                  </ReferenceField>
+                </div>
                 <Dialog.Footer>
                   <Dialog.Close>Cancel</Dialog.Close>
                   <Button>Save draft</Button>
@@ -1374,7 +1370,9 @@ export function Dashboard() {
                   <ReferenceField system={system} id="reference-invite-role" label="Role">
                     <Input id="reference-invite-role" defaultValue="Contributor" />
                   </ReferenceField>
-                  <Button variant="primary">Send invitation</Button>
+                  <div className="invite-action">
+                    <Button variant="primary">Send invitation</Button>
+                  </div>
                 </div>
               </Card.Content>
             </Card>

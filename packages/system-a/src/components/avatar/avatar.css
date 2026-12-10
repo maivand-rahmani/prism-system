@@ -52,3 +52,12 @@
 :where(.maivand-a-ui).maivand-a-avatar[data-status="error"] .maivand-a-avatar-image {
   display: none;
 }
+/* An interactive avatar is rendered with `tabIndex`; on a coarse pointer that
+   chip owns the 44px target and grows with it. A non-interactive avatar stays
+   32px, and no pseudo hit slop is added because the chip clips its overflow. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui).maivand-a-avatar[tabindex] {
+    min-height: var(--maivand-a-touch-target);
+    min-width: var(--maivand-a-touch-target);
+  }
+}

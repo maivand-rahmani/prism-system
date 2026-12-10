@@ -88,17 +88,19 @@
   width: var(--maivand-a-slider-thumb-size);
 }
 /* Hover expands the ink edge with a 1px halo; press settles the thumb by 0.98. */
-:where(.maivand-a-ui) .maivand-a-slider:hover:not(:disabled)::-webkit-slider-thumb {
-  border-color: var(--maivand-a-color-action-primary-hover);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
-    var(--maivand-a-shadow-sm);
-}
-:where(.maivand-a-ui) .maivand-a-slider:hover:not(:disabled)::-moz-range-thumb {
-  border-color: var(--maivand-a-color-action-primary-hover);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
-    var(--maivand-a-shadow-sm);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-slider:hover:not(:disabled)::-webkit-slider-thumb {
+    border-color: var(--maivand-a-color-action-primary-hover);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
+      var(--maivand-a-shadow-sm);
+  }
+  :where(.maivand-a-ui) .maivand-a-slider:hover:not(:disabled)::-moz-range-thumb {
+    border-color: var(--maivand-a-color-action-primary-hover);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
+      var(--maivand-a-shadow-sm);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-slider:active:not(:disabled)::-webkit-slider-thumb {
   transform: scale(0.98);

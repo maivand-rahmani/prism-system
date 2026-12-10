@@ -5,28 +5,39 @@
   background: var(--maivand-a-color-surface-field);
   border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
   border-radius: var(--maivand-a-control-radius);
-  color: var(--maivand-a-color-text-muted);
   cursor: pointer;
   font-size: var(--maivand-a-typography-size-sm);
+  max-width: 100%;
   min-height: var(--maivand-a-control-height-md);
-  /* Inset the 28px secondary button inside the 34px field so the row keeps the
-     exact control height at every density. */
-  padding-block: calc(
-    (var(--maivand-a-control-height-md) - var(--maivand-a-control-height-sm)) / 2 -
-      var(--maivand-a-border-width)
-  );
-  padding-inline: var(--maivand-a-spacing-scale-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition:
     background-color var(--maivand-a-transition-control),
     border-color var(--maivand-a-transition-control),
     color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui)
-  .maivand-a-file-upload:hover:not(:disabled):not(:focus-visible):not([aria-invalid="true"]):not(
-    [data-drag-over="true"]
-  ):not([data-state="drag-over"]) {
-  border-color: var(--maivand-a-color-border-strong);
-  color: var(--maivand-a-color-text-secondary);
+/* The shared `[type="file"]` reset sets a flat inset at higher specificity than
+   one class, which deadened the row formula below. Restate the inset and the
+   muted file meta at the native-control specificity so the field keeps the
+   exact 34px desktop / 46px touch row. The selector button still measures 44px
+   on coarse through its line-height. */
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-file-upload {
+  color: var(--maivand-a-color-text-muted);
+  padding-block: calc(
+    (var(--maivand-a-control-height-md) - var(--maivand-a-control-height-sm)) / 2 -
+      var(--maivand-a-border-width)
+  );
+  padding-inline: var(--maivand-a-spacing-scale-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui)
+    .maivand-a-file-upload:hover:not(:disabled):not(:focus-visible):not([aria-invalid="true"]):not(
+      [data-drag-over="true"]
+    ):not([data-state="drag-over"]) {
+    border-color: var(--maivand-a-color-border-strong);
+    color: var(--maivand-a-color-text-secondary);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-file-upload:focus-visible {
   border-color: var(--maivand-a-color-border-focus);
@@ -62,8 +73,10 @@
     background-color var(--maivand-a-transition-control),
     border-color var(--maivand-a-transition-control);
 }
-:where(.maivand-a-ui) .maivand-a-file-upload::file-selector-button:hover {
-  background: var(--maivand-a-color-action-secondary-hover);
+@media (hover: hover) and (pointer: fine) {
+  :where(.maivand-a-ui) .maivand-a-file-upload::file-selector-button:hover {
+    background: var(--maivand-a-color-action-secondary-hover);
+  }
 }
 :where(.maivand-a-ui) .maivand-a-file-upload::file-selector-button:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
