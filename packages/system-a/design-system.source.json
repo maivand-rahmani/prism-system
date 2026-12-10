@@ -180,6 +180,11 @@
       "sizes": [],
       "members": []
     },
+    "Section": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"]
+    },
     "Fieldset": {
       "variants": [],
       "sizes": [],
@@ -195,10 +200,30 @@
       "sizes": [],
       "members": []
     },
+    "Skeleton": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "Toast": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"]
+    },
     "Accordion": {
       "variants": [],
       "sizes": [],
       "members": ["Item", "Header", "Trigger", "Content"]
+    },
+    "Avatar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Image", "Fallback"]
+    },
+    "Breadcrumbs": {
+      "variants": [],
+      "sizes": [],
+      "members": ["List", "Item", "Link", "Current"]
     },
     "Pagination": {
       "variants": [],
@@ -220,30 +245,177 @@
       "sizes": [],
       "members": ["Item", "Term", "Description"]
     },
+    "Timeline": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item", "Title", "Time", "Description"]
+    },
     "Meter": {
       "variants": [],
       "sizes": [],
       "members": []
     },
-    "Timeline": {
+    "EmptyState": {
       "variants": [],
       "sizes": [],
-      "members": ["Item", "Title", "Time", "Description"]
+      "members": ["Title", "Description", "Action"]
+    },
+    "Popover": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Trigger", "Anchor", "Content", "Close", "Title", "Description", "Arrow"]
+    },
+    "AlertDialog": {
+      "variants": [],
+      "sizes": [],
+      "members": [
+        "Trigger",
+        "Content",
+        "Header",
+        "Title",
+        "Description",
+        "Footer",
+        "Cancel",
+        "Action"
+      ]
+    },
+    "ToggleGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"]
+    },
+    "Toolbar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Button", "Link", "Separator", "ToggleGroup", "ToggleItem"]
+    },
+    "TagGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "ListBox": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Option", "Group"]
+    },
+    "TreeView": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "TimeField": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "SearchField": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "CheckboxGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"]
+    },
+    "RangeSlider": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "DateRangePicker": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "Spinner": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": []
+    },
+    "FileDropzone": {
+      "variants": [],
+      "sizes": [],
+      "members": []
     }
   },
+  "entrypoints": {
+    "./icons": {
+      "source": "./src/icons/index.ts",
+      "requires": ["lucide-react"]
+    }
+  },
+  "icons": {
+    "entrypoint": "./icons",
+    "names": [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "ChevronLeft",
+      "ChevronRight",
+      "ChevronUp",
+      "ChevronDown",
+      "Menu",
+      "Home",
+      "Plus",
+      "Minus",
+      "Close",
+      "Check",
+      "Search",
+      "Filter",
+      "Settings",
+      "Edit",
+      "Trash",
+      "Copy",
+      "Download",
+      "Upload",
+      "Share",
+      "Link",
+      "ExternalLink",
+      "File",
+      "Folder",
+      "Image",
+      "Calendar",
+      "Clock",
+      "Info",
+      "Help",
+      "Warning",
+      "Error",
+      "Success",
+      "Loading",
+      "Eye",
+      "EyeOff",
+      "Lock",
+      "Unlock",
+      "User",
+      "Users",
+      "Mail",
+      "Bell",
+      "Heart",
+      "Star",
+      "MoreHorizontal",
+      "MoreVertical",
+      "Refresh",
+      "LogOut"
+    ]
+  },
   "design": {
-    "density": "comfortable",
-    "theme": "light-first",
+    "density": "compact",
+    "theme": "dual",
     "radius": "small",
     "keywords": [
-      "calm",
-      "minimal",
-      "editorial",
-      "warm light surfaces",
-      "ink-led hierarchy",
-      "quiet borders",
+      "quiet premium",
+      "warm chalk paper",
+      "ink and verdigris",
+      "editorial display serif",
+      "precision rules",
+      "mono data labels",
+      "tabular numerals",
+      "high information density",
       "restrained motion",
-      "low visual noise"
+      "light and dark themes"
     ]
   },
   "rules": {

@@ -1,6 +1,9 @@
 :where(.maivand-a-ui).maivand-a-grid {
   display: grid;
   gap: var(--maivand-a-spacing-semantic-stack);
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(calc(var(--maivand-a-spacing-scale-24) * 2.5), 100%), 1fr)
+  );
   min-width: 0;
 }

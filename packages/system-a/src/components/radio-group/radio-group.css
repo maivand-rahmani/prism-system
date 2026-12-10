@@ -1,66 +1,116 @@
 :where(.maivand-a-ui).maivand-a-radio-group {
   align-items: flex-start;
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: var(--maivand-a-control-gap);
 }
 :where(.maivand-a-ui).maivand-a-radio-group[data-orientation="vertical"] {
   display: grid;
   gap: var(--maivand-a-spacing-scale-2);
 }
+
+/* A radio is a 16px paper ring with an ink dot. The ring is drawn on the item
+   itself so it exists before an option is chosen; Radix mounts the indicator
+   only when the option is checked, and it sits in the same 16px cell. Selection
+   is ink, never the verdigris accent. */
 :where(.maivand-a-ui) .maivand-a-radio-item {
-  align-items: center;
-  background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-md);
+  align-items: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--maivand-a-control-radius);
+  color: var(--maivand-a-color-text-primary);
   cursor: pointer;
-  display: inline-flex;
-  flex: 1 1 180px;
-  gap: 10px;
-  min-height: 44px;
+  display: grid;
+  font-size: var(--maivand-a-typography-size-md);
+  gap: 0 var(--maivand-a-control-gap);
+  grid-template-columns: var(--maivand-a-radio-ring) minmax(0, 1fr);
+  min-height: var(--maivand-a-selection-hit-size);
   min-width: 0;
-  padding: 9px 12px;
+  padding: var(--maivand-a-spacing-scale-1) 0;
   position: relative;
-  transition:
-    background var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    box-shadow var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
   text-align: left;
+  transition: color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui) .maivand-a-radio-item::before {
+  background: var(--maivand-a-color-surface-raised);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-strong);
+  border-radius: var(--maivand-a-radius-full);
+  content: "";
+  height: var(--maivand-a-radio-ring);
+  margin-block-start: var(--maivand-a-radio-ring-inset);
+  transition:
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control);
+  width: var(--maivand-a-radio-ring);
+}
+:where(.maivand-a-ui) .maivand-a-radio-item::before,
+:where(.maivand-a-ui) .maivand-a-radio-indicator {
+  grid-area: 1 / 1;
 }
 :where(.maivand-a-ui) .maivand-a-radio-item:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: 0;
 }
-:where(.maivand-a-ui) .maivand-a-radio-item:hover:not(:disabled):not([data-disabled]) {
-  background: var(--maivand-a-color-surface-sunken);
-  border-color: var(--maivand-a-color-border-strong);
+/* The focus rule hugs the ring, not the whole label row. */
+:where(.maivand-a-ui) .maivand-a-radio-item:focus-visible::before {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui)
+  .maivand-a-radio-item:hover:not(:disabled):not([data-disabled]):not([data-invalid="true"]):not(
+    [aria-invalid="true"]
+  )::before {
+  border-color: var(--maivand-a-color-text-secondary);
 }
 :where(.maivand-a-ui) .maivand-a-radio-item[data-state="checked"] {
-  border-color: var(--maivand-a-color-action-primary);
-  background: var(--maivand-a-color-action-secondary);
-  color: var(--maivand-a-color-action-secondary-text);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--maivand-a-color-action-primary) 12%, transparent);
+  color: var(--maivand-a-color-text-primary);
 }
-:where(.maivand-a-ui) .maivand-a-radio-item[data-invalid="true"],
-:where(.maivand-a-ui) .maivand-a-radio-item[aria-invalid="true"] {
+:where(.maivand-a-ui)
+  .maivand-a-radio-item[data-state="checked"]:hover:not(:disabled):not([data-disabled])::before {
+  border-color: var(--maivand-a-color-text-secondary);
+}
+:where(.maivand-a-ui) .maivand-a-radio-item[data-invalid="true"]::before,
+:where(.maivand-a-ui) .maivand-a-radio-item[aria-invalid="true"]::before {
   border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-radio-item[data-invalid="true"]:focus-visible::before,
+:where(.maivand-a-ui) .maivand-a-radio-item[aria-invalid="true"]:focus-visible::before {
+  outline-color: var(--maivand-a-color-status-danger);
 }
 :where(.maivand-a-ui) .maivand-a-radio-item:disabled,
 :where(.maivand-a-ui) .maivand-a-radio-item[data-disabled] {
+  color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
-  opacity: 0.5;
+}
+:where(.maivand-a-ui) .maivand-a-radio-item:disabled::before,
+:where(.maivand-a-ui) .maivand-a-radio-item[data-disabled]::before {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
 }
 :where(.maivand-a-ui) .maivand-a-radio-indicator {
+  align-self: start;
   background: var(--maivand-a-color-action-primary);
-  border-radius: 50%;
+  border-radius: var(--maivand-a-radius-full);
   display: block;
-  flex: none;
-  height: 9px;
-  width: 9px;
+  height: var(--maivand-a-radio-dot);
+  justify-self: center;
+  margin-block-start: var(--maivand-a-radio-dot-inset);
+  width: var(--maivand-a-radio-dot);
+}
+/* A force-mounted indicator still hides while its option is unchecked. */
+:where(.maivand-a-ui) .maivand-a-radio-item[data-state="unchecked"] .maivand-a-radio-indicator {
+  opacity: 0;
+}
+:where(.maivand-a-ui) .maivand-a-radio-indicator[data-state="unchecked"] {
+  opacity: 0;
+}
+:where(.maivand-a-ui) .maivand-a-radio-item:disabled .maivand-a-radio-indicator,
+:where(.maivand-a-ui) .maivand-a-radio-item[data-disabled] .maivand-a-radio-indicator {
+  background: var(--maivand-a-color-text-disabled);
 }
 :where(.maivand-a-ui) .maivand-a-radio-copy {
   display: grid;
   flex: 1;
+  grid-area: 1 / 2;
+  line-height: var(--maivand-a-typography-line-height-normal);
   min-width: 0;
-  line-height: 1.35;
 }

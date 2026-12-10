@@ -1,15 +1,21 @@
 # Compose with System A
 
-These examples use the twenty-nine required components of the current contract
-(version 4) and public package imports.
-They also work with a different system implementing the same contract after changing
-the package import.
+The content-page and interactive-form examples use the twenty-nine required components
+of the current contract (version 4) and public package imports; the later
+data-presentation notes also demonstrate the optional `Table` and `SearchField` after
+checking availability in the installed manifest.
+Examples that use only required components also work with a different system
+implementing the same contract after changing the package import; the optional `Table`
+and `SearchField` notes require that system to declare those capabilities.
 Optional capabilities must be checked in the installed `./manifest` first: a component
 is available only as a key in `manifest.components`, and `capabilities.categories` maps
 names to categories rather than declaring availability.
 Import `@prism-system/ui-system-a/styles.css` once in the application entry point.
-For Tailwind v4, use the import order shown in [README.md](./README.md). The
-package root is a client entry: in Next.js App Router a Server Component may
+For Tailwind v4, use the import order shown in [README.md](./README.md). The package
+uses Instrument Sans for the interface, Newsreader for display headings and metric
+figures, and IBM Plex Mono for labels and identifiers; load those families in the
+application (self-hosted or through a font service) before rendering. The package root
+is a client entry: in Next.js App Router a Server Component may
 import and render the components as named client references, while
 `@prism-system/ui-system-a/tokens` stays server-safe for server code. A client
 reference does not expose static compound members, so a Server Component renders
@@ -196,6 +202,40 @@ use `asChild` to wire the actual focusable control. For `Select`, wire the
 native validity is needed. `noValidate` in this example lets the product choose
 when to display the error and focus the preserved input ref. Root `invalid`
 sets the input's invalid appearance without an additional system-specific prop.
+
+## Icons, density, and data presentation
+
+Icons come from the separate catalog entrypoint. They inherit `currentColor` and
+follow the surrounding text or control size, so an icon-only button needs no size
+prop and must own its accessible name:
+
+```tsx
+import { Button } from "@prism-system/ui-system-a";
+import { SearchIcon } from "@prism-system/ui-system-a/icons";
+
+<Button variant="ghost" size="icon" aria-label="Search records">
+  <SearchIcon />
+</Button>;
+```
+
+Density and numerals are global conventions rather than per-component props. Set
+`data-prism-density` on the document root (or a product shell) and every control,
+table, and surface follows; use the documented numeric role in financial tables so
+amounts align:
+
+```html
+<html data-prism-density="compact"></html>
+```
+
+```tsx
+import { Table } from "@prism-system/ui-system-a";
+
+<Table.Cell className="maivand-a-numeric">1,284,900.00</Table.Cell>;
+```
+
+For a labelled search box, prefer the declared `SearchField` component over a local
+input composition; it owns the clear control, label association, hint and error wiring,
+and the keyboard focus order. Check availability in the installed manifest first.
 
 ## Verify the consumer
 

@@ -1,10 +1,46 @@
+/* The native date field carries the shared field treatment from base.css
+   (recessed surface, hairline, 4px radius, focus edge and ring). This file adds
+   only what is specific to the calendar control: exact control height, tabular
+   dates, a muted calendar affordance, and a native picker that follows theme. */
 :where(.maivand-a-ui) .maivand-a-date-picker {
+  color-scheme: light;
+  font-variant-numeric: tabular-nums;
   min-width: 0;
+  padding-block: 0;
+}
+:root[data-prism-theme="dark"] :where(.maivand-a-ui) .maivand-a-date-picker {
+  color-scheme: dark;
+}
+:where(.maivand-a-ui) .maivand-a-date-picker:focus {
+  background: var(--maivand-a-color-surface-raised);
+}
+:where(.maivand-a-ui) .maivand-a-date-picker:focus:not([aria-invalid="true"]) {
+  border-color: var(--maivand-a-color-border-focus);
+}
+:where(.maivand-a-ui) .maivand-a-date-picker:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: 1px;
+}
+:where(.maivand-a-ui) .maivand-a-date-picker[aria-invalid="true"] {
+  border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-date-picker[aria-invalid="true"]:focus-visible {
+  outline-color: var(--maivand-a-color-status-danger);
 }
 :where(.maivand-a-ui) .maivand-a-date-picker::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.72;
+  margin-inline-start: var(--maivand-a-control-gap);
+  opacity: 0.62;
 }
 :where(.maivand-a-ui) .maivand-a-date-picker::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
+}
+/* Pseudo-elements cannot take a trailing `:hover`, so the reachable hover
+   affordance is stated on the control. */
+:where(.maivand-a-ui) .maivand-a-date-picker:hover::-webkit-calendar-picker-indicator {
+  opacity: 1;
+}
+:where(.maivand-a-ui) .maivand-a-date-picker:disabled::-webkit-calendar-picker-indicator {
+  cursor: not-allowed;
+  opacity: 0.36;
 }

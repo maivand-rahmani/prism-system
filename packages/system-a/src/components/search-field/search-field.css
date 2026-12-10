@@ -1,0 +1,146 @@
+:where(.maivand-a-ui).maivand-a-search-field {
+  display: grid;
+  gap: var(--maivand-a-field-gap);
+  min-width: 0;
+}
+:where(.maivand-a-ui) .maivand-a-search-field-label {
+  color: var(--maivand-a-color-text-secondary);
+  font-size: var(--maivand-a-typography-size-sm);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  letter-spacing: 0;
+  line-height: var(--maivand-a-typography-line-height-tight);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-label-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+/* The search control is the Input shell with a muted leading glyph: recessed
+   paper at rest, lifted to paper with the accent edge while focused. */
+:where(.maivand-a-ui) .maivand-a-search-field-control {
+  align-items: center;
+  background: var(--maivand-a-color-surface-field);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-control-radius);
+  display: flex;
+  gap: var(--maivand-a-control-gap);
+  min-height: var(--maivand-a-control-height-md);
+  padding-inline: var(--maivand-a-control-padding-sm);
+  transition:
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui)
+  .maivand-a-search-field-control:hover:not(:has(input:disabled)):not(:has(input:focus)):not(
+    .maivand-a-search-field-control-invalid
+  ) {
+  border-color: var(--maivand-a-color-border-strong);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-control:has(input:focus) {
+  background: var(--maivand-a-color-surface-raised);
+  border-color: var(--maivand-a-color-border-focus);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-control:has(input:focus-visible) {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: 1px;
+}
+:where(.maivand-a-ui) .maivand-a-search-field-control-invalid {
+  border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-control-invalid:has(input:focus) {
+  border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-control-invalid:has(input:focus-visible) {
+  border-color: var(--maivand-a-color-status-danger);
+  outline-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-icon {
+  color: var(--maivand-a-color-text-muted);
+  display: inline-flex;
+  flex: none;
+  font-size: var(--maivand-a-icon-size-md);
+  line-height: 1;
+}
+:where(.maivand-a-ui) .maivand-a-search-field-input {
+  background: transparent;
+  border: 0;
+  caret-color: var(--maivand-a-color-accent);
+  color: var(--maivand-a-color-text-primary);
+  flex: 1;
+  font: inherit;
+  min-width: 0;
+  outline: 0;
+  padding: 0;
+}
+:where(.maivand-a-ui) .maivand-a-search-field-input::placeholder {
+  color: var(--maivand-a-color-text-muted);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-input::-webkit-search-cancel-button,
+:where(.maivand-a-ui) .maivand-a-search-field-input::-webkit-search-decoration {
+  appearance: none;
+}
+:where(.maivand-a-ui) .maivand-a-search-field-clear {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--maivand-a-radius-sm);
+  color: var(--maivand-a-color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font-size: var(--maivand-a-icon-size-sm);
+  height: var(--maivand-a-selection-hit-size);
+  justify-content: center;
+  padding: 0;
+  transition:
+    background-color var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control);
+  width: var(--maivand-a-selection-hit-size);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-clear:hover {
+  background: var(--maivand-a-color-state-hover);
+  color: var(--maivand-a-color-text-primary);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-clear:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: 1px;
+}
+:where(.maivand-a-ui).maivand-a-search-field:has(.maivand-a-search-field-input:disabled)
+  .maivand-a-search-field-label {
+  color: var(--maivand-a-color-text-disabled);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-control:has(.maivand-a-search-field-input:disabled) {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+}
+:where(.maivand-a-ui)
+  .maivand-a-search-field-control:has(.maivand-a-search-field-input:disabled)
+  .maivand-a-search-field-icon {
+  color: var(--maivand-a-color-text-disabled);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-input:disabled {
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+}
+:where(.maivand-a-ui) .maivand-a-search-field-input:disabled::placeholder {
+  color: var(--maivand-a-color-text-disabled);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-hint,
+:where(.maivand-a-ui) .maivand-a-search-field-error {
+  font-size: var(--maivand-a-typography-size-xs);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  margin: 0;
+  margin-block-start: calc(var(--maivand-a-field-hint-gap) - var(--maivand-a-field-gap));
+}
+:where(.maivand-a-ui) .maivand-a-search-field-hint {
+  color: var(--maivand-a-color-text-muted);
+}
+:where(.maivand-a-ui) .maivand-a-search-field-error {
+  color: var(--maivand-a-color-status-danger);
+}

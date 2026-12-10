@@ -1,61 +1,93 @@
 :where(.maivand-a-ui).maivand-a-checkbox {
   align-items: flex-start;
-  border: 1px solid transparent;
-  border-radius: var(--maivand-a-radius-md);
+  border-radius: var(--maivand-a-control-radius);
   display: flex;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 10px;
-  transition:
-    background var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
+  gap: var(--maivand-a-control-gap);
+  max-width: 100%;
+  min-height: var(--maivand-a-selection-hit-size);
+  padding-block: var(--maivand-a-spacing-scale-1);
+  width: fit-content;
+}
+:where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-copy) {
   width: 100%;
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-input {
-  align-items: center;
+  align-items: flex-start;
   background: transparent;
   border: 0;
   cursor: pointer;
   display: flex;
-  height: 28px;
+  flex: none;
+  height: var(--maivand-a-selection-hit-size);
   justify-content: center;
-  margin: -1px 0 0 -2px;
+  margin: 0;
+  outline: 0;
   padding: 0;
-  width: 28px;
+  width: var(--maivand-a-selection-hit-size);
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-input:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
 }
+/* The ring belongs to the box, not to the 28px hit area: a 2px rule at a 2px
+   offset around the square is the precise Meridian focus mark. */
 :where(.maivand-a-ui) .maivand-a-checkbox-input:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: 0;
 }
-:where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-input:hover:not(:disabled)) {
-  background: var(--maivand-a-color-surface-sunken);
-  border-color: var(--maivand-a-color-border-default);
-}
-:where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-input:focus-visible) {
-  border-color: var(--maivand-a-color-border-focus);
-}
-:where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-input:disabled)
-  .maivand-a-checkbox-copy {
-  opacity: 0.58;
-}
+
+/* Selection is ink on paper. The box is a 16px square with a 3px classification
+   radius, a strong hairline edge, and a paper interior. It never uses the
+   verdigris accent: that signal belongs to links, focus, and data. */
 :where(.maivand-a-ui) .maivand-a-checkbox-box {
   align-items: center;
   background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-strong);
-  border-radius: 6px;
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-strong);
+  border-radius: calc(var(--maivand-a-radius-sm) - var(--maivand-a-border-width));
+  color: var(--maivand-a-color-action-primary-text);
   display: flex;
   flex: none;
-  height: 19px;
+  height: var(--maivand-a-checkbox-box-size);
   justify-content: center;
-  margin-top: 1px;
+  margin-block-start: calc(
+    (var(--maivand-a-checkbox-line) - var(--maivand-a-checkbox-box-size)) / 2
+  );
   transition:
-    background var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
-  width: 19px;
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control),
+    transform var(--maivand-a-transition-control);
+  width: var(--maivand-a-checkbox-box-size);
+}
+/* A bare checkbox (no visible copy) centers its box in the hit area; with copy,
+   the box aligns to the first text line instead. */
+:where(.maivand-a-ui).maivand-a-checkbox:not(:has(.maivand-a-checkbox-copy))
+  .maivand-a-checkbox-input {
+  align-items: center;
+}
+:where(.maivand-a-ui).maivand-a-checkbox:not(:has(.maivand-a-checkbox-copy))
+  .maivand-a-checkbox-box {
+  margin-block-start: 0;
+}
+/* Hover raises the edge toward ink; an already-checked box keeps its ink fill. */
+:where(.maivand-a-ui).maivand-a-checkbox:has(
+    .maivand-a-checkbox-input:hover:not(:disabled):not([aria-checked="true"]):not(
+        [aria-checked="mixed"]
+      ):not([data-state="checked"]):not([data-state="indeterminate"])
+  )
+  .maivand-a-checkbox-box {
+  border-color: var(--maivand-a-color-text-secondary);
+}
+:where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-input:focus-visible)
+  .maivand-a-checkbox-box {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-input:disabled)
+  .maivand-a-checkbox-copy {
+  color: var(--maivand-a-color-text-disabled);
+}
+:where(.maivand-a-ui).maivand-a-checkbox:has(.maivand-a-checkbox-input:disabled)
+  .maivand-a-checkbox-description {
+  color: var(--maivand-a-color-text-disabled);
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-input[aria-checked="true"] .maivand-a-checkbox-box,
 :where(.maivand-a-ui) .maivand-a-checkbox-input[aria-checked="mixed"] .maivand-a-checkbox-box {
@@ -71,28 +103,94 @@
   border-color: var(--maivand-a-color-action-primary);
   color: var(--maivand-a-color-action-primary-text);
 }
+:where(.maivand-a-ui)
+  .maivand-a-checkbox:has(
+    .maivand-a-checkbox-input:is([data-invalid="true"], [aria-invalid="true"])
+  )
+  .maivand-a-checkbox-box {
+  border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-input:is([data-invalid="true"], [aria-invalid="true"]):is(
+    [aria-checked="true"],
+    [aria-checked="mixed"],
+    [data-state="checked"],
+    [data-state="indeterminate"]
+  )
+  .maivand-a-checkbox-box {
+  background: var(--maivand-a-color-status-danger-soft);
+  border-color: var(--maivand-a-color-status-danger);
+  color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-input:is([data-invalid="true"], [aria-invalid="true"]):focus-visible {
+  outline: 0;
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox:has(
+    .maivand-a-checkbox-input:is([data-invalid="true"], [aria-invalid="true"]):focus-visible
+  )
+  .maivand-a-checkbox-box {
+  outline-color: var(--maivand-a-color-status-danger);
+}
+/* Disabled is inert: a sunken box, a hairline edge, and disabled text — never a
+   faded ink fill that could still read as selected. */
+:where(.maivand-a-ui) .maivand-a-checkbox-input:disabled .maivand-a-checkbox-box {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-text-disabled);
+}
+
+/* The mark draws in with a short scale; reduced motion keeps it static. */
 :where(.maivand-a-ui) .maivand-a-checkbox-input[data-state="unchecked"] .maivand-a-checkbox-mark {
   opacity: 0;
+  transform: scale(0.6);
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-mark {
-  font-size: var(--maivand-a-typography-size-sm);
-  font-weight: var(--maivand-a-typography-weight-bold);
+  font-size: var(--maivand-a-typography-size-xs);
+  font-weight: var(--maivand-a-typography-weight-semibold);
   line-height: 1;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--maivand-a-transition-control),
+    transform var(--maivand-a-transition-control);
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-copy {
   cursor: pointer;
   display: grid;
   flex: 1;
-  gap: 3px;
+  gap: var(--maivand-a-field-hint-gap);
   min-width: 0;
-  padding-top: 2px;
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-label {
+  color: var(--maivand-a-color-text-primary);
   font-size: var(--maivand-a-typography-size-md);
-  line-height: 1.3;
+  line-height: var(--maivand-a-typography-line-height-normal);
 }
 :where(.maivand-a-ui) .maivand-a-checkbox-description {
   color: var(--maivand-a-color-text-muted);
   font-size: var(--maivand-a-typography-size-xs);
-  line-height: 1.4;
+  line-height: var(--maivand-a-typography-line-height-normal);
+}
+
+/* Sizes scale the square itself, not just the hit area. */
+:where(.maivand-a-ui) .maivand-a-checkbox-input[data-size="sm"] {
+  --maivand-a-checkbox-box-size: calc(var(--maivand-a-selection-size) - 2px);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-input[data-size="lg"] {
+  --maivand-a-checkbox-box-size: calc(var(--maivand-a-selection-size) + 2px);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-input[data-size="sm"] .maivand-a-checkbox-mark {
+  font-size: calc(var(--maivand-a-typography-size-xs) - 1px);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-input[data-size="lg"] .maivand-a-checkbox-mark {
+  font-size: var(--maivand-a-typography-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-checkbox-box,
+  :where(.maivand-a-ui) .maivand-a-checkbox-mark {
+    transition: none;
+  }
 }

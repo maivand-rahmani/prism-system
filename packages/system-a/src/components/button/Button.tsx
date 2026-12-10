@@ -38,7 +38,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     )
   ) : (
     <>
-      {loading && <span className="maivand-a-spinner" aria-hidden="true" />}
+      {loading && <span className="maivand-a-button-spinner" aria-hidden="true" />}
       {!loading && leftIcon}
       <span>{loading && loadingText ? loadingText : children}</span>
       {!loading && rightIcon}

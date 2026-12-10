@@ -1,17 +1,26 @@
 # @prism-system/ui-system-a
 
-System A is the quiet option in the Maivand component family: warm surfaces,
-ink-led typography, fine borders, and restrained motion. It implements the
-current contract (version 4) — twenty-nine required components plus the eleven
-optional capabilities this package explicitly ships.
+System A is the editorial quiet-premium option in the Maivand component family: warm
+chalk paper, ink-led hierarchy, one deep verdigris signal, a Newsreader display serif over
+Instrument Sans, mono data labels, precision hairlines, and short purposeful motion. It
+implements the current contract (version 4) — twenty-nine required components plus the
+thirty-one optional capabilities this package explicitly ships — and it publishes a
+complete fifty-icon catalog.
 
 ## Design brief
 
-- Summary: A calm, focused design system for clear editorial product interfaces.
-- Visual direction: warm light surfaces, ink-led hierarchy, quiet borders,
-  muted botanical-green accents, medium density, restrained motion.
-- Avoid: harsh black-and-white contrast, heavy gradients, excessive glass,
-  pill-heavy patterns, oversized display type, loud motion, decorative borders.
+- Summary: A precise, editorial design system for professional, data-dense business
+  operating systems.
+- Visual direction: Meridian — warm chalk paper and ink, a single verdigris accent for
+  links, focus, and selection, ink primary actions, an editorial display serif over an
+  interface sans, mono labels and tabular figures, 4/7/10 geometry, flat paper surfaces
+  with reserved elevation, 1px hairlines and 2px rules, compact density, restrained
+  motion, and complete light and dark themes.
+- Interaction philosophy: minimal visual noise, predictable keyboard behavior,
+  consistent opaque menus and overlays, efficient data-heavy workflows.
+- Avoid: gradients, decorative shadows, oversized rounded cards, colored primary
+  buttons, generic blue-purple accents, decorative animation, inconsistent radii, and
+  component-specific one-off styling.
 
 ## Installation
 
@@ -20,6 +29,16 @@ pnpm add @prism-system/ui-system-a
 ```
 
 The package is built for React 18+ and depends on `@prism-system/ui-core`.
+
+### Typefaces
+
+The visual identity uses three families: **Instrument Sans** (400–700 variable) for the
+interface, **Newsreader** (300–600 variable) for display headings and metric figures, and
+**IBM Plex Mono** (400/500) for labels, identifiers, and exact amounts. All three are
+available under the SIL Open Font License 1.1. The package does
+not bundle font binaries. Load the families in the application, self-hosted or through a
+font service, before rendering. The declared fallbacks are a system sans for Instrument
+Sans and a serif for Newsreader, so the system still renders if a family is missing.
 
 ### Client boundary
 
@@ -93,14 +112,17 @@ instead, or move the composition into a small `"use client"` wrapper. See
 [Client boundary](#client-boundary).
 
 See [USAGE.md](./USAGE.md) for a complete content page and interactive form,
-including validation, focus refs, and Select trigger composition. The examples
-ship with this package and use only required components.
+including validation, focus refs, and Select trigger composition. The content-page and
+interactive-form examples use only the twenty-nine required components; the later
+data-presentation notes also demonstrate the optional `Table` and `SearchField` after
+checking availability in the installed manifest.
 
 ## Foundations
 
-Values live only in this package's `tokens.source.json`; the generated artifacts are
-the TypeScript token export (`@prism-system/ui-system-a/tokens`), the CSS variables
-used by the components, and the Tailwind bridge. The same tokens feed the Foundations
+Canonical values live only in this package's `tokens.source.json`; the generated
+artifacts are the TypeScript token export (`@prism-system/ui-system-a/tokens`), the CSS
+variables used by the components, and the Tailwind bridge. The derived semantic layer
+adds centralized metrics and color roles on top. The same tokens feed the Foundations
 section of the live catalog at **`/showcase/system-a`**.
 
 - **themes** — light and dark semantic color trees: `text`, `surface`, `border`,
@@ -113,8 +135,30 @@ section of the live catalog at **`/showcase/system-a`**.
 - **radius**, **shadow** — surface and elevation language.
 - **motion** — durations and easing curves, including reduced-motion behavior.
 
-In a consumer, `prism-ds tokens [group]` lists the semantic token names and their
-CSS/Tailwind names from the shipped manifest without publishing values.
+On top of the generated values, `src/styles/semantics.css` derives the roles the
+canonical token schema has no leaf for. Derived **color** roles reference canonical
+tokens; **metrics** are centralized constants in the same layer and follow the density
+modes:
+
+- recessed field and footer surfaces, state surfaces (`state-hover`, `state-active`,
+  `state-selected`), separators and editorial rules, disabled text, an interactive
+  `accent`, overlay/backdrop surfaces, soft and outlined status surfaces, and a
+  destructive action set;
+- control, field, icon, table, menu, overlay, and surface metrics;
+- density modes: set `data-prism-density="compact"` or `"spacious"` on the document
+  root (or any wrapper) and every control, table, and surface follows;
+- typography roles: the `--maivand-a-typography-family-display` constant for Newsreader
+  headings and metric figures, `maivand-a-numeric` for tabular figures in financial
+  amounts and identifiers, `maivand-a-mono` for codes and hashes.
+
+Because every derived color role references canonical tokens, changing a color token in
+`tokens.source.json` and regenerating still updates every component that consumes it.
+Control and surface metrics stay centralized in `semantics.css`, so they are adjusted in
+one place and still respond to the density modes.
+
+In a consumer, `prism-ds icons`, `prism-ds tokens [group]`, and
+`prism-ds components [name]` list the shipped names and their CSS/Tailwind names from
+the installed manifest without publishing values.
 
 ## Components
 
@@ -135,10 +179,26 @@ Card additionally publishes flat root exports for its parts (`CardHeader`,
 `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`) so a Server
 Component can render them; see [Client boundary](#client-boundary).
 
-System A also implements these eleven optional capabilities: `Grid`, `Fieldset`,
-`Alert`, `Progress`, `Accordion`, `Pagination`, `Table`, `Metric`,
-`DescriptionList`, `Meter`, and `Timeline`. Other optional names are not
+System A also implements these thirty-one optional capabilities, in canonical order:
+`Grid`, `Section`, `Fieldset`, `Alert`, `Progress`, `Skeleton`, `Toast`,
+`Accordion`, `Avatar`, `Breadcrumbs`, `Pagination`, `Table`, `Metric`,
+`DescriptionList`, `Timeline`, `Meter`, `EmptyState`, `Popover`, `AlertDialog`,
+`ToggleGroup`, `Toolbar`, `TagGroup`, `ListBox`, `TreeView`, `TimeField`,
+`SearchField`, `CheckboxGroup`, `RangeSlider`, `DateRangePicker`, `Spinner`, and
+`FileDropzone`. Optional
+components are real capabilities, not stubs. Other optional names are not
 implemented by this package and are therefore unavailable.
+
+### Icons
+
+System A ships all fifty canonical Prism icons from the reserved
+`@prism-system/ui-system-a/icons` entrypoint using the stable `${Name}Icon` export
+naming (`SearchIcon`, `ChevronDownIcon`, `CalendarIcon`, ...). Icons inherit
+`currentColor`, default to `1em` so they follow their text or control, use one
+1.5 stroke weight, and are decorative unless given a `label`. `LoadingIcon` is the only
+glyph that animates, and reduced motion stops it. Icons are a separate catalog: they are
+not components, variants, or capability categories, and the root entry does not
+re-export them. See the live icon catalog at **`/showcase/system-a/icons`**.
 
 Variants, sizes, compound members, and usage rules for every component are published
 in the generated manifest at `@prism-system/ui-system-a/manifest` — that is the
@@ -151,10 +211,13 @@ live catalog at **`/showcase/system-a`**, or read them offline with
 - **Identity:** the visual source of truth is `@prism-system/ui-system-a` at the
   installed version.
 - **Available UI:** the twenty-nine required components, the optional capabilities
-  listed above, their compound members, and the tokens from
-  `@prism-system/ui-system-a/tokens`.
+  listed above, the icon catalog from `@prism-system/ui-system-a/icons`, their compound
+  members, and the tokens from `@prism-system/ui-system-a/tokens`.
 - **Compose with props.** Prefer existing components over local replacements, and use
   component props rather than class overrides.
+- **Density and numerals.** Global density is a consumer choice
+  (`data-prism-density`); tabular figures come from the documented
+  `maivand-a-numeric` typography role rather than local font tweaks.
 - **Layout stays in the product.** `grid`, `flex`, `gap`, positioning, and responsive
   rules are the product's job; the visual language stays here.
 - **Strict usage** disallows arbitrary colors, radius values, and shadows, duplicated
@@ -176,8 +239,11 @@ pnpm lint
 Edit `tokens.source.json` as the source of truth, then regenerate the token
 exports, CSS variables, and Tailwind bridge with
 `pnpm ds:manifest system-a --write`. Generated token artifacts are not
-hand-edited. Shared behavior comes from `@prism-system/ui-core`; System A owns the
-calm, warm visual language.
+hand-edited. Derived semantic roles, density modes, and typography helpers live in
+`src/styles/semantics.css`; semantic color roles must reference canonical tokens,
+while metric values are centralized constants in that layer and stay density-aware.
+Shared behavior comes from `@prism-system/ui-core`; System A owns the quiet-premium
+visual language.
 
 ## Manifest and version
 
@@ -186,19 +252,22 @@ available at `@prism-system/ui-system-a/manifest`. It is `schemaVersion: 5` and
 records the current contract (`contractVersion: 4`), the exact package version, the
 component catalog, variants, sizes, compound members, token names, and the strict
 usage rules for this system. It also carries the required `entrypoints` map with
-package.json-derived dependency/peer requirements for `.` and `./tokens`; System A
-declares no additional entrypoints or custom extensions, so the manifest omits
-`extensions`. The manifest also carries the canonical
+package.json-derived dependency/peer requirements for `.`, `./tokens`, and the
+declared `./icons` catalog; System A declares no custom extensions, so the manifest
+omits `extensions`. The manifest also carries the canonical
 `capabilities.categories` inventory (`composition`, `forms`, `data-display`)
 shared by every system: it maps component names to categories, not to availability.
 A component is available only when its name is a key in `manifest.components`;
 derive category availability by intersecting the two, and remember that categories
-do not cover every component. The package-owned `design-system.source.json` is
+do not cover every component. Icon availability is only the `publicApi["./icons"]`
+list, never the core vocabulary. The package-owned `design-system.source.json` is
 `schemaVersion: 4` and must never declare a `capabilities` block. Regenerate the
 manifest with `pnpm ds:manifest system-a --write` after changing the package-owned
 `design-system.source.json`. Readers built for `schemaVersion: 4` must be upgraded
 in lockstep: current `prism-ds` requires schema 5 and rejects schema 4, and an older
-`prism-ds` cannot read a schema-5 manifest. After `changeset version` changes `package.json.version`,
+`prism-ds` cannot read a schema-5 manifest. Readers that predate the newly declared
+optional component names also reject them, so upgrade `prism-ds` before installing
+this version. After `changeset version` changes `package.json.version`,
 run `pnpm ds:sync-versions` from the monorepo root to align the runtime version, the
 generated manifest, and the registry entry; `pnpm ds:sync-versions --check` fails
 without writing when they drift.

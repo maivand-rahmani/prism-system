@@ -1,0 +1,72 @@
+/* Popover — Meridian.
+   A small opaque paper panel: hairline, 10px overlay radius, large shadow, and
+   a 16px content inset. Rows inside follow the same 32px menu rhythm. */
+
+:where(.maivand-a-ui).maivand-a-popover-content {
+  animation: maivand-a-popover-in var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-entrance);
+  background: var(--maivand-a-color-surface-overlay);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-overlay-radius);
+  box-shadow: var(--maivand-a-shadow-lg);
+  color: var(--maivand-a-color-text-primary);
+  display: grid;
+  gap: var(--maivand-a-spacing-scale-2);
+  max-width: min(
+    var(--maivand-a-overlay-max-width-md),
+    calc(100vw - var(--maivand-a-spacing-scale-8))
+  );
+  min-width: var(--maivand-a-menu-min-width);
+  outline: 0;
+  padding: var(--maivand-a-surface-padding);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  z-index: var(--maivand-a-layers-dropdown);
+}
+:where(.maivand-a-ui).maivand-a-popover-content[data-state="closed"] {
+  pointer-events: none;
+  visibility: hidden;
+}
+:where(.maivand-a-ui).maivand-a-popover-trigger:focus-visible,
+:where(.maivand-a-ui).maivand-a-popover-close:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui)
+  .maivand-a-popover-content
+  :is(button, [href], input, select, textarea):focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui) .maivand-a-popover-title {
+  color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-xl);
+  font-weight: var(--maivand-a-typography-weight-semibold);
+  letter-spacing: var(--maivand-a-typography-letter-spacing-tight);
+  line-height: var(--maivand-a-typography-line-height-tight);
+  margin: 0;
+}
+:where(.maivand-a-ui) .maivand-a-popover-description {
+  color: var(--maivand-a-color-text-secondary);
+  font-size: var(--maivand-a-typography-size-sm);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  margin: 0;
+  text-wrap: pretty;
+}
+:where(.maivand-a-ui) .maivand-a-popover-arrow {
+  fill: var(--maivand-a-color-surface-overlay);
+}
+@keyframes maivand-a-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--maivand-a-spacing-scale-1))) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-popover-content {
+    animation: none;
+  }
+}

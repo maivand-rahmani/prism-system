@@ -1,0 +1,90 @@
+:where(.maivand-a-ui).maivand-a-list-box-field {
+  display: grid;
+  gap: var(--maivand-a-spacing-scale-2);
+  min-width: 0;
+}
+
+/* The native listbox keeps browser selection, keyboard, and form behavior; this is only its paper surface. */
+:where(.maivand-a-ui) .maivand-a-list-box {
+  appearance: none;
+  background-color: var(--maivand-a-color-surface-raised);
+  border: 1px solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-radius-sm);
+  box-shadow: inset 0 1px 2px
+    color-mix(in srgb, var(--maivand-a-color-text-primary) 7%, transparent);
+  color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-md);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  min-width: 0;
+  outline: 0;
+  overflow-y: auto;
+  padding: var(--maivand-a-spacing-scale-1);
+  scrollbar-color: color-mix(in srgb, var(--maivand-a-color-border-strong) 60%, transparent)
+    transparent;
+  scrollbar-width: thin;
+  transition:
+    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    box-shadow var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
+  width: 100%;
+}
+
+:where(.maivand-a-ui) .maivand-a-list-box:hover:not(:disabled) {
+  border-color: var(--maivand-a-color-border-strong);
+}
+
+:where(.maivand-a-ui) .maivand-a-list-box:focus-visible {
+  border-color: var(--maivand-a-color-border-focus);
+  box-shadow: 0 0 0 var(--maivand-a-focus-ring-width) var(--maivand-a-color-focus-ring);
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui) .maivand-a-list-box[aria-invalid="true"] {
+  border-color: var(--maivand-a-color-status-danger);
+}
+
+:where(.maivand-a-ui) .maivand-a-list-box:disabled {
+  background-color: var(--maivand-a-color-surface-sunken);
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+:where(.maivand-a-ui) .maivand-a-list-box-option {
+  border-radius: var(--maivand-a-radius-sm);
+  color: var(--maivand-a-color-text-primary);
+  cursor: pointer;
+  padding: var(--maivand-a-spacing-scale-2) var(--maivand-a-spacing-scale-3);
+}
+
+/* Selection gets a tinted row and a heavier weight, so it never relies on color alone. */
+:where(.maivand-a-ui) .maivand-a-list-box-option:checked {
+  background-color: var(--maivand-a-color-action-secondary);
+  color: var(--maivand-a-color-action-secondary-text);
+  font-weight: var(--maivand-a-typography-weight-semibold);
+}
+
+:where(.maivand-a-ui) .maivand-a-list-box-option:disabled {
+  color: var(--maivand-a-color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+:where(.maivand-a-ui) .maivand-a-list-box-group {
+  color: var(--maivand-a-color-text-muted);
+  font-size: var(--maivand-a-typography-size-xs);
+  font-style: normal;
+  font-weight: var(--maivand-a-typography-weight-semibold);
+}
+
+/* Touch lists get taller rows; the native listbox still scrolls within its visible rows. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-list-box-option {
+    padding-block: var(--maivand-a-spacing-scale-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-list-box {
+    transition-duration: var(--maivand-a-motion-duration-reduced);
+  }
+}

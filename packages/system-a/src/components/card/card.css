@@ -1,12 +1,12 @@
 :where(.maivand-a-ui).maivand-a-card {
   background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-lg);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-surface-radius);
   color: var(--maivand-a-color-text-primary);
 }
 :where(.maivand-a-ui).maivand-a-card-elevated {
-  border-color: transparent;
-  box-shadow: var(--maivand-a-shadow-md);
+  border-color: var(--maivand-a-color-surface-elevated-border);
+  box-shadow: var(--maivand-a-shadow-sm);
 }
 :where(.maivand-a-ui).maivand-a-card-muted {
   background: var(--maivand-a-color-surface-sunken);
@@ -17,12 +17,23 @@
 :where(.maivand-a-ui).maivand-a-card-interactive {
   cursor: pointer;
   transition:
-    transform var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    box-shadow var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
+    background-color var(--maivand-a-transition-surface),
+    border-color var(--maivand-a-transition-surface),
+    box-shadow var(--maivand-a-transition-surface);
 }
 :where(.maivand-a-ui).maivand-a-card-interactive:hover {
+  border-color: var(--maivand-a-color-border-strong);
   box-shadow: var(--maivand-a-shadow-sm);
-  transform: translateY(-2px);
+}
+:where(.maivand-a-ui).maivand-a-card-interactive:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui).maivand-a-card-interactive:active {
+  background-image: linear-gradient(
+    var(--maivand-a-color-state-active),
+    var(--maivand-a-color-state-active)
+  );
 }
 :where(.maivand-a-ui).maivand-a-card-padding-none {
   padding: 0;
@@ -31,35 +42,60 @@
   padding: var(--maivand-a-spacing-scale-2);
 }
 :where(.maivand-a-ui).maivand-a-card-padding-md {
-  padding: var(--maivand-a-spacing-scale-4);
+  padding: var(--maivand-a-surface-padding);
 }
 :where(.maivand-a-ui).maivand-a-card-padding-lg {
-  padding: 28px;
+  padding: var(--maivand-a-surface-padding-lg);
+}
+/* Compound cards own their insets through Header/Content/Footer; a second root
+   inset would double the padding in the documented composition. */
+:where(.maivand-a-ui).maivand-a-card:has(
+    > .maivand-a-card-header,
+    > .maivand-a-card-content,
+    > .maivand-a-card-footer
+  ):not(.maivand-a-card-padding-sm):not(.maivand-a-card-padding-lg) {
+  padding: 0;
 }
 :where(.maivand-a-ui) .maivand-a-card-header {
   display: grid;
-  gap: 5px;
-  padding: 20px 22px 0;
+  gap: var(--maivand-a-spacing-scale-1);
+  padding: var(--maivand-a-surface-padding) var(--maivand-a-surface-padding)
+    calc(var(--maivand-a-surface-padding) * 0.75);
+}
+/* The editorial rule under a card title is the composition's baseline. It is
+   omitted when the header is the whole card. */
+:where(.maivand-a-ui) .maivand-a-card-header:not(:last-child) {
+  border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  padding-bottom: var(--maivand-a-spacing-scale-3);
 }
 :where(.maivand-a-ui) .maivand-a-card-content {
-  padding: 20px 22px;
+  padding: var(--maivand-a-surface-padding);
 }
 :where(.maivand-a-ui) .maivand-a-card-footer {
   align-items: center;
-  border-top: 1px solid var(--maivand-a-color-border-default);
+  background: var(--maivand-a-color-surface-footer);
+  border-top: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  border-radius: 0 0 calc(var(--maivand-a-surface-radius) - 1px)
+    calc(var(--maivand-a-surface-radius) - 1px);
   display: flex;
-  gap: 10px;
+  gap: var(--maivand-a-control-gap);
   justify-content: flex-end;
-  padding: 14px 22px;
+  padding: var(--maivand-a-spacing-scale-3) var(--maivand-a-surface-padding);
 }
 :where(.maivand-a-ui) .maivand-a-card-title {
   font-size: var(--maivand-a-typography-size-lg);
   font-weight: var(--maivand-a-typography-weight-semibold);
-  letter-spacing: var(--maivand-a-typography-letter-spacing-tight);
+  letter-spacing: -0.008em;
+  line-height: var(--maivand-a-typography-line-height-tight);
   margin: 0;
 }
 :where(.maivand-a-ui) .maivand-a-card-description {
   color: var(--maivand-a-color-text-muted);
   font-size: var(--maivand-a-typography-size-sm);
+  line-height: var(--maivand-a-typography-line-height-normal);
   margin: 0;
+  text-wrap: pretty;
+}
+:where(.maivand-a-ui).maivand-a-card-muted .maivand-a-card-description {
+  color: var(--maivand-a-color-text-secondary);
 }

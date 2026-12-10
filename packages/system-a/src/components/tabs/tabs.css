@@ -4,28 +4,78 @@
 }
 :where(.maivand-a-ui) .maivand-a-tabs-list {
   align-items: center;
-  border-bottom: 1px solid var(--maivand-a-color-border-default);
+  border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
   display: flex;
-  gap: 20px;
+  gap: var(--maivand-a-spacing-scale-6);
 }
+/* Triggers are labels set on a rule, not pills: hovering darkens the text
+   without adding a fill, and the active section is signed by a 2px ink rule
+   that sits over the list hairline. */
 :where(.maivand-a-ui) .maivand-a-tabs-trigger {
+  align-items: center;
   background: transparent;
   border: 0;
-  border-bottom: 2px solid transparent;
-  color: var(--maivand-a-color-text-muted);
+  color: var(--maivand-a-color-text-secondary);
   cursor: pointer;
-  font-size: var(--maivand-a-typography-size-sm);
-  padding: 9px 1px 11px;
+  display: inline-flex;
+  font-size: var(--maivand-a-typography-size-md);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  gap: var(--maivand-a-control-gap);
+  min-height: var(--maivand-a-control-height-md);
+  padding: 0;
   position: relative;
+  transition: color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui) .maivand-a-tabs-trigger::after {
+  background: transparent;
+  bottom: calc(-1 * var(--maivand-a-border-width));
+  content: "";
+  height: var(--maivand-a-border-width-strong);
+  inset-inline: 0;
+  position: absolute;
+  transition: background-color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui) .maivand-a-tabs-trigger:hover {
+  color: var(--maivand-a-color-text-primary);
+}
+:where(.maivand-a-ui) .maivand-a-tabs-trigger:disabled,
+:where(.maivand-a-ui) .maivand-a-tabs-trigger[data-disabled] {
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+}
+:where(.maivand-a-ui) .maivand-a-tabs-trigger:disabled:hover,
+:where(.maivand-a-ui) .maivand-a-tabs-trigger[data-disabled]:hover {
+  color: var(--maivand-a-color-text-disabled);
 }
 :where(.maivand-a-ui) .maivand-a-tabs-trigger:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
 }
 :where(.maivand-a-ui) .maivand-a-tabs-trigger[data-state="active"] {
-  border-color: var(--maivand-a-color-action-primary);
-  color: var(--maivand-a-color-action-secondary-text);
-  font-weight: var(--maivand-a-typography-weight-semibold);
+  color: var(--maivand-a-color-text-primary);
+}
+:where(.maivand-a-ui) .maivand-a-tabs-trigger[data-state="active"]::after {
+  background: var(--maivand-a-color-action-primary);
+}
+/* A vertical list moves the same rule to the inline-end edge. */
+:where(.maivand-a-ui) .maivand-a-tabs-list[data-orientation="vertical"] {
+  align-items: stretch;
+  border-bottom: 0;
+  border-inline-end: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  flex-direction: column;
+}
+:where(.maivand-a-ui) .maivand-a-tabs-list[data-orientation="vertical"] .maivand-a-tabs-trigger {
+  justify-content: flex-start;
+}
+:where(.maivand-a-ui)
+  .maivand-a-tabs-list[data-orientation="vertical"]
+  .maivand-a-tabs-trigger::after {
+  bottom: 0;
+  height: auto;
+  inset-inline: auto;
+  inset-inline-end: calc(-1 * var(--maivand-a-border-width));
+  top: 0;
+  width: var(--maivand-a-border-width-strong);
 }
 :where(.maivand-a-ui) .maivand-a-tabs-content {
   animation: maivand-a-fade-in var(--maivand-a-motion-duration-normal)
@@ -38,10 +88,16 @@
 @keyframes maivand-a-fade-in {
   from {
     opacity: 0;
-    transform: translateY(3px);
   }
   to {
     opacity: 1;
-    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-tabs-content {
+    animation: none;
+  }
+  :where(.maivand-a-ui) .maivand-a-tabs-trigger::after {
+    transition: none;
   }
 }

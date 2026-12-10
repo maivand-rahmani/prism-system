@@ -1,7 +1,7 @@
 {
   "name": "@prism-system/ui-system-a",
   "version": "4.0.3",
-  "description": "A calm, focused design system for clear editorial product interfaces, built on @prism-system/ui-core.",
+  "description": "An editorial, quiet-premium design system in warm paper and ink for professional, data-dense business operating systems, built on @prism-system/ui-core.",
   "prismSystem": {
     "name": "System A",
     "contractVersion": 4,
@@ -35,6 +35,11 @@
       "import": "./dist/tokens/index.mjs",
       "require": "./dist/tokens/index.js"
     },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.mjs",
+      "require": "./dist/icons/index.js"
+    },
     "./manifest": "./design-system.json"
   },
   "files": [
@@ -50,14 +55,15 @@
     "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node -e \"require('node:fs').copyFileSync('src/styles/tailwind.css','dist/tailwind.css')\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint src",
-    "test": "node --test accordion-navigation.test.mjs"
+    "test": "node --test system-a.test.mjs"
   },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
   "dependencies": {
-    "@prism-system/ui-core": "workspace:*"
+    "@prism-system/ui-core": "workspace:*",
+    "lucide-react": "1.70.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

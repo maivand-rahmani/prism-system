@@ -1,0 +1,100 @@
+/* A segmented control: a sunken track with 3px inset and a raised paper segment
+   for the current option. Light and dark both read as paper-on-sunken because
+   the active segment uses surface.raised, a hairline, and the small shadow. */
+:where(.maivand-a-ui).maivand-a-toggle-group {
+  background: var(--maivand-a-color-surface-sunken);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-surface-radius);
+  display: inline-flex;
+  max-width: 100%;
+  padding: var(--maivand-a-toggle-group-padding);
+  vertical-align: middle;
+}
+:where(.maivand-a-ui) .maivand-a-toggle-group-item {
+  align-items: center;
+  background-color: transparent;
+  border: var(--maivand-a-border-width) solid transparent;
+  border-radius: calc(var(--maivand-a-surface-radius) - var(--maivand-a-toggle-group-padding));
+  color: var(--maivand-a-color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--maivand-a-typography-size-sm);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  gap: var(--maivand-a-control-gap);
+  height: var(--maivand-a-control-height-sm);
+  justify-content: center;
+  padding-block: 0;
+  padding-inline: var(--maivand-a-control-padding-md);
+  position: relative;
+  transition:
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control),
+    box-shadow var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control);
+  white-space: nowrap;
+}
+:where(.maivand-a-ui).maivand-a-toggle-group[data-orientation="vertical"] {
+  align-items: stretch;
+  flex-direction: column;
+}
+:where(.maivand-a-ui).maivand-a-toggle-group[data-orientation="vertical"]
+  .maivand-a-toggle-group-item {
+  justify-content: flex-start;
+}
+/* Inactive hover is a 4% ink wash, never a colored fill. */
+:where(.maivand-a-ui)
+  .maivand-a-toggle-group-item:hover:not([data-disabled]):not(:disabled):not([data-state="on"]):not(
+    [aria-pressed="true"]
+  ) {
+  background-color: var(--maivand-a-color-state-hover);
+  color: var(--maivand-a-color-text-primary);
+}
+:where(.maivand-a-ui)
+  .maivand-a-toggle-group-item:active:not([data-disabled]):not(:disabled):not(
+    [data-state="on"]
+  ):not([aria-pressed="true"]) {
+  background-color: var(--maivand-a-color-state-active);
+}
+/* Active segment: paper lifted off the sunken track, with a hairline and the
+   small shadow. Single (`data-state`) and multiple (`aria-pressed`) selection
+   both resolve to the same raised state. */
+:where(.maivand-a-ui) .maivand-a-toggle-group-item[data-state="on"],
+:where(.maivand-a-ui) .maivand-a-toggle-group-item[aria-pressed="true"] {
+  background-color: var(--maivand-a-color-surface-raised);
+  border-color: var(--maivand-a-color-border-default);
+  box-shadow: var(--maivand-a-shadow-sm);
+  color: var(--maivand-a-color-text-primary);
+  font-weight: var(--maivand-a-typography-weight-medium);
+}
+:where(.maivand-a-ui)
+  .maivand-a-toggle-group-item[data-state="on"]:hover:not([data-disabled]):not(:disabled),
+:where(.maivand-a-ui)
+  .maivand-a-toggle-group-item[aria-pressed="true"]:hover:not([data-disabled]):not(:disabled) {
+  background-color: var(--maivand-a-color-surface-raised);
+  border-color: var(--maivand-a-color-border-strong);
+  color: var(--maivand-a-color-text-primary);
+}
+:where(.maivand-a-ui) .maivand-a-toggle-group-item:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+  z-index: 1;
+}
+:where(.maivand-a-ui) .maivand-a-toggle-group-item[data-disabled],
+:where(.maivand-a-ui) .maivand-a-toggle-group-item:disabled {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+}
+:where(.maivand-a-ui) .maivand-a-toggle-group-item[data-disabled][data-state="on"],
+:where(.maivand-a-ui) .maivand-a-toggle-group-item[data-disabled][aria-pressed="true"] {
+  background-color: var(--maivand-a-color-surface-raised);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-text-disabled);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-toggle-group-item {
+    transition: none;
+  }
+}

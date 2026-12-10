@@ -28,4 +28,11 @@ export default defineConfig([
     dts: true,
     clean: false,
   },
+  {
+    entry: { "icons/index": "src/icons/index.ts" },
+    format: ["esm", "cjs"],
+    dts: true,
+    clean: false,
+    banner: { js: '"use client";' },
+  },
 ]);

@@ -1,0 +1,34 @@
+/* System A icon presentation. Color is never set here: every glyph draws with
+   `currentColor`, so the system's ink, status colors, and dark theme reach the
+   icon through its surrounding component or text. */
+:where(.maivand-a-ui) .maivand-a-icon {
+  color: inherit;
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--maivand-a-icon-stroke);
+  transform-origin: center;
+  vertical-align: -0.125em;
+}
+
+/* The one motion an icon owns: LoadingIcon rotates while work is pending. It
+   stops entirely under reduced motion; the static glyph still reads as pending
+   because the surrounding status text carries the meaning. */
+:where(.maivand-a-ui) .maivand-a-icon-spin {
+  animation: maivand-a-icon-spin var(--maivand-a-motion-duration-spin) linear infinite;
+}
+
+@keyframes maivand-a-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-icon-spin {
+    animation: none;
+  }
+}

@@ -1,0 +1,329 @@
+/* Meridian derived semantic layer.
+   `tokens.css` is generated from `tokens.source.json` and owns the canonical
+   values. This package-owned file derives the semantic roles the canonical
+   schema has no leaf for — field and footer surfaces, editorial rules, state
+   surfaces, disabled text, soft status fills, control metrics, density, and
+   typography roles — from those canonical tokens. Every derived color
+   references a token, so changing a canonical token still updates every
+   consumer of the role.
+
+   Themes are applied on the document root (`data-prism-theme="dark"`), exactly
+   like the generated token file; the derived roles re-resolve against whichever
+   theme is active. */
+
+:root {
+  /* Surfaces and overlays */
+  --maivand-a-color-surface-elevated: var(--maivand-a-color-surface-raised);
+  --maivand-a-color-surface-elevated-border: transparent;
+  /* Fields sit a half-step into the paper: recessed, never a second white box. */
+  --maivand-a-color-surface-field: color-mix(
+    in srgb,
+    var(--maivand-a-color-surface-canvas) 52%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-surface-footer: color-mix(
+    in srgb,
+    var(--maivand-a-color-surface-canvas) 42%,
+    var(--maivand-a-color-surface-raised)
+  );
+  /* Overlay panels stay opaque: a translucent menu or toast lets dense data
+     show through the surface and reads as a rendering defect, not depth. */
+  --maivand-a-color-surface-overlay: var(--maivand-a-color-surface-raised);
+  --maivand-a-color-overlay-backdrop: color-mix(
+    in srgb,
+    var(--maivand-a-color-surface-inverse) 44%,
+    transparent
+  );
+
+  /* Text */
+  --maivand-a-color-text-disabled: color-mix(
+    in srgb,
+    var(--maivand-a-color-text-muted) 58%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-text-number: var(--maivand-a-color-text-primary);
+  --maivand-a-color-icon: var(--maivand-a-color-text-secondary);
+
+  /* Lines. Default hairlines separate; strong rules carry editorial weight. */
+  --maivand-a-color-separator: var(--maivand-a-color-border-default);
+  --maivand-a-color-separator-strong: var(--maivand-a-color-border-strong);
+  --maivand-a-color-rule: var(--maivand-a-color-border-strong);
+
+  /* Interactive accent */
+  --maivand-a-color-accent: var(--maivand-a-color-action-secondary-text);
+  --maivand-a-color-accent-hover: var(--maivand-a-color-action-primary-hover);
+  --maivand-a-color-accent-soft: var(--maivand-a-color-action-secondary);
+  --maivand-a-color-accent-soft-hover: var(--maivand-a-color-action-secondary-hover);
+  --maivand-a-color-accent-line: color-mix(in srgb, var(--maivand-a-color-accent) 38%, transparent);
+
+  /* Interactive states */
+  --maivand-a-color-state-hover: color-mix(
+    in srgb,
+    var(--maivand-a-color-text-primary) 4%,
+    transparent
+  );
+  --maivand-a-color-state-active: color-mix(
+    in srgb,
+    var(--maivand-a-color-text-primary) 8%,
+    transparent
+  );
+  --maivand-a-color-state-selected: var(--maivand-a-color-action-secondary);
+  --maivand-a-color-state-selected-text: var(--maivand-a-color-action-secondary-text);
+  --maivand-a-color-state-selected-line: var(--maivand-a-color-accent);
+  --maivand-a-color-focus-ring: var(--maivand-a-color-border-focus);
+  --maivand-a-color-row-even: color-mix(
+    in srgb,
+    var(--maivand-a-color-surface-canvas) 46%,
+    var(--maivand-a-color-surface-raised)
+  );
+
+  /* Destructive action */
+  --maivand-a-color-action-primary-highlight: color-mix(
+    in srgb,
+    var(--maivand-a-color-surface-raised) 55%,
+    transparent
+  );
+  --maivand-a-color-action-danger: var(--maivand-a-color-status-danger);
+  --maivand-a-color-action-danger-hover: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-danger) 84%,
+    var(--maivand-a-color-text-primary)
+  );
+  --maivand-a-color-action-danger-text: var(--maivand-a-color-action-primary-text);
+
+  /* Soft status surfaces and their stronger edges */
+  --maivand-a-color-status-info-soft: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-info) 9%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-status-info-line: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-info) 28%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-status-success-soft: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-success) 9%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-status-success-line: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-success) 28%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-status-warning-soft: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-warning) 11%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-status-warning-line: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-warning) 30%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-status-danger-soft: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-danger) 9%,
+    var(--maivand-a-color-surface-raised)
+  );
+  --maivand-a-color-status-danger-line: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-danger) 28%,
+    var(--maivand-a-color-surface-raised)
+  );
+
+  /* Shape and focus metrics. The ring is a precise 2px offset rule, not a glow. */
+  --maivand-a-border-width: 1px;
+  --maivand-a-border-width-strong: 2px;
+  --maivand-a-focus-ring-width: 2px;
+  --maivand-a-focus-ring-offset: 2px;
+  --maivand-a-control-radius: var(--maivand-a-radius-sm);
+  --maivand-a-surface-radius: var(--maivand-a-radius-md);
+  --maivand-a-overlay-radius: var(--maivand-a-radius-lg);
+
+  /* Control metrics (density-aware; see the density blocks below) */
+  --maivand-a-control-height-sm: 1.75rem;
+  --maivand-a-control-height-md: 2.125rem;
+  --maivand-a-control-height-lg: 2.5rem;
+  --maivand-a-control-padding-sm: var(--maivand-a-spacing-scale-2);
+  --maivand-a-control-padding-md: var(--maivand-a-spacing-scale-3);
+  --maivand-a-control-padding-lg: var(--maivand-a-spacing-scale-4);
+  --maivand-a-control-gap: var(--maivand-a-spacing-scale-2);
+  --maivand-a-field-gap: 0.375rem;
+  --maivand-a-field-hint-gap: 0.25rem;
+
+  /* Icon metrics. One stroke, one optical size, one alignment box. */
+  --maivand-a-icon-size-sm: 0.875rem;
+  --maivand-a-icon-size-md: 1rem;
+  --maivand-a-icon-size-lg: 1.25rem;
+  --maivand-a-icon-stroke: 1.5;
+
+  /* Surface and data metrics */
+  --maivand-a-surface-padding: var(--maivand-a-spacing-scale-4);
+  --maivand-a-surface-padding-lg: var(--maivand-a-spacing-scale-6);
+  --maivand-a-table-cell-padding-block: var(--maivand-a-spacing-scale-2);
+  --maivand-a-table-cell-padding-inline: var(--maivand-a-spacing-scale-3);
+  --maivand-a-table-head-size: 0.6875rem;
+  --maivand-a-menu-min-width: 12rem;
+  --maivand-a-menu-item-height: 2rem;
+  --maivand-a-overlay-max-width-sm: 24rem;
+  --maivand-a-overlay-max-width-md: 30rem;
+  --maivand-a-toast-width: 22rem;
+
+  /* Component geometry shared across controls */
+  --maivand-a-selection-size: 1rem;
+  --maivand-a-selection-hit-size: 1.75rem;
+  --maivand-a-checkbox-box-size: var(--maivand-a-selection-size);
+  --maivand-a-checkbox-line: calc(
+    var(--maivand-a-typography-line-height-normal) * var(--maivand-a-typography-size-md)
+  );
+  --maivand-a-radio-ring: var(--maivand-a-selection-size);
+  --maivand-a-radio-dot: 0.375rem;
+  --maivand-a-radio-line: calc(
+    var(--maivand-a-typography-line-height-normal) * var(--maivand-a-typography-size-md)
+  );
+  --maivand-a-radio-ring-inset: calc(
+    (var(--maivand-a-radio-line) - var(--maivand-a-radio-ring)) / 2
+  );
+  --maivand-a-radio-dot-inset: calc((var(--maivand-a-radio-line) - var(--maivand-a-radio-dot)) / 2);
+  --maivand-a-slider-progress: 50%;
+  --maivand-a-toggle-group-padding: calc(
+    var(--maivand-a-spacing-scale-1) - var(--maivand-a-border-width)
+  );
+  --maivand-a-switch-width: 2.25rem;
+  --maivand-a-switch-height: 1.25rem;
+  --maivand-a-slider-track-height: 0.25rem;
+  --maivand-a-slider-thumb-size: 0.875rem;
+  --maivand-a-avatar-size: 2rem;
+  --maivand-a-badge-height: 1.25rem;
+  --maivand-a-indicator-size: 0.3125rem;
+  --maivand-a-skeleton-height: 1rem;
+
+  /* Family-specific metrics kept here so component files stay token-only. */
+  --maivand-a-progress-height: 0.25rem;
+  --maivand-a-progress-radius: 2px;
+  --maivand-a-meter-height: 0.375rem;
+  --maivand-a-meter-radius: 2px;
+  --maivand-a-skeleton-shimmer-duration: 1.4s;
+  --maivand-a-accordion-chevron-size: 1rem;
+  --maivand-a-timeline-rule-width: 1px;
+  --maivand-a-timeline-dot-size: 0.375rem;
+  --maivand-a-timeline-dot-ring: 2px;
+  --maivand-a-timeline-dot-offset: 0.4375rem;
+  --maivand-a-toolbar-separator-length: 1.25rem;
+
+  /* Typography roles. The display face carries editorial hierarchy; the sans
+     face carries the interface; the mono face carries identifiers and figures
+     that must align. */
+  --maivand-a-typography-family-display:
+    "Newsreader", "Iowan Old Style", "Source Serif 4", Georgia, serif;
+  --maivand-a-typography-display-weight: var(--maivand-a-typography-weight-normal);
+  --maivand-a-typography-display-tracking: -0.02em;
+  --maivand-a-typography-display-line-height: 1.05;
+  --maivand-a-typography-label-size: 0.625rem;
+  --maivand-a-typography-label-tracking: 0.08em;
+  --maivand-a-typography-label-weight: var(--maivand-a-typography-weight-medium);
+  --maivand-a-typography-body-size: var(--maivand-a-typography-size-lg);
+  --maivand-a-typography-body-line-height: var(--maivand-a-typography-line-height-relaxed);
+  --maivand-a-typography-ui-size: var(--maivand-a-typography-size-md);
+  --maivand-a-typography-table-size: var(--maivand-a-typography-size-md);
+
+  /* Composite transitions */
+  --maivand-a-transition-control: var(--maivand-a-motion-duration-fast)
+    var(--maivand-a-motion-easing-standard);
+  --maivand-a-transition-surface: var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-standard);
+  --maivand-a-motion-duration-spin: calc(var(--maivand-a-motion-duration-slow) * 2.5);
+  --maivand-a-typography-underline-offset: 0.18em;
+  --maivand-a-typography-underline-thickness: 1px;
+}
+
+/* Dark theme: the status palette is tuned for text on deep surfaces, so the
+   destructive action fill is mixed back toward the canvas. Bone label text
+   keeps a legible ratio instead of the weak contrast a light coral fill gives.
+   Shadows deepen because a warm low-alpha shadow disappears on green-black. */
+:root[data-prism-theme="dark"] {
+  /* A modal scrim must dim a dark canvas, not wash it with the light inverse. */
+  --maivand-a-color-overlay-backdrop: color-mix(
+    in srgb,
+    var(--maivand-a-color-surface-sunken) 74%,
+    transparent
+  );
+  --maivand-a-color-surface-elevated-border: var(--maivand-a-color-border-default);
+  /* Hover text and fills must keep 4.5:1 on dark surfaces. */
+  --maivand-a-color-accent-hover: color-mix(
+    in srgb,
+    var(--maivand-a-color-action-secondary-text) 82%,
+    var(--maivand-a-color-text-primary)
+  );
+  --maivand-a-color-action-primary-hover: color-mix(
+    in srgb,
+    var(--maivand-a-color-action-primary) 92%,
+    var(--maivand-a-color-surface-inverse)
+  );
+  --maivand-a-color-action-primary-highlight: transparent;
+  --maivand-a-color-action-danger: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-danger) 52%,
+    var(--maivand-a-color-surface-canvas)
+  );
+  --maivand-a-color-action-danger-hover: color-mix(
+    in srgb,
+    var(--maivand-a-color-status-danger) 46%,
+    var(--maivand-a-color-surface-canvas)
+  );
+  --maivand-a-color-action-danger-text: var(--maivand-a-color-surface-inverse);
+  --maivand-a-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --maivand-a-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --maivand-a-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.52);
+  --maivand-a-shadow-focus: 0 0 0 2px rgba(127, 201, 184, 0.28);
+}
+
+/* Density modes. A consumer sets `data-prism-density` on the document root
+   (or on any wrapper) and every control, table, and surface follows. */
+:root[data-prism-density="compact"],
+[data-prism-density="compact"] {
+  --maivand-a-control-height-sm: 1.5rem;
+  --maivand-a-control-height-md: 1.875rem;
+  --maivand-a-control-height-lg: 2.25rem;
+  --maivand-a-control-padding-sm: 0.375rem;
+  --maivand-a-control-padding-md: var(--maivand-a-spacing-scale-2);
+  --maivand-a-control-padding-lg: var(--maivand-a-spacing-scale-3);
+  --maivand-a-field-gap: 0.25rem;
+  --maivand-a-surface-padding: var(--maivand-a-spacing-scale-3);
+  --maivand-a-surface-padding-lg: var(--maivand-a-spacing-scale-4);
+  --maivand-a-table-cell-padding-block: 0.375rem;
+  --maivand-a-menu-item-height: 1.75rem;
+}
+
+:root[data-prism-density="spacious"],
+[data-prism-density="spacious"] {
+  --maivand-a-control-height-sm: 2rem;
+  --maivand-a-control-height-md: 2.5rem;
+  --maivand-a-control-height-lg: 2.875rem;
+  --maivand-a-control-padding-sm: var(--maivand-a-spacing-scale-3);
+  --maivand-a-control-padding-md: var(--maivand-a-spacing-scale-4);
+  --maivand-a-control-padding-lg: 1.25rem;
+  --maivand-a-field-gap: var(--maivand-a-spacing-scale-2);
+  --maivand-a-surface-padding: 1.25rem;
+  --maivand-a-surface-padding-lg: var(--maivand-a-spacing-scale-8);
+  --maivand-a-table-cell-padding-block: var(--maivand-a-spacing-scale-3);
+  --maivand-a-menu-item-height: 2.25rem;
+}
+
+/* Tabular numerals for financial amounts, counts, dates, and identifiers.
+   Apply on any element inside a System A surface. */
+:where(.maivand-a-ui).maivand-a-numeric,
+:where(.maivand-a-ui) .maivand-a-numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monospace presentation for identifiers, codes, and hashes. */
+:where(.maivand-a-ui).maivand-a-mono,
+:where(.maivand-a-ui) .maivand-a-mono {
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}

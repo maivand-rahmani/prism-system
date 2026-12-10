@@ -1,15 +1,20 @@
 :where(.maivand-a-ui).maivand-a-link {
-  color: var(--maivand-a-color-action-primary);
+  color: var(--maivand-a-color-accent);
   font: inherit;
+  text-decoration-color: var(--maivand-a-color-accent-line);
   text-decoration-line: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.18em;
+  text-decoration-thickness: var(--maivand-a-typography-underline-thickness);
+  text-underline-offset: var(--maivand-a-typography-underline-offset);
+  transition:
+    color var(--maivand-a-transition-control),
+    text-decoration-color var(--maivand-a-transition-control);
 }
 :where(.maivand-a-ui).maivand-a-link:hover {
-  color: var(--maivand-a-color-action-primary-hover);
+  color: var(--maivand-a-color-accent-hover);
+  text-decoration-color: currentColor;
 }
 :where(.maivand-a-ui).maivand-a-link:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
   border-radius: var(--maivand-a-radius-sm);
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
 }

@@ -1,25 +1,76 @@
+/* A meter is a measurement rule, not a decorated gauge: a 6px sunken track,
+   a 2px radius, and an ink indicator. The native low/high/optimum thresholds
+   keep their semantic status colors; without thresholds the indicator stays ink. */
 :where(.maivand-a-ui).maivand-a-meter {
+  --maivand-a-meter-height: 0.375rem;
+  --maivand-a-meter-radius: 2px;
+  -webkit-appearance: none;
   accent-color: var(--maivand-a-color-action-primary);
+  appearance: none;
+  background: var(--maivand-a-color-surface-sunken);
+  border: 0;
+  border-radius: var(--maivand-a-meter-radius);
+  color: var(--maivand-a-color-text-muted);
   display: block;
-  height: 10px;
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-size-xs);
+  font-variant-numeric: tabular-nums;
+  height: var(--maivand-a-meter-height);
   max-width: 100%;
+  overflow: hidden;
   width: 100%;
 }
 :where(.maivand-a-ui).maivand-a-meter::-webkit-meter-bar {
   background: var(--maivand-a-color-surface-sunken);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-full);
-  height: 10px;
+  border: 0;
+  border-radius: var(--maivand-a-meter-radius);
+  height: var(--maivand-a-meter-height);
 }
-:where(.maivand-a-ui).maivand-a-meter::-webkit-meter-optimum-value {
-  background: var(--maivand-a-color-status-success);
-  border-radius: var(--maivand-a-radius-full);
-}
-:where(.maivand-a-ui).maivand-a-meter::-webkit-meter-suboptimum-value {
-  background: var(--maivand-a-color-status-warning);
-  border-radius: var(--maivand-a-radius-full);
-}
+:where(.maivand-a-ui).maivand-a-meter::-webkit-meter-optimum-value,
+:where(.maivand-a-ui).maivand-a-meter::-webkit-meter-suboptimum-value,
 :where(.maivand-a-ui).maivand-a-meter::-webkit-meter-even-less-good-value {
+  background: var(--maivand-a-color-action-primary);
+  border-radius: var(--maivand-a-meter-radius);
+}
+/* Threshold meters read as status: the native optimum region is success, the
+   suboptimum region warning, and the lowest region danger. */
+:where(.maivand-a-ui).maivand-a-meter:is([low], [high], [optimum])::-webkit-meter-optimum-value {
+  background: var(--maivand-a-color-status-success);
+}
+:where(.maivand-a-ui).maivand-a-meter:is([low], [high], [optimum])::-webkit-meter-suboptimum-value {
+  background: var(--maivand-a-color-status-warning);
+}
+:where(.maivand-a-ui).maivand-a-meter:is(
+    [low],
+    [high],
+    [optimum]
+  )::-webkit-meter-even-less-good-value {
   background: var(--maivand-a-color-status-danger);
-  border-radius: var(--maivand-a-radius-full);
+}
+/* Firefox draws one meter bar; its meter region pseudo-classes carry the same
+   semantics without changing the public API. */
+:where(.maivand-a-ui).maivand-a-meter::-moz-meter-bar {
+  background: var(--maivand-a-color-action-primary);
+  border-radius: var(--maivand-a-meter-radius);
+}
+:where(.maivand-a-ui).maivand-a-meter:is(
+    [low],
+    [high],
+    [optimum]
+  ):-moz-meter-optimum::-moz-meter-bar {
+  background: var(--maivand-a-color-status-success);
+}
+:where(.maivand-a-ui).maivand-a-meter:is(
+    [low],
+    [high],
+    [optimum]
+  ):-moz-meter-sub-optimum::-moz-meter-bar {
+  background: var(--maivand-a-color-status-warning);
+}
+:where(.maivand-a-ui).maivand-a-meter:is(
+    [low],
+    [high],
+    [optimum]
+  ):-moz-meter-sub-sub-optimum::-moz-meter-bar {
+  background: var(--maivand-a-color-status-danger);
 }

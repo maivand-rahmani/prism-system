@@ -1,18 +1,27 @@
+/* Field label and message stack shared by the field family: a 12px sans label,
+   a 6px gap to the control, and a 4px gap to one line of muted hint or danger
+   error. No uppercase, no letter-spacing. */
 :where(.maivand-a-ui).maivand-a-form-field {
   display: grid;
-  gap: var(--maivand-a-spacing-scale-2);
+  gap: var(--maivand-a-field-gap);
   min-width: 0;
 }
+:where(.maivand-a-ui).maivand-a-form-field:has(:disabled) .maivand-a-form-field-label {
+  color: var(--maivand-a-color-text-disabled);
+}
 :where(.maivand-a-ui) .maivand-a-form-field-label {
-  color: var(--maivand-a-color-text-primary);
+  color: var(--maivand-a-color-text-secondary);
   font-size: var(--maivand-a-typography-size-sm);
-  font-weight: var(--maivand-a-typography-weight-semibold);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  letter-spacing: 0;
+  line-height: var(--maivand-a-typography-line-height-tight);
 }
 :where(.maivand-a-ui) .maivand-a-form-field-description,
 :where(.maivand-a-ui) .maivand-a-form-field-error {
   font-size: var(--maivand-a-typography-size-xs);
-  line-height: 1.4;
+  line-height: var(--maivand-a-typography-line-height-normal);
   margin: 0;
+  margin-block-start: calc(var(--maivand-a-field-hint-gap) - var(--maivand-a-field-gap));
 }
 :where(.maivand-a-ui) .maivand-a-form-field-description {
   color: var(--maivand-a-color-text-muted);

@@ -1,29 +1,39 @@
+/* Progress is a thin ink rule on a sunken track. The indeterminate state moves
+   one 40% segment with transform only; reduced motion freezes it in place. */
 :where(.maivand-a-ui).maivand-a-progress {
+  --maivand-a-progress-height: var(--maivand-a-spacing-scale-1);
+  --maivand-a-progress-radius: 2px;
   background: var(--maivand-a-color-surface-sunken);
-  border-radius: var(--maivand-a-radius-full);
+  border-radius: var(--maivand-a-progress-radius);
   display: block;
-  height: 8px;
+  height: var(--maivand-a-progress-height);
   overflow: hidden;
   position: relative;
   width: 100%;
 }
 :where(.maivand-a-ui) .maivand-a-progress-indicator {
   background: var(--maivand-a-color-action-primary);
-  border-radius: var(--maivand-a-radius-full);
+  border-radius: var(--maivand-a-progress-radius);
   display: block;
   height: 100%;
-  transition: width var(--maivand-a-motion-duration-normal) var(--maivand-a-motion-easing-standard);
 }
 :where(.maivand-a-ui).maivand-a-progress-indeterminate .maivand-a-progress-indicator {
-  animation: maivand-a-progress-indeterminate var(--maivand-a-motion-duration-slow)
-    var(--maivand-a-motion-easing-standard) infinite;
+  animation: maivand-a-progress-indeterminate 1.2s linear infinite;
   width: 40%;
 }
 @keyframes maivand-a-progress-indeterminate {
   from {
-    transform: translateX(-120%);
+    transform: translateX(-100%);
   }
   to {
-    transform: translateX(320%);
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-progress-indeterminate .maivand-a-progress-indicator {
+    animation: none;
+    transform: none;
+    width: 40%;
   }
 }

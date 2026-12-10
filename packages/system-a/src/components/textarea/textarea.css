@@ -1,40 +1,65 @@
+/* Meridian field language. A textarea is a field first: the same recessed
+   surface, hairline, 4px radius, and focus rule as the Input, with a relaxed
+   line and a comfortable writing inset. */
 :where(.maivand-a-ui) .maivand-a-textarea {
-  background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-sm);
+  background: var(--maivand-a-color-surface-field);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-control-radius);
+  caret-color: var(--maivand-a-color-accent);
   color: var(--maivand-a-color-text-primary);
-  min-height: 104px;
+  display: block;
+  line-height: var(--maivand-a-typography-line-height-relaxed);
+  min-height: calc(var(--maivand-a-control-height-md) * 3);
   outline: 0;
-  padding: 10px 12px;
+  padding: var(--maivand-a-control-padding-sm) var(--maivand-a-control-padding-md);
   resize: vertical;
   transition:
-    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    box-shadow var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control);
   width: 100%;
 }
+:where(.maivand-a-ui)
+  .maivand-a-textarea:hover:not(:focus):not(:disabled):not([aria-invalid="true"]):not(
+    [data-invalid="true"]
+  ) {
+  border-color: var(--maivand-a-color-border-strong);
+}
+/* Focus lifts the recessed field back to paper, exactly like the Input shell. */
 :where(.maivand-a-ui) .maivand-a-textarea:focus {
+  background: var(--maivand-a-color-surface-raised);
   border-color: var(--maivand-a-color-border-focus);
 }
 :where(.maivand-a-ui) .maivand-a-textarea:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: 1px;
 }
 :where(.maivand-a-ui) .maivand-a-textarea[data-invalid="true"],
 :where(.maivand-a-ui) .maivand-a-textarea[aria-invalid="true"] {
   border-color: var(--maivand-a-color-status-danger);
 }
+:where(.maivand-a-ui) .maivand-a-textarea[data-invalid="true"]:focus-visible,
+:where(.maivand-a-ui) .maivand-a-textarea[aria-invalid="true"]:focus-visible {
+  outline-color: var(--maivand-a-color-status-danger);
+}
 :where(.maivand-a-ui) .maivand-a-textarea:disabled {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
-  opacity: 0.55;
+  resize: none;
+}
+:where(.maivand-a-ui) .maivand-a-textarea:disabled::placeholder {
+  color: var(--maivand-a-color-text-disabled);
 }
 :where(.maivand-a-ui) .maivand-a-textarea::placeholder {
   color: var(--maivand-a-color-text-muted);
 }
 :where(.maivand-a-ui) .maivand-a-textarea[data-size="sm"] {
-  min-height: 76px;
-  padding: 8px 10px;
+  font-size: var(--maivand-a-typography-size-sm);
+  min-height: calc(var(--maivand-a-control-height-md) * 2);
+  padding: var(--maivand-a-control-padding-sm);
 }
 :where(.maivand-a-ui) .maivand-a-textarea[data-size="lg"] {
-  min-height: 132px;
-  padding: 13px 14px;
+  min-height: calc(var(--maivand-a-control-height-md) * 4);
+  padding: var(--maivand-a-control-padding-md) var(--maivand-a-control-padding-lg);
 }

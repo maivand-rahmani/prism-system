@@ -1,24 +1,83 @@
+/* A file field is a quiet paper drop surface, not a dashed upload box: the same
+   hairline and 4px radius as every other field, one secondary button, and muted
+   12px meta for the chosen file. Dragging over it is an accent-soft state. */
 :where(.maivand-a-ui) .maivand-a-file-upload {
+  background: var(--maivand-a-color-surface-field);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-control-radius);
+  color: var(--maivand-a-color-text-muted);
   cursor: pointer;
-  padding: 6px;
+  font-size: var(--maivand-a-typography-size-sm);
+  min-height: var(--maivand-a-control-height-md);
+  /* Inset the 28px secondary button inside the 34px field so the row keeps the
+     exact control height at every density. */
+  padding-block: calc(
+    (var(--maivand-a-control-height-md) - var(--maivand-a-control-height-sm)) / 2 -
+      var(--maivand-a-border-width)
+  );
+  padding-inline: var(--maivand-a-spacing-scale-1);
+  transition:
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui)
+  .maivand-a-file-upload:hover:not(:disabled):not(:focus-visible):not([aria-invalid="true"]):not(
+    [data-drag-over="true"]
+  ):not([data-state="drag-over"]) {
+  border-color: var(--maivand-a-color-border-strong);
+  color: var(--maivand-a-color-text-secondary);
+}
+:where(.maivand-a-ui) .maivand-a-file-upload:focus-visible {
+  border-color: var(--maivand-a-color-border-focus);
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: 1px;
+}
+:where(.maivand-a-ui) .maivand-a-file-upload[data-drag-over="true"],
+:where(.maivand-a-ui) .maivand-a-file-upload[data-state="drag-over"] {
+  background: var(--maivand-a-color-accent-soft);
+  border-color: var(--maivand-a-color-border-focus);
+  color: var(--maivand-a-color-action-secondary-text);
+}
+:where(.maivand-a-ui) .maivand-a-file-upload.maivand-a-native-control-error,
+:where(.maivand-a-ui) .maivand-a-file-upload[aria-invalid="true"] {
+  border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-file-upload[aria-invalid="true"]:focus-visible {
+  outline-color: var(--maivand-a-color-status-danger);
 }
 :where(.maivand-a-ui) .maivand-a-file-upload::file-selector-button {
   background: var(--maivand-a-color-action-secondary);
-  border: 0;
-  border-radius: var(--maivand-a-radius-sm);
+  border: var(--maivand-a-border-width) solid
+    color-mix(in srgb, var(--maivand-a-color-action-secondary-text) 14%, transparent);
+  border-radius: var(--maivand-a-control-radius);
   color: var(--maivand-a-color-action-secondary-text);
   cursor: pointer;
   font: inherit;
-  margin-inline-end: 10px;
-  padding: 7px 11px;
-  transition: background var(--maivand-a-motion-duration-fast)
-    var(--maivand-a-motion-easing-standard);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  line-height: calc(var(--maivand-a-control-height-sm) - 2 * var(--maivand-a-border-width));
+  margin-inline-end: var(--maivand-a-control-gap);
+  padding: 0 var(--maivand-a-control-padding-md);
+  transition:
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control);
 }
 :where(.maivand-a-ui) .maivand-a-file-upload::file-selector-button:hover {
   background: var(--maivand-a-color-action-secondary-hover);
 }
-:where(.maivand-a-ui) .maivand-a-file-upload:disabled,
-:where(.maivand-a-ui) .maivand-a-file-upload:disabled::file-selector-button {
+:where(.maivand-a-ui) .maivand-a-file-upload::file-selector-button:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: 1px;
+}
+:where(.maivand-a-ui) .maivand-a-file-upload:disabled {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
-  opacity: 0.55;
+}
+:where(.maivand-a-ui) .maivand-a-file-upload:disabled::file-selector-button {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
 }

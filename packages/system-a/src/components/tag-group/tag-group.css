@@ -1,0 +1,142 @@
+:where(.maivand-a-ui).maivand-a-tag-group {
+  display: grid;
+  gap: var(--maivand-a-spacing-scale-2);
+  min-width: 0;
+}
+
+/* Focus lands on the group itself only when no removable tag remains. */
+:where(.maivand-a-ui).maivand-a-tag-group:focus-visible {
+  border-radius: var(--maivand-a-radius-sm);
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-group-label {
+  color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-sm);
+  font-weight: var(--maivand-a-typography-weight-semibold);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--maivand-a-spacing-scale-2);
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+/* A tag is a small paper slip: quiet hairline edge, no floating shadow. */
+:where(.maivand-a-ui) .maivand-a-tag {
+  align-items: center;
+  background-color: var(--maivand-a-color-surface-raised);
+  border: 1px solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-radius-sm);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--maivand-a-color-text-inverse) 30%, transparent);
+  color: var(--maivand-a-color-text-secondary);
+  display: inline-flex;
+  font-size: var(--maivand-a-typography-size-sm);
+  gap: var(--maivand-a-spacing-scale-1);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  max-width: 100%;
+  min-height: var(--maivand-a-control-height-sm);
+  padding-inline-end: var(--maivand-a-spacing-scale-1);
+  padding-inline-start: var(--maivand-a-spacing-scale-3);
+  transition:
+    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    background-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag:hover {
+  border-color: var(--maivand-a-color-border-strong);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-remove {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--maivand-a-radius-sm);
+  color: var(--maivand-a-color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  height: var(--maivand-a-selection-hit-size);
+  justify-content: center;
+  padding: 0;
+  transition:
+    background-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    transform var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-entrance);
+  width: var(--maivand-a-selection-hit-size);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-remove:hover:not(:disabled) {
+  background-color: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  color: var(--maivand-a-color-status-danger);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-remove:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-remove:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-remove-mark {
+  display: block;
+  fill: none;
+  height: var(--maivand-a-icon-size-sm);
+  overflow: visible;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.75;
+  width: var(--maivand-a-icon-size-sm);
+}
+
+:where(.maivand-a-ui) .maivand-a-tag[data-disabled] {
+  color: var(--maivand-a-color-text-muted);
+  opacity: 0.72;
+}
+
+:where(.maivand-a-ui) .maivand-a-tag-group-empty {
+  color: var(--maivand-a-color-text-muted);
+  font-size: var(--maivand-a-typography-size-sm);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  margin: 0;
+}
+
+/* Touch screens get larger removal targets; the layout still wraps on narrow widths. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-tag {
+    min-height: var(--maivand-a-control-height-lg);
+  }
+
+  :where(.maivand-a-ui) .maivand-a-tag-remove {
+    height: var(--maivand-a-control-height-lg);
+    width: var(--maivand-a-control-height-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-tag,
+  :where(.maivand-a-ui) .maivand-a-tag-remove {
+    transition-duration: var(--maivand-a-motion-duration-reduced);
+  }
+}

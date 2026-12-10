@@ -1,30 +1,37 @@
+/* A metric is a ledger column, not another card: one strong top rule, a
+   mono classification label, and a display-figure. */
 :where(.maivand-a-ui).maivand-a-metric {
-  background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-md);
+  background: transparent;
+  border: 0;
+  border-top: var(--maivand-a-border-width-strong) solid var(--maivand-a-color-rule);
+  border-radius: 0;
   display: grid;
-  gap: var(--maivand-a-spacing-scale-2);
+  gap: var(--maivand-a-spacing-scale-1);
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
   min-width: 0;
-  padding: var(--maivand-a-spacing-semantic-inset);
-}
-:where(.maivand-a-ui).maivand-a-metric .maivand-a-metric-value {
-  color: var(--maivand-a-color-text-primary);
-  font-size: clamp(var(--maivand-a-typography-size-2xl), 4vw, var(--maivand-a-typography-size-4xl));
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--maivand-a-typography-weight-semibold);
-  letter-spacing: var(--maivand-a-typography-letter-spacing-tight);
-  line-height: var(--maivand-a-typography-line-height-tight);
+  padding: var(--maivand-a-spacing-scale-3) 0 var(--maivand-a-spacing-scale-1);
 }
 :where(.maivand-a-ui).maivand-a-metric .maivand-a-metric-label {
   align-self: end;
-  color: var(--maivand-a-color-text-secondary);
-  font-size: var(--maivand-a-typography-size-sm);
-  font-weight: var(--maivand-a-typography-weight-medium);
+  color: var(--maivand-a-color-text-muted);
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-label-size);
+  font-weight: var(--maivand-a-typography-label-weight);
+  letter-spacing: var(--maivand-a-typography-label-tracking);
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 :where(.maivand-a-ui).maivand-a-metric .maivand-a-metric-value {
+  color: var(--maivand-a-color-text-number);
+  font-family: var(--maivand-a-typography-family-display);
+  font-size: var(--maivand-a-typography-size-4xl);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--maivand-a-typography-display-weight);
   grid-column: 1 / -1;
+  letter-spacing: var(--maivand-a-typography-display-tracking);
+  line-height: 1.1;
   margin: 0;
 }
 :where(.maivand-a-ui).maivand-a-metric .maivand-a-metric-description {

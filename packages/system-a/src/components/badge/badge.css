@@ -1,52 +1,61 @@
 :where(.maivand-a-ui).maivand-a-badge {
   align-items: center;
-  border-radius: var(--maivand-a-radius-full);
+  border: var(--maivand-a-border-width) solid transparent;
+  border-radius: calc(var(--maivand-a-radius-sm) - 1px);
   display: inline-flex;
-  font-size: 11px;
-  font-weight: var(--maivand-a-typography-weight-semibold);
-  gap: 6px;
-  line-height: 1;
+  font-size: var(--maivand-a-typography-size-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--maivand-a-typography-weight-medium);
+  gap: var(--maivand-a-spacing-scale-1);
+  letter-spacing: 0.005em;
+  line-height: var(--maivand-a-typography-line-height-tight);
+  min-height: var(--maivand-a-badge-height);
   white-space: nowrap;
 }
 :where(.maivand-a-ui).maivand-a-badge-sm {
-  padding: 5px 8px;
+  padding: 0 var(--maivand-a-spacing-scale-2);
 }
 :where(.maivand-a-ui).maivand-a-badge-md {
-  padding: 6px 10px;
+  padding: 0 var(--maivand-a-spacing-scale-3);
 }
 :where(.maivand-a-ui).maivand-a-badge-neutral {
   background: var(--maivand-a-color-surface-sunken);
-  color: var(--maivand-a-color-text-muted);
+  border-color: var(--maivand-a-color-separator);
+  color: var(--maivand-a-color-text-secondary);
 }
-:where(.maivand-a-ui).maivand-a-badge-info,
-:where(.maivand-a-ui).maivand-a-badge-success {
+:where(.maivand-a-ui).maivand-a-badge-secondary {
   background: var(--maivand-a-color-action-secondary);
+  border-color: transparent;
   color: var(--maivand-a-color-action-secondary-text);
 }
+:where(.maivand-a-ui).maivand-a-badge-info {
+  background: var(--maivand-a-color-status-info-soft);
+  border-color: var(--maivand-a-color-status-info-line);
+  color: var(--maivand-a-color-status-info);
+}
+:where(.maivand-a-ui).maivand-a-badge-success {
+  background: var(--maivand-a-color-status-success-soft);
+  border-color: var(--maivand-a-color-status-success-line);
+  color: var(--maivand-a-color-status-success);
+}
 :where(.maivand-a-ui).maivand-a-badge-warning {
-  background: color-mix(
-    in srgb,
-    var(--maivand-a-color-status-warning) 14%,
-    var(--maivand-a-color-surface-raised)
-  );
+  background: var(--maivand-a-color-status-warning-soft);
+  border-color: var(--maivand-a-color-status-warning-line);
   color: var(--maivand-a-color-status-warning);
 }
 :where(.maivand-a-ui).maivand-a-badge-danger {
-  background: color-mix(
-    in srgb,
-    var(--maivand-a-color-status-danger) 12%,
-    var(--maivand-a-color-surface-raised)
-  );
+  background: var(--maivand-a-color-status-danger-soft);
+  border-color: var(--maivand-a-color-status-danger-line);
   color: var(--maivand-a-color-status-danger);
 }
 :where(.maivand-a-ui).maivand-a-badge-outline {
   background: transparent;
-  border: 1px solid var(--maivand-a-color-border-default);
-  color: var(--maivand-a-color-text-primary);
+  border-color: var(--maivand-a-color-separator-strong);
+  color: var(--maivand-a-color-text-secondary);
 }
 :where(.maivand-a-ui).maivand-a-badge-dot {
   background: currentColor;
-  border-radius: 50%;
-  height: 6px;
-  width: 6px;
+  border-radius: var(--maivand-a-radius-full);
+  height: var(--maivand-a-indicator-size);
+  width: var(--maivand-a-indicator-size);
 }

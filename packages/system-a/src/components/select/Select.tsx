@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import {
-  Select as SelectPrimitive,
+  Select as SelectRootPrimitive,
+  SelectPrimitive as SelectNamespace,
   SelectContent as SelectContentPrimitive,
   SelectGroup as SelectGroupPrimitive,
   SelectItem as SelectItemPrimitive,
@@ -21,6 +22,8 @@ import {
   type SelectValueProps as CoreSelectValueProps,
 } from "@prism-system/ui-core";
 
+import { ChevronDownIcon } from "../../icons/ChevronDown.js";
+
 export interface SelectProps extends CoreSelectProps {
   label?: React.ReactNode;
   hint?: React.ReactNode;
@@ -29,22 +32,30 @@ export interface SelectProps extends CoreSelectProps {
   className?: string;
   id?: string;
 }
-const SelectFieldContext = React.createContext<string | undefined>(undefined);
+interface SelectFieldContextValue {
+  id: string;
+  size: "sm" | "md" | "lg";
+  invalid: boolean;
+  messageId?: string;
+  placeholder?: React.ReactNode;
+}
+const SelectFieldContext = React.createContext<SelectFieldContextValue | undefined>(undefined);
 const SelectRoot = function Select({
   className,
   label,
   hint,
   error,
-  size: _size = "md",
+  size = "md",
   id: providedId,
-  invalid: _invalid,
-  placeholder: _placeholder,
+  invalid = false,
+  placeholder,
   children,
   ...props
 }: SelectProps) {
   const generatedId = React.useId();
   const id = providedId || `maivand-a-select-${generatedId.replace(/:/g, "")}`;
-  const messageId = `${id}-message`;
+  const messageId = error || hint ? `${id}-message` : undefined;
+  const hasError = invalid || Boolean(error);
   return (
     <div className={cn("maivand-a-ui maivand-a-select-field", className)}>
       {label && (
@@ -52,8 +63,8 @@ const SelectRoot = function Select({
           {label}
         </label>
       )}
-      <SelectFieldContext.Provider value={id}>
-        <SelectPrimitive {...props}>{children}</SelectPrimitive>
+      <SelectFieldContext.Provider value={{ id, size, invalid: hasError, messageId, placeholder }}>
+        <SelectRootPrimitive {...props}>{children}</SelectRootPrimitive>
       </SelectFieldContext.Provider>
       {(error || hint) && (
         <span
@@ -70,43 +81,59 @@ const SelectRoot = function Select({
 SelectRoot.displayName = "Select";
 export const SelectTrigger = React.forwardRef<HTMLButtonElement, CoreSelectTriggerProps>(
   function SelectTrigger(
-    { className, size = "md", invalid = false, id: providedId, ...props },
+    { className, size, invalid, id: providedId, asChild = false, children, ...props },
     ref,
   ) {
-    const fieldId = React.useContext(SelectFieldContext);
+    const field = React.useContext(SelectFieldContext);
+    const resolvedSize = size ?? field?.size ?? "md";
+    const resolvedInvalid = invalid ?? field?.invalid ?? false;
+    const describedBy =
+      [props["aria-describedby"], field?.messageId].filter(Boolean).join(" ") || undefined;
     return (
       <SelectTriggerPrimitive
         ref={ref}
-        id={providedId || fieldId}
-        size={size}
-        invalid={invalid}
-        className={cn("maivand-a-select-trigger", `maivand-a-input-${size}`, className)}
+        size={resolvedSize}
+        invalid={resolvedInvalid}
+        id={providedId || field?.id}
+        asChild={asChild}
+        className={cn("maivand-a-select-trigger", `maivand-a-input-${resolvedSize}`, className)}
         {...props}
-      />
+        aria-describedby={describedBy}
+      >
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {children}
+            <ChevronDownIcon className="maivand-a-select-chevron" />
+          </>
+        )}
+      </SelectTriggerPrimitive>
     );
   },
 );
 export const SelectValue = React.forwardRef<HTMLSpanElement, CoreSelectValueProps>(
   function SelectValue({ className, ...props }, ref) {
+    const field = React.useContext(SelectFieldContext);
     return (
-      <SelectValuePrimitive
-        ref={ref}
-        className={cn("maivand-a-select-value", className)}
-        {...props}
-      />
+      <span ref={ref} className={cn("maivand-a-select-value", className)}>
+        <SelectValuePrimitive placeholder={field?.placeholder} {...props} />
+      </span>
     );
   },
 );
 export const SelectContent = React.forwardRef<HTMLDivElement, CoreSelectContentProps>(
   function SelectContent({ className, forceMount, position = "popper", ...props }, ref) {
     return (
-      <SelectContentPrimitive
-        ref={ref}
-        className={cn("maivand-a-ui maivand-a-select-content", className)}
-        position={position}
-        {...props}
-        {...(forceMount ? { forceMount: true } : {})}
-      />
+      <SelectNamespace.Portal {...(forceMount ? { forceMount: true } : {})}>
+        <SelectContentPrimitive
+          ref={ref}
+          className={cn("maivand-a-ui maivand-a-select-content", className)}
+          position={position}
+          {...props}
+          {...(forceMount ? { forceMount: true } : {})}
+        />
+      </SelectNamespace.Portal>
     );
   },
 );

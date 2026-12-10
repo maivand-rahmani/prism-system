@@ -1,0 +1,46 @@
+/* Spinner — Meridian.
+   A 16px default ring: 2px of currentColor with one transparent quarter, spun
+   by the shared spin duration. It stops completely under reduced motion. */
+
+:where(.maivand-a-ui).maivand-a-spinner {
+  align-items: center;
+  color: var(--maivand-a-color-accent);
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  line-height: 0;
+  vertical-align: middle;
+}
+:where(.maivand-a-ui).maivand-a-spinner-sm {
+  height: var(--maivand-a-icon-size-sm);
+  width: var(--maivand-a-icon-size-sm);
+}
+:where(.maivand-a-ui).maivand-a-spinner-md {
+  height: var(--maivand-a-icon-size-md);
+  width: var(--maivand-a-icon-size-md);
+}
+:where(.maivand-a-ui).maivand-a-spinner-lg {
+  height: var(--maivand-a-icon-size-lg);
+  width: var(--maivand-a-icon-size-lg);
+}
+:where(.maivand-a-ui) .maivand-a-spinner-arc {
+  animation: maivand-a-spinner-rotate var(--maivand-a-motion-duration-spin) linear infinite;
+  border: var(--maivand-a-border-width-strong) solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: var(--maivand-a-radius-full);
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+@keyframes maivand-a-spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-spinner-arc {
+    animation: none;
+  }
+}

@@ -34,7 +34,13 @@ export const DialogTrigger = React.forwardRef<HTMLButtonElement, CoreDialogTrigg
     return (
       <DialogTriggerPrimitive
         ref={ref}
-        className={cn("maivand-a-button maivand-a-button-primary maivand-a-button-md", className)}
+        className={cn(
+          "maivand-a-ui",
+          "maivand-a-button",
+          "maivand-a-button-primary",
+          "maivand-a-button-md",
+          className,
+        )}
         {...props}
       />
     );
@@ -45,7 +51,13 @@ export const DialogClose = React.forwardRef<HTMLButtonElement, CoreDialogClosePr
     return (
       <DialogClosePrimitive
         ref={ref}
-        className={cn("maivand-a-button maivand-a-button-ghost maivand-a-button-md", className)}
+        className={cn(
+          "maivand-a-ui",
+          "maivand-a-button",
+          "maivand-a-button-ghost",
+          "maivand-a-button-md",
+          className,
+        )}
         {...props}
       />
     );
@@ -65,7 +77,7 @@ export const DialogOverlay = React.forwardRef<HTMLDivElement, CoreDialogOverlayP
     return (
       <DialogOverlayPrimitive
         ref={ref}
-        className={cn("maivand-a-dialog-overlay", className)}
+        className={cn("maivand-a-ui", "maivand-a-dialog-overlay", className)}
         {...props}
       />
     );
@@ -76,7 +88,7 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
   function DialogContent({ className, children, forceMount, ...props }, ref) {
     return (
       <DialogPortalPrimitive>
-        <DialogOverlayPrimitive className="maivand-a-dialog-overlay" />
+        <DialogOverlayPrimitive className="maivand-a-ui maivand-a-dialog-overlay" />
         <DialogContentPrimitive
           ref={ref}
           className={cn("maivand-a-ui maivand-a-dialog-content", className)}

@@ -1,36 +1,55 @@
+/* A description list is a ledger, not a card: hairline rows, a mono
+   classification term, and a 13px ink description. */
 :where(.maivand-a-ui).maivand-a-description-list {
   display: grid;
-  gap: var(--maivand-a-spacing-semantic-inline);
+  gap: 0;
   margin: 0;
   min-width: 0;
 }
 :where(.maivand-a-ui) .maivand-a-description-list-item {
+  align-items: baseline;
+  border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
   display: grid;
-  gap: var(--maivand-a-spacing-scale-2) var(--maivand-a-spacing-semantic-inline);
-  grid-template-columns: minmax(8rem, 0.72fr) minmax(0, 1.8fr);
+  gap: var(--maivand-a-spacing-scale-1) var(--maivand-a-spacing-scale-4);
+  grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr);
   min-width: 0;
+  /* 10px block padding: dense enough to scan, loose enough to breathe. */
+  padding-block: 0.625rem;
+}
+:where(.maivand-a-ui) .maivand-a-description-list-item:last-child {
+  border-bottom: 0;
 }
 :where(.maivand-a-ui) .maivand-a-description-list-term {
-  color: var(--maivand-a-color-text-secondary);
-  font-size: var(--maivand-a-typography-size-sm);
-  font-weight: var(--maivand-a-typography-weight-medium);
+  color: var(--maivand-a-color-text-muted);
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-label-size);
+  font-weight: var(--maivand-a-typography-label-weight);
   grid-column: 1;
   grid-row: 1;
+  letter-spacing: var(--maivand-a-typography-label-tracking);
   line-height: var(--maivand-a-typography-line-height-normal);
+  text-transform: uppercase;
 }
 :where(.maivand-a-ui) .maivand-a-description-list-description {
   color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-md);
   grid-column: 2;
+  line-height: var(--maivand-a-typography-line-height-normal);
   margin: 0;
   min-width: 0;
 }
+/* Below 640px the term sits above its description, in the same reading order. */
 @media (max-width: 40rem) {
   :where(.maivand-a-ui) .maivand-a-description-list-item {
     gap: var(--maivand-a-spacing-scale-1);
     grid-template-columns: 1fr;
   }
-  :where(.maivand-a-ui) .maivand-a-description-list-term,
+  :where(.maivand-a-ui) .maivand-a-description-list-term {
+    grid-column: 1;
+    grid-row: auto;
+  }
   :where(.maivand-a-ui) .maivand-a-description-list-description {
     grid-column: 1;
+    grid-row: auto;
   }
 }

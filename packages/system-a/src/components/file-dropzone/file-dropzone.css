@@ -1,0 +1,102 @@
+:where(.maivand-a-ui).maivand-a-file-dropzone {
+  gap: var(--maivand-a-spacing-scale-2);
+  min-inline-size: 0;
+}
+
+:where(.maivand-a-ui) .maivand-a-file-dropzone-label {
+  color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-sm);
+  font-weight: var(--maivand-a-typography-weight-semibold);
+}
+
+:where(.maivand-a-ui) .maivand-a-file-dropzone-target {
+  align-items: center;
+  background-color: var(--maivand-a-color-surface-raised);
+  border: 2px dashed var(--maivand-a-color-border-strong);
+  border-radius: var(--maivand-a-radius-md);
+  box-shadow: inset 0 1px 2px
+    color-mix(in srgb, var(--maivand-a-color-text-primary) 8%, transparent);
+  color: var(--maivand-a-color-text-secondary);
+  display: flex;
+  justify-content: center;
+  min-block-size: 4.5rem;
+  overflow-wrap: anywhere;
+  padding: var(--maivand-a-spacing-scale-3) var(--maivand-a-spacing-scale-4);
+  position: relative;
+  text-align: center;
+  transition:
+    background-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    box-shadow var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    transform var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-entrance);
+}
+
+:where(.maivand-a-ui) .maivand-a-file-dropzone-prompt {
+  font-size: var(--maivand-a-typography-size-sm);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  max-inline-size: 100%;
+  pointer-events: none;
+}
+
+:where(.maivand-a-ui) .maivand-a-file-dropzone-input {
+  block-size: 100%;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+  inline-size: 100%;
+  inset: 0;
+  opacity: 0;
+  outline: 0;
+  padding: 0;
+  position: absolute;
+}
+
+:where(.maivand-a-ui) .maivand-a-file-dropzone-input:focus-visible {
+  box-shadow: none;
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui):not(.maivand-a-file-dropzone-disabled) .maivand-a-file-dropzone-target:hover {
+  border-color: var(--maivand-a-color-border-focus);
+  box-shadow: var(--maivand-a-shadow-sm);
+}
+
+:where(.maivand-a-ui).maivand-a-file-dropzone-dragging .maivand-a-file-dropzone-target {
+  background-color: var(--maivand-a-color-action-secondary);
+  border-color: var(--maivand-a-color-action-primary);
+  border-style: solid;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--maivand-a-color-action-primary) 25%, transparent),
+    var(--maivand-a-shadow-sm);
+  color: var(--maivand-a-color-action-secondary-text);
+  transform: translateY(-1px);
+}
+
+:where(.maivand-a-ui).maivand-a-file-dropzone-error .maivand-a-file-dropzone-target {
+  border-color: var(--maivand-a-color-status-danger);
+}
+
+:where(.maivand-a-ui).maivand-a-file-dropzone-disabled .maivand-a-file-dropzone-target {
+  background-color: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+  box-shadow: none;
+  color: var(--maivand-a-color-text-muted);
+  cursor: not-allowed;
+}
+
+:where(.maivand-a-ui) .maivand-a-file-dropzone-input:disabled {
+  cursor: not-allowed;
+}
+
+:where(.maivand-a-ui)
+  .maivand-a-file-dropzone-input:focus-visible
+  ~ .maivand-a-file-dropzone-prompt {
+  color: var(--maivand-a-color-action-primary-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-file-dropzone-target {
+    transition-duration: var(--maivand-a-motion-duration-reduced);
+  }
+}

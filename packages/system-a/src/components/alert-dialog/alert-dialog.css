@@ -1,0 +1,131 @@
+/* AlertDialog — Meridian.
+   Same paper overlay as Dialog: opaque raised surface, hairline, 10px radius,
+   large shadow, display-serif title, banded header and footer. The decision
+   surface stays calm even for destructive confirmation; the destructive weight
+   lives on the action, not on the panel. */
+
+:where(.maivand-a-ui).maivand-a-alert-dialog-overlay {
+  animation: maivand-a-alert-dialog-overlay-in var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-entrance);
+  background: var(--maivand-a-color-overlay-backdrop);
+  inset: 0;
+  position: fixed;
+  z-index: var(--maivand-a-layers-overlay);
+}
+:where(.maivand-a-ui).maivand-a-alert-dialog-overlay[data-state="closed"] {
+  pointer-events: none;
+  visibility: hidden;
+}
+:where(.maivand-a-ui).maivand-a-alert-dialog-content {
+  animation: maivand-a-alert-dialog-in var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-entrance);
+  background: var(--maivand-a-color-surface-overlay);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-overlay-radius);
+  box-shadow: var(--maivand-a-shadow-lg);
+  color: var(--maivand-a-color-text-primary);
+  left: 50%;
+  max-height: calc(100vh - var(--maivand-a-spacing-scale-12));
+  outline: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--maivand-a-surface-padding);
+  position: fixed;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(var(--maivand-a-overlay-max-width-sm), calc(100vw - var(--maivand-a-spacing-scale-8)));
+  z-index: var(--maivand-a-layers-modal);
+}
+:where(.maivand-a-ui).maivand-a-alert-dialog-content[data-state="closed"] {
+  animation: maivand-a-alert-dialog-out var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-exit) both;
+  pointer-events: none;
+  visibility: hidden;
+}
+:where(.maivand-a-ui).maivand-a-alert-dialog-trigger:focus-visible,
+:where(.maivand-a-ui).maivand-a-alert-dialog-cancel:focus-visible,
+:where(.maivand-a-ui).maivand-a-alert-dialog-action:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+/* Header band: the question sits above a hairline; the body keeps its inset. */
+:where(.maivand-a-ui) .maivand-a-alert-dialog-header {
+  border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  display: grid;
+  gap: var(--maivand-a-field-gap);
+  margin: calc(-1 * var(--maivand-a-surface-padding)) calc(-1 * var(--maivand-a-surface-padding))
+    var(--maivand-a-surface-padding);
+  padding: var(--maivand-a-surface-padding) var(--maivand-a-surface-padding)
+    var(--maivand-a-spacing-scale-3);
+}
+:where(.maivand-a-ui) .maivand-a-alert-dialog-title {
+  color: var(--maivand-a-color-text-primary);
+  font-family: var(--maivand-a-typography-family-display);
+  font-size: var(--maivand-a-typography-size-3xl);
+  font-weight: var(--maivand-a-typography-display-weight);
+  letter-spacing: var(--maivand-a-typography-display-tracking);
+  line-height: var(--maivand-a-typography-display-line-height);
+  margin: 0;
+}
+:where(.maivand-a-ui) .maivand-a-alert-dialog-description {
+  color: var(--maivand-a-color-text-secondary);
+  font-size: var(--maivand-a-typography-size-md);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  margin: 0;
+  text-wrap: pretty;
+}
+/* Footer band: faint footer surface under a hairline, full-bleed. */
+:where(.maivand-a-ui) .maivand-a-alert-dialog-footer {
+  background: var(--maivand-a-color-surface-footer);
+  border-top: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--maivand-a-control-gap);
+  justify-content: flex-end;
+  margin: var(--maivand-a-surface-padding) calc(-1 * var(--maivand-a-surface-padding))
+    calc(-1 * var(--maivand-a-surface-padding));
+  padding: var(--maivand-a-spacing-scale-3) var(--maivand-a-surface-padding);
+}
+:where(.maivand-a-ui).maivand-a-alert-dialog-content
+  :is(button, [href], input, select, textarea):focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+@keyframes maivand-a-alert-dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes maivand-a-alert-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + var(--maivand-a-spacing-scale-1))) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes maivand-a-alert-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-alert-dialog-overlay,
+  :where(.maivand-a-ui).maivand-a-alert-dialog-content,
+  :where(.maivand-a-ui).maivand-a-alert-dialog-content[data-state="closed"] {
+    animation: none;
+  }
+  :where(.maivand-a-ui).maivand-a-alert-dialog-content {
+    transform: translate(-50%, -50%);
+  }
+}

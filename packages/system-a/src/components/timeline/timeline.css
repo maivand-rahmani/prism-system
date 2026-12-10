@@ -1,51 +1,74 @@
+/* A timeline is a rule with points, not a stack of boxes: one 1px rule, a 6px
+   ink dot ringed in paper, and type that does the separating. */
 :where(.maivand-a-ui).maivand-a-timeline {
+  --maivand-a-timeline-rule-width: var(--maivand-a-border-width);
+  --maivand-a-timeline-dot-size: 0.375rem;
+  --maivand-a-timeline-dot-ring: 2px;
+  --maivand-a-timeline-dot-offset: var(--maivand-a-spacing-scale-1);
   list-style: none;
   margin: 0;
   min-width: 0;
   padding: 0;
 }
 :where(.maivand-a-ui) .maivand-a-timeline-item {
-  border-inline-start: 1px solid var(--maivand-a-color-border-default);
-  margin-inline-start: 7px;
+  border-inline-start: var(--maivand-a-timeline-rule-width) solid
+    var(--maivand-a-color-separator-strong);
+  margin-inline-start: var(--maivand-a-timeline-dot-size);
   min-width: 0;
-  padding-block-end: var(--maivand-a-spacing-semantic-stack);
-  padding-inline-start: var(--maivand-a-spacing-semantic-inset);
+  padding-block-end: var(--maivand-a-spacing-scale-4);
+  padding-inline-start: var(--maivand-a-spacing-scale-4);
   position: relative;
 }
 :where(.maivand-a-ui) .maivand-a-timeline-item::before {
-  background: var(--maivand-a-color-surface-raised);
-  border: 2px solid var(--maivand-a-color-action-primary);
+  background: var(--maivand-a-color-action-primary);
   border-radius: var(--maivand-a-radius-full);
+  box-shadow: 0 0 0 var(--maivand-a-timeline-dot-ring) var(--maivand-a-color-surface-raised);
   content: "";
-  height: 10px;
-  inset-block-start: 0.35em;
-  inset-inline-start: -6px;
+  height: var(--maivand-a-timeline-dot-size);
+  inset-block-start: var(--maivand-a-timeline-dot-offset);
+  inset-inline-start: calc(
+    -0.5 * var(--maivand-a-timeline-dot-size) - 0.5 * var(--maivand-a-timeline-rule-width)
+  );
   position: absolute;
-  width: 10px;
+  width: var(--maivand-a-timeline-dot-size);
+  z-index: 1;
 }
+/* The last dot ends the line: a short segment above it, nothing below. */
 :where(.maivand-a-ui) .maivand-a-timeline-item:last-child {
   border-inline-start-color: transparent;
   padding-bottom: 0;
 }
-:where(.maivand-a-ui) .maivand-a-timeline-item:last-child::before {
-  background: var(--maivand-a-color-action-primary);
+:where(.maivand-a-ui) .maivand-a-timeline-item:last-child::after {
+  background: var(--maivand-a-color-separator-strong);
+  content: "";
+  height: calc(var(--maivand-a-timeline-dot-offset) + (var(--maivand-a-timeline-dot-size) / 2));
+  inset-block-start: 0;
+  inset-inline-start: calc(-1 * var(--maivand-a-timeline-rule-width));
+  position: absolute;
+  width: var(--maivand-a-timeline-rule-width);
 }
 :where(.maivand-a-ui) .maivand-a-timeline-title {
   color: var(--maivand-a-color-text-primary);
   font-size: var(--maivand-a-typography-size-md);
   font-weight: var(--maivand-a-typography-weight-semibold);
-  line-height: var(--maivand-a-typography-line-height-normal);
+  line-height: var(--maivand-a-typography-line-height-tight);
   margin: 0;
 }
 :where(.maivand-a-ui) .maivand-a-timeline-time {
   color: var(--maivand-a-color-text-muted);
   display: block;
-  font-size: var(--maivand-a-typography-size-xs);
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-label-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--maivand-a-typography-label-weight);
+  letter-spacing: var(--maivand-a-typography-label-tracking);
+  line-height: 1.4;
   margin-block-end: var(--maivand-a-spacing-scale-1);
+  text-transform: uppercase;
 }
 :where(.maivand-a-ui) .maivand-a-timeline-description {
-  color: var(--maivand-a-color-text-secondary);
+  color: var(--maivand-a-color-text-muted);
   font-size: var(--maivand-a-typography-size-sm);
-  line-height: var(--maivand-a-typography-line-height-relaxed);
+  line-height: var(--maivand-a-typography-line-height-normal);
   margin-block-start: var(--maivand-a-spacing-scale-1);
 }

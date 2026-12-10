@@ -1,45 +1,54 @@
+/* Alert — Meridian.
+   No heavy box: a soft status wash, one status hairline, and a 2px leading rule
+   drawn as an inset shadow so the 7px radius stays clean. The title is ink; the
+   status color only tints the rule, the edge, the fill, and any icon. */
+
 :where(.maivand-a-ui).maivand-a-alert {
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-md);
+  background: var(--maivand-a-color-surface-raised);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-surface-radius);
+  box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-border-strong);
   display: grid;
-  gap: var(--maivand-a-spacing-scale-1);
-  padding: var(--maivand-a-spacing-scale-3) var(--maivand-a-spacing-scale-4);
+  gap: var(--maivand-a-field-hint-gap);
+  padding: var(--maivand-a-spacing-scale-3)
+    calc(var(--maivand-a-spacing-scale-4) - var(--maivand-a-border-width-strong));
+  text-wrap: pretty;
 }
 :where(.maivand-a-ui) .maivand-a-alert-title {
+  color: var(--maivand-a-color-text-primary);
   font-size: var(--maivand-a-typography-size-md);
   font-weight: var(--maivand-a-typography-weight-semibold);
+  letter-spacing: var(--maivand-a-typography-letter-spacing-normal);
+  line-height: var(--maivand-a-typography-line-height-tight);
   margin: 0;
 }
 :where(.maivand-a-ui) .maivand-a-alert-description {
+  color: var(--maivand-a-color-text-secondary);
   font-size: var(--maivand-a-typography-size-sm);
   line-height: var(--maivand-a-typography-line-height-normal);
   margin: 0;
 }
 :where(.maivand-a-ui).maivand-a-alert-info {
-  background: var(--maivand-a-color-action-secondary);
-  border-color: color-mix(in srgb, var(--maivand-a-color-status-info) 28%, transparent);
-  color: var(--maivand-a-color-action-secondary-text);
+  background: var(--maivand-a-color-status-info-soft);
+  border-color: var(--maivand-a-color-status-info-line);
+  box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-status-info);
+  color: var(--maivand-a-color-status-info);
 }
 :where(.maivand-a-ui).maivand-a-alert-success {
-  background: var(--maivand-a-color-action-secondary);
-  border-color: color-mix(in srgb, var(--maivand-a-color-status-success) 28%, transparent);
-  color: var(--maivand-a-color-action-secondary-text);
+  background: var(--maivand-a-color-status-success-soft);
+  border-color: var(--maivand-a-color-status-success-line);
+  box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-status-success);
+  color: var(--maivand-a-color-status-success);
 }
 :where(.maivand-a-ui).maivand-a-alert-warning {
-  background: color-mix(
-    in srgb,
-    var(--maivand-a-color-status-warning) 14%,
-    var(--maivand-a-color-surface-raised)
-  );
-  border-color: color-mix(in srgb, var(--maivand-a-color-status-warning) 36%, transparent);
+  background: var(--maivand-a-color-status-warning-soft);
+  border-color: var(--maivand-a-color-status-warning-line);
+  box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-status-warning);
   color: var(--maivand-a-color-status-warning);
 }
 :where(.maivand-a-ui).maivand-a-alert-danger {
-  background: color-mix(
-    in srgb,
-    var(--maivand-a-color-status-danger) 12%,
-    var(--maivand-a-color-surface-raised)
-  );
-  border-color: color-mix(in srgb, var(--maivand-a-color-status-danger) 36%, transparent);
+  background: var(--maivand-a-color-status-danger-soft);
+  border-color: var(--maivand-a-color-status-danger-line);
+  box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-status-danger);
   color: var(--maivand-a-color-status-danger);
 }

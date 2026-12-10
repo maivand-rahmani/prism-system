@@ -1,0 +1,54 @@
+/* An avatar is a paper chip with an ink monogram, not a circle: a 4px radius at
+   the default 32px, scaling proportionally (3-5px) with the avatar's size. */
+:where(.maivand-a-ui).maivand-a-avatar {
+  align-items: center;
+  background-color: var(--maivand-a-color-surface-sunken);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: clamp(
+    calc(var(--maivand-a-radius-sm) - 1px),
+    12.5%,
+    calc(var(--maivand-a-radius-sm) + 1px)
+  );
+  display: inline-flex;
+  flex: none;
+  height: var(--maivand-a-avatar-size);
+  isolation: isolate;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  vertical-align: middle;
+  width: var(--maivand-a-avatar-size);
+}
+/* Interactive avatars are focusable spans: the standard offset rule, never a glow. */
+:where(.maivand-a-ui).maivand-a-avatar:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui) .maivand-a-avatar-fallback {
+  align-items: center;
+  color: var(--maivand-a-color-text-primary);
+  display: inline-flex;
+  font-size: var(--maivand-a-typography-size-xs);
+  font-weight: var(--maivand-a-typography-weight-semibold);
+  inset: 0;
+  justify-content: center;
+  letter-spacing: normal;
+  line-height: var(--maivand-a-typography-line-height-tight);
+  position: absolute;
+  z-index: 0;
+}
+:where(.maivand-a-ui) .maivand-a-avatar-image {
+  display: block;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+}
+:where(.maivand-a-ui).maivand-a-avatar[data-status="loaded"] .maivand-a-avatar-fallback {
+  visibility: hidden;
+}
+:where(.maivand-a-ui).maivand-a-avatar[data-status="error"] .maivand-a-avatar-image {
+  display: none;
+}

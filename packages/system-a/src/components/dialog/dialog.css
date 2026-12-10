@@ -1,60 +1,156 @@
-.maivand-a-dialog-overlay {
+/* Dialog — Meridian.
+   The panel is opaque paper: one hairline, the 10px overlay radius, and the
+   large shadow over the ink scrim. Header and footer are full-bleed bands
+   inside the scrolling panel, so the body keeps a plain 16px inset between
+   them. */
+
+:where(.maivand-a-ui).maivand-a-dialog-overlay {
   align-items: center;
-  background: color-mix(in srgb, var(--maivand-a-color-surface-inverse) 32%, transparent);
+  animation: maivand-a-dialog-overlay-in var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-entrance);
+  background: var(--maivand-a-color-overlay-backdrop);
   display: flex;
   inset: 0;
   justify-content: center;
-  padding: 20px;
+  padding: var(--maivand-a-spacing-scale-6);
   position: fixed;
   z-index: var(--maivand-a-layers-overlay);
 }
+:where(.maivand-a-ui).maivand-a-dialog-overlay[data-state="closed"] {
+  animation: maivand-a-dialog-overlay-out var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-exit) both;
+  pointer-events: none;
+}
 :where(.maivand-a-ui).maivand-a-dialog-content {
   animation: maivand-a-dialog-in var(--maivand-a-motion-duration-normal)
-    var(--maivand-a-motion-easing-standard);
-  background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-lg);
-  box-shadow: var(--maivand-a-shadow-md);
+    var(--maivand-a-motion-easing-entrance);
+  background: var(--maivand-a-color-surface-overlay);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-overlay-radius);
+  box-shadow: var(--maivand-a-shadow-lg);
+  color: var(--maivand-a-color-text-primary);
   left: 50%;
-  max-height: calc(100vh - 40px);
-  max-width: 520px;
+  max-height: calc(100vh - var(--maivand-a-spacing-scale-12));
+  max-width: var(--maivand-a-overlay-max-width-md);
   overflow: auto;
-  padding: var(--maivand-a-spacing-scale-6);
+  overscroll-behavior: contain;
+  padding: var(--maivand-a-surface-padding);
   position: fixed;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: calc(100vw - 40px);
+  width: calc(100vw - var(--maivand-a-spacing-scale-12));
   z-index: var(--maivand-a-layers-modal);
 }
+:where(.maivand-a-ui).maivand-a-dialog-content[data-state="closed"] {
+  animation: maivand-a-dialog-out var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-exit) both;
+  pointer-events: none;
+}
+/* Radix focuses the panel on open; the ring belongs to the controls inside. */
+:where(.maivand-a-ui).maivand-a-dialog-content:focus {
+  outline: 0;
+}
+/* Header band: the title block is separated from the body by a hairline that
+   spans the panel. The inline end is reserved for a top-right close control. */
 :where(.maivand-a-ui) .maivand-a-dialog-header {
+  border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
   display: grid;
-  gap: 6px;
-  margin-bottom: 20px;
+  gap: var(--maivand-a-field-gap);
+  margin: calc(-1 * var(--maivand-a-surface-padding)) calc(-1 * var(--maivand-a-surface-padding))
+    var(--maivand-a-surface-padding);
+  padding: var(--maivand-a-surface-padding) var(--maivand-a-surface-padding)
+    var(--maivand-a-spacing-scale-3);
+  padding-inline-end: calc(var(--maivand-a-control-height-md) + var(--maivand-a-surface-padding));
+}
+/* A close rendered as a direct child of the content sits in the corner; a close
+   inside the footer keeps its normal place. */
+:where(.maivand-a-ui).maivand-a-dialog-content > .maivand-a-button.maivand-a-button-ghost {
+  inset-block-start: var(--maivand-a-spacing-scale-2);
+  inset-inline-end: var(--maivand-a-spacing-scale-2);
+  position: absolute;
 }
 :where(.maivand-a-ui) .maivand-a-dialog-title {
-  font-size: var(--maivand-a-typography-size-2xl);
-  letter-spacing: -0.02em;
+  color: var(--maivand-a-color-text-primary);
+  font-family: var(--maivand-a-typography-family-display);
+  font-size: var(--maivand-a-typography-size-3xl);
+  font-weight: var(--maivand-a-typography-display-weight);
+  letter-spacing: var(--maivand-a-typography-display-tracking);
+  line-height: var(--maivand-a-typography-display-line-height);
   margin: 0;
 }
 :where(.maivand-a-ui) .maivand-a-dialog-description {
-  color: var(--maivand-a-color-text-muted);
+  color: var(--maivand-a-color-text-secondary);
   font-size: var(--maivand-a-typography-size-md);
   line-height: var(--maivand-a-typography-line-height-normal);
   margin: 0;
+  text-wrap: pretty;
 }
+/* Footer band: a faint footer surface under a hairline, full-bleed. */
 :where(.maivand-a-ui) .maivand-a-dialog-footer {
+  background: var(--maivand-a-color-surface-footer);
+  border-top: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: var(--maivand-a-control-gap);
   justify-content: flex-end;
-  margin-top: var(--maivand-a-spacing-scale-6);
+  margin: var(--maivand-a-surface-padding) calc(-1 * var(--maivand-a-surface-padding))
+    calc(-1 * var(--maivand-a-surface-padding));
+  padding: var(--maivand-a-spacing-scale-3) var(--maivand-a-surface-padding);
+}
+:where(.maivand-a-ui).maivand-a-dialog-content
+  :is(button, [href], input, select, textarea):focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+@keyframes maivand-a-dialog-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes maivand-a-dialog-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 @keyframes maivand-a-dialog-in {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 8px)) scale(0.98);
+    transform: translate(-50%, calc(-50% + var(--maivand-a-spacing-scale-1))) scale(0.98);
   }
   to {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes maivand-a-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-dialog-overlay,
+  :where(.maivand-a-ui).maivand-a-dialog-overlay[data-state="closed"],
+  :where(.maivand-a-ui).maivand-a-dialog-content,
+  :where(.maivand-a-ui).maivand-a-dialog-content[data-state="closed"] {
+    animation: none;
+  }
+  /* No exit animation means a force-mounted closed panel must be hidden here. */
+  :where(.maivand-a-ui).maivand-a-dialog-overlay[data-state="closed"],
+  :where(.maivand-a-ui).maivand-a-dialog-content[data-state="closed"] {
+    opacity: 0;
+  }
+  :where(.maivand-a-ui).maivand-a-dialog-content {
+    transform: translate(-50%, -50%);
   }
 }

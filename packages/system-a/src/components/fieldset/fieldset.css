@@ -1,15 +1,26 @@
 :where(.maivand-a-ui).maivand-a-fieldset {
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-md);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-surface-radius);
   display: grid;
-  gap: var(--maivand-a-spacing-scale-4);
+  gap: var(--maivand-a-spacing-scale-3);
   margin: 0;
   min-width: 0;
-  padding: var(--maivand-a-spacing-scale-4);
+  padding: var(--maivand-a-surface-padding);
 }
+/* The legend is a data classification label, set in mono capitals on the
+   frame instead of a second heading. */
 :where(.maivand-a-ui) .maivand-a-fieldset-legend {
-  color: var(--maivand-a-color-text-primary);
-  font-size: var(--maivand-a-typography-size-sm);
-  font-weight: var(--maivand-a-typography-weight-semibold);
-  padding-inline: var(--maivand-a-spacing-scale-1);
+  color: var(--maivand-a-color-text-muted);
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-label-size);
+  font-weight: var(--maivand-a-typography-label-weight);
+  justify-self: start;
+  letter-spacing: var(--maivand-a-typography-label-tracking);
+  padding-block: 0;
+  padding-inline: calc(var(--maivand-a-spacing-scale-1) + var(--maivand-a-border-width) * 2);
+  text-transform: uppercase;
+}
+:where(.maivand-a-ui).maivand-a-fieldset:disabled .maivand-a-fieldset-legend,
+:where(.maivand-a-ui).maivand-a-fieldset[disabled] .maivand-a-fieldset-legend {
+  color: var(--maivand-a-color-text-disabled);
 }

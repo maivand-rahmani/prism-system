@@ -1,7 +1,8 @@
 :where(.maivand-a-ui).maivand-a-text {
   color: var(--maivand-a-color-text-secondary);
   font-family: var(--maivand-a-typography-family-sans);
-  font-size: var(--maivand-a-typography-size-md);
-  line-height: var(--maivand-a-typography-line-height-relaxed);
+  font-size: var(--maivand-a-typography-body-size);
+  line-height: var(--maivand-a-typography-body-line-height);
   margin: 0;
+  text-wrap: pretty;
 }

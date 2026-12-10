@@ -1,0 +1,169 @@
+/* Toast — Meridian.
+   A paper slip, not a colored box: opaque raised surface, one hairline, the
+   large shadow, and a 2px status rule on the leading edge. The rule follows
+   the live role the component already exposes: `status` is the verdigris
+   signal, `alert` is the destructive status. */
+
+:where(.maivand-a-ui).maivand-a-toast-viewport {
+  bottom: var(--maivand-a-spacing-scale-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--maivand-a-spacing-scale-2);
+  inset-inline-end: var(--maivand-a-spacing-scale-4);
+  list-style: none;
+  margin: 0;
+  max-width: calc(100vw - var(--maivand-a-spacing-scale-4) - var(--maivand-a-spacing-scale-4));
+  padding: 0;
+  pointer-events: none;
+  position: fixed;
+  width: var(--maivand-a-toast-width);
+  z-index: var(--maivand-a-layers-toast);
+}
+
+:where(.maivand-a-ui).maivand-a-toast {
+  animation: maivand-a-toast-in var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-entrance);
+  background: var(--maivand-a-color-surface-overlay);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-inline-start: var(--maivand-a-border-width-strong) solid var(--maivand-a-color-accent);
+  border-radius: calc(var(--maivand-a-radius-md) + var(--maivand-a-border-width));
+  box-shadow: var(--maivand-a-shadow-lg);
+  color: var(--maivand-a-color-text-primary);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--maivand-a-typography-family-sans);
+  font-size: var(--maivand-a-typography-size-md);
+  gap: var(--maivand-a-spacing-scale-1);
+  max-width: 100%;
+  overflow: hidden;
+  padding: var(--maivand-a-surface-padding);
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+}
+
+:where(.maivand-a-ui).maivand-a-toast[role="alert"] {
+  border-inline-start-color: var(--maivand-a-color-status-danger);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-title {
+  color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-md);
+  font-weight: var(--maivand-a-typography-weight-semibold);
+  letter-spacing: var(--maivand-a-typography-letter-spacing-normal);
+  line-height: var(--maivand-a-typography-line-height-tight);
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding-inline-end: calc(var(--maivand-a-control-height-sm) + var(--maivand-a-control-gap));
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-description {
+  color: var(--maivand-a-color-text-secondary);
+  font-size: var(--maivand-a-typography-size-sm);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-action {
+  align-items: center;
+  align-self: flex-start;
+  background: transparent;
+  border: var(--maivand-a-border-width) solid transparent;
+  border-radius: var(--maivand-a-control-radius);
+  color: var(--maivand-a-color-accent);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: var(--maivand-a-typography-size-sm);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  gap: var(--maivand-a-control-gap);
+  margin-block-start: var(--maivand-a-spacing-scale-1);
+  min-height: var(--maivand-a-control-height-sm);
+  padding: 0;
+  text-decoration: underline;
+  transition:
+    color var(--maivand-a-transition-control),
+    background-color var(--maivand-a-transition-control);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-action:hover {
+  color: var(--maivand-a-color-accent-hover);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-action:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-action:disabled {
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* The close is a quiet ghost control in the corner, never a second action. */
+:where(.maivand-a-ui) .maivand-a-toast-close {
+  align-items: center;
+  background: transparent;
+  border: var(--maivand-a-border-width) solid transparent;
+  border-radius: var(--maivand-a-control-radius);
+  color: var(--maivand-a-color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: var(--maivand-a-control-height-sm);
+  inset-block-start: var(--maivand-a-spacing-scale-2);
+  inset-inline-end: var(--maivand-a-spacing-scale-2);
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  transition:
+    color var(--maivand-a-transition-control),
+    background-color var(--maivand-a-transition-control);
+  width: var(--maivand-a-control-height-sm);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-close:hover {
+  background: var(--maivand-a-color-state-hover);
+  color: var(--maivand-a-color-text-primary);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-close:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-close:disabled {
+  background: transparent;
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+}
+
+:where(.maivand-a-ui) .maivand-a-toast-close-icon {
+  height: var(--maivand-a-icon-size-sm);
+  width: var(--maivand-a-icon-size-sm);
+}
+
+@keyframes maivand-a-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--maivand-a-spacing-scale-2));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-toast {
+    animation: none;
+    transform: none;
+  }
+
+  :where(.maivand-a-ui) .maivand-a-toast-action,
+  :where(.maivand-a-ui) .maivand-a-toast-close {
+    transition: none;
+  }
+}

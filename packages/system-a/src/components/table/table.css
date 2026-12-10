@@ -1,29 +1,78 @@
 :where(.maivand-a-ui).maivand-a-table {
   border-collapse: collapse;
   color: var(--maivand-a-color-text-primary);
-  font-size: var(--maivand-a-typography-size-sm);
+  font-size: var(--maivand-a-typography-table-size);
+  font-variant-numeric: tabular-nums;
   width: 100%;
 }
 :where(.maivand-a-ui) .maivand-a-table-caption {
   color: var(--maivand-a-color-text-muted);
-  font-size: var(--maivand-a-typography-size-xs);
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-label-size);
+  letter-spacing: var(--maivand-a-typography-label-tracking);
   padding-block: var(--maivand-a-spacing-scale-2);
   text-align: left;
+  text-transform: uppercase;
 }
 :where(.maivand-a-ui) .maivand-a-table-head {
-  background: var(--maivand-a-color-surface-sunken);
+  background: var(--maivand-a-color-surface-raised);
+  border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator-strong);
   color: var(--maivand-a-color-text-muted);
-  font-weight: var(--maivand-a-typography-weight-semibold);
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-table-head-size);
+  font-weight: var(--maivand-a-typography-label-weight);
+  inset-block-start: 0;
+  letter-spacing: var(--maivand-a-typography-label-tracking);
+  position: sticky;
   text-align: left;
+  text-transform: uppercase;
+  z-index: var(--maivand-a-layers-sticky);
 }
 :where(.maivand-a-ui) .maivand-a-table-head,
 :where(.maivand-a-ui) .maivand-a-table-cell {
-  border-bottom: 1px solid var(--maivand-a-color-border-default);
-  padding: var(--maivand-a-spacing-scale-2) var(--maivand-a-spacing-scale-3);
+  font-variant-numeric: tabular-nums;
+  padding: var(--maivand-a-table-cell-padding-block) var(--maivand-a-table-cell-padding-inline);
   vertical-align: middle;
 }
+:where(.maivand-a-ui) .maivand-a-table-cell {
+  border-bottom: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+}
+/* Alternating rows carry the dense ledger without adding a second border. */
+:where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row:nth-child(even) {
+  background: var(--maivand-a-color-row-even);
+}
+:where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row {
+  transition: background-color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row:hover {
+  background: var(--maivand-a-color-state-hover);
+}
+:where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row[data-state="selected"],
+:where(.maivand-a-ui) .maivand-a-table-body .maivand-a-table-row[aria-selected="true"] {
+  background: var(--maivand-a-color-state-selected);
+  box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-accent);
+  color: var(--maivand-a-color-state-selected-text);
+}
+:where(.maivand-a-ui) .maivand-a-table-head[data-align="end"],
+:where(.maivand-a-ui) .maivand-a-table-cell[data-align="end"] {
+  text-align: end;
+}
+:where(.maivand-a-ui) .maivand-a-table-cell[data-align="end"] {
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: calc(var(--maivand-a-typography-size-md) - 1px);
+  letter-spacing: -0.01em;
+}
+:where(.maivand-a-ui) .maivand-a-table-head[data-align="center"],
+:where(.maivand-a-ui) .maivand-a-table-cell[data-align="center"] {
+  text-align: center;
+}
+:where(.maivand-a-ui).maivand-a-card-muted .maivand-a-table-head {
+  background: var(--maivand-a-color-surface-sunken);
+}
 :where(.maivand-a-ui) .maivand-a-table-footer .maivand-a-table-cell {
+  background: var(--maivand-a-color-surface-footer);
   border-bottom: 0;
-  border-top: 1px solid var(--maivand-a-color-border-default);
-  color: var(--maivand-a-color-text-muted);
+  border-top: var(--maivand-a-border-width) solid var(--maivand-a-color-separator-strong);
+  color: var(--maivand-a-color-text-secondary);
+  font-weight: var(--maivand-a-typography-weight-medium);
 }

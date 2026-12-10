@@ -1,0 +1,41 @@
+:where(.maivand-a-ui).maivand-a-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--maivand-a-spacing-semantic-section);
+  min-width: 0;
+}
+:where(.maivand-a-ui) .maivand-a-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--maivand-a-spacing-scale-1);
+  min-width: 0;
+}
+:where(.maivand-a-ui) .maivand-a-section-title {
+  color: var(--maivand-a-color-text-primary);
+  font-family: var(--maivand-a-typography-family-display);
+  font-size: var(--maivand-a-typography-size-3xl);
+  font-optical-sizing: auto;
+  font-weight: var(--maivand-a-typography-display-weight);
+  letter-spacing: var(--maivand-a-typography-display-tracking);
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+:where(.maivand-a-ui) .maivand-a-section-description {
+  color: var(--maivand-a-color-text-muted);
+  font-size: var(--maivand-a-typography-size-md);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  margin: 0;
+  text-wrap: pretty;
+}
+:where(.maivand-a-ui) .maivand-a-section-content {
+  min-width: 0;
+}
+:where(.maivand-a-ui) .maivand-a-section-footer {
+  align-items: center;
+  border-block-start: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  color: var(--maivand-a-color-text-secondary);
+  display: flex;
+  gap: var(--maivand-a-control-gap);
+  padding-block-start: var(--maivand-a-spacing-semantic-stack);
+}

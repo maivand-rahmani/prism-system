@@ -1,0 +1,52 @@
+/* Time is a native control: the browser keeps its own time picker and keyboard
+   editing. The paper field, label, and tactile underline come from the shared
+   native-field rules; this file only dresses the time-specific parts. */
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-time-field {
+  caret-color: var(--maivand-a-color-action-primary);
+  font-variant-numeric: lining-nums tabular-nums;
+  min-width: 0;
+}
+
+:where(.maivand-a-ui)
+  .maivand-a-native-control.maivand-a-time-field::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.78;
+  transform-origin: center;
+  transition:
+    opacity var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
+    transform var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-entrance);
+}
+
+:where(.maivand-a-ui)
+  .maivand-a-native-control.maivand-a-time-field:hover:not(
+    :disabled
+  )::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  transform: rotate(-12deg) scale(1.12);
+}
+
+:where(.maivand-a-ui)
+  .maivand-a-native-control.maivand-a-time-field:focus-visible::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  transform: rotate(8deg) scale(1.06);
+}
+
+:where(.maivand-a-ui)
+  .maivand-a-native-control.maivand-a-time-field:active:not(
+    :disabled
+  )::-webkit-calendar-picker-indicator {
+  transform: scale(0.92);
+}
+
+:where(.maivand-a-ui)
+  .maivand-a-native-control.maivand-a-time-field:disabled::-webkit-calendar-picker-indicator {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui)
+    .maivand-a-native-control.maivand-a-time-field::-webkit-calendar-picker-indicator {
+    transition-duration: var(--maivand-a-motion-duration-reduced);
+  }
+}

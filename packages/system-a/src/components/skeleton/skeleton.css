@@ -1,0 +1,38 @@
+/* Skeleton — Meridian.
+   A neutral paper shimmer: the reserved sunken surface, a raised tonal band
+   travelling across it, and no color. The gradient is a tonal neutral shift,
+   allowed by the direction where a decorative gradient is not. */
+
+:where(.maivand-a-ui).maivand-a-skeleton {
+  animation: maivand-a-skeleton-shimmer var(--maivand-a-skeleton-shimmer-duration) linear infinite;
+  background-color: var(--maivand-a-color-surface-sunken);
+  background-image: linear-gradient(
+    90deg,
+    var(--maivand-a-color-surface-sunken) 0%,
+    var(--maivand-a-color-surface-raised) 50%,
+    var(--maivand-a-color-surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: calc(var(--maivand-a-radius-sm) - var(--maivand-a-border-width));
+  display: block;
+  height: var(--maivand-a-skeleton-height);
+  width: 100%;
+}
+
+@keyframes maivand-a-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-skeleton {
+    animation: none;
+    background-color: var(--maivand-a-color-surface-sunken);
+    background-image: none;
+    opacity: 1;
+  }
+}

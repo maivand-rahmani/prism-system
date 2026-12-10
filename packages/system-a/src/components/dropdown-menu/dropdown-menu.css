@@ -1,78 +1,109 @@
+/* DropdownMenu — Meridian.
+   The same opaque paper surface as every overlay: hairline, 10px radius,
+   large shadow, 4px internal padding, 32px rows with a 4px radius. Labels are
+   the mono data-classification role, not a decorative eyebrow. */
+
 :where(.maivand-a-ui).maivand-a-menu-content {
-  animation: maivand-a-pop-in var(--maivand-a-motion-duration-fast)
-    var(--maivand-a-motion-easing-standard);
-  background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-md);
-  box-shadow: var(--maivand-a-shadow-md);
-  min-width: 190px;
-  overflow: hidden;
-  padding: 5px;
+  animation: maivand-a-pop-in var(--maivand-a-motion-duration-normal)
+    var(--maivand-a-motion-easing-entrance);
+  background: var(--maivand-a-color-surface-overlay);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-overlay-radius);
+  box-shadow: var(--maivand-a-shadow-lg);
+  color: var(--maivand-a-color-text-primary);
+  max-height: min(22rem, 60vh);
+  min-width: var(--maivand-a-menu-min-width);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--maivand-a-spacing-scale-1);
   z-index: var(--maivand-a-layers-dropdown);
 }
 :where(.maivand-a-ui).maivand-a-menu-content[data-state="closed"] {
   pointer-events: none;
 }
 :where(.maivand-a-ui) .maivand-a-menu-group {
-  padding: 3px 0;
+  padding: var(--maivand-a-spacing-scale-1) 0;
 }
 :where(.maivand-a-ui) .maivand-a-menu-item {
   align-items: center;
   border-radius: var(--maivand-a-radius-sm);
   cursor: pointer;
   display: flex;
-  font-size: var(--maivand-a-typography-size-sm);
-  gap: var(--maivand-a-spacing-scale-2);
-  min-height: 34px;
+  font-size: var(--maivand-a-typography-size-md);
+  gap: var(--maivand-a-control-gap);
+  min-height: var(--maivand-a-menu-item-height);
   outline: 0;
-  padding: 7px 10px;
+  padding: 0 var(--maivand-a-control-padding-sm);
+  transition:
+    background-color var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control);
+  user-select: none;
 }
 :where(.maivand-a-ui) .maivand-a-menu-item:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: calc(-1 * var(--maivand-a-focus-ring-offset));
 }
 :where(.maivand-a-ui) .maivand-a-menu-item:hover,
-:where(.maivand-a-ui) .maivand-a-menu-item[data-highlighted] {
-  background: var(--maivand-a-color-action-secondary);
-  color: var(--maivand-a-color-action-secondary-text);
+:where(.maivand-a-ui) .maivand-a-menu-item[data-highlighted],
+:where(.maivand-a-ui) .maivand-a-menu-item[data-state="open"] {
+  background: var(--maivand-a-color-state-hover);
+  color: var(--maivand-a-color-text-primary);
 }
 :where(.maivand-a-ui) .maivand-a-menu-item[data-state="checked"] {
-  background: color-mix(
-    in srgb,
-    var(--maivand-a-color-action-secondary) 68%,
-    var(--maivand-a-color-surface-raised)
-  );
+  background: var(--maivand-a-color-state-selected);
+  color: var(--maivand-a-color-state-selected-text);
+  font-weight: var(--maivand-a-typography-weight-medium);
+}
+:where(.maivand-a-ui) .maivand-a-menu-item[data-state="checked"]:hover,
+:where(.maivand-a-ui) .maivand-a-menu-item[data-state="checked"][data-highlighted] {
+  background: var(--maivand-a-color-accent-soft-hover);
+  color: var(--maivand-a-color-state-selected-text);
 }
 :where(.maivand-a-ui) .maivand-a-menu-item[data-disabled],
 :where(.maivand-a-ui) .maivand-a-menu-item:disabled {
+  color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
-  opacity: 0.45;
+}
+:where(.maivand-a-ui) .maivand-a-menu-item[data-disabled]:hover,
+:where(.maivand-a-ui) .maivand-a-menu-item[data-disabled][data-highlighted],
+:where(.maivand-a-ui) .maivand-a-menu-item:disabled:hover {
+  background: transparent;
+  color: var(--maivand-a-color-text-disabled);
 }
 :where(.maivand-a-ui) .maivand-a-menu-label {
   color: var(--maivand-a-color-text-muted);
-  font-size: var(--maivand-a-typography-size-xs);
-  font-weight: var(--maivand-a-typography-weight-semibold);
-  padding: 7px 10px 4px;
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-label-size);
+  font-weight: var(--maivand-a-typography-label-weight);
+  letter-spacing: var(--maivand-a-typography-label-tracking);
+  padding: var(--maivand-a-spacing-scale-2) var(--maivand-a-control-padding-sm)
+    var(--maivand-a-spacing-scale-1);
+  text-transform: uppercase;
 }
 :where(.maivand-a-ui) .maivand-a-menu-indicator {
-  color: var(--maivand-a-color-action-secondary-text);
+  color: var(--maivand-a-color-state-selected-text);
   margin-left: auto;
 }
 :where(.maivand-a-ui) .maivand-a-menu-separator {
-  background: var(--maivand-a-color-border-default);
-  height: 1px;
-  margin: 5px 0;
+  background: var(--maivand-a-color-separator);
+  height: var(--maivand-a-border-width);
+  margin: var(--maivand-a-spacing-scale-1) 0;
 }
 :where(.maivand-a-ui) .maivand-a-menu-arrow {
-  fill: var(--maivand-a-color-surface-raised);
+  fill: var(--maivand-a-color-surface-overlay);
 }
 @keyframes maivand-a-pop-in {
   from {
     opacity: 0;
-    transform: translateY(-2px) scale(0.99);
+    transform: translateY(calc(-1 * var(--maivand-a-spacing-scale-1))) scale(0.99);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui).maivand-a-menu-content {
+    animation: none;
   }
 }

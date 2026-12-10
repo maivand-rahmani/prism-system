@@ -1,16 +1,173 @@
 :where(.maivand-a-ui) .maivand-a-slider {
-  background: transparent;
   accent-color: var(--maivand-a-color-action-primary);
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
   border: 0;
+  box-shadow: none;
   cursor: pointer;
-  min-height: 38px;
-  padding: 8px 2px;
+  min-height: var(--maivand-a-control-height-md);
+  outline: 0;
+  padding: var(--maivand-a-control-padding-sm) 0;
+  touch-action: pan-y;
+  width: 100%;
 }
 :where(.maivand-a-ui) .maivand-a-slider:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: 0;
 }
 :where(.maivand-a-ui) .maivand-a-slider:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+}
+/* The shared native-control reset paints a disabled field; a range is not a
+   field box, so the track keeps the slider's own surface. */
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-slider:disabled {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Track and thumb are drawn with the shared metrics so density and a central
+   token change reach the slider too. The native accent color stays as the
+   fallback for engines that ignore the pseudo-element styling. */
+:where(.maivand-a-ui) .maivand-a-slider::-webkit-slider-runnable-track {
+  background-color: var(--maivand-a-color-surface-sunken);
+  background-image: linear-gradient(
+    to right,
+    var(--maivand-a-color-action-primary) 0 var(--maivand-a-slider-progress),
+    var(--maivand-a-color-surface-sunken) var(--maivand-a-slider-progress) 100%
+  );
+  border: 0;
+  border-radius: var(--maivand-a-radius-full);
+  height: var(--maivand-a-slider-track-height);
+}
+:where(.maivand-a-ui) .maivand-a-slider:dir(rtl)::-webkit-slider-runnable-track {
+  background-image: linear-gradient(
+    to left,
+    var(--maivand-a-color-action-primary) 0 var(--maivand-a-slider-progress),
+    var(--maivand-a-color-surface-sunken) var(--maivand-a-slider-progress) 100%
+  );
+}
+:where(.maivand-a-ui) .maivand-a-slider::-moz-range-track {
+  background: var(--maivand-a-color-surface-sunken);
+  border: 0;
+  border-radius: var(--maivand-a-radius-full);
+  height: var(--maivand-a-slider-track-height);
+}
+:where(.maivand-a-ui) .maivand-a-slider::-moz-range-progress {
+  background: var(--maivand-a-color-action-primary);
+  border-radius: var(--maivand-a-radius-full);
+  height: var(--maivand-a-slider-track-height);
+}
+:where(.maivand-a-ui) .maivand-a-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--maivand-a-color-surface-raised);
+  border: calc(var(--maivand-a-border-width) * 1.5) solid var(--maivand-a-color-action-primary);
+  border-radius: var(--maivand-a-radius-full);
+  box-shadow: var(--maivand-a-shadow-sm);
+  box-sizing: border-box;
+  height: var(--maivand-a-slider-thumb-size);
+  margin-top: calc((var(--maivand-a-slider-track-height) - var(--maivand-a-slider-thumb-size)) / 2);
+  transition:
+    border-color var(--maivand-a-transition-control),
+    box-shadow var(--maivand-a-transition-control),
+    transform var(--maivand-a-transition-control);
+  width: var(--maivand-a-slider-thumb-size);
+}
+:where(.maivand-a-ui) .maivand-a-slider::-moz-range-thumb {
+  background: var(--maivand-a-color-surface-raised);
+  border: calc(var(--maivand-a-border-width) * 1.5) solid var(--maivand-a-color-action-primary);
+  border-radius: var(--maivand-a-radius-full);
+  box-shadow: var(--maivand-a-shadow-sm);
+  box-sizing: border-box;
+  height: var(--maivand-a-slider-thumb-size);
+  transition:
+    border-color var(--maivand-a-transition-control),
+    box-shadow var(--maivand-a-transition-control),
+    transform var(--maivand-a-transition-control);
+  width: var(--maivand-a-slider-thumb-size);
+}
+/* Hover expands the ink edge with a 1px halo; press settles the thumb by 0.98. */
+:where(.maivand-a-ui) .maivand-a-slider:hover:not(:disabled)::-webkit-slider-thumb {
+  border-color: var(--maivand-a-color-action-primary-hover);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
+    var(--maivand-a-shadow-sm);
+}
+:where(.maivand-a-ui) .maivand-a-slider:hover:not(:disabled)::-moz-range-thumb {
+  border-color: var(--maivand-a-color-action-primary-hover);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--maivand-a-color-action-primary) 22%, transparent),
+    var(--maivand-a-shadow-sm);
+}
+:where(.maivand-a-ui) .maivand-a-slider:active:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(0.98);
+}
+:where(.maivand-a-ui) .maivand-a-slider:active:not(:disabled)::-moz-range-thumb {
+  transform: scale(0.98);
+}
+/* The focus rule sits on the thumb: a 2px raised gap, then the 2px ring. */
+:where(.maivand-a-ui) .maivand-a-slider:focus-visible::-webkit-slider-thumb {
+  border-color: var(--maivand-a-color-border-focus);
+  box-shadow:
+    0 0 0 var(--maivand-a-focus-ring-offset) var(--maivand-a-color-surface-raised),
+    0 0 0 calc(var(--maivand-a-focus-ring-offset) + var(--maivand-a-focus-ring-width))
+      var(--maivand-a-color-focus-ring);
+}
+:where(.maivand-a-ui) .maivand-a-slider:focus-visible::-moz-range-thumb {
+  border-color: var(--maivand-a-color-border-focus);
+  box-shadow:
+    0 0 0 var(--maivand-a-focus-ring-offset) var(--maivand-a-color-surface-raised),
+    0 0 0 calc(var(--maivand-a-focus-ring-offset) + var(--maivand-a-focus-ring-width))
+      var(--maivand-a-color-focus-ring);
+}
+:where(.maivand-a-ui) .maivand-a-slider[aria-invalid="true"]::-webkit-slider-thumb,
+:where(.maivand-a-ui) .maivand-a-slider[aria-invalid="true"]::-moz-range-thumb {
+  border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-slider[aria-invalid="true"]:focus-visible::-webkit-slider-thumb,
+:where(.maivand-a-ui) .maivand-a-slider[aria-invalid="true"]:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 var(--maivand-a-focus-ring-offset) var(--maivand-a-color-surface-raised),
+    0 0 0 calc(var(--maivand-a-focus-ring-offset) + var(--maivand-a-focus-ring-width))
+      var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-slider:disabled::-webkit-slider-runnable-track {
+  background-image: linear-gradient(
+    to right,
+    var(--maivand-a-color-text-disabled) 0 var(--maivand-a-slider-progress),
+    var(--maivand-a-color-surface-sunken) var(--maivand-a-slider-progress) 100%
+  );
+}
+:where(.maivand-a-ui) .maivand-a-slider:disabled:dir(rtl)::-webkit-slider-runnable-track {
+  background-image: linear-gradient(
+    to left,
+    var(--maivand-a-color-text-disabled) 0 var(--maivand-a-slider-progress),
+    var(--maivand-a-color-surface-sunken) var(--maivand-a-slider-progress) 100%
+  );
+}
+:where(.maivand-a-ui) .maivand-a-slider:disabled::-webkit-slider-thumb {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-text-disabled);
+  box-shadow: none;
+  transform: none;
+}
+:where(.maivand-a-ui) .maivand-a-slider:disabled::-moz-range-track {
+  background: var(--maivand-a-color-surface-sunken);
+}
+:where(.maivand-a-ui) .maivand-a-slider:disabled::-moz-range-progress {
+  background: var(--maivand-a-color-text-disabled);
+}
+:where(.maivand-a-ui) .maivand-a-slider:disabled::-moz-range-thumb {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-text-disabled);
+  box-shadow: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-slider::-webkit-slider-thumb,
+  :where(.maivand-a-ui) .maivand-a-slider::-moz-range-thumb {
+    transition: none;
+  }
 }

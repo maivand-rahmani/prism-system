@@ -1,19 +1,32 @@
 # System A package rules
 
 `@prism-system/ui-system-a` is an independent design system implementing the current
-contract (version 4). System A is calm, minimal, and editorial. Keep surfaces warm and
-light, contrast readable, borders quiet, and motion short. All visual decisions live in
-this package's tokens and stylesheets; consuming apps should compose the components
-rather than replace their visual language.
+contract (version 4). System A is Meridian: warm chalk paper and ink, one deep verdigris
+signal, an editorial display serif over an interface sans, mono data labels, and
+precision rules, built for professional data-dense business software. Keep contrast
+readable, borders as hairlines, primary actions ink-led, the verdigris accent reserved for
+links, focus, and selection, numerals tabular, and motion short and functional. All
+visual decisions live in this package's tokens and stylesheets; consuming apps should
+compose the components rather than replace their visual language.
 
 ## Visual direction
 
-- Summary: A calm, focused design system for clear editorial product interfaces.
-- Direction: warm light surfaces, ink-led hierarchy, quiet borders, muted
-  botanical-green accents, medium density, and restrained motion.
-- Avoid: harsh black-and-white contrast, heavy gradients, excessive glass,
-  pill-heavy patterns, oversized display type, loud motion, decorative borders,
-  and consumer-app styling overrides.
+- Summary: A precise, editorial design system for professional, data-dense business
+  operating systems.
+- Direction: Meridian — warm chalk paper and ink, hairline borders with 2px editorial
+  rules, small deliberate radii (4/7/10), flat paper surfaces with reserved elevation,
+  one deep verdigris accent for links/focus/selection, ink primary actions, Newsreader
+  display hierarchy over Instrument Sans, IBM Plex Mono data labels and tabular figures,
+  compact density, restrained enter/exit motion, complete light and dark themes.
+- References: Linear's interaction clarity, Stripe's data presentation and typography,
+  Swiss editorial typography. They are references, not templates: do not copy their
+  palettes or layouts.
+- Typefaces: Instrument Sans (interface), Newsreader (display titles and metric
+  figures), IBM Plex Mono (labels, identifiers, amounts). The package declares the
+  families and fallbacks but ships no binaries; consumers load the fonts.
+- Avoid: gradients, decorative shadows, oversized rounded cards, colored primary
+  buttons, generic blue-purple accents, decorative animation, inconsistent radii,
+  oversized display type, and consumer-app styling overrides.
 
 ## Available components
 
@@ -34,13 +47,27 @@ catalog is the Showcase route `/showcase/system-a`.
 
 ## Optional additions
 
-System A declares these eleven optional capabilities, and only these: `Grid`,
-`Fieldset`, `Alert`, `Progress`, `Accordion`, `Pagination`, `Table`, `Metric`,
-`DescriptionList`, `Meter`, and `Timeline`. Optional components are real capabilities,
-not stubs; an omitted optional name means it is unavailable. Do not add another optional
-component without implementing real behavior, local CSS, a public export, a runtime
-entry, and a descriptor entry — then regenerate the manifest so the declared set and
-the Showcase stay in sync.
+System A declares these thirty-one optional capabilities, and only these: `Grid`,
+`Section`, `Fieldset`, `Alert`, `Progress`, `Skeleton`, `Toast`, `Accordion`,
+`Avatar`, `Breadcrumbs`, `Pagination`, `Table`, `Metric`, `DescriptionList`,
+`Timeline`, `Meter`, `EmptyState`, `Popover`, `AlertDialog`, `ToggleGroup`,
+`Toolbar`, `TagGroup`, `ListBox`, `TreeView`, `TimeField`, `SearchField`,
+`CheckboxGroup`, `RangeSlider`, `DateRangePicker`, `Spinner`, and `FileDropzone`. Optional components are
+real capabilities, not stubs; an omitted optional name means it is unavailable. Do
+not add another optional component without implementing real behavior, local CSS, a
+public export, a runtime entry, and a descriptor entry — then regenerate the manifest
+so the declared set and the Showcase stay in sync.
+
+## Icon catalog
+
+System A declares all fifty canonical Prism icons in `design-system.source.json`
+under `icons`, implemented in `src/icons/` and published from the reserved `./icons`
+entrypoint as `${Name}Icon`. Icons are not components: never add a name to
+`components` or to `capabilities.categories` for an icon. Every icon keeps the
+Lucide-backed glyph behind the shared `IconGlyph`, inherits `currentColor`, uses the
+one system stroke weight, and exposes no color, size default, or motion of its own
+except `LoadingIcon`, whose rotation stops under reduced motion. Replacing a glyph
+keeps the public name and props unchanged.
 
 ## Extension points
 
@@ -49,11 +76,18 @@ Improve the system here, and only here:
 - `tokens.source.json` — colors, typography, spacing, containers, breakpoints,
   layers, radius, shadows, and motion. Regenerate derived token artifacts with
   `pnpm ds:manifest system-a --write`; never hand-edit generated files.
+- `src/styles/semantics.css` — derived semantic roles (state surfaces, separators,
+  disabled text, accent, overlays, soft status fills, destructive action), control
+  and surface metrics, density modes, typography roles, and the display-family
+  constant (`--maivand-a-typography-family-display`) because the canonical token
+  schema has no display slot. Semantic color roles must derive from canonical tokens;
+  metric values are centralized constants in this layer and must stay density-aware.
 - `src/styles` — base scope, surface, state, and composition rules.
 - `src/components` — component appearance, variants, states, and optional
   additive components. Each component lives in its own
   `src/components/<kebab>/` folder with `<Name>.tsx`, `<kebab>.css`, and
   `index.ts`.
+- `src/icons` — the declared icon catalog and its presentation CSS.
 
 Additions must remain package-local and additive. Product-specific compositions
 belong in consuming apps, while shared behavior and accessibility should come
@@ -87,6 +121,8 @@ it. An external coding agent consuming this package must:
    this file before writing UI.
 2. **Use the public API.** Import the twenty-nine required components from the
    package root and design tokens from `@prism-system/ui-system-a/tokens`.
+   Icons are available only from the separate `@prism-system/ui-system-a/icons`
+   entrypoint, and only the names the installed manifest declares there.
    Import ordinary CSS from `@prism-system/ui-system-a/styles.css`; Tailwind v4
    products may additionally load `@prism-system/ui-system-a/tailwind.css`. Never
    import package internals or paths that are not part of the `exports` map.

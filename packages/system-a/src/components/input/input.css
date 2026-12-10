@@ -1,16 +1,23 @@
 :where(.maivand-a-ui).maivand-a-field {
   display: grid;
-  gap: 7px;
+  gap: var(--maivand-a-field-gap);
+}
+:where(.maivand-a-ui).maivand-a-field:is(:has(input:disabled), :has(textarea:disabled))
+  .maivand-a-label {
+  color: var(--maivand-a-color-text-disabled);
 }
 :where(.maivand-a-ui) .maivand-a-label {
-  color: var(--maivand-a-color-text-primary);
+  color: var(--maivand-a-color-text-secondary);
   font-size: var(--maivand-a-typography-size-sm);
-  font-weight: var(--maivand-a-typography-weight-semibold);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  letter-spacing: 0;
+  line-height: var(--maivand-a-typography-line-height-tight);
 }
 :where(.maivand-a-ui) .maivand-a-hint,
 :where(.maivand-a-ui) .maivand-a-error {
   font-size: var(--maivand-a-typography-size-xs);
-  line-height: 1.4;
+  line-height: var(--maivand-a-typography-line-height-normal);
+  margin-block-start: calc(var(--maivand-a-field-hint-gap) - var(--maivand-a-field-gap));
 }
 :where(.maivand-a-ui) .maivand-a-hint {
   color: var(--maivand-a-color-text-muted);
@@ -20,52 +27,78 @@
 }
 :where(.maivand-a-ui) .maivand-a-input-shell {
   align-items: center;
-  background: var(--maivand-a-color-surface-raised);
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-sm);
+  background: var(--maivand-a-color-surface-field);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-control-radius);
   display: flex;
-  min-height: 40px;
+  min-height: var(--maivand-a-control-height-md);
   transition:
-    border-color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    box-shadow var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui)
+  .maivand-a-input-shell:hover:not(:focus-within):not(:has(:disabled)):not(
+    .maivand-a-input-shell-error
+  ) {
+  border-color: var(--maivand-a-color-border-strong);
 }
 :where(.maivand-a-ui) .maivand-a-input-shell:focus-within {
   border-color: var(--maivand-a-color-border-focus);
+  background: var(--maivand-a-color-surface-raised);
 }
 :where(.maivand-a-ui) .maivand-a-input-shell:has(.maivand-a-input:focus-visible) {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: 1px;
+}
+:where(.maivand-a-ui) .maivand-a-input-shell:has(.maivand-a-input:disabled) {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
 }
 :where(.maivand-a-ui) .maivand-a-input-shell-error {
   border-color: var(--maivand-a-color-status-danger);
 }
+:where(.maivand-a-ui) .maivand-a-input-shell-error:has(.maivand-a-input:focus-visible) {
+  outline-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-input-shell-error:focus-within {
+  border-color: var(--maivand-a-color-status-danger);
+}
 :where(.maivand-a-ui) .maivand-a-input {
+  align-self: stretch;
   background: transparent;
   border: 0;
+  caret-color: var(--maivand-a-color-accent);
   color: var(--maivand-a-color-text-primary);
   flex: 1;
   min-width: 0;
   outline: 0;
-  padding: 10px 12px;
+  padding: 0 var(--maivand-a-control-padding-md);
 }
 :where(.maivand-a-ui) .maivand-a-input::placeholder {
   color: var(--maivand-a-color-text-muted);
 }
+:where(.maivand-a-ui) .maivand-a-input:disabled {
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+}
+:where(.maivand-a-ui) .maivand-a-input:disabled::placeholder {
+  color: var(--maivand-a-color-text-disabled);
+}
 :where(.maivand-a-ui) .maivand-a-adornment {
   color: var(--maivand-a-color-text-muted);
   display: flex;
-  padding: 0 11px;
+  padding: 0 var(--maivand-a-control-padding-md);
 }
 :where(.maivand-a-ui) .maivand-a-input-sm {
-  min-height: 34px;
+  min-height: var(--maivand-a-control-height-sm);
 }
 :where(.maivand-a-ui) .maivand-a-input-sm .maivand-a-input {
-  padding: 7px 10px;
   font-size: var(--maivand-a-typography-size-sm);
+  padding: 0 var(--maivand-a-control-padding-sm);
 }
 :where(.maivand-a-ui) .maivand-a-input-lg {
-  min-height: 48px;
+  min-height: var(--maivand-a-control-height-lg);
 }
 :where(.maivand-a-ui) .maivand-a-input-lg .maivand-a-input {
-  padding: 13px 14px;
+  padding: 0 var(--maivand-a-control-padding-lg);
 }

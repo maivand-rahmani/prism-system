@@ -1,0 +1,41 @@
+/* An empty state is a quiet paper frame, not a dashed placeholder: hairline,
+   small radius, display-serif title, one action. */
+:where(.maivand-a-ui).maivand-a-empty-state {
+  align-items: center;
+  background-color: var(--maivand-a-color-surface-raised);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-default);
+  border-radius: var(--maivand-a-surface-radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--maivand-a-spacing-scale-4);
+  justify-content: center;
+  margin-inline: auto;
+  max-width: 48ch;
+  padding: var(--maivand-a-spacing-scale-8);
+  text-align: center;
+  width: 100%;
+}
+:where(.maivand-a-ui) .maivand-a-empty-state-title {
+  color: var(--maivand-a-color-text-primary);
+  font-family: var(--maivand-a-typography-family-display);
+  font-size: var(--maivand-a-typography-size-3xl);
+  font-weight: var(--maivand-a-typography-display-weight);
+  letter-spacing: var(--maivand-a-typography-display-tracking);
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+:where(.maivand-a-ui) .maivand-a-empty-state-description {
+  color: var(--maivand-a-color-text-secondary);
+  font-size: var(--maivand-a-typography-size-md);
+  line-height: var(--maivand-a-typography-line-height-relaxed);
+  margin: 0;
+  text-wrap: pretty;
+}
+:where(.maivand-a-ui) .maivand-a-empty-state-action {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--maivand-a-control-gap);
+  justify-content: center;
+}

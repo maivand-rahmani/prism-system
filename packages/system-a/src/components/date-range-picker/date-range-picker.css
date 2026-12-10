@@ -1,0 +1,57 @@
+:where(.maivand-a-ui).maivand-a-date-range {
+  gap: var(--maivand-a-spacing-scale-2);
+  min-width: 0;
+}
+
+:where(.maivand-a-ui) .maivand-a-date-range-fields {
+  display: grid;
+  gap: var(--maivand-a-spacing-scale-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+:where(.maivand-a-ui) .maivand-a-date-range-field {
+  display: grid;
+  gap: var(--maivand-a-spacing-scale-1);
+  min-width: 0;
+}
+
+:where(.maivand-a-ui) .maivand-a-date-range-label {
+  color: var(--maivand-a-color-text-secondary);
+  font-size: var(--maivand-a-typography-size-xs);
+  font-weight: var(--maivand-a-typography-weight-medium);
+}
+
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input {
+  accent-color: var(--maivand-a-color-action-primary);
+  font-variant-numeric: lining-nums tabular-nums;
+  min-width: 0;
+  padding-inline: var(--maivand-a-spacing-scale-2);
+  width: 100%;
+}
+
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input-error {
+  border-color: var(--maivand-a-color-status-danger);
+}
+
+:where(.maivand-a-ui).maivand-a-date-range:has(.maivand-a-date-range-input:focus-visible)
+  > .maivand-a-label {
+  color: var(--maivand-a-color-action-primary-hover);
+}
+
+@media (max-width: 30rem) {
+  :where(.maivand-a-ui) .maivand-a-date-range-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-date-range-input::-webkit-calendar-picker-indicator {
+    transition-duration: var(--maivand-a-motion-duration-reduced);
+  }
+}

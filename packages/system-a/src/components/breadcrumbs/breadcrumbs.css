@@ -1,0 +1,70 @@
+:where(.maivand-a-ui).maivand-a-breadcrumbs {
+  display: block;
+  min-width: 0;
+}
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-list {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--maivand-a-spacing-scale-2);
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-item {
+  align-items: center;
+  display: inline-flex;
+  min-width: 0;
+}
+/* The trail slash is a typographic mark, not a decoration: muted, unselectable,
+   and silent for assistive technology where alternate content is supported. */
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-item + .maivand-a-breadcrumbs-item::before {
+  color: var(--maivand-a-color-text-muted);
+  content: "/";
+  content: "/" / "";
+  flex: none;
+  font-size: var(--maivand-a-typography-size-sm);
+  line-height: 1;
+  margin-inline-end: var(--maivand-a-spacing-scale-2);
+  user-select: none;
+}
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-link {
+  color: var(--maivand-a-color-accent);
+  font-size: var(--maivand-a-typography-size-sm);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: normal;
+  padding-block: var(--maivand-a-spacing-scale-1);
+  text-decoration-line: none;
+  text-overflow: ellipsis;
+  transition:
+    color var(--maivand-a-transition-control),
+    text-decoration-color var(--maivand-a-transition-control);
+  white-space: nowrap;
+}
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-link:hover {
+  color: var(--maivand-a-color-accent-hover);
+  text-decoration-color: currentColor;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--maivand-a-typography-underline-thickness);
+  text-underline-offset: var(--maivand-a-typography-underline-offset);
+}
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-link:focus-visible {
+  border-radius: var(--maivand-a-radius-sm);
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui) .maivand-a-breadcrumbs-current {
+  color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-sm);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: normal;
+  padding-block: var(--maivand-a-spacing-scale-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

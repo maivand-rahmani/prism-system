@@ -5,19 +5,113 @@
   gap: var(--maivand-a-spacing-semantic-section);
   min-width: 0;
 }
+/* The side canvas is recessed paper, separated from the workspace by a single
+   hairline rather than a card frame. */
 :where(.maivand-a-ui).maivand-a-sidebar > :first-child {
-  flex-basis: 15rem;
+  background: var(--maivand-a-color-surface-sunken);
+  border-inline-end: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  flex-basis: calc(var(--maivand-a-spacing-scale-24) * 2.5);
   flex-grow: 1;
+  max-width: calc(var(--maivand-a-spacing-scale-24) * 2.5);
   min-width: 0;
+  padding: var(--maivand-a-spacing-scale-3);
 }
 :where(.maivand-a-ui).maivand-a-sidebar > :last-child {
   flex-basis: 0;
   flex-grow: 999;
   min-width: min(50%, 28rem);
 }
+/* Navigation set inside the side column. Items are 32px rows on the recessed
+   canvas; selection is pale sage with a 2px verdigris inset. */
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child:is(nav, [data-sidebar-nav]),
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(nav, [data-sidebar-nav]) {
+  display: grid;
+  gap: var(--maivand-a-spacing-scale-1);
+  min-width: 0;
+}
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link) {
+  align-items: center;
+  border-radius: var(--maivand-a-control-radius);
+  color: var(--maivand-a-color-text-secondary);
+  display: flex;
+  font-size: var(--maivand-a-typography-size-md);
+  font-weight: var(--maivand-a-typography-weight-normal);
+  gap: var(--maivand-a-control-gap);
+  min-height: var(--maivand-a-spacing-scale-8);
+  padding-inline: var(--maivand-a-spacing-scale-2);
+  text-decoration: none;
+  transition:
+    background-color var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control);
+}
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link) > svg {
+  flex: none;
+}
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link):hover {
+  background: var(--maivand-a-color-state-hover);
+  color: var(--maivand-a-color-text-primary);
+}
+:where(.maivand-a-ui).maivand-a-sidebar
+  > :first-child
+  :is(a, .maivand-a-link):is([aria-current="page"], [aria-current="true"], [data-state="active"]) {
+  background: var(--maivand-a-color-state-selected);
+  box-shadow: inset var(--maivand-a-border-width-strong) 0 0 var(--maivand-a-color-accent);
+  color: var(--maivand-a-color-state-selected-text);
+  font-weight: var(--maivand-a-typography-weight-medium);
+}
+:where(.maivand-a-ui).maivand-a-sidebar
+  > :first-child
+  :is(a, .maivand-a-link):is(
+    [aria-current="page"],
+    [aria-current="true"],
+    [data-state="active"]
+  ):hover {
+  background: var(--maivand-a-color-state-selected);
+  color: var(--maivand-a-color-state-selected-text);
+}
+:where(.maivand-a-ui).maivand-a-sidebar
+  > :first-child
+  :is(a, .maivand-a-link):is(:disabled, [aria-disabled="true"]) {
+  background: transparent;
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+}
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child :is(a, .maivand-a-link):focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+/* Group labels are a data classification role: mono, ten pixels, tracked. */
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child > :is(h2, h3, h4, h5, h6, p),
+:where(.maivand-a-ui).maivand-a-sidebar
+  > :first-child
+  :is(nav, [data-sidebar-nav])
+  > :is(h2, h3, h4, h5, h6, p) {
+  color: var(--maivand-a-color-text-muted);
+  font-family: var(--maivand-a-typography-family-mono);
+  font-size: var(--maivand-a-typography-label-size);
+  font-weight: var(--maivand-a-typography-label-weight);
+  letter-spacing: var(--maivand-a-typography-label-tracking);
+  margin: 0;
+  padding: var(--maivand-a-spacing-scale-2) var(--maivand-a-spacing-scale-2)
+    var(--maivand-a-spacing-scale-1);
+  text-transform: uppercase;
+}
+/* A trailing footer block closes the column with a rule, matching the card
+   footer rhythm without framing the whole sidebar. */
+:where(.maivand-a-ui).maivand-a-sidebar > :first-child > [data-sidebar-footer],
+:where(.maivand-a-ui).maivand-a-sidebar
+  > :first-child:not(:is(nav, [data-sidebar-nav]))
+  > :last-child:not(:first-child):not(nav):not(a):not(.maivand-a-link) {
+  border-block-start: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
+  margin-block-start: var(--maivand-a-spacing-scale-3);
+  padding-block-start: var(--maivand-a-spacing-scale-3);
+}
 @media (max-width: 40rem) {
   :where(.maivand-a-ui).maivand-a-sidebar {
     gap: var(--maivand-a-spacing-semantic-stack);
+  }
+  :where(.maivand-a-ui).maivand-a-sidebar > :first-child {
+    border-inline-end: 0;
   }
   :where(.maivand-a-ui).maivand-a-sidebar > :last-child {
     min-width: 100%;

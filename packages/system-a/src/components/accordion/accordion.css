@@ -1,11 +1,9 @@
 :where(.maivand-a-ui).maivand-a-accordion {
-  border: 1px solid var(--maivand-a-color-border-default);
-  border-radius: var(--maivand-a-radius-md);
+  border-block: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
   display: grid;
-  overflow: hidden;
 }
 :where(.maivand-a-ui) .maivand-a-accordion-item + .maivand-a-accordion-item {
-  border-top: 1px solid var(--maivand-a-color-border-default);
+  border-top: var(--maivand-a-border-width) solid var(--maivand-a-color-separator);
 }
 :where(.maivand-a-ui) .maivand-a-accordion-header {
   margin: 0;
@@ -18,39 +16,59 @@
   cursor: pointer;
   display: flex;
   font: inherit;
-  font-weight: var(--maivand-a-typography-weight-semibold);
+  font-size: var(--maivand-a-typography-size-lg);
+  font-weight: var(--maivand-a-typography-weight-medium);
   gap: var(--maivand-a-spacing-scale-2);
   justify-content: space-between;
-  padding: var(--maivand-a-spacing-scale-3) var(--maivand-a-spacing-scale-4);
+  min-height: var(--maivand-a-control-height-lg);
+  padding: var(--maivand-a-spacing-scale-3) 0;
   text-align: left;
+  transition:
+    background-color var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control);
   width: 100%;
 }
 :where(.maivand-a-ui) .maivand-a-accordion-trigger:hover:not(:disabled) {
-  background: var(--maivand-a-color-surface-sunken);
+  background: var(--maivand-a-color-state-hover);
 }
 :where(.maivand-a-ui) .maivand-a-accordion-trigger:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: calc(-1 * var(--maivand-a-focus-ring-offset));
 }
 :where(.maivand-a-ui) .maivand-a-accordion-trigger:disabled {
+  color: var(--maivand-a-color-text-disabled);
   cursor: not-allowed;
-  opacity: 0.5;
 }
 :where(.maivand-a-ui) .maivand-a-accordion-trigger::after {
-  color: var(--maivand-a-color-text-muted);
-  content: "+";
-  font-size: var(--maivand-a-typography-size-lg);
-  line-height: 1;
+  background-color: var(--maivand-a-color-text-muted);
+  content: "";
+  flex: none;
+  height: var(--maivand-a-icon-size-md);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform var(--maivand-a-transition-surface);
+  width: var(--maivand-a-icon-size-md);
 }
 :where(.maivand-a-ui) .maivand-a-accordion-trigger[data-state="open"]::after {
-  content: "–";
+  transform: rotate(180deg);
+}
+:where(.maivand-a-ui) .maivand-a-accordion-trigger:disabled::after {
+  background-color: var(--maivand-a-color-text-disabled);
 }
 :where(.maivand-a-ui) .maivand-a-accordion-content {
   color: var(--maivand-a-color-text-secondary);
-  font-size: var(--maivand-a-typography-size-sm);
+  font-size: var(--maivand-a-typography-size-md);
   line-height: var(--maivand-a-typography-line-height-normal);
-  padding: 0 var(--maivand-a-spacing-scale-4) var(--maivand-a-spacing-scale-4);
+  padding: 0 0 var(--maivand-a-spacing-scale-3);
+  text-wrap: pretty;
 }
 :where(.maivand-a-ui) .maivand-a-accordion-content[data-state="closed"] {
   display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-a-ui) .maivand-a-accordion-trigger::after {
+    transition: none;
+  }
 }

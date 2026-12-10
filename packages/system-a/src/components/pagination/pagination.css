@@ -13,38 +13,49 @@
 :where(.maivand-a-ui) .maivand-a-pagination-item {
   display: flex;
 }
+/* Page controls are 28px ghost squares on the paper; the active page is the
+   only ink-filled control in the strip. */
 :where(.maivand-a-ui) .maivand-a-pagination-link,
 :where(.maivand-a-ui) .maivand-a-pagination-current,
 :where(.maivand-a-ui) .maivand-a-pagination-ellipsis {
   align-items: center;
-  border-radius: var(--maivand-a-radius-sm);
+  border-radius: var(--maivand-a-control-radius);
   display: inline-flex;
   font-size: var(--maivand-a-typography-size-sm);
+  font-variant-numeric: tabular-nums;
   justify-content: center;
-  min-height: 34px;
-  min-width: 34px;
-  padding: 0 var(--maivand-a-spacing-scale-2);
+  min-height: var(--maivand-a-control-height-sm);
+  min-width: var(--maivand-a-control-height-sm);
+  padding: 0 var(--maivand-a-control-padding-sm);
 }
 :where(.maivand-a-ui) .maivand-a-pagination-link {
   color: var(--maivand-a-color-text-secondary);
+  cursor: pointer;
   text-decoration: none;
   transition:
-    background var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard),
-    color var(--maivand-a-motion-duration-fast) var(--maivand-a-motion-easing-standard);
+    background-color var(--maivand-a-transition-control),
+    color var(--maivand-a-transition-control);
 }
 :where(.maivand-a-ui) .maivand-a-pagination-link:hover {
-  background: var(--maivand-a-color-surface-sunken);
+  background: var(--maivand-a-color-state-hover);
   color: var(--maivand-a-color-text-primary);
 }
 :where(.maivand-a-ui) .maivand-a-pagination-link:focus-visible {
-  outline: 3px solid var(--maivand-a-color-border-focus);
-  outline-offset: 2px;
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui) .maivand-a-pagination-link[aria-disabled="true"],
+:where(.maivand-a-ui) .maivand-a-pagination-link[data-disabled] {
+  color: var(--maivand-a-color-text-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
 }
 :where(.maivand-a-ui) .maivand-a-pagination-current {
-  background: var(--maivand-a-color-action-secondary);
-  color: var(--maivand-a-color-action-secondary-text);
-  font-weight: var(--maivand-a-typography-weight-semibold);
+  background: var(--maivand-a-color-action-primary);
+  color: var(--maivand-a-color-action-primary-text);
+  font-weight: var(--maivand-a-typography-weight-medium);
 }
 :where(.maivand-a-ui) .maivand-a-pagination-ellipsis {
   color: var(--maivand-a-color-text-muted);
+  user-select: none;
 }

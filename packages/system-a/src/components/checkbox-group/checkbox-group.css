@@ -1,0 +1,185 @@
+/* A check group is a quiet fieldset: a 12px label, a tight stack, and options
+   in a one- or two-column grid. No card chrome — hairlines and spacing do the
+   work. Selection is ink, matching the standalone checkbox. */
+:where(.maivand-a-ui).maivand-a-checkbox-group {
+  border: 0;
+  container-type: inline-size;
+  display: grid;
+  gap: var(--maivand-a-spacing-scale-2);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  width: 100%;
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-legend {
+  color: var(--maivand-a-color-text-secondary);
+  font-size: var(--maivand-a-typography-size-sm);
+  font-weight: var(--maivand-a-typography-weight-medium);
+  line-height: var(--maivand-a-typography-line-height-normal);
+  padding: 0;
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-items {
+  display: grid;
+  gap: 0.625rem var(--maivand-a-spacing-scale-4);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+/* Two columns only when the group itself has room; narrow groups stay a single
+   column instead of squeezing labels. */
+@container (min-width: 20rem) {
+  :where(.maivand-a-ui) .maivand-a-checkbox-group-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-item {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: var(--maivand-a-control-gap);
+  min-height: var(--maivand-a-selection-hit-size);
+  min-width: 0;
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-control {
+  display: grid;
+  flex: none;
+  height: var(--maivand-a-selection-size);
+  place-items: center;
+  position: relative;
+  width: var(--maivand-a-selection-size);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-input {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--maivand-a-radius-sm) - var(--maivand-a-border-width));
+  cursor: pointer;
+  grid-area: 1 / 1;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  z-index: 1;
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-input:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input:is([data-invalid="true"], [aria-invalid="true"]):focus-visible {
+  outline-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-box {
+  align-items: center;
+  background: var(--maivand-a-color-surface-raised);
+  border: var(--maivand-a-border-width) solid var(--maivand-a-color-border-strong);
+  border-radius: calc(var(--maivand-a-radius-sm) - var(--maivand-a-border-width));
+  color: var(--maivand-a-color-action-primary-text);
+  display: inline-flex;
+  grid-area: 1 / 1;
+  height: 100%;
+  justify-content: center;
+  pointer-events: none;
+  transition:
+    background-color var(--maivand-a-transition-control),
+    border-color var(--maivand-a-transition-control);
+  width: 100%;
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-item:hover
+  .maivand-a-checkbox-group-input:not(:disabled):not(:checked):not([aria-invalid="true"])
+  + .maivand-a-checkbox-group-box {
+  border-color: var(--maivand-a-color-text-secondary);
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input:focus-visible
+  + .maivand-a-checkbox-group-box {
+  border-color: var(--maivand-a-color-border-focus);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-input:checked + .maivand-a-checkbox-group-box {
+  background: var(--maivand-a-color-action-primary);
+  border-color: var(--maivand-a-color-action-primary);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-mark {
+  border: solid currentColor;
+  border-width: 0 var(--maivand-a-border-width-strong) var(--maivand-a-border-width-strong) 0;
+  display: block;
+  height: 45%;
+  opacity: 0;
+  transform: rotate(45deg) translate(-6%, -8%);
+  transition: opacity var(--maivand-a-transition-control);
+  width: 28%;
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input:checked
+  + .maivand-a-checkbox-group-box
+  .maivand-a-checkbox-group-mark {
+  opacity: 1;
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input[aria-invalid="true"]:not(:checked)
+  + .maivand-a-checkbox-group-box {
+  border-color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input[aria-invalid="true"]:checked
+  + .maivand-a-checkbox-group-box {
+  background: var(--maivand-a-color-status-danger-soft);
+  border-color: var(--maivand-a-color-status-danger);
+  color: var(--maivand-a-color-status-danger);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-copy {
+  display: grid;
+  gap: var(--maivand-a-field-hint-gap);
+  min-width: 0;
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-label {
+  color: var(--maivand-a-color-text-primary);
+  font-size: var(--maivand-a-typography-size-md);
+  line-height: var(--maivand-a-typography-line-height-normal);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-description {
+  color: var(--maivand-a-color-text-muted);
+  font-size: var(--maivand-a-typography-size-xs);
+  line-height: var(--maivand-a-typography-line-height-relaxed);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-item:has(.maivand-a-checkbox-group-input:disabled) {
+  cursor: not-allowed;
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-input:disabled {
+  cursor: not-allowed;
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-item:has(.maivand-a-checkbox-group-input:disabled)
+  .maivand-a-checkbox-group-label,
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-item:has(.maivand-a-checkbox-group-input:disabled)
+  .maivand-a-checkbox-group-description {
+  color: var(--maivand-a-color-text-disabled);
+}
+:where(.maivand-a-ui).maivand-a-checkbox-group:disabled .maivand-a-checkbox-group-legend,
+:where(.maivand-a-ui).maivand-a-checkbox-group:disabled .maivand-a-checkbox-group-hint {
+  color: var(--maivand-a-color-text-disabled);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-input:disabled + .maivand-a-checkbox-group-box {
+  background: var(--maivand-a-color-surface-sunken);
+  border-color: var(--maivand-a-color-border-default);
+}
+:where(.maivand-a-ui)
+  .maivand-a-checkbox-group-input:disabled:checked
+  + .maivand-a-checkbox-group-box {
+  background: var(--maivand-a-color-text-disabled);
+  border-color: var(--maivand-a-color-text-disabled);
+  color: var(--maivand-a-color-surface-raised);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-hint,
+:where(.maivand-a-ui) .maivand-a-checkbox-group-error {
+  font-size: var(--maivand-a-typography-size-xs);
+  line-height: var(--maivand-a-typography-line-height-relaxed);
+  margin: 0;
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-hint {
+  color: var(--maivand-a-color-text-muted);
+}
+:where(.maivand-a-ui) .maivand-a-checkbox-group-error {
+  color: var(--maivand-a-color-status-danger);
+}

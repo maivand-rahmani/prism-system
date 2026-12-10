@@ -20,6 +20,11 @@
       "import": "./dist/tokens/index.mjs",
       "require": "./dist/tokens/index.js"
     },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.mjs",
+      "require": "./dist/icons/index.js"
+    },
     "./manifest": "./design-system.json"
   },
   "publicApi": {
@@ -54,20 +59,92 @@
       "Slider",
       "FileUpload",
       "Grid",
+      "Section",
       "Fieldset",
       "Alert",
       "Progress",
+      "Skeleton",
+      "Toast",
       "Accordion",
+      "Avatar",
+      "Breadcrumbs",
       "Pagination",
       "Table",
       "Metric",
       "DescriptionList",
       "Timeline",
       "Meter",
+      "EmptyState",
+      "Popover",
+      "AlertDialog",
+      "ToggleGroup",
+      "Toolbar",
+      "TagGroup",
+      "ListBox",
+      "TreeView",
+      "TimeField",
+      "SearchField",
+      "CheckboxGroup",
+      "RangeSlider",
+      "DateRangePicker",
+      "Spinner",
+      "FileDropzone",
       "DesignSystem",
       "systemATokens"
     ],
-    "./tokens": ["systemATokens"]
+    "./tokens": ["systemATokens"],
+    "./icons": [
+      "ArrowDownIcon",
+      "ArrowLeftIcon",
+      "ArrowRightIcon",
+      "ArrowUpIcon",
+      "BellIcon",
+      "CalendarIcon",
+      "CheckIcon",
+      "ChevronDownIcon",
+      "ChevronLeftIcon",
+      "ChevronRightIcon",
+      "ChevronUpIcon",
+      "ClockIcon",
+      "CloseIcon",
+      "CopyIcon",
+      "DownloadIcon",
+      "EditIcon",
+      "ErrorIcon",
+      "ExternalLinkIcon",
+      "EyeIcon",
+      "EyeOffIcon",
+      "FileIcon",
+      "FilterIcon",
+      "FolderIcon",
+      "HeartIcon",
+      "HelpIcon",
+      "HomeIcon",
+      "ImageIcon",
+      "InfoIcon",
+      "LinkIcon",
+      "LoadingIcon",
+      "LockIcon",
+      "LogOutIcon",
+      "MailIcon",
+      "MenuIcon",
+      "MinusIcon",
+      "MoreHorizontalIcon",
+      "MoreVerticalIcon",
+      "PlusIcon",
+      "RefreshIcon",
+      "SearchIcon",
+      "SettingsIcon",
+      "ShareIcon",
+      "StarIcon",
+      "SuccessIcon",
+      "TrashIcon",
+      "UnlockIcon",
+      "UploadIcon",
+      "UserIcon",
+      "UsersIcon",
+      "WarningIcon"
+    ]
   },
   "entrypoints": {
     ".": {
@@ -75,6 +152,16 @@
     },
     "./tokens": {
       "requirements": []
+    },
+    "./icons": {
+      "requirements": [
+        {
+          "name": "lucide-react",
+          "kind": "dependency",
+          "range": "1.70.0",
+          "optional": false
+        }
+      ]
     }
   },
   "components": {
@@ -254,6 +341,11 @@
       "sizes": [],
       "members": []
     },
+    "Section": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"]
+    },
     "Fieldset": {
       "variants": [],
       "sizes": [],
@@ -269,10 +361,30 @@
       "sizes": [],
       "members": []
     },
+    "Skeleton": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "Toast": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"]
+    },
     "Accordion": {
       "variants": [],
       "sizes": [],
       "members": ["Item", "Header", "Trigger", "Content"]
+    },
+    "Avatar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Image", "Fallback"]
+    },
+    "Breadcrumbs": {
+      "variants": [],
+      "sizes": [],
+      "members": ["List", "Item", "Link", "Current"]
     },
     "Pagination": {
       "variants": [],
@@ -300,6 +412,90 @@
       "members": ["Item", "Title", "Time", "Description"]
     },
     "Meter": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "EmptyState": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Title", "Description", "Action"]
+    },
+    "Popover": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Trigger", "Anchor", "Content", "Close", "Title", "Description", "Arrow"]
+    },
+    "AlertDialog": {
+      "variants": [],
+      "sizes": [],
+      "members": [
+        "Trigger",
+        "Content",
+        "Header",
+        "Title",
+        "Description",
+        "Footer",
+        "Cancel",
+        "Action"
+      ]
+    },
+    "ToggleGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"]
+    },
+    "Toolbar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Button", "Link", "Separator", "ToggleGroup", "ToggleItem"]
+    },
+    "TagGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "ListBox": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Option", "Group"]
+    },
+    "TreeView": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "TimeField": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "SearchField": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "CheckboxGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"]
+    },
+    "RangeSlider": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "DateRangePicker": {
+      "variants": [],
+      "sizes": [],
+      "members": []
+    },
+    "Spinner": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": []
+    },
+    "FileDropzone": {
       "variants": [],
       "sizes": [],
       "members": []
@@ -331,18 +527,20 @@
     }
   },
   "design": {
-    "density": "comfortable",
-    "theme": "light-first",
+    "density": "compact",
+    "theme": "dual",
     "radius": "small",
     "keywords": [
-      "calm",
-      "minimal",
-      "editorial",
-      "warm light surfaces",
-      "ink-led hierarchy",
-      "quiet borders",
+      "quiet premium",
+      "warm chalk paper",
+      "ink and verdigris",
+      "editorial display serif",
+      "precision rules",
+      "mono data labels",
+      "tabular numerals",
+      "high information density",
       "restrained motion",
-      "low visual noise"
+      "light and dark themes"
     ]
   },
   "rules": {
@@ -438,7 +636,7 @@
       ],
       "containers": ["narrow", "content", "wide", "full"],
       "breakpoints": ["sm", "md", "lg", "xl"],
-      "layers": ["base", "dropdown", "sticky", "overlay", "modal", "toast", "tooltip"],
+      "layers": ["base", "sticky", "dropdown", "overlay", "modal", "toast", "tooltip"],
       "radius": ["none", "sm", "md", "lg", "full"],
       "shadow": ["sm", "md", "lg", "focus"],
       "motion": [
