@@ -20,6 +20,17 @@
 - [Миграция потребителя с V2 на V4](v4/migration-v2-to-v4.md) — исторический
   маршрут перехода и подготовка версий.
 
+## Ребрендинг System A (Meridian)
+
+- [Направление и правила](system-a-meridian/art-direction.md)
+- [Визуальная трансформация и снимки](system-a-meridian/visual-transformation.md)
+- [Ход работ и проверки](system-a-meridian/redesign-progress.md)
+
+## Завершённые планы разработки
+
+- [Issue 17 — CLI/TUI lifecycle](plans/issue-17-cli-tui.md)
+- [Анимации, 3D и уникальные компоненты](plans/motion-3d-and-project-components.md)
+
 ## История релизов
 
 - [@prism-system/ui-core](release-history/ui-core.md)

@@ -169,7 +169,8 @@ vocabulary as availability.
 
 - A new package from `templates/design-system` ships all fifty icons by default.
 - System PLR ships all fifty and is the first complete example.
-- System A and System B declare no icons; their absence is valid.
+- System A and System PLR ship all fifty icons; System B declares no icons, and that
+  absence is valid.
 - Replacing Lucide with a custom drawing keeps the public name, props, and
   `${Name}Icon` export unchanged.
 
@@ -222,8 +223,9 @@ which covers declared effects, custom extensions, and their entrypoint requireme
 - The current contract (version 4) is defined in `@prism-system/ui-core` and implemented
   by `@prism-system/ui-system-a` and `@prism-system/ui-system-b`. Each system declares
   its real optional capabilities in its generated `design-system.json` manifest.
-- `@prism-system/ui-system-plr` implements the full required and optional contract and
-  ships all fifty icons from `./icons`; System A and System B ship no icons. The shared
+- `@prism-system/ui-system-a` and `@prism-system/ui-system-plr` implement the full
+  required and optional contract; System A ships all fifty icons from its own `./icons`
+  entry, System PLR ships all fifty from `./icons`, and System B ships none. The shared
   icon vocabulary, types, and export convention live in core; glyphs, colors, stroke,
   sizing, and motion live in each system.
 - System B additionally ships declared custom extensions (`KeyboardScene`,

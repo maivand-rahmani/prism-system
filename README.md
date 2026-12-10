@@ -16,9 +16,13 @@
   внешнего вида**: смысловые токены, CSS, варианты, состояния, анимации. Каждая
   система реализует все 29 обязательных компонентов и объявляет в манифесте только
   те дополнительные, которые действительно реализовала: у System A это `Grid`,
-  `Fieldset`, `Alert`, `Progress`, `Accordion`, `Pagination`, `Table`, `Metric`,
-  `DescriptionList`, `Meter`, `Timeline`, у System B — `Section`, `Alert`,
-  `Skeleton`, `Toast`, `Avatar`, `Breadcrumbs`, `Metric`, `Timeline`, `EmptyState`.
+  `Section`, `Fieldset`, `Alert`, `Progress`, `Skeleton`, `Toast`, `Accordion`,
+  `Avatar`, `Breadcrumbs`, `Pagination`, `Table`, `Metric`, `DescriptionList`,
+  `Timeline`, `Meter`, `EmptyState`, `Popover`, `AlertDialog`, `ToggleGroup`,
+  `Toolbar`, `TagGroup`, `ListBox`, `TreeView`, `TimeField`, `SearchField`,
+  `CheckboxGroup`, `RangeSlider`, `DateRangePicker`, `Spinner`, `FileDropzone`,
+  у System B — `Section`, `Alert`, `Skeleton`, `Toast`, `Avatar`, `Breadcrumbs`,
+  `Metric`, `Timeline`, `EmptyState`.
   System B дополнительно поставляет самостоятельные расширения вне общего контракта:
   `KeyboardScene` и `InteractiveWorkflowMap` в собственных публичных входах.
   Внешний вид A и B разный, а обязательная часть публичного API — взаимозаменяемая.
@@ -118,8 +122,8 @@ capability-категория. Core владеет только словарём
 в манифесте доступность — это проверенный `publicApi["./icons"]`. Добавление только
 иконок не мешает старому читателю schema 5, хотя он не показывает каталог иконок;
 новые имена компонентов требуют обновлённого читателя, как указано выше. System PLR
-поставляет все 50, шаблон новой системы — тоже; System A и
-System B иконок не объявляют. Подробности и точное соответствие Lucide — в
+поставляет все 50, шаблон новой системы — тоже; System A поставляет все 50,
+System B иконок не объявляет. Подробности и точное соответствие Lucide — в
 [каталоге иконок](docs/v4/icons.md).
 
 ## Состояние
@@ -127,7 +131,8 @@ System B иконок не объявляют. Подробности и точ�
 - обе тестовые системы реализуют контракт версии 4 и зарегистрированы в
   `config/design-systems.json`;
 - System PLR реализует полный контракт и поставляет все 50 иконок из `./icons`;
-  System A и System B иконок не объявляют — это корректное состояние;
+  System A реализует полный дополнительный набор (31 контракт) и поставляет все 50 иконок,
+  System B иконок не объявляет — это корректное состояние;
 - Showcase и Reference App собираются из реестра и переключают системы без
   изменения интерфейса; Showcase показывает каталог иконок выбранной системы;
 - версии пакетов ведутся через Changesets и синхронизируются командой

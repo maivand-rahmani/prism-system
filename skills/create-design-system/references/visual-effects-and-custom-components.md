@@ -12,7 +12,7 @@ styling, animation, 3D scenes, or a requested component outside the shared contr
 The current specification (`docs/v4/README.md`), core types, and checked schemas
 remain authoritative. The shipped manifest (`schemaVersion: 5`) carries the
 `entrypoints`, `extensions`, and `effects` metadata this reference uses; the
-architecture plan (`docs/plans/motion-3d-and-project-components.md`) records the
+architecture plan (`docs/archive/plans/motion-3d-and-project-components.md`) records the
 implemented stages and the remaining runtime QA.
 
 Icons are a separate optional catalog, not custom components or extensions. An icon

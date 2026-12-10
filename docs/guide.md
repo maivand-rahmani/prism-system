@@ -133,7 +133,7 @@ Spinner, FileDropzone
 
 | Система  | Дополнительные capabilities |
 | -------- | --------------------------- |
-| System A | `Grid`, `Fieldset`, `Alert`, `Progress`, `Accordion`, `Pagination`, `Table`, `Metric`, `DescriptionList`, `Meter`, `Timeline` |
+| System A | `Grid`, `Section`, `Fieldset`, `Alert`, `Progress`, `Skeleton`, `Toast`, `Accordion`, `Avatar`, `Breadcrumbs`, `Pagination`, `Table`, `Metric`, `DescriptionList`, `Timeline`, `Meter`, `EmptyState`, `Popover`, `AlertDialog`, `ToggleGroup`, `Toolbar`, `TagGroup`, `ListBox`, `TreeView`, `TimeField`, `SearchField`, `CheckboxGroup`, `RangeSlider`, `DateRangePicker`, `Spinner`, `FileDropzone` |
 | System B | `Section`, `Alert`, `Skeleton`, `Toast`, `Avatar`, `Breadcrumbs`, `Metric`, `Timeline`, `EmptyState` |
 | System PLR | Все дополнительные контракты |
 
