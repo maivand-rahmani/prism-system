@@ -81,9 +81,11 @@ test("tokens propagate to the generated artifacts and both themes stay complete"
     shadow: tokensSource.shadow,
     motion: tokensSource.motion,
   });
+  // Long values are wrapped after the colon to stay Prettier-stable.
+  const flatTokensCss = tokensCss.replace(/\s*\n\s*/g, " ");
   for (const leaf of leaves) {
     const name = cssVariableName(leaf.path);
-    assert.ok(tokensCss.includes(`${name}: ${leaf.value};`), `tokens.css is missing ${name}`);
+    assert.ok(flatTokensCss.includes(`${name}: ${leaf.value};`), `tokens.css is missing ${name}`);
     assert.ok(
       typescript.includes(JSON.stringify(leaf.value)) || typescript.includes(String(leaf.value)),
       `src/tokens/index.ts is missing ${leaf.path.join(".")}`,

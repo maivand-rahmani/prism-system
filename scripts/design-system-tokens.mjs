@@ -167,17 +167,24 @@ export function renderTokensCss({ uiClass, resolvedTokens }) {
   const root = [];
   const dark = [];
 
+  // Keep generated CSS stable under `prettier --check` without depending on
+  // Prettier at generation time: `.prettierrc.json` sets printWidth 100, and
+  // values that exceed it move to the next line after the colon.
+  const declarationFor = (path, value) => {
+    const declaration = `  --${prefix}-${kebabPath(path)}: ${formatCssValue(value)};`;
+    if (declaration.length <= 100) return declaration;
+    return `  --${prefix}-${kebabPath(path)}:\n    ${formatCssValue(value)};`;
+  };
+
   for (const leaf of flattenLeaves(resolvedTokens)) {
     const [group, theme] = leaf.path;
     if (group === "themes") {
-      const declaration = `  --${prefix}-${kebabPath(leaf.path.slice(2))}: ${formatCssValue(
-        leaf.value,
-      )};`;
+      const declaration = declarationFor(leaf.path.slice(2), leaf.value);
       if (theme === "dark") dark.push(declaration);
       else root.push(declaration);
       continue;
     }
-    root.push(`  --${prefix}-${kebabPath(leaf.path)}: ${formatCssValue(leaf.value)};`);
+    root.push(declarationFor(leaf.path, leaf.value));
   }
 
   const lines = [GENERATED_CSS_HEADER, `/* ${REGENERATE_HINT} */`, "", ":root {", ...root, "}"];

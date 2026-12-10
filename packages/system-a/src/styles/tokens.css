@@ -23,7 +23,8 @@
   --maivand-a-color-status-success: #2e6b4c;
   --maivand-a-color-status-warning: #8a5a16;
   --maivand-a-color-status-danger: #9b3a30;
-  --maivand-a-typography-family-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --maivand-a-typography-family-sans:
+    "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --maivand-a-typography-family-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --maivand-a-typography-size-xs: 0.6875rem;
   --maivand-a-typography-size-sm: 0.75rem;
