@@ -73,7 +73,7 @@ export const DesignSystem = defineDesignSystem({
   id: "system-a",
   name: "System A",
   packageName: "@prism-system/ui-system-a",
-  version: "4.0.3",
+  version: "4.1.0",
   contractVersion: 4,
   components: {
     Button,
