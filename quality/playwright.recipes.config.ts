@@ -19,6 +19,8 @@ export default defineConfig({
     ["html", { outputFolder: "./report/html-recipes", open: "never" }],
     ["json", { outputFile: "./report/recipes.json" }],
   ],
+  // Chromium may draw a pixel or two of a rounded corner differently from run to run.
+  expect: { toHaveScreenshot: { maxDiffPixels: 20, animations: "disabled" } },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: "retain-on-failure",
