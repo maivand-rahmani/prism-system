@@ -50,6 +50,22 @@ test.describe("Showcase", () => {
       await expect(project.getByRole("button", { name: "Monday, missed" })).toBeVisible();
     });
 
+    test(`${system.id}: a component is found by name and has its own page`, async ({ page }) => {
+      await page.goto(`${SHOWCASE}/showcase/${system.id}`);
+      await page.getByRole("searchbox", { name: "Find a component" }).fill("streak");
+      await page.getByRole("link", { name: "WeekStreak" }).click();
+      await expect(page).toHaveURL(new RegExp(`/${system.id}/components/habit-kit.WeekStreak$`));
+      await expect(page.getByRole("heading", { level: 1, name: "WeekStreak" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Tokens it reads" })).toContainText(
+        "color.action.primary",
+      );
+      await page.goto(`${SHOWCASE}/showcase/${system.id}/components/Button`);
+      await expect(page.getByRole("region", { name: "Example" })).toContainText("Save");
+      await expect(page.getByRole("region", { name: "Import" })).toContainText(
+        `import { Button } from "@prism-system/ui-${system.id}";`,
+      );
+    });
+
     for (const width of [320, 1280]) {
       test(`${system.id}: no sideways scroll at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -68,7 +84,16 @@ test.describe("Showcase", () => {
     await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
   });
 
-  test("an unknown system is a 404", async ({ request }) => {
+  test("switching the system changes the address", async ({ page }) => {
+    await page.goto(`${SHOWCASE}/showcase/system-a`);
+    await page.getByRole("combobox", { name: "Active system" }).click();
+    await page.getByRole("option", { name: "System B" }).click();
+    await expect(page).toHaveURL(/\/showcase\/system-b$/);
+  });
+
+  test("an unknown system or component is a 404", async ({ request }) => {
+    const component = `${SHOWCASE}/showcase/system-a/components/Nope`;
+    expect((await request.get(component)).status()).toBe(404);
     expect((await request.get(`${SHOWCASE}/showcase/nope`)).status()).toBe(404);
   });
 });

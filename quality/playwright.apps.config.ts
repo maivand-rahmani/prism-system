@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** Checks of the built Showcase and Reference App, served by `next start`. */
+/** Checks of the built Showcase, its Studio, and the Reference App, served by `next start`. */
 const app = (name: string, port: number) => ({
   command: `pnpm --filter @prism-system/${name} exec next start --hostname 127.0.0.1 --port ${port}`,
   url: `http://127.0.0.1:${port}/`,
@@ -11,7 +11,7 @@ const app = (name: string, port: number) => ({
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: "apps.spec.ts",
+  testMatch: /(apps|studio)\.spec\.ts/,
   outputDir: "./report/results-apps",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
