@@ -1,6 +1,6 @@
 {
   "name": "@prism-system/native-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unstyled React Native foundation for Prism design systems: native component contracts, theme provider, font and text-style resolution, and platform preferences. No DOM, CSS, or Radix.",
   "license": "MIT",
   "repository": {

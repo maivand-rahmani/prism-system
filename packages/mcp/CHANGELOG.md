@@ -1,5 +1,12 @@
 # @prism-system/mcp
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [3ebd895]
+  - @prism-system/tools@5.3.1
+
 ## 0.1.0
 
 ### Minor Changes

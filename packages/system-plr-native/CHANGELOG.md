@@ -1,5 +1,19 @@
 # @prism-system/ui-system-plr-native
 
+## 0.1.1
+
+### Patch Changes
+
+- 57a0512: The manifest records the iOS Simulator run: every component of the native base set was used or
+  drawn there by the packed gallery. That run was on commit `e55e79e`, before a small change of the
+  color code in `Checkbox`, `RadioGroup`, and `Switch`. This version itself ran in the Android
+  Emulator and has not been run on iOS yet.
+- 3ebd895: `prism-ds switch` refuses a package of the other platform instead of replacing a web package
+  with a React Native one. The React Native READMEs read tokens from `DesignSystem.tokens`, so an
+  app can switch its system later without editing its imports.
+- Updated dependencies [3ebd895]
+  - @prism-system/native-core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
