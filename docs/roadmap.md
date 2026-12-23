@@ -49,11 +49,11 @@
 | --- | --- | --- | --- |
 | Общая основа | готово | `pnpm test`, типы, lint, `pnpm ds:check-all`; упакованные пакеты: `pnpm quality:artifacts`, `quality:next`, `quality:expo` (Expo SDK 58, сборка Metro для iOS и Android) | |
 | Компоненты проектов | готово для веба, native проверен типами и сборкой Metro | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Запуск на устройстве |
-| Редизайн System PLR | перенесён из `main` 0.5.0 | 34 компонента `./product` в манифесте, каталоге и [таблице платформ](v4/platforms.md); новые цвета, шрифты и `spring` в токенах обеих платформ; импорт одного компонента `./product` не тянет остальные | У всех 34 нет native-версии; эталоны снимков |
+| Редизайн System PLR | перенесён из `main` 0.5.0 | 34 компонента `./product` в манифесте, каталоге и [таблице платформ](v4/platforms.md); новые цвета, шрифты и `spring` в токенах обеих платформ; импорт одного компонента `./product` не тянет остальные | У всех 34 нет native-версии |
 | React Native | в работе | `packages/system-plr-native`: 31 компонент базового набора и 50 иконок с тестами на JavaScript React Native, `apps/native-gallery`, `pnpm quality:expo` | Успешный прогон на симуляторе и эмуляторе, реальные устройства |
 | CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта, рецепты пакета и самого проекта; вход для MCP: `createPrismOperations` | Windows-терминал и экранный диктор не проверены |
-| Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Эталоны System PLR по новому дизайну |
-| Studio | готово | `apps/showcase/app/studio`; `apps/showcase/test/studio-model.test.mjs`, `quality/tests/studio.spec.ts`. Экспорт System PLR с новым цветом и радиусом прошёл `ds:manifest --write`, сборку и `ds:check`, веб и native изменились, вид 808 элементов совпал с просмотром в обеих темах; новая система из экспорта прошла `ds:check` | Safari и Firefox, реальные телефоны, программы чтения с экрана |
+| Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Реальные устройства, программы чтения с экрана, forced colors |
+| Studio | готово | `apps/showcase/app/studio`; `apps/showcase/test/studio-model.test.mjs`, `quality/tests/studio.spec.ts`. Экспорт System PLR с новым цветом и радиусом прошёл `ds:manifest --write`, сборку и `ds:check`, веб и native изменились, вид 808 элементов совпал с просмотром в обеих темах; новая система из экспорта прошла `ds:check` | Реальные телефоны, программы чтения с экрана |
 | Рецепты | в работе | `packages/recipes`: 14 рецептов для веба, три из них и для React Native; `examples/habit-kit/recipes`: рецепт на компоненте проекта; Showcase `/recipes`; `pnpm quality:recipes`, `quality:next` копирует рецепты из упакованного пакета | Запуск native на симуляторе |
 | MCP | готово | `packages/mcp`: чтение, предпросмотр и подтверждённые изменения; `pnpm quality:mcp` проверяет упакованный сервер в чистом проекте по обеим версиям протокола. Вручную: Codex 0.180.0 применил подтверждённое изменение, OpenCode 1.19.6 читает, Claude Code 2.1.357 подключается | Окно подтверждения в Claude Code, OpenCode 2, работа с настоящей моделью |
 | Интеграция в Plan Like Rahmani | разрешена владельцем 23.12 | | План ниже |
@@ -76,9 +76,6 @@
 
 - iOS и Android: нативная витрина запускается в CI на симуляторе и эмуляторе, успешного
   прогона там ещё не было. Реальных устройств в проверке нет.
-- Внешний вид System PLR: эталоны снимков есть только у System A и B. Поведение проверено в CI в Chromium, Firefox и
-  WebKit, остаток находок ведёт поток качества. `WeekStreak` в Showcase проходит в Chromium
-  во всех трёх системах, включая нажатие на день.
 - Рецепты: все снимки в трёх системах просмотрены, найденное исправлено; поведение
   проверено в Chromium, Firefox и WebKit. Нативные рецепты проверены только типами и тестами на
   JavaScript React Native; тексты на дари не вычитывал носитель языка.

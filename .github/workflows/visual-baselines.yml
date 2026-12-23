@@ -15,6 +15,7 @@ on:
     paths:
       - .github/workflows/visual-baselines.yml
       - quality/visual.config.json
+      - quality/tests/*visual.spec.ts
       - quality/tests/__screenshots__/**
 
 concurrency:

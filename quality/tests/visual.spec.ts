@@ -18,6 +18,13 @@ const SHOTS = [
 ] as const;
 /** A toast is open from the start; the other layers have to be opened. */
 const LAYERS: typeof OVERLAYS = { ...OVERLAYS, Toast: { open: async () => {}, role: "status" } };
+/** Product components that open a layer, by the name of the button that opens it. */
+const PRODUCT_LAYERS: Record<string, string> = {
+  CalendarPopover: "2026-12-23",
+  Sheet: "Open sheet",
+};
+/** Shown inside the scenario of `NavList` or `TabBar`. */
+const SHARED_SCENARIO = ["NavItem", "TabBarAction", "TabBarItem"];
 
 test("every registered system has a visual policy", () => {
   expect(Object.keys(gates).sort()).toEqual(systems.map((system) => system.id).sort());
@@ -51,6 +58,25 @@ for (const system of systems) {
           await layer.open(await openHarness(page, system, component, { theme: shot.theme }));
           await expect(page.getByRole(layer.role as "dialog").first()).toBeVisible();
           await expect(page).toHaveScreenshot([system.id, `${component}-open-${shot.name}.png`]);
+        });
+      }
+    }
+
+    for (const component of system.product.filter((name) => !SHARED_SCENARIO.includes(name))) {
+      for (const shot of SHOTS) {
+        test(`product ${component} ${shot.name}`, async ({ page }) => {
+          // The moon in SkyScene follows the date.
+          await page.clock.setFixedTime(new Date("2026-12-23T12:00:00Z"));
+          await page.setViewportSize({ width: shot.width, height: 900 });
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          const root = await openHarness(page, system, component, { theme: shot.theme });
+          const open = PRODUCT_LAYERS[component];
+          if (open) {
+            await root.getByRole("button", { name: open }).click();
+            await expect(page.getByRole("dialog")).toBeVisible();
+          }
+          const file = [system.id, `product-${component}-${shot.name}.png`];
+          await expect(open ? page : root).toHaveScreenshot(file);
         });
       }
     }
