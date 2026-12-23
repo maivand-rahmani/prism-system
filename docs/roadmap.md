@@ -90,9 +90,26 @@ tarball-файлами. Changesets готовы; пробный `pnpm version-pa
 `ui-core` 3.3.0, System A 4.3.0, System B 4.1.0, System PLR 0.6.0, `tools` 5.3.0 и 0.1.0 у новых
 пакетов, после него сборка и типы проходят.
 
-Слияние в `main` само запускает выпуск: workflow создаёт и сливает version PR и публикует npm.
-Новым пакетам `contract`, `native-core`, `ui-system-plr-native`, `recipes` и `mcp` до этого нужен
-доступ к публикации в npm.
+Слияние в `main` запускает:
+
+- **выпуск:** `release.yml` создаёт и сливает version PR, затем `publish.yml` публикует npm;
+- **сайт:** Vercel выкладывает Showcase в production;
+- **проверки:** CI и нативный прогон; на выпуск они не влияют, его держит только `verify.yml`.
+
+**До слияния.** Владелец один раз заводит на npm имена `contract`, `native-core`,
+`ui-system-plr-native`, `recipes` и `mcp`: первая версия вручную и
+[trusted publisher](https://docs.npmjs.com/trusted-publishers) с workflow `publish.yml` и
+окружением `npm-release`. Разрешение сгорает, если за два дня не было публикации. Пока имён нет,
+`release.yml` останавливается до version PR, а `pnpm release` не публикует ничего.
+
+**Порядок.** `scripts/publish-packages.mjs` публикует по одному пакету, сначала зависимости, и
+останавливается на первой ошибке, поэтому система не попадёт на npm раньше `contract` и
+`ui-core`. Проверено на копии с локальным реестром: отказ на `ui-core` оставил системы
+неопубликованными, повторный запуск продолжил, пакеты поставились в пустой проект.
+
+**Остановить:** отменить запуск Release или Publish в GitHub Actions. **Продолжить после сбоя:**
+там же «Re-run failed jobs»; версии, которые уже есть на npm, пропускаются. Если нужна правка
+кода, она выходит новой patch-версией: опубликованную версию заменить нельзя.
 
 ## Интеграция в Plan Like Rahmani
 
