@@ -74,3 +74,11 @@
 :where(.maivand-b-ui).maivand-b-switch-lg[data-state="checked"] .maivand-b-switch-thumb {
   transform: translateX(calc(var(--maivand-b-switch-direction, 1) * 24px));
 }
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-b-ui).maivand-b-switch + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
+}

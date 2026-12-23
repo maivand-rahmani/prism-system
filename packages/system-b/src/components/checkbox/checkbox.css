@@ -99,3 +99,11 @@
 :where(.maivand-b-ui) .maivand-b-checkbox-input[data-state="unchecked"] .maivand-b-checkbox-mark {
   opacity: 0;
 }
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-b-ui) .maivand-b-checkbox-input + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
+}

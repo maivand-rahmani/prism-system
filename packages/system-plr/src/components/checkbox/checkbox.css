@@ -289,3 +289,11 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-plr-ui) .maivand-plr-checkbox-input + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
+}

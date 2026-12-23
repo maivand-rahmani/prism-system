@@ -322,3 +322,11 @@
     transform: translateX(-22px) rotate(-10deg);
   }
 }
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-plr-ui).maivand-plr-switch + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
+}

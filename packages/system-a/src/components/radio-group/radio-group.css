@@ -138,3 +138,11 @@
   .maivand-a-radio-indicator {
   transform: scale(0.85);
 }
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-a-ui) .maivand-a-radio-item + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
+}
