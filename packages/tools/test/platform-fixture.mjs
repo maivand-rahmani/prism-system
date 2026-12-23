@@ -1,7 +1,7 @@
 /**
  * The web and the native package of one real design system for tests. The native
- * manifest is the shipped one with a fixed set of components, so these tests do
- * not change when the native package gains more of them.
+ * manifest is the shipped one with a fixed set of components, and no icon
+ * catalog, so these tests do not change when the native package gains more.
  */
 
 import { join } from "node:path";
@@ -20,6 +20,10 @@ export const NATIVE = (() => {
   const manifest = structuredClone(readManifest("system-plr-native"));
   manifest.components = { Button: { ...component }, Card: { ...component, variants: [] } };
   manifest.publicApi["."] = ["Button", "Card", "DesignSystem", "systemPlrNativeTokens"];
+  // The fixture installs no icon files, so it must not promise them either.
+  for (const field of [manifest.exports, manifest.publicApi, manifest.entrypoints]) {
+    delete field?.["./icons"];
+  }
   manifest.tokens.source.version = WEB.version;
   return manifest;
 })();
