@@ -21,7 +21,7 @@ import { formatPortableColor, parseColor } from "./color.js";
 /** Density-independent pixels per `rem`. */
 export const ROOT_FONT_SIZE = 16;
 
-/** Thrown inside a leaf conversion; collected as a {@link TokenIssue}. */
+/** Thrown for a value without a faithful native form; tree conversion collects it as a {@link TokenIssue}. */
 class ConversionError extends Error {}
 
 /** @param {number} value */
@@ -150,10 +150,13 @@ function toFontFamily(stack) {
 }
 
 /**
+ * Read a shadow literal as layers; lengths are in px at the 16px root.
+ *
  * @param {string} literal
  * @returns {NativeShadowLayer[]}
+ * @throws {Error} When a layer has no two offsets and an explicit color.
  */
-function toShadow(literal) {
+export function parseShadow(literal) {
   if (literal.trim().toLowerCase() === "none") return [];
   return splitTopLevel(literal, ",").map((layer) => {
     /** @type {number[]} */
@@ -188,10 +191,13 @@ const EASING_KEYWORDS = new Map([
 ]);
 
 /**
+ * Read an easing keyword or `cubic-bezier()` as control points.
+ *
  * @param {string} literal
  * @returns {NativeEasing}
+ * @throws {Error} When the easing is not a bezier curve.
  */
-function toEasing(literal) {
+export function parseEasing(literal) {
   const text = literal.trim().toLowerCase();
   const keyword = EASING_KEYWORDS.get(text);
   if (keyword) return keyword;
@@ -294,10 +300,10 @@ export function convertTokensToNative(resolved) {
     breakpoints: group("breakpoints", toDp),
     layers: resolved.layers,
     radius: group("radius", toDp),
-    shadow: group("shadow", toShadow),
+    shadow: group("shadow", parseShadow),
     motion: {
       duration: group("motion.duration", toMilliseconds),
-      easing: group("motion.easing", toEasing),
+      easing: group("motion.easing", parseEasing),
     },
   };
   return issues.length > 0

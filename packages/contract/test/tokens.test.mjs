@@ -4,7 +4,12 @@ import { test } from "node:test";
 
 import { contrastRatio, formatPortableColor, parseColor } from "../src/tokens/color.js";
 import { checkTokenContrast } from "../src/tokens/contrast.js";
-import { convertTokensToNative, toNativeTokens } from "../src/tokens/native.js";
+import {
+  convertTokensToNative,
+  parseEasing,
+  parseShadow,
+  toNativeTokens,
+} from "../src/tokens/native.js";
 import { renderNativeTokensTypeScript, tokenCssVariable } from "../src/tokens/render.js";
 import {
   TOKEN_SHAPE,
@@ -214,4 +219,22 @@ test("the native token module is typed against the contract", () => {
   });
   assert.match(text, /from "@prism-system\/contract\/tokens"/);
   assert.match(text, /as const satisfies NativeTokens;/);
+});
+
+test("shadow and easing literals are readable outside a whole-tree conversion", () => {
+  assert.deepEqual(parseShadow("none"), []);
+  assert.deepEqual(parseShadow("inset 0 1px 0 #ffffff, 0 0.5rem 1rem -2px rgb(0 0 0 / 20%)"), [
+    {
+      offsetX: 0,
+      offsetY: 1,
+      blurRadius: 0,
+      spreadDistance: 0,
+      color: "#ffffff",
+      inset: true,
+    },
+    { offsetX: 0, offsetY: 8, blurRadius: 16, spreadDistance: -2, color: "rgba(0, 0, 0, 0.2)" },
+  ]);
+  assert.throws(() => parseShadow("0 2px"), /explicit color/);
+  assert.deepEqual(parseEasing("ease-out"), [0, 0, 0.58, 1]);
+  assert.throws(() => parseEasing("steps(4)"), /cubic-bezier/);
 });
