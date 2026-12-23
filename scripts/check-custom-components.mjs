@@ -474,13 +474,30 @@ function exportTargetPaths(target) {
     .map((field) => target[field]);
 }
 
+/** The files an entrypoint publishes and every packed file they import. */
 function readContainedTexts(extractedDir, target, label, failures) {
   const texts = [];
-  for (const relativePath of exportTargetPaths(target)) {
-    const resolved = resolveContainedFilePath(extractedDir, relativePath, label, failures);
-    if (resolved) texts.push(readFileSync(resolved, "utf8"));
+  const pending = exportTargetPaths(target).flatMap(
+    (path) => resolveContainedFilePath(extractedDir, path, label, failures) ?? [],
+  );
+  const seen = new Set(pending);
+  for (const file of pending) {
+    const text = readFileSync(file, "utf8");
+    texts.push(text);
+    for (const specifier of moduleSpecifiers(text)) {
+      const imported = specifier.startsWith(".") ? resolve(dirname(file), specifier) : null;
+      if (!imported || seen.has(imported) || !existsSync(imported)) continue;
+      seen.add(imported);
+      pending.push(imported);
+    }
   }
   return texts;
+}
+
+/** True when the text names the entrypoint as a path, not as a word in a comment. */
+function mentionsEntrypointPath(text, entrypoint) {
+  const subpath = escapeRegExp(entrypoint.replace(/^\.\//, ""));
+  return new RegExp(`[/"'\`]${subpath}(?=[/"'\`.])`).test(text);
 }
 
 /**
@@ -587,6 +604,9 @@ export function collectPackedCustomFailures({ label, extractedDir, pkg, manifest
         }
       }
     }
+    const customEntrypoints = new Set(
+      Object.values(extensions).map((extension) => extension.entrypoint),
+    );
     for (const [entryLabel, texts] of [
       ["root", rootTexts],
       ["tokens", tokenTexts],
@@ -599,11 +619,10 @@ export function collectPackedCustomFailures({ label, extractedDir, pkg, manifest
             );
           }
         }
-        for (const extension of Object.values(extensions)) {
-          const subpath = extension.entrypoint.replace(/^\.\//, "");
-          if (text.includes(subpath)) {
-            push(`${entryLabel} artifact references custom entrypoint ${extension.entrypoint}`);
-          }
+      }
+      for (const entrypoint of customEntrypoints) {
+        if (texts.some((text) => mentionsEntrypointPath(text, entrypoint))) {
+          push(`${entryLabel} artifact references custom entrypoint ${entrypoint}`);
         }
       }
     }
