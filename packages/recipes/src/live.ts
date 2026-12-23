@@ -10,10 +10,9 @@
 import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import type { Platform } from "@prism-system/contract";
-import type { RecipeState } from "@prism-system/contract/catalog";
+import { SYSTEM_PLACEHOLDER, type RecipeState } from "@prism-system/contract/catalog";
 import * as ownRecipes from "./generated.js";
 import type { RecipeBundle } from "./index.js";
-import { SYSTEM_PLACEHOLDER } from "./source.js";
 
 /** Languages the examples are written in: one per writing direction. */
 export const RECIPE_LOCALES = ["en", "fa"] as const;

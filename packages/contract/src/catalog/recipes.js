@@ -198,3 +198,25 @@ export function parseRecipeIndex(raw) {
   }
   return /** @type {RecipeIndex} */ (raw);
 }
+
+/**
+ * Recipes import the design system under this name, so one source fits every
+ * system. It is not a package and never resolves: replace it with the real one.
+ */
+export const SYSTEM_PLACEHOLDER = "prism:system";
+
+const PLACEHOLDER_IMPORT = /(["'])prism:system(\/icons)?\1/g;
+
+/**
+ * Point a recipe's imports at one installed design system. Nothing else changes.
+ *
+ * @param {string} code
+ * @param {string} systemPackage
+ * @returns {string}
+ */
+export function applySystem(code, systemPackage) {
+  return code.replace(
+    PLACEHOLDER_IMPORT,
+    (_match, quote, entry = "") => `${quote}${systemPackage}${entry}${quote}`,
+  );
+}

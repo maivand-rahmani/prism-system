@@ -6,10 +6,15 @@
  * a recipe fits an installed system is computed by `createCatalog` from
  * `@prism-system/contract/catalog`, never stated here.
  */
-import type { Recipe, RecipeIndex } from "@prism-system/contract/catalog";
+import {
+  SYSTEM_PLACEHOLDER,
+  applySystem,
+  type Recipe,
+  type RecipeIndex,
+} from "@prism-system/contract/catalog";
 import type { Platform } from "@prism-system/contract";
 import * as ownRecipes from "./generated.js";
-import { SYSTEM_PLACEHOLDER, type RecipeFile, applySystem, readFiles } from "./source.js";
+import { type RecipeFile, readFiles } from "./source.js";
 
 export { SYSTEM_PLACEHOLDER, applySystem, type RecipeFile };
 

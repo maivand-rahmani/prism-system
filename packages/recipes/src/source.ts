@@ -1,12 +1,4 @@
-import type { RecipeTarget } from "@prism-system/contract/catalog";
-
-/**
- * Recipes import the design system under this name, so one source fits every
- * system. It is not a package and never resolves: replace it with the real one.
- */
-export const SYSTEM_PLACEHOLDER = "prism:system";
-
-const PLACEHOLDER_IMPORT = /(["'])prism:system(\/icons)?\1/g;
+import { type RecipeTarget, applySystem } from "@prism-system/contract/catalog";
 
 export interface RecipeFile {
   /** Name to use when the file is copied next to the others, e.g. `sign-in.module.css`. */
@@ -14,13 +6,6 @@ export interface RecipeFile {
   /** Path inside the recipes package. */
   path: string;
   code: string;
-}
-
-/** Point a recipe's imports at one installed design system. Nothing else changes. */
-export function applySystem(code: string, systemPackage: string): string {
-  return code.replace(PLACEHOLDER_IMPORT, (_match, quote: string, entry = "") => {
-    return `${quote}${systemPackage}${entry}${quote}`;
-  });
 }
 
 export function readFiles(
