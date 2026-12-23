@@ -4,7 +4,10 @@ import { test as base, expect, type Locator, type Page } from "@playwright/test"
 
 type ThemeTokens = { themes: Record<"light" | "dark", unknown> };
 type RegistryEntry = { id: string; name: string; packagePath: string; uiClass: string };
-type Manifest = { components: Record<string, { variants: string[]; sizes: string[] }> };
+type Manifest = {
+  components: Record<string, { variants: string[]; sizes: string[] }>;
+  extensions?: Record<string, { entrypoint: string }>;
+};
 
 const repo = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const json = <T>(path: string): T => JSON.parse(readFileSync(repo(path), "utf8")) as T;
@@ -18,6 +21,10 @@ export const systems = json<{ designSystems: RegistryEntry[] }>(
   return {
     ...entry,
     components: Object.keys(manifest.components),
+    /** Components of the system's own `./product` entrypoint, outside the shared contract. */
+    product: Object.entries(manifest.extensions ?? {})
+      .filter(([, extension]) => extension.entrypoint === "./product")
+      .map(([name]) => name),
     /** False when both themes are declared with the same values. */
     themesDiffer: JSON.stringify(themes.light) !== JSON.stringify(themes.dark),
   };

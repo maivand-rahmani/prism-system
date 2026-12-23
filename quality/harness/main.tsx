@@ -1,5 +1,6 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
+import { productScenarios, type Product } from "../../apps/showcase/app/product-scenarios";
 import type { RegisteredSystem } from "../../apps/showcase/app/registry";
 import { OptionalSpecimen } from "../../apps/showcase/app/showcase-ui/optional-specimens";
 import { RequiredSpecimen } from "../../apps/showcase/app/showcase-ui/required-specimens";
@@ -13,10 +14,15 @@ type OptionalSpecimenName = React.ComponentProps<typeof OptionalSpecimen>["name"
  *
  * Query parameters: `component` (one canonical name; every declared component
  * when omitted), `theme`, `dir`, `density`, and `states=0` to show only the
- * Showcase specimen. Behavior tests address one component at a time, so focus
+ * Showcase specimen. A name of a product component (a system's `./product`
+ * entrypoint) shows its Showcase scenario; those are never part of the whole page. Behavior tests address one component at a time, so focus
  * and overlays never leak between scenarios.
  */
-export function mountHarness(system: RegisteredSystem, requiredNames: readonly string[]) {
+export function mountHarness(
+  system: RegisteredSystem,
+  requiredNames: readonly string[],
+  product?: Product,
+) {
   const query = new URLSearchParams(window.location.search);
   const root = document.documentElement;
   root.dataset.prismTheme = query.get("theme") === "dark" ? "dark" : "light";
@@ -31,6 +37,7 @@ export function mountHarness(system: RegisteredSystem, requiredNames: readonly s
 
   const only = query.get("component");
   const names = Object.keys(system.manifest.components).filter((name) => !only || name === only);
+  const Scene = product && only ? productScenarios[only] : undefined;
   const withStates = query.get("states") !== "0";
   document.title = `${system.name} · ${only ?? "all components"}`;
 
@@ -49,6 +56,12 @@ export function mountHarness(system: RegisteredSystem, requiredNames: readonly s
             withStates={withStates}
           />
         ))}
+        {product && only && Scene ? (
+          <section className="quality-component" data-component={only}>
+            <h2>{only}</h2>
+            <Scene product={product} ui={system.components} />
+          </section>
+        ) : null}
       </main>
     </React.StrictMode>,
   );
