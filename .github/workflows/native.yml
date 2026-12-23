@@ -109,6 +109,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: quality/native
 
+      # Building the agent takes a small Mac longer than the first request may last.
+      - name: Get the driver's prebuilt agent for iOS
+        if: matrix.platform == 'ios'
+        run: node node_modules/appium-xcuitest-driver/scripts/download-wda.mjs --kind=sim --platform=iOS --outdir=agent
+        working-directory: quality/native
+
       - name: Build packages
         run: pnpm build --filter "./packages/*"
 

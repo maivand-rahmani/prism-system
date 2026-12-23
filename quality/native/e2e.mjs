@@ -39,6 +39,11 @@ const driver = await openSession({
   capabilities: isIos
     ? {
         "appium:udid": sh("xcrun", "simctl", "getenv", "booted", "SIMULATOR_UDID"),
+        "appium:usePreinstalledWDA": true,
+        "appium:prebuiltWDAPath": join(
+          import.meta.dirname,
+          "agent/WebDriverAgentRunner-Runner.app",
+        ),
         "appium:simulatorStartupTimeout": 600_000,
         "appium:wdaLaunchTimeout": 600_000,
         "appium:wdaConnectionTimeout": 600_000,
