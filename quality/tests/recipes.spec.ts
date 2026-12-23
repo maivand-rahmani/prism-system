@@ -90,6 +90,16 @@ test.describe("Showcase section", () => {
     await expect(source).not.toContainText("prism:system");
   });
 
+  test("a recipe for two platforms offers both sources", async ({ page }) => {
+    await page.goto("/recipes/contact-form?system=system-plr&platform=native");
+    await page.getByRole("tab", { name: "Code" }).click();
+    const source = page.getByLabel("Source of contact-form.tsx");
+    await expect(source).toContainText('from "@prism-system/ui-system-plr-native"');
+    await page.getByRole("combobox", { name: "Design system" }).click();
+    await page.getByRole("option", { name: "System B" }).click();
+    await expect(page.getByText("System B has no React Native package yet.")).toBeVisible();
+  });
+
   test("the section itself has no axe violation and no sideways scroll", async ({ page }) => {
     for (const system of systems) {
       for (const path of ["/recipes", "/recipes/settings"]) {

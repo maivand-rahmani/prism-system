@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import type { Platform } from "@prism-system/contract";
 import type { CatalogRecipe } from "@prism-system/contract/catalog";
 import type { RecipeFile } from "@prism-system/recipes";
 import { registeredSystems, type RegisteredSystem } from "../registry";
 import { withParts, type ThemeMode } from "../showcase-ui/system-theme";
-import { getRecipe, loadFiles, missingParts, recipeOwner } from "./recipe-library";
+import { getRecipe, loadFiles, missingParts, packageOn, recipeOwner } from "./recipe-library";
 import { RecipeShell, useAddressChoice } from "./recipe-shell";
 
 const widths = [
@@ -17,6 +18,7 @@ const locales = [
   { value: "en", label: "English, left to right" },
   { value: "fa", label: "Dari, right to left" },
 ];
+const platformLabels: Record<Platform, string> = { web: "Web", native: "React Native" };
 const stateLabels: Record<string, string> = {
   default: "Default",
   loading: "Loading",
@@ -184,26 +186,47 @@ function MissingParts({
 
 function Code({ recipe, system }: { recipe: CatalogRecipe; system: RegisteredSystem }) {
   const { Button, Heading, Text } = system.components;
+  const platforms = Object.keys(recipe.platforms).map((value) => ({
+    value,
+    label: platformLabels[value as Platform],
+  }));
+  const [platform, setPlatform] = useAddressChoice("platform", valuesOf(platforms), "web");
   const [files, setFiles] = React.useState<RecipeFile[]>([]);
   const [copied, setCopied] = React.useState<string | null>(null);
+  const systemPackage = packageOn(platform as Platform, system);
 
   React.useEffect(() => {
     let current = true;
     setCopied(null);
-    void loadFiles(recipe.id, system).then((loaded) => {
+    setFiles([]);
+    if (!systemPackage) return;
+    void loadFiles(recipe.id, platform as Platform, systemPackage).then((loaded) => {
       if (current) setFiles(loaded);
     });
     return () => {
       current = false;
     };
-  }, [recipe.id, system]);
+  }, [recipe.id, platform, systemPackage]);
 
   return (
     <div className="recipe-code">
-      <Text as="span">
-        Copy these files next to each other. The imports already point at{" "}
-        <code>{system.manifest.package}</code>.
-      </Text>
+      {platforms.length > 1 && (
+        <Choice
+          system={system}
+          label="Platform"
+          value={platform}
+          options={platforms}
+          onChange={setPlatform}
+        />
+      )}
+      {systemPackage ? (
+        <Text as="span">
+          Copy these files next to each other. The imports already point at{" "}
+          <code>{systemPackage}</code>.
+        </Text>
+      ) : (
+        <Text as="span">{system.name} has no React Native package yet.</Text>
+      )}
       <span role="status" className="recipe-status">
         {copied && `${copied} is copied`}
       </span>
@@ -234,7 +257,7 @@ function Code({ recipe, system }: { recipe: CatalogRecipe; system: RegisteredSys
 
 const checkLabels: Record<string, string> = {
   types: "types with every matching system",
-  render: "behavior in a real browser",
+  render: "behavior",
   a11y: "automated accessibility rules",
   visual: "visual comparison",
   "ios-simulator": "iOS simulator",
@@ -243,33 +266,53 @@ const checkLabels: Record<string, string> = {
   "android-device": "Android phone",
 };
 
+type Fact = [term: string, value: string];
+
+function Facts({ facts }: { facts: Fact[] }) {
+  return (
+    <dl>
+      {facts.map(([term, value]) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Details({ recipe, system }: { recipe: CatalogRecipe; system: RegisteredSystem }) {
   const { Heading } = system.components;
-  const target = recipe.platforms.web;
   const owner = recipeOwner(recipe.id);
-  const facts: [term: string, value: string][] = [
-    ["Components", target?.components.join(", ") ?? ""],
-    ["Icons", target?.icons.map((name) => `${name}Icon`).join(", ") || "None"],
-    ["Project components", target?.additional?.join(", ") ?? "None"],
-    [
-      "Other packages",
-      target?.dependencies.map(({ name, range }) => `${name} ${range}`).join(", ") || "None",
-    ],
-    ["States", recipe.states.map((state) => stateLabels[state]).join(", ")],
-    ["Platforms", Object.keys(recipe.platforms).join(", ")],
-    ["Checked", target?.verified.map((check) => checkLabels[check]).join(", ") || "Not yet"],
-    ...(owner ? ([["Owner", owner]] satisfies [string, string][]) : []),
-  ];
   return (
     <div className="recipe-details">
-      <dl>
-        {facts.map(([term, value]) => (
-          <div key={term}>
-            <dt>{term}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Facts
+        facts={[
+          ["States", recipe.states.map((state) => stateLabels[state]).join(", ")],
+          ...(owner ? ([["Owner", owner]] satisfies Fact[]) : []),
+        ]}
+      />
+      {Object.entries(recipe.platforms).map(([platform, target]) => (
+        <React.Fragment key={platform}>
+          <Heading level={2}>{platformLabels[platform as Platform]}</Heading>
+          <Facts
+            facts={[
+              ["Components", target.components.join(", ")],
+              ["Icons", target.icons.map((name) => `${name}Icon`).join(", ") || "None"],
+              ["Project components", target.additional?.join(", ") ?? "None"],
+              [
+                "Other packages",
+                target.dependencies.map(({ name, range }) => `${name} ${range}`).join(", ") ||
+                  "None",
+              ],
+              [
+                "Checked",
+                target.verified.map((check) => checkLabels[check]).join(", ") || "Not yet",
+              ],
+            ]}
+          />
+        </React.Fragment>
+      ))}
       <Heading level={2}>Design systems</Heading>
       <dl>
         {recipe.compatibility.map((entry) => {

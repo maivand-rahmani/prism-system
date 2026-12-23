@@ -9,6 +9,7 @@ import {
   mountRecipe,
   type RecipeExampleProps,
 } from "@prism-system/recipes/live";
+import type { Platform } from "@prism-system/contract";
 import type { ComponentType } from "react";
 import { componentKits } from "../component-kits";
 import { hasIconCatalog, loadIcons } from "../icon-loaders";
@@ -69,6 +70,19 @@ export function loadExample(id: string, system: RegisteredSystem) {
   return example;
 }
 
-export function loadFiles(id: string, system: RegisteredSystem): Promise<RecipeFile[]> {
-  return loadRecipeSource(id, { systemPackage: system.manifest.package }, bundleOf(id));
+/** Systems that also ship React Native. A web app reads this name, never the native package. */
+const nativePackages: Readonly<Record<string, string>> = {
+  "system-plr": "@prism-system/ui-system-plr-native",
+};
+
+/** The package a copied source imports, or `null` when the system is not on that platform. */
+export const packageOn = (platform: Platform, system: RegisteredSystem) =>
+  platform === "web" ? system.manifest.package : (nativePackages[system.id] ?? null);
+
+export function loadFiles(
+  id: string,
+  platform: Platform,
+  systemPackage: string,
+): Promise<RecipeFile[]> {
+  return loadRecipeSource(id, { platform, systemPackage }, bundleOf(id));
 }
