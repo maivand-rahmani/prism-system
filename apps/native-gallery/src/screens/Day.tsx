@@ -17,7 +17,8 @@ import { useState } from "react";
 import { useToast } from "../ScreenFrame";
 
 const TASKS = ["Morning walk", "Read ten pages", "Call home"];
-const EMPTY = { mood: undefined as string | undefined, energy: 5, sleep: 8 as number | null };
+// An empty string is "nothing chosen"; `undefined` would let the list keep its own value.
+const EMPTY = { mood: "", energy: 5, sleep: 8 as number | null };
 
 /** A vertical slice of a planner's evening: the kind of screen the system is for. */
 export function DayScreen() {
