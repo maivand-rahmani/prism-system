@@ -9,47 +9,178 @@
   white-space: nowrap;
 }
 
-/* Brand */
+/* Brand. The character's paints; `mascot-art.ts` holds the drawing. */
+.maivand-plr-mascot,
+.maivand-plr-brand-mark,
+.maivand-plr-brand-logo {
+  --maivand-plr-mascot-body: #1d4a37;
+  --maivand-plr-mascot-scarf: #e8643f;
+  --maivand-plr-mascot-scarf-tail: #c64a29;
+  --maivand-plr-mascot-pencil: #f2b63c;
+  --maivand-plr-mascot-pencil-shade: #dc9d22;
+  --maivand-plr-mascot-wood: #f8e3bb;
+  --maivand-plr-mascot-eye: #fffefa;
+  --maivand-plr-mascot-pupil: #14241c;
+  --maivand-plr-mascot-paper: #fffefa;
+  --maivand-plr-mascot-paper-edge: #1d4a37;
+  --maivand-plr-mascot-line: #cfd8c8;
+  --maivand-plr-mascot-moon: #2b4a82;
+  --maivand-plr-mascot-dash: #a9b8a5;
+  --maivand-plr-mascot-blue: #2f6690;
+  --maivand-plr-mascot-green: #5f9673;
+  --maivand-plr-mascot-plum: #7c4a78;
+  --maivand-plr-mascot-word: #1d4a37;
+}
+:root[data-prism-theme="dark"]
+  :is(.maivand-plr-mascot, .maivand-plr-brand-mark, .maivand-plr-brand-logo),
+.maivand-plr-sky:is([data-phase="dusk"], [data-phase="night"]) .maivand-plr-mascot,
+.maivand-plr-day-pattern-frame[data-tone="forest"] .maivand-plr-mascot {
+  --maivand-plr-mascot-body: #58a67a;
+  --maivand-plr-mascot-scarf: #f0805f;
+  --maivand-plr-mascot-scarf-tail: #cf5f40;
+  --maivand-plr-mascot-pencil: #f5c663;
+  --maivand-plr-mascot-pencil-shade: #dca53a;
+  --maivand-plr-mascot-wood: #fbecca;
+  --maivand-plr-mascot-paper: #eef1e8;
+  --maivand-plr-mascot-paper-edge: #eef1e8;
+  --maivand-plr-mascot-line: #b9c6b5;
+  --maivand-plr-mascot-moon: #f6e7bf;
+  --maivand-plr-mascot-dash: #5f7268;
+  --maivand-plr-mascot-blue: #86b9df;
+  --maivand-plr-mascot-plum: #cf9fca;
+  --maivand-plr-mascot-word: #fff6e0;
+}
+:where(.maivand-plr-ui).maivand-plr-mascot {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+  max-inline-size: 100%;
+}
+/* The character takes the place of the drawn page in an empty state. */
+:where(.maivand-plr-ui).maivand-plr-empty-state:has(.maivand-plr-mascot)
+  .maivand-plr-empty-state-illustration {
+  display: none;
+}
+:where(.maivand-plr-ui).maivand-plr-mascot[data-playful] {
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.maivand-plr-ui).maivand-plr-mascot[data-delayed] {
+  animation: maivand-plr-mascot-arrive 240ms var(--mascot-delay, 0ms) ease-out backwards;
+}
+@keyframes maivand-plr-mascot-arrive {
+  from {
+    opacity: 0;
+  }
+}
+:where(.maivand-plr-ui).maivand-plr-mascot svg {
+  block-size: 100%;
+  inline-size: 100%;
+  overflow: visible;
+}
+:where(.maivand-plr-ui).maivand-plr-mascot .gaze {
+  transform: translate(var(--gaze-x, 0), var(--gaze-y, 0));
+  transition: transform 160ms ease-out;
+}
 .maivand-plr-brand-mark {
   display: block;
   flex: none;
-}
-.maivand-plr-brand-mark-field {
-  fill: var(--maivand-plr-color-action-primary);
-}
-.maivand-plr-brand-mark-ribbon {
-  fill: var(--maivand-plr-color-action-primary-text);
-}
-.maivand-plr-brand-mark-tick {
-  fill: none;
-  stroke: var(--maivand-plr-color-action-primary);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3.4;
+  overflow: visible;
 }
 :where(.maivand-plr-ui).maivand-plr-brand-logo {
   align-items: center;
   color: var(--maivand-plr-color-text-primary);
+  direction: ltr;
   display: inline-flex;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
+  position: relative;
 }
 :where(.maivand-plr-ui) .maivand-plr-brand-word {
-  font-family: var(--maivand-plr-typography-family-handwriting);
-  font-size: 1.625rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-  white-space: nowrap;
+  block-size: auto;
+  fill: var(--maivand-plr-mascot-word);
+  flex: none;
+  inline-size: 11rem;
+  overflow: visible;
+}
+:where(.maivand-plr-ui) .maivand-plr-brand-word [data-dot="1"] {
+  fill: var(--maivand-plr-mascot-scarf);
+}
+:where(.maivand-plr-ui) .maivand-plr-brand-word [data-dot="2"] {
+  fill: var(--maivand-plr-mascot-pencil);
 }
 :where(.maivand-plr-ui).maivand-plr-brand-logo[data-size="sm"] .maivand-plr-brand-word {
-  font-size: 1.4375rem;
+  inline-size: 9.5rem;
 }
 :where(.maivand-plr-ui).maivand-plr-brand-logo[data-size="lg"] {
-  gap: 14px;
+  gap: 13px;
 }
 :where(.maivand-plr-ui).maivand-plr-brand-logo[data-size="lg"] .maivand-plr-brand-word {
-  font-size: 2.25rem;
+  inline-size: 15rem;
+}
+/* The mark perks up when a pointer rests on the logo. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):hover .maivand-plr-brand-mark {
+    animation: maivand-plr-mark-hop 520ms var(--maivand-plr-motion-easing-entrance);
+    transform-origin: 40% 100%;
+  }
+}
+@keyframes maivand-plr-mark-hop {
+  25% {
+    transform: scale(1.06, 0.92);
+  }
+  55% {
+    transform: translateY(-14%) rotate(-5deg) scale(0.98, 1.04);
+  }
+  80% {
+    transform: scale(1.03, 0.97);
+  }
+}
+/* The brand pattern: every block of 24 cells is one day. */
+:where(.maivand-plr-ui).maivand-plr-day-pattern-frame {
+  background: var(--pattern-ground);
+  color: var(--pattern-ink);
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+:where(.maivand-plr-ui).maivand-plr-day-pattern-frame[data-tone="forest"] {
+  --pattern-0: #2a5c46;
+  --pattern-1: #357255;
+  --pattern-2: #4a8a69;
+  --pattern-3: #2f6a4e;
+  --pattern-4: #3f7d5d;
+  --pattern-5: #28573f;
+  --pattern-free: #235540;
+  --pattern-ground: #1d4a37;
+  --pattern-ink: #f3f7ee;
+}
+:where(.maivand-plr-ui).maivand-plr-day-pattern-frame[data-tone="mint"] {
+  --pattern-0: #bcdcc3;
+  --pattern-1: #aed3b7;
+  --pattern-2: #9dc9a8;
+  --pattern-3: #b6d8be;
+  --pattern-4: #a6ceb0;
+  --pattern-5: #c3e0c9;
+  --pattern-free: #d8ecdb;
+  --pattern-ground: #cfe8d3;
+  --pattern-ink: #14241c;
+}
+:where(.maivand-plr-ui).maivand-plr-day-pattern-frame[data-tone="forest"] .maivand-plr-day-pattern {
+  opacity: 0.45;
+}
+:where(.maivand-plr-ui) .maivand-plr-day-pattern {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+:where(.maivand-plr-ui).maivand-plr-day-pattern-frame
+  :is(.maivand-plr-heading, .maivand-plr-text):not([data-tone]) {
+  color: inherit;
 }
 @media (max-width: 23.5rem) {
   :where(.maivand-plr-ui).maivand-plr-brand-logo[data-compact] .maivand-plr-brand-word {
@@ -520,6 +651,29 @@ button.maivand-plr-steps-button {
 :where(.maivand-plr-ui) .maivand-plr-time-bar-track > :last-child {
   border-end-end-radius: var(--maivand-plr-radius-full);
   border-start-end-radius: var(--maivand-plr-radius-full);
+}
+/* A mask cuts one continuous bar into cells, so half an hour is half a cell. */
+:where(.maivand-plr-ui).maivand-plr-time-bar[data-cells] .maivand-plr-time-bar-track {
+  aspect-ratio: var(--cells) / 1;
+  gap: 0;
+  height: auto;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1.6' y='1.6' width='20.8' height='20.8' rx='5.6'/%3E%3C/svg%3E");
+  mask-repeat: repeat-x;
+  mask-size: calc(100% / var(--cells)) 100%;
+}
+:where(.maivand-plr-ui).maivand-plr-time-bar[data-cells] .maivand-plr-time-bar-track > * {
+  border-radius: 0;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.maivand-plr-ui).maivand-plr-time-bar[data-cells] .maivand-plr-time-bar-part {
+    animation: maivand-plr-cells-fill 700ms steps(6) backwards;
+  }
+}
+@keyframes maivand-plr-cells-fill {
+  from {
+    opacity: 0.2;
+  }
 }
 :where(.maivand-plr-ui).maivand-plr-chart-legend {
   color: var(--maivand-plr-color-text-secondary);
@@ -1703,6 +1857,10 @@ button.maivand-plr-steps-button {
     inset-block: 57% 15%;
     inset-inline: 14% 10%;
   }
+  :where(.maivand-plr-ui).maivand-plr-sky[data-size="hero"]:has(.maivand-plr-sky-foreground)
+    .maivand-plr-sky-path {
+    inset-inline: 6% 34%;
+  }
 }
 :where(.maivand-plr-ui).maivand-plr-sky[data-ready] .maivand-plr-sky-path {
   opacity: 1;
@@ -1842,6 +2000,22 @@ button.maivand-plr-steps-button {
 :where(.maivand-plr-ui) .maivand-plr-sky-trees[data-side="end"] {
   height: 32%;
   right: 7%;
+}
+/* Whoever stands on the hills keeps to the end side, away from the words. */
+:where(.maivand-plr-ui) .maivand-plr-sky-foreground {
+  block-size: 56%;
+  display: flex;
+  inset-block: auto 4%;
+  inset-inline: auto 9%;
+  max-block-size: 40vw;
+}
+:where(.maivand-plr-ui).maivand-plr-sky[data-size="card"] .maivand-plr-sky-foreground {
+  block-size: 66%;
+}
+:where(.maivand-plr-ui) .maivand-plr-sky-foreground .maivand-plr-mascot {
+  aspect-ratio: 1;
+  block-size: 100% !important;
+  inline-size: auto !important;
 }
 :where(.maivand-plr-ui) .maivand-plr-sky-content {
   padding: clamp(1.125rem, 3vw, 2rem);

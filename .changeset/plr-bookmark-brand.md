@@ -20,4 +20,8 @@ Outline cards now sit on a raised background, links have no inline padding, an e
 card or paper is flat, and inputs never push past their column. On a phone the dialog footer stays
 in reach while a long sheet scrolls, and the hero sky keeps its sun below the words.
 
+The brand is a character: `Mascot` draws Rahmani in eleven animated moods, `BrandMark` and
+`BrandLogo` carry the small mark and the drawn name, and `DayPattern` is the 24-hour pattern.
+`SkyScene` takes a `foreground`, and `TimeBar` takes `cells`, for a bar of 24 hours.
+
 The Manrope font files are gone. The paper and oak grain variables still exist but are `none`.

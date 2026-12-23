@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@prism-system/ui-core";
+import { MARK, WORDMARK, WORDMARK_DOTS } from "./mascot-art.js";
 import { accentVars, type Accent } from "./shared.js";
 
 export interface BrandMarkProps extends Omit<React.SVGProps<SVGSVGElement>, "ref"> {
@@ -9,7 +10,10 @@ export interface BrandMarkProps extends Omit<React.SVGProps<SVGSVGElement>, "ref
   size?: number;
 }
 
-/** The Bookmark: a ribbon with a finished tick. */
+/**
+ * The mark: Rahmani, an R with a pencil for a leg, in the drawing made for small
+ * sizes. From about 72 pixels up, use `Mascot` instead.
+ */
 export const BrandMark = React.forwardRef<SVGSVGElement, BrandMarkProps>(function BrandMark(
   { title, size = 32, className, ...props },
   ref,
@@ -20,19 +24,13 @@ export const BrandMark = React.forwardRef<SVGSVGElement, BrandMarkProps>(functio
       aria-hidden={title ? undefined : true}
       aria-label={title}
       className={cn("maivand-plr-ui", "maivand-plr-brand-mark", className)}
+      dangerouslySetInnerHTML={{ __html: MARK }}
       height={size}
       role={title ? "img" : undefined}
-      viewBox="0 0 48 48"
+      viewBox="20 4 232 232"
       width={size}
       {...props}
-    >
-      <rect className="maivand-plr-brand-mark-field" height="48" rx="13" width="48" />
-      <path
-        className="maivand-plr-brand-mark-ribbon"
-        d="M15.5 8.5h17a2 2 0 0 1 2 2V38a1 1 0 0 1-1.6.8L24 32l-8.9 6.8a1 1 0 0 1-1.6-.8V10.5a2 2 0 0 1 2-2Z"
-      />
-      <path className="maivand-plr-brand-mark-tick" d="m18.3 19.8 4.3 4.3 7.8-8.3" />
-    </svg>
+    />
   );
 });
 
@@ -42,7 +40,7 @@ export interface BrandLogoProps extends React.HTMLAttributes<HTMLSpanElement> {
   compact?: boolean;
 }
 
-/** The mark with the product name set in the display face. */
+/** The mark with the drawn product name. `children` is the name read aloud. */
 export const BrandLogo = React.forwardRef<HTMLSpanElement, BrandLogoProps>(function BrandLogo(
   { size = "md", compact = false, className, children = "Plan Like Rahmani", ...props },
   ref,
@@ -55,8 +53,23 @@ export const BrandLogo = React.forwardRef<HTMLSpanElement, BrandLogoProps>(funct
       data-compact={compact ? "" : undefined}
       data-size={size}
     >
-      <BrandMark size={size === "lg" ? 44 : size === "sm" ? 26 : 32} />
-      <span className="maivand-plr-brand-word">{children}</span>
+      <BrandMark size={size === "lg" ? 52 : size === "sm" ? 34 : 40} />
+      <svg aria-hidden="true" className="maivand-plr-brand-word" viewBox="0 -80 977 86">
+        <path d={WORDMARK} />
+        {WORDMARK_DOTS.map(([x, y], index) => (
+          <rect
+            data-dot={index + 1}
+            height="17"
+            key={x}
+            rx="4.5"
+            transform={`rotate(${index ? 8 : -6} ${x} ${y - 13.5})`}
+            width="17"
+            x={x - 8.5}
+            y={y - 22}
+          />
+        ))}
+      </svg>
+      <span className="maivand-plr-visually-hidden">{children}</span>
     </span>
   );
 });

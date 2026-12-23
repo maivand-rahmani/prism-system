@@ -13,8 +13,15 @@ No component carries product text. Every name a person or a screen reader meets 
 
 ## Brand
 
-- `BrandMark`: The Bookmark symbol.
-- `BrandLogo`: The symbol with the product name in the display face.
+- `Mascot`: Rahmani, the character, in one of eleven moods: `idle`, `hello`, `think`, `write`,
+  `review`, `happy`, `sleep`, `load`, `point`, `empty`, and `oops`. `loops` sets how often he plays
+  before resting, `playKey` starts him again, `follow` lets his eyes follow the pointer, `playful`
+  makes him jump on a press, and `delay` holds him back during short loads. Keep one moving
+  character on a screen, and let him cheer, never scold.
+- `BrandMark`: The same character drawn for sizes under about 72 pixels.
+- `DayPattern`: A panel on the brand pattern, in `forest` or `mint`. Every block of 24 cells is one
+  day.
+- `BrandLogo`: The mark with the drawn product name. The name is always Latin and never mirrored.
 - `AccentTile`: A colored tile for an activity's icon or initial.
 - `Ribbon`: A bookmark ribbon that hangs from a card and can drop into place.
 
@@ -91,3 +98,9 @@ and live here: `ArchiveIcon`, `BedIcon`, `BoardIcon`, `BookIcon`, `BookmarkIcon`
 
 Every effect is short and leaves the content usable while it runs. With `prefers-reduced-motion`,
 page turns, tilting, counting, drifting clouds, and paper slips do not run at all.
+
+## Changing the character
+
+`src/custom/product/mascot-art.ts` holds the whole drawing: the rig, the moods, the small mark, and
+the wordmark. Its paints are the `--maivand-plr-mascot-*` variables in `product.css`, with one set
+for light grounds and one for dark pages and night skies. Nothing else draws the brand.

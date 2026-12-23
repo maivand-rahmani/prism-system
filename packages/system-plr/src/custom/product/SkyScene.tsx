@@ -75,6 +75,8 @@ export interface SkySceneProps extends React.HTMLAttributes<HTMLDivElement>, Use
   size?: "hero" | "card" | "band";
   /** Moves the layers against each other as the pointer moves. */
   parallax?: boolean;
+  /** Someone who stands on the hills, usually a `Mascot`. It is decoration, like the scene. */
+  foreground?: React.ReactNode;
 }
 
 const STARS = Array.from({ length: 48 }, (_, index) => ({
@@ -97,6 +99,7 @@ export const SkyScene = React.forwardRef<HTMLDivElement, SkySceneProps>(function
     sunset,
     size = "card",
     parallax = true,
+    foreground,
     className,
     style,
     children,
@@ -220,6 +223,7 @@ export const SkyScene = React.forwardRef<HTMLDivElement, SkySceneProps>(function
           <path d="M30 104c-15-8-20-34 0-76 20 42 15 68 0 76Zm36 2C56 100 52 82 66 54c14 28 10 46 0 52Z" />
           <path d="M28.5 60h3v50h-3ZM64.7 76h2.6v34h-2.6Z" />
         </svg>
+        {foreground ? <div className="maivand-plr-sky-foreground">{foreground}</div> : null}
       </div>
       {children ? <div className="maivand-plr-sky-content">{children}</div> : null}
     </div>

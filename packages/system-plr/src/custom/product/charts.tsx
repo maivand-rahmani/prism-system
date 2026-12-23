@@ -21,12 +21,17 @@ export interface TimeBarProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   /** What the bar measures. The segments are read after it. */
   label: string;
   size?: "sm" | "md" | "lg";
+  /**
+   * Cuts the bar into this many rounded cells, for time that has natural units:
+   * 24 with a `total` of one day gives a cell for every hour.
+   */
+  cells?: number;
   legend?: boolean;
 }
 
 /** One bar split into colored parts, for how a day or week is divided. */
 export const TimeBar = React.forwardRef<HTMLDivElement, TimeBarProps>(function TimeBar(
-  { segments, total, label, size = "md", legend = false, className, ...props },
+  { segments, total, label, size = "md", cells, legend = false, className, ...props },
   ref,
 ) {
   const visible = segments.filter((segment) => segment.value > 0);
@@ -37,12 +42,14 @@ export const TimeBar = React.forwardRef<HTMLDivElement, TimeBarProps>(function T
       ref={ref}
       {...props}
       className={cn("maivand-plr-ui", "maivand-plr-time-bar", className)}
+      data-cells={cells ? "" : undefined}
       data-size={size}
     >
       <div
         aria-label={`${label}: ${describe(visible)}`}
         className="maivand-plr-time-bar-track"
         role="img"
+        style={cells ? ({ "--cells": cells } as React.CSSProperties) : undefined}
       >
         {visible.map((segment) => (
           <span

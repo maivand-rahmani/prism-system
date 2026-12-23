@@ -914,17 +914,31 @@
     "components": "./docs/components.md"
   },
   "extensions": {
+    "Mascot": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "The Rahmani character in one of eleven animated moods, at rest under reduced motion.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "DayPattern": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A panel on the brand pattern, where every block of 24 cells is one day.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
     "BrandMark": {
       "apiVersion": 1,
       "entrypoint": "./product",
-      "description": "The Bookmark symbol.",
+      "description": "The brand mark: Rahmani, an R with eyes, a scarf, and a pencil for a leg, drawn for small sizes.",
       "docs": "./docs/extensions/product.md",
       "example": "./examples/product.md"
     },
     "BrandLogo": {
       "apiVersion": 1,
       "entrypoint": "./product",
-      "description": "The symbol with the product name in the display face.",
+      "description": "The mark with the drawn product name.",
       "docs": "./docs/extensions/product.md",
       "example": "./examples/product.md"
     },
