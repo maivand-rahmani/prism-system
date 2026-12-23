@@ -40,5 +40,19 @@
     "theme": "dark",
     "rule": "color-contrast",
     "reason": "The text belongs to a disabled tag; WCAG 1.4.3 exempts inactive components."
+  },
+  {
+    "system": "system-plr",
+    "component": "TagGroup",
+    "theme": "light",
+    "rule": "color-contrast",
+    "reason": "The text belongs to a disabled tag; WCAG 1.4.3 exempts inactive components."
+  },
+  {
+    "system": "system-plr",
+    "component": "TagGroup",
+    "theme": "dark",
+    "rule": "color-contrast",
+    "reason": "The text belongs to a disabled tag; WCAG 1.4.3 exempts inactive components."
   }
 ]

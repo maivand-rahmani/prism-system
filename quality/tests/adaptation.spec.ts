@@ -37,11 +37,7 @@ for (const system of systems) {
   test.describe(system.id, () => {
     for (const width of [320, 390, 768, 1280]) {
       for (const dir of ["ltr", "rtl"] as const) {
-        test(`fits ${width}px ${dir}`, async ({ page, browserName }) => {
-          test.fail(
-            system.id === "system-plr" && width === 320 && browserName === "firefox",
-            "Input; fixed by the redesign on feature/plr-bookmark-brand",
-          );
+        test(`fits ${width}px ${dir}`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
           await openHarness(page, system, null, { dir });
           expect(await overflowing(page)).toEqual([]);
@@ -139,10 +135,6 @@ for (const system of systems) {
     });
 
     test("every part a rule names is reached by that rule", async ({ page }) => {
-      test.fail(
-        system.id === "system-plr",
-        "Button spinner; fixed by the redesign on feature/plr-bookmark-brand",
-      );
       await openHarness(page, system, null);
       const missed = await page.evaluate(() => {
         // `:where(.x-ui).x-part` and `:where(.x-ui) .x-part`, without any state.
@@ -314,11 +306,6 @@ for (const component of ["Select", "DropdownMenu"] as const) {
 forSystems("Toast", (system) => {
   for (const dir of ["ltr", "rtl"] as const) {
     test(`the close button stays clear of the text in ${dir}`, async ({ page }) => {
-      // Fails or passes with the width of the fallback font, so it cannot be an expected failure.
-      test.fixme(
-        system.id === "system-plr" && dir === "rtl",
-        "fixed by the redesign on feature/plr-bookmark-brand",
-      );
       await openHarness(page, system, "Toast", { dir });
       const overlap = await page
         .getByRole("status")
