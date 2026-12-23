@@ -15,7 +15,7 @@
  * (ids, names, paths, placeholders, registration, rollback) is deterministic.
  *
  * CLI: pnpm ds:create <id> [--name <display name>] [--brief <path>]
- *      [--output <root>] [--dry-run] [--no-register]
+ *      [--tokens <path>] [--output <root>] [--dry-run] [--no-register]
  */
 
 import {
@@ -49,6 +49,11 @@ import {
   DESIGN_SYSTEM_MANIFEST_FILENAME,
   writeDesignSystemManifest,
 } from "./design-system-manifest.mjs";
+
+import {
+  TOKENS_SOURCE_FILENAME,
+  parseTokenSource,
+} from "../packages/contract/src/tokens/source.js";
 
 const TEMPLATE_RELATIVE = join("templates", "design-system");
 const TEMPLATE_SUFFIX = ".template";
@@ -289,11 +294,24 @@ function renderTemplate(content, values, file) {
   });
 }
 
+/** Read a token source, for example a Studio export, through the shared validator. */
+function readTokens(tokensPath) {
+  if (tokensPath === undefined) return undefined;
+  const resolvedPath = resolve(tokensPath);
+  let raw;
+  try {
+    raw = JSON.parse(readFileSync(resolvedPath, "utf8"));
+  } catch (error) {
+    throw new Error(`Cannot read token source ${resolvedPath}: ${error.message}`);
+  }
+  return parseTokenSource(raw);
+}
+
 /* -------------------------------------------------------------------------- */
 /* Package creation                                                           */
 /* -------------------------------------------------------------------------- */
 
-async function createPackage({ id, displayName, brief, outputRoot, templateRoot, dryRun }) {
+async function createPackage({ id, displayName, brief, tokens, outputRoot, templateRoot, dryRun }) {
   const packagesDir = join(outputRoot, PACKAGE_DIRECTORY);
   const packageDir = assertWithin(packagesDir, join(packagesDir, id), `Package path for "${id}"`);
   const templateFiles = collectTemplateFiles(templateRoot);
@@ -347,6 +365,15 @@ async function createPackage({ id, displayName, brief, outputRoot, templateRoot,
         "utf8",
       );
     }
+    // Given tokens replace the template's; the manifest step below renders the
+    // CSS and TypeScript artifacts from whichever source is in place.
+    if (tokens) {
+      writeFileSync(
+        join(tempDir, TOKENS_SOURCE_FILENAME),
+        `${JSON.stringify(tokens, null, 2)}\n`,
+        "utf8",
+      );
+    }
     // The generated manifest stamps the authoritative package.json version and
     // the package-owned design-system.source.json descriptor. It is written
     // before the temporary directory is promoted to the package directory.
@@ -378,6 +405,7 @@ export function helpText() {
     "Options:",
     '  --name <name>          Display name (default: brief "project", else title-cased id).',
     "  --brief <path>         Path to a JSON design brief.",
+    "  --tokens <path>        Start from this tokens.source.json (e.g. a Studio export).",
     "  --output <root>        Root for packages/ and config/ output (default: repo root).",
     "  --dry-run              List planned files without writing anything.",
     "  --no-register          Skip updating config/design-systems.json.",
@@ -398,6 +426,7 @@ function parseArgs(argv) {
     id: undefined,
     name: undefined,
     brief: undefined,
+    tokens: undefined,
     output: undefined,
     dryRun: false,
     noRegister: false,
@@ -433,6 +462,7 @@ function parseArgs(argv) {
       }
       if (key === "name") options.name = value;
       else if (key === "brief") options.brief = value;
+      else if (key === "tokens") options.tokens = value;
       else if (key === "output") options.output = value;
       else throw new Error(`Unknown option: --${key}`);
       continue;
@@ -484,12 +514,14 @@ async function main(argv) {
     }
     const displayName = nameOption || briefProject || toDisplayName(id);
     const brief = normalizeBrief(rawBrief, displayName);
+    const tokens = readTokens(options.tokens);
     const templateRoot = resolveTemplateRoot(outputRoot);
 
     const result = await createPackage({
       id,
       displayName,
       brief,
+      tokens,
       outputRoot,
       templateRoot,
       dryRun: options.dryRun,
