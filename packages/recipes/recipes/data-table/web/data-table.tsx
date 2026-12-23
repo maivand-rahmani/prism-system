@@ -67,6 +67,7 @@ export const dataTableLabels = {
   previous: "Previous",
   next: "Next",
   page: (page: number) => `Page ${page}`,
+  pageNumber: (page: number) => String(page),
   loading: "Loading the expenses…",
   emptyTitle: "No expenses here",
   emptyDescription: "Nothing matches the search, or the month is still empty.",
@@ -311,11 +312,11 @@ function Pages({
           <Pagination.Item key={page}>
             {page === query.page ? (
               <Pagination.Current aria-current="page" aria-label={labels.page(page)}>
-                {page}
+                {labels.pageNumber(page)}
               </Pagination.Current>
             ) : (
               <Pagination.Link href={href(page)} aria-label={labels.page(page)}>
-                {page}
+                {labels.pageNumber(page)}
               </Pagination.Link>
             )}
           </Pagination.Item>

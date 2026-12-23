@@ -33,6 +33,7 @@ const labels: Record<RecipeLocale, DataTableLabels> = {
     previous: "قبلی",
     next: "بعدی",
     page: (page) => `صفحهٔ ${page.toLocaleString("fa")}`,
+    pageNumber: (page) => page.toLocaleString("fa"),
     loading: "هزینه‌ها در حال بارگذاری است…",
     emptyTitle: "هزینه‌ای نیست",
     emptyDescription: "چیزی با جست‌وجو نمی‌خواند، یا این ماه هنوز خالی است.",
