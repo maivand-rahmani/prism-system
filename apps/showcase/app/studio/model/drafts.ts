@@ -35,8 +35,9 @@ export const fingerprint = (document: TokenDocument) =>
 
 function read(id: string): StoredDraft | null {
   try {
-    const text = window.localStorage.getItem(PREFIX + id);
-    return text ? (JSON.parse(text) as StoredDraft) : null;
+    const stored = JSON.parse(window.localStorage.getItem(PREFIX + id) ?? "null");
+    // Anything on this origin can write here, so a copy without tokens is no draft.
+    return typeof stored?.document === "object" && stored.document ? (stored as StoredDraft) : null;
   } catch {
     return null;
   }
