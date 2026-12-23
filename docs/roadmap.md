@@ -49,7 +49,7 @@
 | CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта, рецепты пакета и самого проекта; вход для MCP: `createPrismOperations` | Windows-терминал и экранный диктор не проверены |
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Остаток находок браузерных наборов, эталоны снимков |
 | Studio | не начато | | |
-| Рецепты | не начато | Форма: `schemas/recipes.schema.json` | |
+| Рецепты | в работе | `packages/recipes`: 14 рецептов для веба, три из них и для React Native; `examples/habit-kit/recipes`: рецепт на компоненте проекта; Showcase `/recipes`; `pnpm quality:recipes`, `quality:next` копирует рецепты из упакованного пакета | Просмотр внешнего вида, запуск native на симуляторе |
 | MCP | не начато | | |
 | Интеграция в Plan Like Rahmani | заблокирована владельцем | | План ниже |
 
