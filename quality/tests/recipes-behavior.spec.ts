@@ -64,8 +64,9 @@ forRecipe("edit-conflict", (system) => {
     await expect(sleep.getByRole("radio", { name: /^Yours/ })).toBeChecked();
     await sleep.getByRole("radio", { name: /^Yours/ }).focus();
     // Radix selects while the key is down, as a person holds it.
-    await page.keyboard.press("ArrowDown", { delay: 60 });
+    await page.keyboard.down("ArrowDown");
     await expect(sleep.getByRole("radio", { name: /^Saved/ })).toBeChecked();
+    await page.keyboard.up("ArrowDown");
     await root.getByRole("button", { name: "Save the chosen version" }).click();
     await expect(root.getByRole("status")).toContainText("The record is saved");
   });
@@ -111,8 +112,10 @@ forRecipe("settings", (system) => {
     // In a right-to-left row the next choice is on the left.
     const choices = root.getByRole("radio");
     await choices.first().click();
-    await choices.first().press("ArrowLeft", { delay: 60 });
+    await expect(choices.first()).toBeFocused();
+    await page.keyboard.down("ArrowLeft");
     await expect(choices.nth(1)).toBeChecked();
+    await page.keyboard.up("ArrowLeft");
   });
 
   test("a failed load and a failed save lose nothing", async ({ page }) => {
