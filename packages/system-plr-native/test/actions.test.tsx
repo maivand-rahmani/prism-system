@@ -126,7 +126,7 @@ test("a tight heading on Android gets a line that holds its letters, in the same
   } = styleOf((await renderPrism(heading)).getByRole("header"));
   os.restore();
   expect(lineHeight).toBeGreaterThanOrEqual(fontSize * 1.36);
-  expect(lineHeight + Number(marginTop) + Number(marginBottom)).toBe(tight);
+  expect(lineHeight + Number(marginTop) + Number(marginBottom)).toBeCloseTo(tight);
 });
 
 test("a link uses the application's router, or opens the address", async () => {

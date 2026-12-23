@@ -18,4 +18,5 @@ export * from "./contract/props.js";
 export * from "./theme/fonts.js";
 export * from "./theme/motion.js";
 export * from "./theme/provider.js";
+export * from "./theme/text-scale.js";
 export * from "./theme/text-style.js";
