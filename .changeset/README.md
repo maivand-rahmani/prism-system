@@ -11,7 +11,7 @@ notes.
 ```bash
 pnpm changeset          # describe a change and pick the affected packages
 pnpm version-packages   # apply pending changesets to package versions
-pnpm release            # build everything and publish
+pnpm release            # build everything and publish, dependencies first
 ```
 
 - `config.json` holds the shared release configuration.

@@ -46,6 +46,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Before any version changes: a new package needs a first version by hand.
+      - name: Check that npm knows every package
+        run: node scripts/publish-packages.mjs --check
+
       - name: Create version pull request
         id: changesets
         uses: changesets/action@52025003bf4794281597cb5b5e566485d9473389 # v1.5.0

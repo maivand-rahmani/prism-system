@@ -695,7 +695,7 @@ workflow публикации           # защищённое окружени�
 | `pnpm ds:check-usage --cwd <root>`     | Строгая проверка использования в продукте         |
 | `pnpm version-packages`                | CI: применить Changesets                          |
 | `pnpm version-packages-and-sync`       | CI: версии + синхронизация                        |
-| `pnpm release`                         | CI: проверка синхронизации, сборка, публикация    |
+| `pnpm release`                         | CI: проверка, сборка, публикация по зависимостям  |
 
 **В продукте-потребителе (пакет `@prism-system/tools`, из npm):**
 
