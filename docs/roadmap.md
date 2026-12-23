@@ -50,7 +50,7 @@
 | React Native | в работе | `packages/system-plr-native`: 31 компонент базового набора и 50 иконок с тестами на JavaScript React Native, `apps/native-gallery`, `pnpm quality:expo` | Успешный прогон на симуляторе и эмуляторе, реальные устройства |
 | CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта, рецепты пакета и самого проекта; вход для MCP: `createPrismOperations` | Windows-терминал и экранный диктор не проверены |
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Остаток находок браузерных наборов, эталоны снимков |
-| Studio | в работе | `apps/showcase/app/studio`, браузерный набор в `quality/tests` | Состояние уточняет поток Studio |
+| Studio | готово | `apps/showcase/app/studio`; `apps/showcase/test/studio-model.test.mjs`, `quality/tests/studio.spec.ts`. Экспорт System PLR с новым цветом и радиусом прошёл `ds:manifest --write`, сборку и `ds:check`, веб и native изменились, вид 808 элементов совпал с просмотром в обеих темах; новая система из экспорта прошла `ds:check` | Safari и Firefox, реальные телефоны, программы чтения с экрана |
 | Рецепты | в работе | `packages/recipes`: 14 рецептов для веба, три из них и для React Native; `examples/habit-kit/recipes`: рецепт на компоненте проекта; Showcase `/recipes`; `pnpm quality:recipes`, `quality:next` копирует рецепты из упакованного пакета | Просмотр внешнего вида, запуск native на симуляторе |
 | MCP | в работе | | |
 | Интеграция в Plan Like Rahmani | заблокирована владельцем | | План ниже |

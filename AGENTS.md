@@ -18,7 +18,7 @@ This repository is **not** an application and does not contain product business 
 ```text
 design-systems/
 ├── apps/
-│   ├── showcase/          # component laboratory (live catalog at /showcase/<id>)
+│   ├── showcase/          # component laboratory (/showcase/<id>), recipes, and Studio (/studio)
 │   ├── reference-app/     # fixed composition test bed
 │   └── native-gallery/    # Expo gallery of the native components (README has phone steps)
 ├── packages/
@@ -327,6 +327,7 @@ Design-system factory and lifecycle commands (maintainer tooling in this reposit
 
 ```bash
 pnpm ds:create <id>                 # generate a new design-system package
+pnpm ds:create <id> --tokens <file> # the same, from a token source exported by Studio
 pnpm ds:register <id>               # register/sync a package in the registry
 pnpm ds:check <id>                  # validate a package
 pnpm ds:manifest <id> [--write]     # check/regenerate manifests and tokens, web and native
