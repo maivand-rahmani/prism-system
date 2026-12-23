@@ -9,8 +9,9 @@ on:
       - feat/prism-universal-platform
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  # Several threads push to the integration branch; each push keeps its result.
+  # Every push has its own group and keeps its result: a shared one would drop
+  # a waiting run as soon as the next push arrives.
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
