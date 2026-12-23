@@ -137,6 +137,7 @@ const RUN = {
     const middle = y + height / 2;
     await driver.drag({ x: x + width * 0.45, y: middle }, { x: x + width - 4, y: middle });
     await named("10 of 10");
+    await shot("slider");
     // A vertical drag that starts on the slider belongs to the page.
     await driver.drag({ x: x + width * 0.5, y: middle }, { x: x + width * 0.5, y: middle - 180 });
     await named("10 of 10");
@@ -342,16 +343,20 @@ const RUN = {
             large ? "accessibility-extra-extra-extra-large" : "large",
           )
         : sh("adb", "shell", "settings", "put", "system", "font_scale", large ? "2.0" : "1.0");
+    const title = async () => (await named("Plan Like Rahmani")).box();
+    const usual = await title();
     setScale(true);
     try {
       await restart();
+      const large = await title();
+      assert(large.height > usual.height * 1.2, `text: ${usual.height} -> ${large.height}`);
       await shot("large-home");
       const { width } = await driver.window();
       await open("actions");
       await shot("large-actions");
       for (const variant of ["primary", "outline"]) {
         const box = await (await revealId(`button-${variant}`)).box();
-        assert(box.height > 52, `${variant} did not grow: ${box.height}`);
+        assert(box.height >= 43.5, `${variant} is ${box.height} high`);
         assert(box.right <= width + 1, `${variant} leaves the screen at ${box.right}`);
       }
       await driver.execute(

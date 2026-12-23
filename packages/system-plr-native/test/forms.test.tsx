@@ -14,6 +14,7 @@ import {
   Switch,
   Textarea,
 } from "../src/index";
+import { drag } from "./drag";
 import { renderPrism, styleOf, tokens } from "./render";
 
 test("a field gives its control a name, help, state, and error", async () => {
@@ -209,6 +210,26 @@ test.each([
     await fireEvent(track, "layout", { nativeEvent: { layout: { width: 200 } } });
     await fireEvent.press(track, { nativeEvent: { locationX: 50 } });
     expect(onValueChange).toHaveBeenLastCalledWith(expected);
+  },
+);
+
+test.each([
+  { direction: "ltr" as const, dx: 100, dy: 0, expected: 100 },
+  { direction: "rtl" as const, dx: 100, dy: 0, expected: 0 },
+  { direction: "ltr" as const, dx: 20, dy: 100, expected: undefined },
+])(
+  "in $direction a finger that moves by $dx, $dy gives $expected",
+  async ({ direction, dx, dy, expected }) => {
+    const onValueChange = jest.fn();
+    await renderPrism(
+      <Slider accessibilityLabel="Energy" defaultValue={50} onValueChange={onValueChange} />,
+      { direction },
+    );
+    const track = screen.getByTestId("slider-track");
+    await fireEvent(track, "layout", { nativeEvent: { layout: { width: 200 } } });
+    await drag(screen.getByRole("adjustable"), { dx, dy });
+    if (expected === undefined) expect(onValueChange).not.toHaveBeenCalled();
+    else expect(onValueChange).toHaveBeenLastCalledWith(expected);
   },
 );
 

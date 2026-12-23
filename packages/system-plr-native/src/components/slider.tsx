@@ -69,6 +69,7 @@ export function Slider({
       <Pressable
         testID="slider-track"
         accessible={false}
+        hitSlop={{ left: THUMB / 2, right: THUMB / 2 }}
         {...trackProps}
         style={{ minHeight: TOUCH_TARGET, justifyContent: "center" }}
       >

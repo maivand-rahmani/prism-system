@@ -64,6 +64,8 @@ export function useSlider(options: UseSliderOptions): UseSliderReturn {
   const [dragging, setDragging] = useState(false);
   const width = useRef(0);
   const start = useRef(value);
+  // Movement spent on telling a drag from a scroll; the gesture restarts at zero.
+  const lead = useRef(0);
   const reported = useRef(value);
 
   const update = (next: number) => {
@@ -77,8 +79,10 @@ export function useSlider(options: UseSliderOptions): UseSliderReturn {
   latest.current = { ...options, value, update, commit };
 
   const pan = useMemo(() => {
-    const isDrag = (dx: number, dy: number) =>
-      !latest.current.disabled && Math.abs(dx) > DRAG_SLOP && Math.abs(dx) > Math.abs(dy);
+    const isDrag = (dx: number, dy: number) => {
+      lead.current = dx;
+      return !latest.current.disabled && Math.abs(dx) > DRAG_SLOP && Math.abs(dx) > Math.abs(dy);
+    };
     const finish = () => {
       setDragging(false);
       latest.current.commit();
@@ -93,7 +97,8 @@ export function useSlider(options: UseSliderOptions): UseSliderReturn {
       onPanResponderMove: (_event, { dx }) => {
         if (width.current <= 0) return;
         const { direction, min: low, max: high } = latest.current;
-        const distance = direction === "rtl" ? -dx : dx;
+        const moved = lead.current + dx;
+        const distance = direction === "rtl" ? -moved : moved;
         latest.current.update(start.current + (distance / width.current) * (high - low));
       },
       onPanResponderRelease: finish,

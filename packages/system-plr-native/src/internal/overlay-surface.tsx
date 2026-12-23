@@ -155,7 +155,7 @@ export function OverlaySurface({
               style={[surface, enter]}
             >
               {isSheet ? (
-                <View {...drag.panHandlers}>
+                <View testID="overlay-handle" {...drag.panHandlers}>
                   <View
                     aria-hidden
                     style={{

@@ -5,10 +5,10 @@
  *
  *   node quality/native/print-shots.mjs <ios|android>
  */
-import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+import sharp from "sharp";
 
 import { ROOT } from "../lib/packed.mjs";
 
@@ -35,20 +35,8 @@ for (const file of files.filter((name) => name.endsWith(".xml"))) {
 }
 
 for (const file of shots) {
-  const source = join(directory, file);
-  const small = join(tmpdir(), file.replace(".png", ".jpg"));
-  const { status } =
-    process.platform === "darwin"
-      ? spawnSync("sips", [
-          ...["--resampleWidth", String(WIDTH), "-s", "format", "jpeg"],
-          ...["-s", "formatOptions", "55", source, "--out", small],
-        ])
-      : spawnSync("convert", [source, "-resize", `${WIDTH}x`, "-quality", "55", small]);
-  if (status !== 0) {
-    process.stdout.write(`Could not shrink ${file}\n`);
-    continue;
-  }
-  const data = readFileSync(small).toString("base64");
+  const small = await sharp(join(directory, file)).resize(WIDTH).jpeg({ quality: 55 }).toBuffer();
+  const data = small.toString("base64");
   process.stdout.write(`::group::shot ${file}\n`);
   for (let at = 0; at < data.length; at += LINE) {
     process.stdout.write(`${data.slice(at, at + LINE)}\n`);

@@ -3,6 +3,7 @@ import { act, fireEvent, screen, userEvent } from "@testing-library/react-native
 import { AccessibilityInfo, Text } from "react-native";
 
 import { Button, Dialog, Tabs, Toast } from "../src/index";
+import { drag } from "./drag";
 import { renderPrism, styleOf } from "./render";
 
 beforeEach(() => {
@@ -61,6 +62,29 @@ test("hardware back closes a dialog that ignores outside presses", async () => {
   await settle();
   expect(screen.queryByRole("header")).toBeNull();
 });
+
+test.each([
+  { dy: 200, dismissable: true, closed: true },
+  { dy: 20, dismissable: true, closed: false },
+  { dy: 200, dismissable: false, closed: false },
+])(
+  "dragging a sheet by $dy, dismissable $dismissable, closes it: $closed",
+  async ({ dy, dismissable, closed }) => {
+    const onOpenChange = jest.fn();
+    await renderPrism(
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <Dialog.Content presentation="sheet" dismissable={dismissable}>
+          <Dialog.Title>Rename habit</Dialog.Title>
+        </Dialog.Content>
+      </Dialog>,
+    );
+    const handle = screen.getByTestId("overlay-handle");
+    await fireEvent(handle.parent!, "layout", { nativeEvent: { layout: { height: 300 } } });
+    await drag(handle, { dy, claimed: true });
+    await settle();
+    expect(onOpenChange.mock.calls).toEqual(closed ? [[false]] : []);
+  },
+);
 
 test("tabs mount only the selected panel", async () => {
   const onValueChange = jest.fn();

@@ -87,6 +87,9 @@ export function useDragToDismiss(options: UseDragToDismissOptions): {
       else Animated.spring(offset, { toValue: 0, bounciness: 0, useNativeDriver: true }).start();
     };
     return PanResponder.create({
+      // The platform modal takes every touch that nothing inside it claims, and
+      // its content is not asked again when the finger moves.
+      onStartShouldSetPanResponder: () => latest.current.enabled ?? true,
       onMoveShouldSetPanResponder: (_event, { dx, dy }) => isDrag(dx, dy),
       onMoveShouldSetPanResponderCapture: (_event, { dx, dy }) => isDrag(dx, dy),
       onPanResponderMove: (_event, { dx, dy }) => {
