@@ -103,9 +103,10 @@ forSystems("RadioGroup", (system) => {
     const root = scenario(await openHarness(page, system, "RadioGroup"), "disabled-item");
     await root.getByRole("radio", { name: "Team" }).focus();
     await expectSingleTabStop(page, root.getByRole("radiogroup"));
-    await page.keyboard.press("ArrowDown");
+    // Selection follows the arrow only while the key is down, as a person holds it.
+    await page.keyboard.press("ArrowDown", { delay: 60 });
     await expect(root.getByRole("radio", { name: "Solo" })).toBeChecked();
-    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown", { delay: 60 });
     await expect(root.getByRole("radio", { name: "Team" })).toBeChecked();
     await expect(root.getByRole("radio", { name: "Studio" })).not.toBeChecked();
   });
@@ -340,7 +341,7 @@ forSystems("ToggleGroup", (system) => {
   test("is one tab stop and arrows move inside it", async ({ page }) => {
     const root = scenario(await openHarness(page, system, "ToggleGroup"), "specimen");
     await root.getByText("Day").focus();
-    await expectSingleTabStop(page, root.getByRole("group"));
+    await expectSingleTabStop(page, root.getByLabel("Planning view"));
     await page.keyboard.press("ArrowRight");
     await expect(root.getByText("Week")).toBeFocused();
   });

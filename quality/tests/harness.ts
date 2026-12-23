@@ -114,6 +114,9 @@ export const OVERLAYS: Record<string, { open: (root: Locator) => Promise<void>; 
       const trigger = root.getByRole("button", { name: "Point or focus" });
       // Focusing an off-screen trigger scrolls, and a scroll closes the tooltip.
       await trigger.scrollIntoViewIfNeeded();
+      await trigger.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
       await trigger.focus();
     },
     role: "tooltip",

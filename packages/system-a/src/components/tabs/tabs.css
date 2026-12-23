@@ -132,7 +132,8 @@
   :where(.maivand-a-ui) .maivand-a-tabs-trigger::before {
     content: "";
     inset-block: 0;
-    inset-inline: min(0px, calc((100% - var(--maivand-a-touch-target)) / 2));
+    /* Grow into the gap after the label: the rail clips anything before it. */
+    inset-inline: 0 min(0px, calc(100% - var(--maivand-a-touch-target)));
     position: absolute;
   }
 }

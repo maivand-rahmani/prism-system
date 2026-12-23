@@ -41,8 +41,8 @@ CI, release и проверка перед publish используют один
 
 | Набор | Когда | Состав |
 | --- | --- | --- |
-| `pull-request` | каждый pull request и push в `main` | `components`, `visual`, `apps` |
-| `full` | раз в неделю и вручную | то же, плюс `engines` (Firefox, WebKit, эмуляция iPhone), `next`, `extensions` (`check-custom-components.mjs`) |
+| `pull-request` | каждый pull request | `components`, `visual`, `apps` |
+| `full` | каждый push в `main` и вручную | то же, плюс `engines` (Firefox, WebKit, эмуляция iPhone), `next`, `extensions` (`check-custom-components.mjs`) |
 
 Каждая проверка сохраняет артефакт `quality-<имя>`: HTML-отчёт с трассировкой и
 снимками упавших тестов, JSON и Markdown-сводку.

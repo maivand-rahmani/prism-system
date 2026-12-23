@@ -65,6 +65,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .maivand-b-ui,
   .maivand-b-ui *,
   .maivand-b-ui *::before,
   .maivand-b-ui *::after {

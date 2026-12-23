@@ -9,6 +9,58 @@ import { expect, openHarness, OVERLAYS, overflowing, systems, test } from "./har
 /** WCAG 2.2 AA minimum; System A promises 44px in MOBILE.md. */
 const MINIMUM_TARGET: Record<string, number> = { "system-a": 44 };
 
+/**
+ * Controls whose real hit area is smaller than `limit`, measured by walking out
+ * from the center until another element answers. Runs in the page.
+ */
+function smallTargets(limit: number): string[] {
+  const selector = [
+    "button",
+    "select",
+    'input:not([type="hidden"], [type="range"])',
+    "textarea",
+    '[role="switch"]',
+    '[role="checkbox"]',
+    '[role="radio"]',
+    '[role="tab"]',
+  ].join(", ");
+  return [...document.querySelectorAll<HTMLElement>(selector)].flatMap((node) => {
+    if (!node.checkVisibility() || node.matches(":disabled, [data-harness-control]")) return [];
+    node.scrollIntoView({ block: "center" });
+    const box = node.getBoundingClientRect();
+    // A label is part of the target of the checkbox or radio it names.
+    if (node.matches('[type="checkbox"], [type="radio"]')) {
+      const labels = [...((node as HTMLInputElement).labels ?? [])];
+      const covered = labels.some((label) => {
+        const area = label.getBoundingClientRect();
+        const width = Math.max(area.right, box.right) - Math.min(area.left, box.left);
+        const height = Math.max(area.bottom, box.bottom) - Math.min(area.top, box.top);
+        return width >= limit && height >= limit;
+      });
+      if (covered) return [];
+    }
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const extent = (dx: number, dy: number) => {
+      let distance = 0;
+      while (distance < limit) {
+        const hit = document.elementFromPoint(x + dx * (distance + 1), y + dy * (distance + 1));
+        if (!hit || !node.contains(hit)) break;
+        distance += 1;
+      }
+      return distance;
+    };
+    const width = extent(-1, 0) + extent(1, 0);
+    const height = extent(0, -1) + extent(0, 1);
+    // Two pixels of tolerance: a field's border belongs to its wrapper.
+    if (width >= limit - 2 && height >= limit - 2) return [];
+    const component = node.closest("[data-component]")?.getAttribute("data-component");
+    const name = node.getAttribute("aria-label") ?? node.textContent?.trim();
+    const visible = `${Math.round(box.width)}×${Math.round(box.height)}`;
+    return [`${component}: ${name} hit ${width}×${height}, visible ${visible}`];
+  });
+}
+
 for (const system of systems) {
   test.describe(system.id, () => {
     test("the emulated phone reports a coarse pointer", async ({ page }) => {
@@ -22,54 +74,22 @@ for (const system of systems) {
     });
 
     test("controls meet the target size", async ({ page }) => {
-      await openHarness(page, system, null);
+      test.setTimeout(120_000);
       const minimum = MINIMUM_TARGET[system.id] ?? 24;
-      const small = await page.evaluate((limit) => {
-        const selector =
-          'button, select, input:not([type="hidden"], [type="range"]), textarea, [role="switch"], [role="checkbox"], [role="radio"], [role="tab"]';
-        return [...document.querySelectorAll<HTMLElement>(selector)].flatMap((node) => {
-          if (!node.checkVisibility() || node.matches(":disabled, [data-harness-control]")) {
-            return [];
-          }
-          const box = node.getBoundingClientRect();
-          // A label is part of the target of the checkbox or radio it names.
-          const labels = [...((node as HTMLInputElement).labels ?? [])];
-          const named = labels.some((label) => {
-            const area = label.getBoundingClientRect();
-            const width = Math.max(area.right, box.right) - Math.min(area.left, box.left);
-            const height = Math.max(area.bottom, box.bottom) - Math.min(area.top, box.top);
-            return width >= limit && height >= limit;
-          });
-          if (named && node.matches('[type="checkbox"], [type="radio"]')) return [];
-          // A pseudo-element may extend the hit area, so probe real hits.
-          node.scrollIntoView({ block: "center" });
-          const current = node.getBoundingClientRect();
-          const x = current.left + current.width / 2;
-          const y = current.top + current.height / 2;
-          const hits = (dx: number, dy: number) => {
-            const target = document.elementFromPoint(x + dx, y + dy);
-            return target !== null && node.contains(target);
-          };
-          // Two pixels of tolerance: a field's border belongs to its wrapper.
-          const reach = limit / 2 - 2;
-          const wide = hits(-reach, 0) && hits(reach, 0);
-          const tall = hits(0, -reach) && hits(0, reach);
-          if (wide && tall) return [];
-          const component = node.closest("[data-component]")?.getAttribute("data-component");
-          const name = node.getAttribute("aria-label") ?? node.textContent?.trim();
-          return [`${component}: ${name} ${Math.round(box.width)}×${Math.round(box.height)}`];
-        });
-      }, minimum);
+      const small: string[] = [];
+      for (const component of system.components) {
+        await openHarness(page, system, component);
+        small.push(...(await page.evaluate(smallTargets, minimum)));
+      }
       expect(small, `targets under ${minimum}px`).toEqual([]);
     });
 
     test("overlays stay inside a phone viewport", async ({ page }) => {
-      const root = await openHarness(page, system, null);
       const viewport = page.viewportSize();
       if (!viewport) throw new Error("the project must set a viewport");
       for (const [component, overlay] of Object.entries(OVERLAYS)) {
         if (!system.components.includes(component)) continue;
-        await overlay.open(root.locator(`[data-component="${component}"]`));
+        await overlay.open(await openHarness(page, system, component));
         const surface = page.getByRole(overlay.role as "dialog").first();
         await expect(surface).toBeVisible();
         await page.waitForTimeout(400);
@@ -78,8 +98,6 @@ for (const system of systems) {
         expect((box?.x ?? 0) + (box?.width ?? 0), `${component} right edge`).toBeLessThanOrEqual(
           viewport.width + 1,
         );
-        await page.keyboard.press("Escape");
-        await page.waitForTimeout(250);
       }
     });
   });

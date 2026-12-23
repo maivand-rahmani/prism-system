@@ -61,7 +61,7 @@
 }
 :where(.maivand-b-ui).maivand-b-button-destructive {
   background: var(--maivand-b-color-status-danger);
-  color: #fff;
+  color: var(--maivand-b-color-action-primary-text);
 }
 :where(.maivand-b-ui).maivand-b-button-link {
   background: transparent;

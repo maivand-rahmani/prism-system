@@ -25,4 +25,5 @@ jobs:
   browser:
     uses: ./.github/workflows/quality.yml
     with:
-      scope: pull-request
+      # A merged or integration push gets every engine and consumer.
+      scope: ${{ github.event_name == 'push' && 'full' || 'pull-request' }}

@@ -164,8 +164,6 @@ const CheckboxGroupRoot = React.forwardRef<HTMLFieldSetElement, CheckboxGroupPro
           disabled={disabled}
           form={formAssociation}
           aria-describedby={describedBy}
-          aria-invalid={hasError ? true : undefined}
-          aria-required={required ? true : undefined}
         >
           <legend className="maivand-a-checkbox-group-legend">{legend}</legend>
           <div ref={itemsRef} className="maivand-a-checkbox-group-items">
