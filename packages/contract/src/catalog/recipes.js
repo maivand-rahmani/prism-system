@@ -52,7 +52,7 @@ const ADDITIONAL_ID = /^[^#\s]+#[A-Z][A-Za-z0-9]*$/;
 function checkTarget(raw, platform, path, check) {
   const target = check.object(raw, path, {
     required: ["source", "export", "components", "icons", "dependencies", "verified"],
-    optional: ["additional"],
+    optional: ["additional", "files"],
   });
   if (!target) return;
   check.expect(
@@ -60,6 +60,14 @@ function checkTarget(raw, platform, path, check) {
     `${path}.source`,
     'must be a package-relative path starting with "./".',
   );
+  if (target.files !== undefined) {
+    const files = check.names(target.files, `${path}.files`, { nonEmpty: true });
+    check.expect(
+      files.every(isPackagePath) && files[0] === target.source,
+      `${path}.files`,
+      'must list package-relative paths starting with "./", the source first.',
+    );
+  }
   check.expect(
     typeof target.export === "string" && EXPORT_NAME.test(target.export),
     `${path}.export`,

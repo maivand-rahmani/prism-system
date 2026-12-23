@@ -133,6 +133,16 @@
                   "pattern": "^\\./.+",
                   "description": "Package-relative path of the copyable source."
                 },
+                "files": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^\\./.+"
+                  },
+                  "description": "Every file to copy, the source first. Omitted when the source is the only one."
+                },
                 "export": {
                   "type": "string",
                   "pattern": "^[A-Z][A-Za-z0-9]*$"
@@ -200,6 +210,16 @@
                   "type": "string",
                   "pattern": "^\\./.+",
                   "description": "Package-relative path of the copyable source."
+                },
+                "files": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^\\./.+"
+                  },
+                  "description": "Every file to copy, the source first. Omitted when the source is the only one."
                 },
                 "export": {
                   "type": "string",

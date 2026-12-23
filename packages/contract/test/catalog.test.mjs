@@ -178,6 +178,12 @@ test("two packages for the same system and platform are ambiguous", () => {
 
 test("recipe metadata fails closed", () => {
   assert.deepEqual(inspectRecipeIndex(recipeIndex([recipe()])), []);
+  const { web } = recipe().platforms;
+  const withFiles = (files) =>
+    inspectRecipeIndex(recipeIndex([recipe({ platforms: { web: { ...web, files } } })]));
+  assert.deepEqual(withFiles([web.source, "./recipes/form.module.css"]), []);
+  assert.equal(withFiles(["./recipes/form.module.css", web.source]).length, 1);
+  assert.equal(withFiles([web.source, "../escape.css"]).length, 1);
   const broken = recipe({
     states: ["loading"],
     platforms: {

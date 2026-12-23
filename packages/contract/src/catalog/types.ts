@@ -115,6 +115,8 @@ export type RecipeVerification = NativeVerification | "visual" | "a11y";
 export interface RecipeTarget {
   /** Package-relative path of the copyable source. */
   source: string;
+  /** Every file to copy, the source first. Omitted when the source is the only one. */
+  files?: string[];
   /** Named export that renders the recipe. */
   export: string;
   /** Every contract component the source uses, in canonical order. */
