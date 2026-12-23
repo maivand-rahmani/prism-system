@@ -91,6 +91,19 @@ test("a native entry fails on DOM packages, CSS, and browser globals it reaches"
   assert.ok(failures.some((failure) => failure.includes("must not load CSS")));
 });
 
+test("a local variable named window is not the browser API", () => {
+  const packages = fixture({
+    native: {
+      exports: { ".": "./index.js" },
+      files: {
+        "index.js":
+          "export const height = (read) => { const window = read(); return window.height; };",
+      },
+    },
+  });
+  assert.deepEqual(inspect(packages, "native", "native").failures, []);
+});
+
 test("a native entry prefers its condition and its .native file", () => {
   const packages = fixture({
     ui: {

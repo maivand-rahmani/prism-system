@@ -39,9 +39,10 @@ const keep = process.argv.includes("--keep");
 const report = createReport("Clean Expo consumer", "expo-consumer.md");
 
 const appSource = `import { PrismProvider, resolveTextStyle, usePrismTheme } from "@prism-system/native-core";
-import { DesignSystem } from "@prism-system/ui-system-plr-native";
+import { Button, DesignSystem, FormField, Input, Switch } from "@prism-system/ui-system-plr-native";
 import { systemPlrNativeTokens } from "@prism-system/ui-system-plr-native/tokens";
 import { ScrollView, Text } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { WeekStreakExample, WeekStreakSelectableExample } from "./src/week-streak/week-streak.example";
 
 function Screen() {
@@ -51,6 +52,14 @@ function Screen() {
       <Text style={[resolveTextStyle(theme.tokens, { size: "xl" }, theme), { color: theme.colors.text.primary }]}>
         {DesignSystem.name}
       </Text>
+      <FormField>
+        <FormField.Label>Email</FormField.Label>
+        <FormField.Control>
+          <Input keyboardType="email-address" />
+        </FormField.Control>
+      </FormField>
+      <Switch accessibilityLabel="Reminders" defaultChecked />
+      <Button onPress={() => {}}>Continue</Button>
       <WeekStreakExample />
       <WeekStreakSelectableExample />
     </ScrollView>
@@ -59,15 +68,20 @@ function Screen() {
 
 export default function App() {
   return (
-    <PrismProvider tokens={systemPlrNativeTokens}>
-      <Screen />
-    </PrismProvider>
+    <SafeAreaProvider>
+      <PrismProvider tokens={systemPlrNativeTokens}>
+        <Screen />
+      </PrismProvider>
+    </SafeAreaProvider>
   );
 }
 `;
 
 function writeConsumer(directory, packages) {
   const { devDependencies } = readJson(join(ROOT, "packages", "native-core", "package.json"));
+  const { devDependencies: native } = readJson(
+    join(ROOT, "packages", "system-plr-native", "package.json"),
+  );
   const { devDependencies: root } = readJson(join(ROOT, "package.json"));
   const names = [
     "@prism-system/contract",
@@ -87,6 +101,7 @@ function writeConsumer(directory, packages) {
       expo: EXPO_VERSION,
       react: devDependencies.react,
       "react-native": devDependencies["react-native"],
+      "react-native-safe-area-context": native["react-native-safe-area-context"],
     },
     devDependencies: {
       "@types/react": devDependencies["@types/react"],

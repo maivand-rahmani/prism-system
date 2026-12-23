@@ -43,7 +43,14 @@ export const PLATFORM_RULES = Object.freeze({
 });
 
 const DOM_GLOBALS =
-  /(?<![\w$.])(?:document\s*\.|window\s*\.|localStorage\b|sessionStorage\b|HTML[A-Z]\w*Element\b|MutationObserver\b|ResizeObserver\b|getComputedStyle\b)/;
+  /(?<![\w$.])(?:(?:document|window)\s*\.|localStorage\b|sessionStorage\b|HTML[A-Z]\w*Element\b|MutationObserver\b|ResizeObserver\b|getComputedStyle\b)/g;
+
+/** The first browser API a module uses. A module's own `const window` is not one. */
+function browserApi(source) {
+  return [...source.matchAll(DOM_GLOBALS)]
+    .map(([match]) => match.replace(/\s/g, ""))
+    .find((match) => !new RegExp(`\\bconst ${match.replace(".", "")} =`).test(source));
+}
 
 export function packageNameOf(specifier) {
   const parts = specifier.split("/");
@@ -130,8 +137,8 @@ export function inspectEntry({ packages, packageName, entry, platform }) {
     if (extname(file) === ".json") continue;
     const source = stripLeadingComments(readFileSync(file, "utf8"));
     if (!rules.dom) {
-      const dom = DOM_GLOBALS.exec(source);
-      if (dom) failures.push(`${label}: uses the browser API ${dom[0].trim()}`);
+      const dom = browserApi(source);
+      if (dom) failures.push(`${label}: uses the browser API ${dom}`);
     }
     for (const specifier of new Set(moduleSpecifiers(source))) {
       if (specifier.startsWith(".")) {
