@@ -8,11 +8,15 @@ export interface WeekStreakProps
     WeekStreakSharedProps,
     Omit<React.ComponentPropsWithoutRef<"ul">, "children" | "aria-label"> {}
 
-function DayContent({ day }: { day: WeekStreakDay }) {
+/** The full description is read; the mark and the short label are only seen. */
+function DayContent({ day, description }: { day: WeekStreakDay; description: string }) {
   return (
     <>
-      <span className="week-streak-mark">{STATUS_MARKS[day.status]}</span>
-      <span className="week-streak-label">{day.label}</span>
+      <span className="week-streak-description">{description}</span>
+      <span aria-hidden="true" className="week-streak-content">
+        <span className="week-streak-mark">{STATUS_MARKS[day.status]}</span>
+        <span className="week-streak-label">{day.label}</span>
+      </span>
     </>
   );
 }
@@ -49,18 +53,14 @@ export const WeekStreak = React.forwardRef<HTMLUListElement, WeekStreakProps>(fu
               <button
                 type="button"
                 className="week-streak-target"
-                aria-label={describeDay(day, statusLabels)}
                 aria-current={current}
                 onClick={() => onDaySelect(day)}
               >
-                <DayContent day={day} />
+                <DayContent day={day} description={describeDay(day, statusLabels)} />
               </button>
             ) : (
               <span className="week-streak-target" aria-current={current}>
-                <span className="week-streak-description">{describeDay(day, statusLabels)}</span>
-                <span aria-hidden="true" className="week-streak-content">
-                  <DayContent day={day} />
-                </span>
+                <DayContent day={day} description={describeDay(day, statusLabels)} />
               </span>
             )}
           </li>

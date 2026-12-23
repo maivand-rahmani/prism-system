@@ -55,7 +55,7 @@ test("a read-only week is a named list with a full description of every day", ()
 test("a selectable week has one named button per day", () => {
   const html = render({ onDaySelect() {} });
   assert.equal(html.match(/<button type="button"/g)?.length, 3);
-  assert.match(html, /aria-label="Tuesday, missed" aria-current="date"/);
+  assert.match(html, /aria-current="date"><span class="week-streak-description">Tuesday, missed</);
 });
 
 test("status words can be translated", () => {
