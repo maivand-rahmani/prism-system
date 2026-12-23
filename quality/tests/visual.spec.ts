@@ -1,9 +1,10 @@
 import policy from "../visual.config.json" with { type: "json" };
-import { expect, openHarness, systems, test } from "./harness";
+import { expect, openHarness, OVERLAYS, systems, test } from "./harness";
 
 /**
  * Visual regression per component: light and dark on a wide page, light on a
- * phone width. Baselines are recorded only by the pinned container described in
+ * phone width. Layers that leave the component's place, such as a dialog or a
+ * toast, get a second picture of the whole window while they are open. Baselines are recorded only by the pinned container described in
  * docs/v4/quality.md, because fonts rasterize differently elsewhere.
  *
  * A system without a gate still renders and attaches its screenshots, so its
@@ -15,6 +16,8 @@ const SHOTS = [
   { name: "dark", theme: "dark", width: 1024 },
   { name: "phone", theme: "light", width: 390 },
 ] as const;
+/** A toast is open from the start; the other layers have to be opened. */
+const LAYERS: typeof OVERLAYS = { ...OVERLAYS, Toast: { open: async () => {}, role: "status" } };
 
 test("every registered system has a visual policy", () => {
   expect(Object.keys(gates).sort()).toEqual(systems.map((system) => system.id).sort());
@@ -38,6 +41,16 @@ for (const system of systems) {
             const body = await root.screenshot({ animations: "disabled" });
             await testInfo.attach(name, { body, contentType: "image/png" });
           }
+        });
+
+        const layer = LAYERS[component];
+        if (!layer || !gates[system.id]?.gate) continue;
+        test(`${component} open ${shot.name}`, async ({ page }) => {
+          await page.setViewportSize({ width: shot.width, height: 700 });
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          await layer.open(await openHarness(page, system, component, { theme: shot.theme }));
+          await expect(page.getByRole(layer.role as "dialog").first()).toBeVisible();
+          await expect(page).toHaveScreenshot([system.id, `${component}-open-${shot.name}.png`]);
         });
       }
     }

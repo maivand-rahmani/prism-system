@@ -116,11 +116,13 @@ export const states: Record<string, StateFactory> = {
         </Card>
       ),
     })),
-  Badge: (Badge, system) =>
-    published(system, "Badge", "variants").map((variant) => ({
+  Badge: (Badge, system) => [
+    ...published(system, "Badge", "variants").map((variant) => ({
       id: `variant-${variant}`,
       node: <Badge variant={variant}>{variant}</Badge>,
     })),
+    { id: "dot", node: <Badge dot>Live</Badge> },
+  ],
   Checkbox: (Checkbox) => [
     { id: "unchecked", node: <Checkbox aria-label="Unchecked" /> },
     { id: "checked", node: <Checkbox aria-label="Checked" defaultChecked /> },

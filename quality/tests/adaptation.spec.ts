@@ -138,6 +138,36 @@ for (const system of systems) {
       expect(invisible).toEqual([]);
     });
 
+    test("every part a rule names is reached by that rule", async ({ page }) => {
+      test.fail(
+        system.id === "system-plr",
+        "Button spinner; fixed by the redesign on feature/plr-bookmark-brand",
+      );
+      await openHarness(page, system, null);
+      const missed = await page.evaluate(() => {
+        // `:where(.x-ui).x-part` and `:where(.x-ui) .x-part`, without any state.
+        const plain = /^:where\(\.[\w-]+-ui\)\s?\.([\w-]+)$/;
+        const selectors = new Map<string, string[]>();
+        const collect = (rules: CSSRuleList) => {
+          for (const rule of rules) {
+            if (rule instanceof CSSStyleRule) {
+              for (const selector of rule.selectorText.split(/,\s*/)) {
+                const name = plain.exec(selector)?.[1];
+                if (name) selectors.set(name, [...(selectors.get(name) ?? []), selector]);
+              }
+            } else if ("cssRules" in rule) collect(rule.cssRules as CSSRuleList);
+          }
+        };
+        for (const sheet of document.styleSheets) collect(sheet.cssRules);
+        return [...selectors].flatMap(([name, list]) =>
+          [...document.getElementsByClassName(name)].some((node) => !node.matches(list.join(",")))
+            ? [name]
+            : [],
+        );
+      });
+      expect(missed).toEqual([]);
+    });
+
     test("the stylesheet leaves a host page untouched", async ({ page }) => {
       await page.goto(`/${system.id}/host.html`);
       const snapshot = () =>
