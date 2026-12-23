@@ -14,10 +14,11 @@
  * Network: one `npm install --ignore-scripts`. The project lives in TEMP and
  * shares nothing with the workspace install.
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { cpSync, existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
 import { runCommand } from "../../scripts/check-custom-components.mjs";
+import { assert, assertSucceeded, createReport, npmInstall, write } from "../lib/consumer.mjs";
 import {
   ROOT,
   createRunDirectory,
@@ -29,32 +30,13 @@ import {
 /** The Expo SDK whose React and React Native match the versions Prism builds with. */
 const EXPO_VERSION = "58.1.5";
 const PLATFORMS = ["ios", "android"];
-const REPORT = join(ROOT, "quality", "report", "expo-consumer.md");
 const KIT = join(ROOT, "examples", "habit-kit");
 /** Anything web-only that must never reach a phone. */
 const WEB_ONLY =
   /node_modules\/(?:react-dom|next|@radix-ui|@prism-system\/ui-core|@prism-system\/ui-system-(?![\w-]*-native\/)[\w-]+)\/|\.css$/;
 
 const keep = process.argv.includes("--keep");
-const results = [];
-
-function check(name, run) {
-  try {
-    run();
-    results.push({ name, ok: true });
-  } catch (error) {
-    results.push({ name, ok: false, detail: error.message });
-  }
-}
-
-function assert(condition, message) {
-  if (!condition) throw new Error(message);
-}
-
-function write(path, content) {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, typeof content === "string" ? content : JSON.stringify(content, null, 2));
-}
+const report = createReport("Clean Expo consumer", "expo-consumer.md");
 
 const appSource = `import { PrismProvider, resolveTextStyle, usePrismTheme } from "@prism-system/native-core";
 import { DesignSystem } from "@prism-system/ui-system-plr-native";
@@ -167,26 +149,16 @@ try {
   const run = (command, args) => runCommand(command, args, { cwd: consumer, timeout: 300_000 });
   const bin = (...path) => join(consumer, "node_modules", ...path);
 
-  const install = run("npm", [
-    "install",
-    "--ignore-scripts",
-    "--no-audit",
-    "--no-fund",
-    "--loglevel=error",
-  ]);
-  check("npm install from the packed tarballs", () =>
-    assert(install.status === 0, `${install.stdout}\n${install.stderr}`),
-  );
-  check("the native install pulls in no web package", () => {
+  const install = npmInstall(consumer);
+  await report.check("npm install from the packed tarballs", () => assertSucceeded(install));
+  await report.check("the native install pulls in no web package", () => {
     const { packages: installed } = readJson(join(consumer, "package-lock.json"));
     const web = Object.keys(installed).filter((path) => WEB_ONLY.test(`${path}/`));
     assert(web.length === 0, web.join(", "));
   });
 
   const types = run(process.execPath, [bin("typescript", "bin", "tsc"), "--noEmit"]);
-  check("strict type check of the project", () =>
-    assert(types.status === 0, `${types.stdout}\n${types.stderr}`),
-  );
+  await report.check("strict type check of the project", () => assertSucceeded(types));
 
   for (const platform of PLATFORMS) {
     const output = join("out", platform);
@@ -199,8 +171,8 @@ try {
       "--output-dir",
       output,
     ]);
-    check(`${platform}: Metro bundle without web modules`, () => {
-      assert(bundle.status === 0, `${bundle.stdout}\n${bundle.stderr}`);
+    await report.check(`${platform}: Metro bundle without web modules`, () => {
+      assertSucceeded(bundle);
       checkBundle(join(consumer, "out"), platform);
     });
   }
@@ -209,15 +181,5 @@ try {
   else removeRunDirectory(runDirectory);
 }
 
-const lines = [
-  "# Clean Expo consumer",
-  "",
-  ...results.map(
-    ({ name, ok, detail }) => `- ${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : `\n\n${detail}\n`}`,
-  ),
-  "- NOT CHECKED appearance and behavior on iOS and Android: no simulator or device",
-];
-mkdirSync(dirname(REPORT), { recursive: true });
-writeFileSync(REPORT, `${lines.join("\n")}\n`);
-process.stdout.write(`${lines.join("\n")}\n`);
-if (results.some(({ ok }) => !ok)) process.exitCode = 1;
+report.notChecked("appearance and behavior on iOS and Android: no simulator or device");
+report.finish();

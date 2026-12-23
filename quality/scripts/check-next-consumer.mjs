@@ -11,12 +11,13 @@
  * lives in TEMP and shares nothing with the workspace install.
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 import { runCommand } from "../../scripts/check-custom-components.mjs";
+import { assert, assertSucceeded, createReport, npmInstall, write } from "../lib/consumer.mjs";
 import {
   ROOT,
   createRunDirectory,
@@ -26,28 +27,9 @@ import {
   removeRunDirectory,
 } from "../lib/packed.mjs";
 
-const REPORT = join(ROOT, "quality", "report", "next-consumer.md");
 const keep = process.argv.includes("--keep");
 const useBrowser = !process.argv.includes("--no-browser");
-const results = [];
-
-async function check(name, run) {
-  try {
-    await run();
-    results.push({ name, ok: true });
-  } catch (error) {
-    results.push({ name, ok: false, detail: error.message });
-  }
-}
-
-function assert(condition, message) {
-  if (!condition) throw new Error(message);
-}
-
-function write(path, content) {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, content);
-}
+const report = createReport("Clean Next.js consumer", "next-consumer.md");
 
 /** Server page: tokens on the server, flat Card parts, and one client island. */
 const serverPage = (system) => `import {
@@ -104,55 +86,45 @@ function writeConsumer(directory, packages, systems) {
   const foundation = ["@prism-system/contract", "@prism-system/ui-core"];
   const names = [...foundation, ...systems.map((system) => system.packageName)];
   const tarballs = Object.fromEntries(names.map((name) => [name, tarball(name)]));
-  write(
-    join(directory, "package.json"),
-    JSON.stringify(
-      {
-        name: "prism-next-consumer",
-        private: true,
-        dependencies: {
-          ...tarballs,
-          next: dependency("next"),
-          react: dependency("react"),
-          "react-dom": dependency("react-dom"),
-        },
-        devDependencies: {
-          "@types/node": dependency("@types/node"),
-          "@types/react": dependency("@types/react"),
-          "@types/react-dom": dependency("@types/react-dom"),
-          typescript: dependency("typescript"),
-        },
-        // The unreleased foundation tarballs, never registry copies of the same range.
-        overrides: Object.fromEntries(foundation.map((name) => [name, tarball(name)])),
-      },
-      null,
-      2,
-    ),
-  );
+  write(join(directory, "package.json"), {
+    name: "prism-next-consumer",
+    private: true,
+    dependencies: {
+      ...tarballs,
+      next: dependency("next"),
+      react: dependency("react"),
+      "react-dom": dependency("react-dom"),
+    },
+    devDependencies: {
+      "@types/node": dependency("@types/node"),
+      "@types/react": dependency("@types/react"),
+      "@types/react-dom": dependency("@types/react-dom"),
+      typescript: dependency("typescript"),
+    },
+    // The unreleased foundation tarballs, never registry copies of the same range.
+    overrides: Object.fromEntries(foundation.map((name) => [name, tarball(name)])),
+  });
   write(
     join(directory, "next.config.mjs"),
     "export default { outputFileTracingRoot: import.meta.dirname };\n",
   );
-  write(
-    join(directory, "tsconfig.json"),
-    JSON.stringify({
-      compilerOptions: {
-        target: "ES2022",
-        lib: ["dom", "dom.iterable", "es2022"],
-        strict: true,
-        noEmit: true,
-        module: "esnext",
-        moduleResolution: "bundler",
-        resolveJsonModule: true,
-        isolatedModules: true,
-        jsx: "preserve",
-        skipLibCheck: false,
-        plugins: [{ name: "next" }],
-      },
-      include: ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-      exclude: ["node_modules"],
-    }),
-  );
+  write(join(directory, "tsconfig.json"), {
+    compilerOptions: {
+      target: "ES2022",
+      lib: ["dom", "dom.iterable", "es2022"],
+      strict: true,
+      noEmit: true,
+      module: "esnext",
+      moduleResolution: "bundler",
+      resolveJsonModule: true,
+      isolatedModules: true,
+      jsx: "preserve",
+      skipLibCheck: false,
+      plugins: [{ name: "next" }],
+    },
+    include: ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+    exclude: ["node_modules"],
+  });
   write(
     join(directory, "app", "layout.tsx"),
     `export default function Layout({ children }: { children: React.ReactNode }) {
@@ -249,20 +221,16 @@ try {
   const consumer = join(runDirectory, "consumer");
   writeConsumer(consumer, packages, systems);
 
-  const install = runCommand(
-    "npm",
-    ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"],
-    { cwd: consumer, timeout: 300_000 },
-  );
-  await check("npm install from the packed tarballs", () => {
-    assert(install.status === 0, `${install.stdout}\n${install.stderr}`);
+  const install = npmInstall(consumer);
+  await report.check("npm install from the packed tarballs", () => {
+    assertSucceeded(install);
     for (const system of systems) {
       const installed = join(consumer, "node_modules", system.packageName, "package.json");
       const { version } = readJson(installed);
       assert(version === system.version, `${system.packageName} resolved to ${version}`);
     }
   });
-  await check("the web install pulls in no React Native or Expo", () => {
+  await report.check("the web install pulls in no React Native or Expo", () => {
     const lock = readFileSync(join(consumer, "package-lock.json"), "utf8");
     const packagesInLock = Object.keys(JSON.parse(lock).packages);
     const native = packagesInLock.filter((path) =>
@@ -273,17 +241,15 @@ try {
 
   const next = join(consumer, "node_modules", "next", "dist", "bin", "next");
   const build = runCommand(process.execPath, [next, "build"], { cwd: consumer, timeout: 300_000 });
-  await check("next build, type checks included", () => {
-    assert(build.status === 0, `${build.stdout}\n${build.stderr}`);
-  });
+  await report.check("next build, type checks included", () => assertSucceeded(build));
   if (existsSync(join(consumer, ".next", "BUILD_ID"))) {
     const browser = useBrowser ? await chromium.launch() : null;
     try {
       await withServer(consumer, async (url) => {
         for (const system of systems) {
-          await check(`${system.id}: server markup`, () => checkMarkup(url, system));
+          await report.check(`${system.id}: server markup`, () => checkMarkup(url, system));
           if (!browser) continue;
-          await check(`${system.id}: hydration, styles, and a portal`, () =>
+          await report.check(`${system.id}: hydration, styles, and a portal`, () =>
             checkInteraction(browser, url, system),
           );
         }
@@ -297,16 +263,5 @@ try {
   else removeRunDirectory(runDirectory);
 }
 
-const failed = results.filter((result) => !result.ok);
-const lines = [
-  "# Clean Next.js consumer",
-  "",
-  ...results.map(
-    ({ name, ok, detail }) => `- ${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : `\n\n${detail}\n`}`,
-  ),
-  ...(useBrowser ? [] : ["- NOT CHECKED hydration, styles, and portals: run without a browser"]),
-];
-mkdirSync(dirname(REPORT), { recursive: true });
-writeFileSync(REPORT, `${lines.join("\n")}\n`);
-process.stdout.write(`${lines.join("\n")}\n`);
-process.exitCode = failed.length === 0 ? 0 : 1;
+if (!useBrowser) report.notChecked("hydration, styles, and portals: run without a browser");
+report.finish();

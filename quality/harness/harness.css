@@ -34,5 +34,6 @@ body {
 }
 .quality-scenario {
   max-width: 560px;
-  padding: 8px;
+  /* Vertical room for a 44px touch area around a 20px control. */
+  padding: 14px 8px;
 }

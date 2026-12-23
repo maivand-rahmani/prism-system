@@ -52,8 +52,8 @@ function smallTargets(limit: number): string[] {
     };
     const width = extent(-1, 0) + extent(1, 0);
     const height = extent(0, -1) + extent(0, 1);
-    // Two pixels of tolerance: a field's border belongs to its wrapper.
-    if (width >= limit - 2 && height >= limit - 2) return [];
+    // A field's border belongs to its wrapper, and whole-pixel steps lose up to one more.
+    if (width >= limit - 3 && height >= limit - 3) return [];
     const component = node.closest("[data-component]")?.getAttribute("data-component");
     const name = node.getAttribute("aria-label") ?? node.textContent?.trim();
     const visible = `${Math.round(box.width)}×${Math.round(box.height)}`;

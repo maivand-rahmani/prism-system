@@ -37,7 +37,11 @@ export const test = base.extend<{ consoleGuard: void }>({
   consoleGuard: [
     async ({ page }, use) => {
       const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+      page.on("pageerror", (error) => {
+        // WebKit reports a deferred ResizeObserver callback as an error; nothing failed.
+        if (error.message.startsWith("ResizeObserver loop")) return;
+        errors.push(`pageerror: ${error.message}`);
+      });
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(`console: ${message.text()}`);
       });

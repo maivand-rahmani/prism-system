@@ -251,17 +251,17 @@ forSystems("Tooltip", (system) => {
 });
 
 forSystems("Combobox", (system) => {
-  test("query text never submits; only a committed enabled option does", async ({ page }) => {
+  test("query text never submits", async ({ page }) => {
     const root = scenario(await openHarness(page, system, "Combobox"), "required-form");
-    const form = root.getByTestId("combobox-form");
+    await root.getByRole("combobox", { name: "Fruit" }).fill("apple");
+    await root.getByRole("button", { name: "Submit fruit" }).press("Enter");
+    await expect(root.getByText("Choose a fruit from the list.")).toBeVisible();
+    await expect(root.getByTestId("combobox-form")).not.toHaveAttribute("data-submitted", /.*/);
+  });
+
+  test("a committed enabled option submits its value", async ({ page }) => {
+    const root = scenario(await openHarness(page, system, "Combobox"), "required-form");
     const input = root.getByRole("combobox", { name: "Fruit" });
-    const submit = root.getByRole("button", { name: "Submit fruit" });
-
-    await input.fill("apple");
-    await submit.press("Enter");
-    await expect(form).not.toHaveAttribute("data-submitted", /.*/);
-
-    await input.fill("");
     await input.press("ArrowDown");
     await expect(input).toHaveAttribute("aria-expanded", "true");
     expect(await referencedText(input, "aria-activedescendant")).toEqual(["Apple"]);
@@ -270,8 +270,9 @@ forSystems("Combobox", (system) => {
     await input.press("Enter");
     await expect(input).toBeFocused();
     await expect(input).toHaveValue("Cherry");
-    await submit.click();
-    await expect(form).toHaveAttribute("data-submitted", "cherry");
+    await expect(root.locator('input[name="fruit"]')).toHaveValue("cherry");
+    await root.getByRole("button", { name: "Submit fruit" }).click();
+    await expect(root.getByTestId("combobox-form")).toHaveAttribute("data-submitted", "cherry");
   });
 
   test("Escape closes and keeps the typed query", async ({ page }) => {
