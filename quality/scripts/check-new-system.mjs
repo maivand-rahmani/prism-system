@@ -41,7 +41,10 @@ const STEPS = [
   ["pnpm install with the new packages", ["install", "--no-frozen-lockfile"]],
   ["ds:check of both packages", ["ds:check", ID]],
   ["formatting", ["exec", "prettier", "--check", `packages/${ID}`, `packages/${ID}-native`]],
-  ["Showcase production build", ["build", "--filter", "@prism-system/showcase"]],
+  [
+    "production build of the packages and Showcase",
+    ["build", "--filter", "./packages/*", "--filter", "@prism-system/showcase"],
+  ],
 ];
 if (!options["no-browser"]) {
   STEPS.push([
