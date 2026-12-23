@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const directories = [
   "scripts",
+  "packages/contract/test",
   "packages/core/src/design-system",
   "packages/core/src/primitives",
   "packages/system-a",

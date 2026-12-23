@@ -54,6 +54,34 @@ import {
   repoRoot,
   toPackageName,
 } from "./register-design-system.mjs";
+// The vocabulary and the token engine are owned by the platform-neutral
+// contract package. Its runtime modules are plain JavaScript, so these scripts
+// read them from source and need no prior build.
+import {
+  CAPABILITY_CATEGORIES,
+  CAPABILITY_CATEGORY_KEYS,
+  COMPONENT_NAMES,
+  CONTRACT_VERSION,
+  OPTIONAL_COMPONENTS,
+  REQUIRED_COMPONENTS,
+} from "../packages/contract/src/components.js";
+import {
+  ICON_CATEGORIES,
+  ICON_EXPORT_NAMES,
+  ICON_EXPORT_SUFFIX,
+  ICON_NAMES,
+  iconExportName,
+  isCanonicalIconExportName,
+} from "../packages/contract/src/icons.js";
+import {
+  TOKENS_SOURCE_FILENAME,
+  TOKENS_SOURCE_SCHEMA_URL,
+  TOKENS_SOURCE_SCHEMA_VERSION,
+  TOKEN_GROUP_KEYS,
+  flattenTokenNames,
+  parseTokenSource,
+  resolveTokenSource,
+} from "../packages/contract/src/tokens/source.js";
 import {
   TOKEN_NAMESPACE_PATTERN,
   TOKEN_NAME_FIELDS,
@@ -61,6 +89,27 @@ import {
   checkTokenArtifactFiles,
   tokenNaming,
 } from "./design-system-tokens.mjs";
+
+export {
+  CAPABILITY_CATEGORIES,
+  CAPABILITY_CATEGORY_KEYS,
+  COMPONENT_NAMES,
+  CONTRACT_VERSION,
+  ICON_CATEGORIES,
+  ICON_EXPORT_NAMES,
+  ICON_EXPORT_SUFFIX,
+  ICON_NAMES,
+  OPTIONAL_COMPONENTS,
+  REQUIRED_COMPONENTS,
+  TOKENS_SOURCE_FILENAME,
+  TOKENS_SOURCE_SCHEMA_URL,
+  TOKENS_SOURCE_SCHEMA_VERSION,
+  TOKEN_GROUP_KEYS,
+  iconExportName,
+  isCanonicalIconExportName,
+  parseTokenSource,
+  resolveTokenSource,
+};
 
 /** The explicit, package-owned API descriptor. Never shipped in the tarball. */
 export const DESIGN_SYSTEM_SOURCE_FILENAME = "design-system.source.json";
@@ -92,8 +141,6 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
  * shipped consumer manifest shape.
  */
 export const DESIGN_SYSTEM_SCHEMA_VERSION = 4;
-/** The single current numeric component contract version. */
-export const CONTRACT_VERSION = 4;
 /**
  * Version of the generated, shipped manifest schema (`design-system.json`).
  *
@@ -111,250 +158,6 @@ export const MANIFEST_SCHEMA_URL =
 export const SOURCE_SCHEMA_URL =
   "https://github.com/maivand-rahmani/prism-system/schemas/design-system.source.schema.json";
 export const GENERATED_MARKER = "prism-system/design-system-manifest";
-
-/* -------------------------------------------------------------------------- */
-/* Contract constants                                                         */
-/* -------------------------------------------------------------------------- */
-
-/** The 29 canonical required component names, in order. */
-export const REQUIRED_COMPONENTS = Object.freeze([
-  "Button",
-  "Input",
-  "Textarea",
-  "Card",
-  "Badge",
-  "Checkbox",
-  "RadioGroup",
-  "Switch",
-  "Select",
-  "Tabs",
-  "Dialog",
-  "DropdownMenu",
-  "Tooltip",
-  "Separator",
-  "Heading",
-  "Text",
-  "Link",
-  "Container",
-  "Stack",
-  "FormField",
-  "Center",
-  "Cluster",
-  "Sidebar",
-  "AspectRatio",
-  "Combobox",
-  "DatePicker",
-  "NumberField",
-  "Slider",
-  "FileUpload",
-]);
-
-/**
- * The 31 optional component names a system may implement, in order.
- * Absence means unavailable; any other declared name fails closed.
- *
- * The final fourteen names are appended without capability-category
- * membership: the canonical categories stay scoped, not exhaustive.
- */
-export const OPTIONAL_COMPONENTS = Object.freeze([
-  "Grid",
-  "Section",
-  "Fieldset",
-  "Alert",
-  "Progress",
-  "Skeleton",
-  "Toast",
-  "Accordion",
-  "Avatar",
-  "Breadcrumbs",
-  "Pagination",
-  "Table",
-  "Metric",
-  "DescriptionList",
-  "Timeline",
-  "Meter",
-  "EmptyState",
-  "Popover",
-  "AlertDialog",
-  "ToggleGroup",
-  "Toolbar",
-  "TagGroup",
-  "ListBox",
-  "TreeView",
-  "TimeField",
-  "SearchField",
-  "CheckboxGroup",
-  "RangeSlider",
-  "DateRangePicker",
-  "Spinner",
-  "FileDropzone",
-]);
-
-/** Every component name a descriptor or manifest may declare. */
-export const COMPONENT_NAMES = Object.freeze([...REQUIRED_COMPONENTS, ...OPTIONAL_COMPONENTS]);
-
-/**
- * The five canonical icon groups, in presentation order. Category membership is
- * metadata only; availability is only the presence of a name in a system's
- * declared `icons.names`.
- */
-export const ICON_CATEGORIES = Object.freeze({
-  navigation: Object.freeze([
-    "ArrowLeft",
-    "ArrowRight",
-    "ArrowUp",
-    "ArrowDown",
-    "ChevronLeft",
-    "ChevronRight",
-    "ChevronUp",
-    "ChevronDown",
-    "Menu",
-    "Home",
-  ]),
-  actions: Object.freeze([
-    "Plus",
-    "Minus",
-    "Close",
-    "Check",
-    "Search",
-    "Filter",
-    "Settings",
-    "Edit",
-    "Trash",
-    "Copy",
-  ]),
-  files: Object.freeze([
-    "Download",
-    "Upload",
-    "Share",
-    "Link",
-    "ExternalLink",
-    "File",
-    "Folder",
-    "Image",
-    "Calendar",
-    "Clock",
-  ]),
-  feedback: Object.freeze([
-    "Info",
-    "Help",
-    "Warning",
-    "Error",
-    "Success",
-    "Loading",
-    "Eye",
-    "EyeOff",
-    "Lock",
-    "Unlock",
-  ]),
-  interface: Object.freeze([
-    "User",
-    "Users",
-    "Mail",
-    "Bell",
-    "Heart",
-    "Star",
-    "MoreHorizontal",
-    "MoreVertical",
-    "Refresh",
-    "LogOut",
-  ]),
-});
-
-/** All fifty canonical icon names, in canonical order. */
-export const ICON_NAMES = Object.freeze([
-  ...ICON_CATEGORIES.navigation,
-  ...ICON_CATEGORIES.actions,
-  ...ICON_CATEGORIES.files,
-  ...ICON_CATEGORIES.feedback,
-  ...ICON_CATEGORIES.interface,
-]);
-
-/** The one stable suffix every public icon component export uses. */
-export const ICON_EXPORT_SUFFIX = "Icon";
-
-/** A public icon component export name for a canonical icon name. */
-export function iconExportName(name) {
-  return `${name}${ICON_EXPORT_SUFFIX}`;
-}
-
-/** Every public icon export name, in canonical order. */
-export const ICON_EXPORT_NAMES = Object.freeze(ICON_NAMES.map(iconExportName));
-
-/** Whether a public export name is exactly a canonical icon export. */
-export function isCanonicalIconExportName(value) {
-  return (
-    typeof value === "string" &&
-    value.endsWith(ICON_EXPORT_SUFFIX) &&
-    ICON_NAMES.includes(value.slice(0, -ICON_EXPORT_SUFFIX.length))
-  );
-}
-
-/**
- * The canonical capability-category inventory generated into every shipped
- * manifest. This is the single definition of which scoped component families
- * each category covers: per-class arrays list the required or optional
- * components the category may expose, in canonical order. Availability is
- * determined only by the names present in a system's `components` map; this
- * inventory is a generated category-membership reference and is never declared
- * in a package-owned source descriptor.
- */
-export const CAPABILITY_CATEGORIES = Object.freeze({
-  composition: Object.freeze({
-    required: Object.freeze(["Container", "Stack", "Center", "Cluster", "Sidebar", "AspectRatio"]),
-    optional: Object.freeze(["Grid", "Section"]),
-  }),
-  forms: Object.freeze({
-    required: Object.freeze([
-      "FormField",
-      "Combobox",
-      "DatePicker",
-      "NumberField",
-      "Slider",
-      "FileUpload",
-    ]),
-    optional: Object.freeze([]),
-  }),
-  "data-display": Object.freeze({
-    required: Object.freeze([]),
-    optional: Object.freeze([
-      "Table",
-      "Pagination",
-      "Progress",
-      "Metric",
-      "DescriptionList",
-      "Timeline",
-      "Meter",
-      "EmptyState",
-    ]),
-  }),
-});
-
-/** Canonical capability-category keys, in generation order. */
-export const CAPABILITY_CATEGORY_KEYS = Object.freeze(Object.keys(CAPABILITY_CATEGORIES));
-
-/** Token source schema version. */
-export const TOKENS_SOURCE_SCHEMA_VERSION = 1;
-
-/** The package-owned semantic token source. Never shipped in the tarball. */
-export const TOKENS_SOURCE_FILENAME = "tokens.source.json";
-
-/** `$schema` reference written into the token source. */
-export const TOKENS_SOURCE_SCHEMA_URL =
-  "https://github.com/maivand-rahmani/prism-system/schemas/tokens.source.schema.json";
-
-/** Token group keys exposed by a manifest, matching the token source groups. */
-export const TOKEN_GROUP_KEYS = Object.freeze([
-  "themes",
-  "typography",
-  "spacing",
-  "containers",
-  "breakpoints",
-  "layers",
-  "radius",
-  "shadow",
-  "motion",
-]);
 
 const SOURCE_ROOT_FIELDS = Object.freeze([
   "$schema",
@@ -1283,433 +1086,8 @@ export function parseSourceDescriptor(raw) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Token source validation                                                    */
+/* Token source                                                               */
 /* -------------------------------------------------------------------------- */
-
-const DIMENSION_UNITS = Object.freeze(["px", "rem", "em", "ch", "vw", "vh", "%"]);
-const ABSOLUTE_UNITS = Object.freeze(["px", "rem", "em"]);
-const NONNEGATIVE_DIMENSION_PATTERN = /^(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em|ch|vw|vh|%)$/;
-const SIGNED_DIMENSION_PATTERN = /^-?(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em|ch|vw|vh|%)$/;
-const NONNEGATIVE_ABSOLUTE_DIMENSION_PATTERN = /^(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em)$/;
-const TIME_PATTERN = /^(?:\d+(?:\.\d+)?|\.\d+)(ms|s)$/;
-const DECLARATION_DELIMITERS = /[;{}<>!]/;
-
-function tokenLeaf(validate, describe) {
-  return { leaf: true, validate, describe };
-}
-
-function tokenObject(properties, required) {
-  return {
-    leaf: false,
-    properties,
-    required: required ?? Object.keys(properties),
-  };
-}
-
-function colorLeaf() {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "string" && value.trim().length > 0 && !DECLARATION_DELIMITERS.test(value)
-        ? null
-        : `must be a safe CSS color literal with no declaration delimiters (received ${JSON.stringify(
-            value,
-          )}).`,
-    "a color literal",
-  );
-}
-
-/**
- * A finite CSS length leaf. Dimensions are non-negative by default; only
- * `typography.letterSpacing` opts into signed values. `absoluteOnly` narrows
- * the allowed units to px/rem/em (breakpoints) and is always non-negative.
- */
-function dimensionLeaf({ absoluteOnly = false, signed = false } = {}) {
-  const units = absoluteOnly ? ABSOLUTE_UNITS : DIMENSION_UNITS;
-  const unitList =
-    units.length < 2
-      ? units.join("")
-      : `${units.slice(0, -1).join(", ")}, or ${units[units.length - 1]}`;
-  const pattern = absoluteOnly
-    ? NONNEGATIVE_ABSOLUTE_DIMENSION_PATTERN
-    : signed
-      ? SIGNED_DIMENSION_PATTERN
-      : NONNEGATIVE_DIMENSION_PATTERN;
-  return tokenLeaf(
-    (value) => {
-      if (typeof value !== "string") {
-        return `must be a valid length using ${unitList} (received ${JSON.stringify(value)}).`;
-      }
-      if (!pattern.test(value)) {
-        return `must be a valid length using ${unitList} (received ${JSON.stringify(value)}).`;
-      }
-      return null;
-    },
-    absoluteOnly ? "an absolute length (px, rem, em)" : "a length",
-  );
-}
-
-function timeLeaf() {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "string" && TIME_PATTERN.test(value)
-        ? null
-        : `must be a valid duration using ms or s (received ${JSON.stringify(value)}).`,
-    "a time duration",
-  );
-}
-
-function integerLeaf(describe = "an integer", min = undefined) {
-  return tokenLeaf(
-    (value) =>
-      Number.isInteger(value) && (min === undefined || value >= min)
-        ? null
-        : `must be ${describe} (received ${JSON.stringify(value)}).`,
-    describe,
-  );
-}
-
-function positiveNumberLeaf() {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "number" && Number.isFinite(value) && value > 0
-        ? null
-        : `must be a positive number (received ${JSON.stringify(value)}).`,
-    "a positive number",
-  );
-}
-
-function lineHeightLeaf() {
-  const describe = "a line height (positive number or length)";
-  return tokenLeaf((value) => {
-    if (typeof value === "number") {
-      return Number.isFinite(value) && value > 0
-        ? null
-        : `must be a positive number or a valid length (received ${JSON.stringify(value)}).`;
-    }
-    if (typeof value === "string" && NONNEGATIVE_DIMENSION_PATTERN.test(value)) return null;
-    return `must be a positive number or a valid length (received ${JSON.stringify(value)}).`;
-  }, describe);
-}
-
-function fontWeightLeaf() {
-  return tokenLeaf(
-    (value) =>
-      Number.isInteger(value) && value >= 100 && value <= 900
-        ? null
-        : `must be a font weight between 100 and 900 (received ${JSON.stringify(value)}).`,
-    "a font weight",
-  );
-}
-
-function safeStringLeaf(describe) {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "string" && value.trim().length > 0 && !DECLARATION_DELIMITERS.test(value)
-        ? null
-        : `must be ${describe} (received ${JSON.stringify(value)}).`,
-    describe,
-  );
-}
-
-const COLOR_SEMANTIC_SHAPE = tokenObject({
-  text: tokenObject({
-    primary: colorLeaf(),
-    secondary: colorLeaf(),
-    muted: colorLeaf(),
-    inverse: colorLeaf(),
-  }),
-  surface: tokenObject({
-    canvas: colorLeaf(),
-    raised: colorLeaf(),
-    sunken: colorLeaf(),
-    inverse: colorLeaf(),
-  }),
-  border: tokenObject({ default: colorLeaf(), strong: colorLeaf(), focus: colorLeaf() }),
-  action: tokenObject({
-    primary: colorLeaf(),
-    primaryHover: colorLeaf(),
-    primaryText: colorLeaf(),
-    secondary: colorLeaf(),
-    secondaryHover: colorLeaf(),
-    secondaryText: colorLeaf(),
-  }),
-  status: tokenObject({
-    info: colorLeaf(),
-    success: colorLeaf(),
-    warning: colorLeaf(),
-    danger: colorLeaf(),
-  }),
-});
-
-const TOKEN_SHAPE = Object.freeze({
-  themes: tokenObject({
-    light: tokenObject({ color: COLOR_SEMANTIC_SHAPE }),
-    dark: tokenObject({ color: COLOR_SEMANTIC_SHAPE }),
-  }),
-  typography: tokenObject({
-    family: tokenObject(
-      {
-        sans: safeStringLeaf("a font family list"),
-        mono: safeStringLeaf("a font family list"),
-        handwriting: safeStringLeaf("a font family list"),
-      },
-      ["sans", "mono"],
-    ),
-    size: tokenObject({
-      xs: dimensionLeaf(),
-      sm: dimensionLeaf(),
-      md: dimensionLeaf(),
-      lg: dimensionLeaf(),
-      xl: dimensionLeaf(),
-      "2xl": dimensionLeaf(),
-      "3xl": dimensionLeaf(),
-      "4xl": dimensionLeaf(),
-    }),
-    weight: tokenObject({
-      light: fontWeightLeaf(),
-      normal: fontWeightLeaf(),
-      medium: fontWeightLeaf(),
-      semibold: fontWeightLeaf(),
-      bold: fontWeightLeaf(),
-    }),
-    lineHeight: tokenObject({
-      tight: lineHeightLeaf(),
-      normal: lineHeightLeaf(),
-      relaxed: lineHeightLeaf(),
-    }),
-    letterSpacing: tokenObject({
-      tight: dimensionLeaf({ signed: true }),
-      normal: dimensionLeaf({ signed: true }),
-      wide: dimensionLeaf({ signed: true }),
-    }),
-  }),
-  spacing: tokenObject({
-    scale: tokenObject({
-      0: dimensionLeaf(),
-      1: dimensionLeaf(),
-      2: dimensionLeaf(),
-      3: dimensionLeaf(),
-      4: dimensionLeaf(),
-      6: dimensionLeaf(),
-      8: dimensionLeaf(),
-      12: dimensionLeaf(),
-      16: dimensionLeaf(),
-      24: dimensionLeaf(),
-    }),
-    semantic: tokenObject({
-      inline: dimensionLeaf(),
-      inset: dimensionLeaf(),
-      stack: dimensionLeaf(),
-      section: dimensionLeaf(),
-    }),
-  }),
-  containers: tokenObject({
-    narrow: dimensionLeaf(),
-    content: dimensionLeaf(),
-    wide: dimensionLeaf(),
-    full: dimensionLeaf(),
-  }),
-  breakpoints: tokenObject({
-    sm: dimensionLeaf({ absoluteOnly: true }),
-    md: dimensionLeaf({ absoluteOnly: true }),
-    lg: dimensionLeaf({ absoluteOnly: true }),
-    xl: dimensionLeaf({ absoluteOnly: true }),
-  }),
-  layers: tokenObject({
-    base: integerLeaf("an integer", 0),
-    dropdown: integerLeaf("an integer", 0),
-    sticky: integerLeaf("an integer", 0),
-    overlay: integerLeaf("an integer", 0),
-    modal: integerLeaf("an integer", 0),
-    toast: integerLeaf("an integer", 0),
-    tooltip: integerLeaf("an integer", 0),
-  }),
-  radius: tokenObject({
-    none: dimensionLeaf(),
-    sm: dimensionLeaf(),
-    md: dimensionLeaf(),
-    lg: dimensionLeaf(),
-    full: dimensionLeaf(),
-  }),
-  shadow: tokenObject({
-    sm: safeStringLeaf("a shadow literal"),
-    md: safeStringLeaf("a shadow literal"),
-    lg: safeStringLeaf("a shadow literal"),
-    focus: safeStringLeaf("a shadow literal"),
-  }),
-  motion: tokenObject({
-    duration: tokenObject({
-      fast: timeLeaf(),
-      normal: timeLeaf(),
-      slow: timeLeaf(),
-      reduced: timeLeaf(),
-    }),
-    easing: tokenObject({
-      standard: safeStringLeaf("an easing function"),
-      entrance: safeStringLeaf("an easing function"),
-      exit: safeStringLeaf("an easing function"),
-    }),
-  }),
-});
-
-function isTokenRefObject(value) {
-  if (!isPlainObject(value)) return false;
-  const keys = Object.keys(value);
-  return keys.length === 1 && keys[0] === "$ref";
-}
-
-function walkTokenNode(node, value, path, leaves) {
-  if (node.leaf) {
-    if (isPlainObject(value)) {
-      if (
-        isTokenRefObject(value) &&
-        typeof value.$ref === "string" &&
-        value.$ref.trim().length > 0
-      ) {
-        leaves.set(path, { node, ref: value.$ref.trim() });
-        return;
-      }
-      throw new Error(
-        `"${path}" must be a literal value or exactly {"$ref": "dot.separated.path"}.`,
-      );
-    }
-    const error = node.validate(value);
-    if (error) throw new Error(`"${path}" ${error}`);
-    leaves.set(path, { node, literal: value });
-    return;
-  }
-  if (!isPlainObject(value)) {
-    throw new Error(`Expected "${path}" to be an object.`);
-  }
-  for (const key of Object.keys(value)) {
-    if (!(key in node.properties)) {
-      throw new Error(`"${path}" has unknown field "${key}".`);
-    }
-  }
-  for (const key of node.required) {
-    if (!(key in value)) {
-      throw new Error(`"${path}" is missing required field "${key}".`);
-    }
-  }
-  for (const key of Object.keys(value)) {
-    walkTokenNode(node.properties[key], value[key], `${path}.${key}`, leaves);
-  }
-}
-
-/**
- * Resolve every `$ref` to its ultimate literal and reject a missing target, a
- * cycle, or a reference whose resolved literal is not valid for the referring
- * slot (for example an integer layer referencing a color, or a breakpoint
- * referencing a relative length).
- */
-function resolveTokenRefs(leaves) {
-  for (const [path, entry] of leaves) {
-    if (!entry.ref) continue;
-    const chain = [path];
-    const seen = new Set([path]);
-    let target = entry.ref;
-    for (;;) {
-      if (!leaves.has(target)) {
-        throw new Error(
-          `"${path}" $ref target "${target}" does not exist in ${TOKENS_SOURCE_FILENAME}.`,
-        );
-      }
-      if (seen.has(target)) {
-        chain.push(target);
-        throw new Error(
-          `${TOKENS_SOURCE_FILENAME} token $ref cycle detected: ${chain.join(" -> ")}.`,
-        );
-      }
-      seen.add(target);
-      chain.push(target);
-      const next = leaves.get(target);
-      if (!next.ref) {
-        const error = entry.node.validate(next.literal);
-        if (error) {
-          throw new Error(
-            `"${path}" has an incompatible $ref to "${target}": expected ` +
-              `${entry.node.describe}, resolved to ${next.node.describe}.`,
-          );
-        }
-        break;
-      }
-      target = next.ref;
-    }
-  }
-}
-
-/**
- * Validate a package-owned `tokens.source.json` (schemaVersion 1) and return
- * both the raw object and its flattened leaf map. Every leaf accepts a
- * type-appropriate literal or exactly `{"$ref": "dot.separated.path"}`. This is
- * the single validation authority for token sources: missing targets, cycles,
- * and type-incompatible references are all rejected here.
- */
-function validateTokenSource(raw) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${TOKENS_SOURCE_FILENAME} must be a JSON object.`);
-  }
-  assertKnownFields(raw, ["$schema", "schemaVersion", ...TOKEN_GROUP_KEYS], TOKENS_SOURCE_FILENAME);
-  if (raw.schemaVersion !== TOKENS_SOURCE_SCHEMA_VERSION) {
-    throw new Error(
-      `${TOKENS_SOURCE_FILENAME} has schemaVersion ${JSON.stringify(
-        raw.schemaVersion,
-      )}; expected ${TOKENS_SOURCE_SCHEMA_VERSION}.`,
-    );
-  }
-  const leaves = new Map();
-  for (const key of TOKEN_GROUP_KEYS) {
-    if (!(key in raw)) {
-      throw new Error(`${TOKENS_SOURCE_FILENAME} is missing required group "${key}".`);
-    }
-    walkTokenNode(TOKEN_SHAPE[key], raw[key], key, leaves);
-  }
-  resolveTokenRefs(leaves);
-  return { tokens: raw, leaves };
-}
-
-/**
- * Validate a package-owned `tokens.source.json` (schemaVersion 1). Every leaf
- * accepts a type-appropriate literal or exactly `{"$ref": "dot.separated.path"}`.
- * Returns the raw object; token values stay package-owned.
- */
-export function parseTokenSource(raw) {
-  return validateTokenSource(raw).tokens;
-}
-
-/** Assign `value` at a dot-separated path, creating intermediate objects. */
-function setAtPath(target, path, value) {
-  let cursor = target;
-  for (let index = 0; index < path.length - 1; index += 1) {
-    const key = path[index];
-    if (!isPlainObject(cursor[key])) cursor[key] = {};
-    cursor = cursor[key];
-  }
-  cursor[path[path.length - 1]] = value;
-}
-
-/** Follow a validated `$ref` chain to its ultimate literal. */
-function resolveUltimateLiteral(leaves, path) {
-  let entry = leaves.get(path);
-  while (entry.ref) entry = leaves.get(entry.ref);
-  return entry.literal;
-}
-
-/**
- * Validate a token source and return a deep, fully resolved copy in which every
- * `$ref` has been replaced by its ultimate literal. Reference safety is already
- * guaranteed by {@link validateTokenSource}, so resolution can follow each
- * chain without re-checking. Key order mirrors the canonical token shape.
- */
-export function resolveTokenSource(raw) {
-  const { leaves } = validateTokenSource(raw);
-  const resolved = {};
-  for (const [path, entry] of leaves) {
-    const literal = entry.ref ? resolveUltimateLiteral(leaves, path) : entry.literal;
-    setAtPath(resolved, path.split("."), literal);
-  }
-  return resolved;
-}
 
 /** Read and validate the package-owned `tokens.source.json`. */
 export function readTokensSource(packageDir) {
@@ -1727,18 +1105,6 @@ export function readTokensSource(packageDir) {
     throw new Error(`Invalid JSON in ${tokensPath}: ${error.message}`);
   }
   return parseTokenSource(raw);
-}
-
-/** Flatten a token subtree into dot-separated leaf names (never values). */
-function flattenTokenNames(value, prefix = "") {
-  if (isPlainObject(value) && !isTokenRefObject(value)) {
-    const names = [];
-    for (const key of Object.keys(value)) {
-      names.push(...flattenTokenNames(value[key], prefix ? `${prefix}.${key}` : key));
-    }
-    return names;
-  }
-  return [prefix];
 }
 
 /** Build the manifest `tokens` block: group names, artifact paths, and naming. */
