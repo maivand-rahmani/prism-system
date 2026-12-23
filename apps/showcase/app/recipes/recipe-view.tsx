@@ -173,16 +173,17 @@ function MissingParts({
   system: RegisteredSystem;
   missing: string[];
 }) {
-  const Alert = withParts(system.components.Alert ?? "div", "Title", "Description");
+  // `Alert` may be the very part that is missing, so only required components appear here.
+  const { Heading, Stack, Text } = system.components;
   const ready = registeredSystems.filter((item) => missingParts(recipe, item).length === 0);
   return (
-    <Alert variant="warning">
-      <Alert.Title>{system.name} cannot show this recipe</Alert.Title>
-      <Alert.Description>
+    <Stack>
+      <Heading level={2}>{system.name} cannot show this recipe</Heading>
+      <Text>
         It does not have {missing.join(", ")}. The recipe works with{" "}
         {ready.map(({ name }) => name).join(", ")}.
-      </Alert.Description>
-    </Alert>
+      </Text>
+    </Stack>
   );
 }
 
