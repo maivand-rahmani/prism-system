@@ -34,13 +34,14 @@ export type FromPreview =
   | { source: "prism-preview"; type: "usage"; systemId: string; usage: TokenUsage }
   | { source: "prism-preview"; type: "fonts"; missing: string[] };
 
+/** Listen to one side of the channel; only pages of this origin can speak on it. */
 export function listen<T extends ToPreview | FromPreview>(
-  from: () => MessageEventSource | null,
+  isSender: (sender: MessageEventSource | null) => boolean,
   source: T["source"],
   handle: (message: T) => void,
 ): () => void {
   const receive = (event: MessageEvent) => {
-    if (event.origin !== window.location.origin || event.source !== from()) return;
+    if (event.origin !== window.location.origin || !isSender(event.source)) return;
     const data = event.data as { source?: unknown } | null;
     if (data?.source === source) handle(event.data as T);
   };

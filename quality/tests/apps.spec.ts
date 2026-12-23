@@ -52,8 +52,14 @@ test.describe("Showcase", () => {
 
     test(`${system.id}: a component is found by name and has its own page`, async ({ page }) => {
       await page.goto(`${SHOWCASE}/showcase/${system.id}`);
-      await page.getByRole("searchbox", { name: "Find a component" }).fill("streak");
-      await page.getByRole("link", { name: "WeekStreak" }).click();
+      const result = page.getByRole("link", { name: "WeekStreak" });
+      await expect(async () => {
+        // Text typed before the page is interactive is not searched; WebKit gets there late.
+        await page.getByRole("searchbox", { name: "Find a component" }).fill("");
+        await page.getByRole("searchbox", { name: "Find a component" }).fill("streak");
+        await expect(result).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+      await result.click();
       await expect(page).toHaveURL(new RegExp(`/${system.id}/components/habit-kit.WeekStreak$`));
       await expect(page.getByRole("heading", { level: 1, name: "WeekStreak" })).toBeVisible();
       await expect(page.getByRole("region", { name: "Tokens it reads" })).toContainText(
@@ -79,6 +85,8 @@ test.describe("Showcase", () => {
   test("the saved theme applies before hydration and survives a reload", async ({ page }) => {
     await page.goto(`${SHOWCASE}/showcase/system-a`);
     await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    // Firefox reports the links that a reload stops loading as errors.
+    await page.waitForLoadState("networkidle");
     await page.reload({ waitUntil: "commit" });
     await expect(page.locator("html")).toHaveAttribute("data-prism-theme", "dark");
     await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();

@@ -74,7 +74,9 @@ export function Preview() {
       return;
     }
     const stop = listen<ToPreview>(
-      () => window.parent,
+      // Safari names this frame itself as the sender of what Studio posts from an
+      // animation frame, so the origin and the name of the channel have to do.
+      () => true,
       "prism-studio",
       (message) => setState(message.state),
     );
