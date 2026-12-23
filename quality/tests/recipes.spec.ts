@@ -43,6 +43,11 @@ for (const system of systems) {
             }
             expect.soft(await overflowing(page), `${view}: wider than the screen`).toEqual([]);
             await expect(root).not.toBeEmpty();
+            if (options.locale === "fa") {
+              // Email and password fields stay left-to-right; nothing else may.
+              const turned = root.locator('[dir="ltr"]:not(input)');
+              expect.soft(await turned.count(), `${view}: parts left in LTR`).toBe(0);
+            }
             const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
             const found = violations.flatMap(({ id, nodes }) =>
               nodes.map((node) => `${id} ${node.target.join(" ")}: ${node.any[0]?.message ?? ""}`),

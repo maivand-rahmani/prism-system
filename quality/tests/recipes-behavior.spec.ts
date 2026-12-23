@@ -101,6 +101,19 @@ forRecipe("settings", (system) => {
     await expect(root.getByText("The settings are saved")).toBeVisible();
   });
 
+  test("lists and choices follow a right-to-left page", async ({ page }) => {
+    const root = await openRecipe(page, system, "settings", { locale: "fa" });
+    await root.getByRole("combobox").first().click();
+    await expect(page.getByRole("listbox")).toHaveAttribute("dir", "rtl");
+    await page.keyboard.press("Escape");
+
+    // In a right-to-left row the next choice is on the left.
+    const choices = root.getByRole("radio");
+    await choices.first().click();
+    await choices.first().press("ArrowLeft");
+    await expect(choices.nth(1)).toBeChecked();
+  });
+
   test("a failed load and a failed save lose nothing", async ({ page }) => {
     const root = await openRecipe(page, system, "settings", { state: "error" });
     await root.getByRole("button", { name: "Try again" }).click();
