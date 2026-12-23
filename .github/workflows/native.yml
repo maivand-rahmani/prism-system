@@ -126,9 +126,15 @@ jobs:
           image="system-images;android-36;google_apis;x86_64"
           "$tools/sdkmanager" --install "emulator" "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd --name prism --package "$image" --device pixel_7
+          # The default data partition does not fit next to the Gradle build.
+          echo "disk.dataPartition.size=2G" >> "$HOME/.android/avd/prism.avd/config.ini"
+          df -h / | tail -1
           nohup "$ANDROID_HOME/emulator/emulator" -avd prism -no-window -no-audio -no-boot-anim \
             -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          if ! timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
+            tail -40 emulator.log
+            exit 1
+          fi
 
       - name: Boot the iOS Simulator
         if: matrix.platform == 'ios'
@@ -151,6 +157,10 @@ jobs:
           timeout 60 bash -c 'until curl -fs http://127.0.0.1:4723/status > /dev/null; do sleep 1; done'
           node e2e.mjs ${{ matrix.platform }} "${{ steps.build.outputs.app }}"
         working-directory: quality/native
+
+      - name: Print small copies of the screenshots
+        if: ${{ !cancelled() }}
+        run: node quality/native/print-shots.mjs ${{ matrix.platform }}
 
       - name: Keep the report
         if: ${{ !cancelled() }}
