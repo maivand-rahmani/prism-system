@@ -19,187 +19,187 @@
       "variants": ["primary", "secondary", "outline", "ghost", "destructive", "link"],
       "sizes": ["sm", "md", "lg", "icon"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Input": {
       "variants": [],
       "sizes": ["sm", "md", "lg"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Textarea": {
       "variants": [],
       "sizes": ["sm", "md", "lg"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Card": {
       "variants": ["default", "muted", "outline", "elevated", "interactive"],
       "sizes": [],
       "members": ["Header", "Title", "Description", "Content", "Footer"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Badge": {
       "variants": ["default", "secondary", "success", "warning", "danger", "info", "outline"],
       "sizes": ["sm", "md"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Checkbox": {
       "variants": [],
       "sizes": ["sm", "md", "lg"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "RadioGroup": {
       "variants": [],
       "sizes": [],
       "members": ["Item"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Switch": {
       "variants": [],
       "sizes": ["sm", "md", "lg"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Select": {
       "variants": [],
       "sizes": ["sm", "md", "lg"],
       "members": ["Trigger", "Value", "Content", "Group", "Label", "Item", "Separator"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Tabs": {
       "variants": [],
       "sizes": [],
       "members": ["List", "Trigger", "Content"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Dialog": {
       "variants": [],
       "sizes": [],
       "members": ["Trigger", "Content", "Header", "Footer", "Title", "Description", "Close"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Separator": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Heading": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Text": {
       "variants": ["body", "handwriting"],
       "sizes": ["xs", "sm", "md", "lg"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Link": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Container": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Stack": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "FormField": {
       "variants": [],
       "sizes": [],
       "members": ["Label", "Control", "Description", "Error"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Center": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Cluster": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "AspectRatio": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "NumberField": {
       "variants": [],
       "sizes": ["sm", "md", "lg"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Slider": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Section": {
       "variants": [],
       "sizes": [],
       "members": ["Header", "Title", "Description", "Content", "Footer"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Alert": {
       "variants": ["info", "success", "warning", "danger"],
       "sizes": [],
       "members": ["Title", "Description"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Progress": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Skeleton": {
       "variants": [],
       "sizes": [],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Toast": {
       "variants": [],
       "sizes": [],
       "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Avatar": {
       "variants": [],
       "sizes": [],
       "members": ["Image", "Fallback"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "EmptyState": {
       "variants": [],
       "sizes": [],
       "members": ["Title", "Description", "Action"],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     },
     "Spinner": {
       "variants": [],
       "sizes": ["sm", "md", "lg"],
       "members": [],
-      "verified": ["types", "render"]
+      "verified": ["types", "render", "android-emulator"]
     }
   },
   "icons": {

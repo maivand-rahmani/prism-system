@@ -48,9 +48,9 @@
 | Поток | Статус | Доказательство | Открыто |
 | --- | --- | --- | --- |
 | Общая основа | готово | `pnpm test`, типы, lint, `pnpm ds:check-all`; упакованные пакеты: `pnpm quality:artifacts`, `quality:next`, `quality:expo` (Expo SDK 58, сборка Metro для iOS и Android) | |
-| Компоненты проектов | готово для веба, native проверен типами и сборкой Metro | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Запуск на устройстве |
+| Компоненты проектов | готово для веба, native проверен в эмуляторе Android | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Симулятор iOS, телефон |
 | Редизайн System PLR | перенесён из `main` 0.5.0 | 34 компонента `./product` в манифесте, каталоге и [таблице платформ](v4/platforms.md); новые цвета, шрифты и `spring` в токенах обеих платформ; импорт одного компонента `./product` не тянет остальные | У всех 34 нет native-версии |
-| React Native | в работе | `packages/system-plr-native`: 31 компонент базового набора и 50 иконок с тестами на JavaScript React Native, `apps/native-gallery`, `pnpm quality:expo` | Успешный прогон на симуляторе и эмуляторе, реальные устройства |
+| React Native | готово, ждёт симулятора iOS | `packages/system-plr-native`: 31 компонент базового набора и 50 иконок; `pnpm quality:native`; витрина `apps/native-gallery` из упакованных пакетов: 18 сценариев в эмуляторе Android 16 проходят, снимки просмотрены; [таблица поддержки](v4/platforms.md); `pnpm quality:expo` | Прогон на симуляторе iOS (приложение собирается), телефоны, 29 контрактов без native |
 | CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта, рецепты пакета и самого проекта; вход для MCP: `createPrismOperations` | Windows-терминал и экранный диктор не проверены |
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Реальные устройства, программы чтения с экрана, forced colors |
 | Studio | готово | `apps/showcase/app/studio`; `apps/showcase/test/studio-model.test.mjs`, `quality/tests/studio.spec.ts`. Экспорт System PLR с новым цветом и радиусом прошёл `ds:manifest --write`, сборку и `ds:check`, веб и native изменились, вид 808 элементов совпал с просмотром в обеих темах; новая система из экспорта прошла `ds:check` | Реальные телефоны, программы чтения с экрана |
@@ -74,8 +74,8 @@
 
 ## Не проверено
 
-- iOS и Android: нативная витрина запускается в CI на симуляторе и эмуляторе, успешного
-  прогона там ещё не было. Реальных устройств в проверке нет.
+- iOS: приложение витрины собирается в CI, но сценарии на симуляторе ещё не прошли. Android:
+  только эмулятор. Реальных телефонов, VoiceOver и TalkBack в проверке нет.
 - Рецепты: все снимки в трёх системах просмотрены, найденное исправлено; поведение
   проверено в Chromium, Firefox и WebKit. Нативные рецепты проверены только типами и тестами на
   JavaScript React Native; тексты на дари не вычитывал носитель языка.
