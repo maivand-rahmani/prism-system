@@ -19,7 +19,8 @@ This repository is **not** an application and does not contain product business 
 design-systems/
 ├── apps/
 │   ├── showcase/          # component laboratory (live catalog at /showcase/<id>)
-│   └── reference-app/     # fixed composition test bed
+│   ├── reference-app/     # fixed composition test bed
+│   └── native-gallery/    # Expo gallery of the native components (README has phone steps)
 ├── packages/
 │   ├── contract/          # @prism-system/contract — platform-neutral vocabulary, tokens, catalog
 │   ├── core/              # @prism-system/ui-core  — unstyled web foundation
@@ -329,6 +330,7 @@ pnpm ds:create <id>                 # generate a new design-system package
 pnpm ds:register <id>               # register/sync a package in the registry
 pnpm ds:check <id>                  # validate a package
 pnpm ds:manifest <id> [--write]     # check/regenerate manifests and tokens, web and native
+pnpm ds:platforms [--write]         # native support table per contract, from the manifests
 pnpm ds:sync-versions [id] [--check] # align runtime/manifest/registry versions
 pnpm ds:release <id> --approved     # prepare a release (never versions/publishes)
 pnpm ds:check-tools                 # packed tooling and manifest check
@@ -340,6 +342,7 @@ pnpm quality:visual                 # visual regression against baselines
 pnpm quality:apps                   # built Showcase and Reference App
 pnpm quality:engines                # Firefox, WebKit, emulated iPhone
 pnpm quality:recipes                # every recipe live: states, widths, themes, RTL, a11y
+pnpm quality:native                 # native components rendered and pressed under Jest
 pnpm quality:next                   # packed packages in a clean Next.js app
 pnpm ds:connect --cwd <consumer-root>     # configure a consumer repository (wrapper)
 pnpm ds:check-usage --cwd <consumer-root> # strict usage validation (wrapper)

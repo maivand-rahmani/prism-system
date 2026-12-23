@@ -488,6 +488,7 @@ motion/3D/custom-категорий — эффекты служат фильтр
 
 Уровень каждого контракта на native (`core`, `optional`, `none`) и причина отличия от веба
 лежат в `packages/contract/src/platforms.js`.
+Готовая таблица — [platforms.md](platforms.md): её собирает `pnpm ds:platforms --write`.
 
 ## Рецепты
 
