@@ -59,3 +59,13 @@ test("nested conditions keep their context and unbalanced CSS throws", () => {
   assert.deepEqual(block.context, ["@supports (gap: 1px)", "@media print"]);
   assert.throws(() => parseBlocks("a { color: red"));
 });
+
+test("a neutral token alias may only point at the system's own variable", () => {
+  const leaks = (value) =>
+    collectCssLeaks(`:root, .maivand-a-ui { --prism-radius-sm: ${value}; }`, {
+      uiClass: "maivand-a-ui",
+    });
+  assert.deepEqual(leaks("var(--maivand-a-radius-sm)"), []);
+  assert.equal(leaks("var(--maivand-b-radius-sm)").length, 1);
+  assert.equal(leaks("4px").length, 1);
+});

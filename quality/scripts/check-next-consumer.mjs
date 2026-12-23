@@ -101,7 +101,8 @@ function writeConsumer(directory, packages, systems) {
   const app = readJson(join(ROOT, "apps", "showcase", "package.json"));
   const dependency = (name) => app.dependencies[name] ?? app.devDependencies[name];
   const tarball = (name) => `file:${packages.get(name).tarball}`;
-  const names = ["@prism-system/ui-core", ...systems.map((system) => system.packageName)];
+  const foundation = ["@prism-system/contract", "@prism-system/ui-core"];
+  const names = [...foundation, ...systems.map((system) => system.packageName)];
   const tarballs = Object.fromEntries(names.map((name) => [name, tarball(name)]));
   write(
     join(directory, "package.json"),
@@ -121,8 +122,8 @@ function writeConsumer(directory, packages, systems) {
           "@types/react-dom": dependency("@types/react-dom"),
           typescript: dependency("typescript"),
         },
-        // The unreleased core tarball, never a registry copy of the same range.
-        overrides: { "@prism-system/ui-core": tarball("@prism-system/ui-core") },
+        // The unreleased foundation tarballs, never registry copies of the same range.
+        overrides: Object.fromEntries(foundation.map((name) => [name, tarball(name)])),
       },
       null,
       2,

@@ -110,6 +110,13 @@ function matchingBrace(source, open) {
 const DOCUMENT_ROOT =
   /^(?::root|html)?(?:\[data-prism-[a-z-]+(?:=(?:"[^"]*"|'[^']*'|[\w-]+))?\]|:dir\((?:ltr|rtl)\))*$/;
 
+/**
+ * System-neutral token aliases. Each may only point at the system's own
+ * variable, so the last loaded system answers for components outside any system.
+ */
+const isNeutralAlias = (declaration, prefix) =>
+  new RegExp(`^--prism-([\\w-]+)\\s*:\\s*var\\(\\s*--${prefix}\\1\\s*\\)$`).test(declaration);
+
 /** A theme owns the document color scheme: native pickers and scrollbars follow it. */
 const DOCUMENT_PROPERTIES = /^color-scheme\s*:/;
 
@@ -144,7 +151,9 @@ export function collectCssLeaks(css, { uiClass }) {
       if (selector !== "" && DOCUMENT_ROOT.test(selector)) {
         const foreign = splitTopLevel(body, ";").filter(
           (declaration) =>
-            !declaration.startsWith(`--${prefix}`) && !DOCUMENT_PROPERTIES.test(declaration),
+            !declaration.startsWith(`--${prefix}`) &&
+            !isNeutralAlias(declaration, prefix) &&
+            !DOCUMENT_PROPERTIES.test(declaration),
         );
         if (foreign.length > 0) {
           failures.push(`${selector}${where} sets ${foreign.join("; ")} on the whole document`);

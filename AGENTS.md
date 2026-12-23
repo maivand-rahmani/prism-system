@@ -29,6 +29,7 @@ design-systems/
 │   ├── system-plr/        # @prism-system/ui-system-plr — Plan Like Rahmani, web
 │   ├── system-plr-native/ # @prism-system/ui-system-plr-native — the same system, React Native
 │   └── tools/             # @prism-system/tools — published consumer tooling (prism-ds)
+├── examples/habit-kit/    # a project-owned component kit, web and React Native (private)
 ├── quality/               # browser, visual, and packed-artifact checks (private)
 ├── templates/design-system/   # current package template used by `pnpm ds:create`
 ├── fixtures/consumer-product/ # static example of a product repository
@@ -54,6 +55,9 @@ design-systems/
   manifest and recipe shapes, and the joined catalog. It imports no DOM, CSS, Radix, React
   Native, or Node built-in, and it contains no component and no token value. Every other
   package and script derives these lists from it; never copy one.
+- A component that only some products need never enters the contract. Its owner declares it
+  in `prism.components.json`, on `--prism-*` variables and `usePrismTheme()`, and
+  `pnpm ds:component check` verifies it. See `docs/v4/README.md`.
 - `@prism-system/native-core` is the **unstyled** React Native foundation: native
   contracts, `PrismProvider`, font and text-style resolution, platform preferences.
 - `@prism-system/ui-core` is the **unstyled** web foundation. It owns DOM contracts,

@@ -10,6 +10,8 @@ It has no runtime dependency and imports neither the DOM, CSS, Radix, nor React 
 | `@prism-system/contract`         | Component and icon vocabulary, platform expectations, shared semantic props                  |
 | `@prism-system/contract/tokens`  | Validation, resolution, diff, contrast, and web and native rendering of `tokens.source.json` |
 | `@prism-system/contract/catalog` | Native manifest and recipe index validation, and `createCatalog`                             |
+| `@prism-system/contract/kit`     | Additional components of a project: validation, source check, and scaffold                   |
+| `@prism-system/contract/react`   | Controlled-state and disclosure hooks that work on every platform                            |
 
 ## Components and platforms
 
@@ -49,8 +51,30 @@ path. It is never approximated silently.
 ```ts
 import { createCatalog, parseRecipeIndex } from "@prism-system/contract/catalog";
 
-const catalog = createCatalog({ manifests, recipes: parseRecipeIndex(index).recipes });
+const catalog = createCatalog({ manifests, kits, recipes: parseRecipeIndex(index).recipes });
 ```
 
-`createCatalog` joins the manifests a tool really has with the recipe index: systems by
-platform, availability per component, and whether each recipe can run on each package.
+`createCatalog` joins the manifests a tool really has with the project's own component kits
+and the recipe index: systems by platform, availability per component, and whether each
+recipe can run on each package. Contract, system, and project components share one list.
+
+## Additional components
+
+A project declares its own components in `prism.components.json`; the contract does not
+change. This entry reads and writes no file itself, so a CLI, an MCP server, or a build step
+supplies the file access.
+
+```ts
+import {
+  inspectKitSources,
+  parseComponentKit,
+  scaffoldComponent,
+} from "@prism-system/contract/kit";
+
+const { files, component } = scaffoldComponent({
+  name: "WeekStreak",
+  summary: "Shows which days of a week a habit was kept.",
+  platforms: ["web", "native"],
+});
+const issues = inspectKitSources(parseComponentKit(document), readFile);
+```

@@ -10,7 +10,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, extname, join, relative, sep } from "node:path";
 
-import { moduleSpecifiers } from "../../scripts/check-custom-components.mjs";
+import ts from "typescript";
 
 const BUILTINS = new Set([...builtinModules, ...builtinModules.map((name) => `node:${name}`)]);
 
@@ -20,6 +20,11 @@ export const PLATFORM_CONDITIONS = Object.freeze({
   native: Object.freeze(["react-native", "import", "module", "default"]),
   neutral: Object.freeze(["import", "module", "default"]),
 });
+
+/** Every module a source imports. Import text inside a string or template is not one. */
+function moduleSpecifiers(source) {
+  return ts.preProcessFile(source, true, true).importedFiles.map(({ fileName }) => fileName);
+}
 
 const NATIVE_ONLY = /^(?:react-native(?:$|[-/])|@react-native(?:-|\/)|expo(?:$|[-/])|@expo\/)/;
 const WEB_ONLY =
@@ -178,7 +183,10 @@ export function platformsForEntry(packageName, key, target) {
   if (/\.(?:css|json)$/.test(key) || key === "./manifest") return [];
   if (typeof target === "string" && /\.(?:css|json)$/.test(target)) return [];
   if (/^\.\/tokens(?:\/|$)/.test(key)) return ["neutral"];
-  if (/-native$/.test(packageName) || /^\.\/native(?:\/|$)/.test(key)) return ["native"];
+  if (packageName === "@prism-system/contract") {
+    return key === "./react" ? ["web", "native"] : ["neutral"];
+  }
+  if (/\/native-|-native$/.test(packageName) || /^\.\/native(?:\/|$)/.test(key)) return ["native"];
   const conditional = target !== null && typeof target === "object" && "react-native" in target;
   return conditional ? ["web", "native"] : ["web"];
 }
