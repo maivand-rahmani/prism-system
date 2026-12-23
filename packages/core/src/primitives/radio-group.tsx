@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 
+import { useReadingDirection } from "../hooks/useReadingDirection.js";
 import { cn } from "../utils/cn.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
@@ -19,11 +20,12 @@ export { RadioGroupPrimitive };
 export const RadioGroup = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>
->(function RadioGroup({ className, ...props }, ref) {
+>(function RadioGroup({ className, dir, ...props }, ref) {
   return (
     <RadioGroupPrimitive.Root
       ref={ref}
       data-slot="radio-group"
+      dir={useReadingDirection(dir)}
       className={cn(className)}
       {...props}
     />

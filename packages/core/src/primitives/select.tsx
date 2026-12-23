@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 
+import { useReadingDirection } from "../hooks/useReadingDirection.js";
 import { cn } from "../utils/cn.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
@@ -16,11 +17,13 @@ export { SelectPrimitive };
  * contract's `size`/`invalid` semantics to `data-*`/`aria-invalid`, and adds
  * stable `data-slot` markers.
  *
- * `Select`, `SelectGroup`, and `SelectValue` are Radix components whose props
- * already match the contract (`SelectProps`, `SelectGroupProps`,
- * `SelectValueProps`).
+ * `SelectGroup` and `SelectValue` are Radix components whose props already match
+ * the contract (`SelectGroupProps`, `SelectValueProps`). `Select` is the Radix root
+ * with the page's reading direction.
  */
-export const Select = SelectPrimitive.Root;
+export function Select({ dir, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  return <SelectPrimitive.Root dir={useReadingDirection(dir)} {...props} />;
+}
 export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
 

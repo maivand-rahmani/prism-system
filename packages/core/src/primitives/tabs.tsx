@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 
+import { useReadingDirection } from "../hooks/useReadingDirection.js";
 import { cn } from "../utils/cn.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
@@ -13,11 +14,17 @@ export { TabsPrimitive };
  *
  * Radix owns `role="tablist"`/`role="tab"`/`role="tabpanel"`, `aria-selected`,
  * roving tabindex, and arrow-key navigation. Core only merges `className` and
- * adds stable `data-slot` markers. The root is Radix's `Root`, whose props
- * already match the `TabsProps` contract (`value`, `defaultValue`,
+ * adds stable `data-slot` markers. The root is Radix's `Root` with the page's
+ * reading direction; its props match the `TabsProps` contract (`value`, `defaultValue`,
  * `onValueChange`, `orientation`, `activationMode`, `dir`).
  */
-export const Tabs = TabsPrimitive.Root;
+export const Tabs = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>
+>(function Tabs({ dir, ...props }, ref) {
+  return <TabsPrimitive.Root ref={ref} dir={useReadingDirection(dir)} {...props} />;
+});
+Tabs.displayName = "Tabs";
 
 export const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,

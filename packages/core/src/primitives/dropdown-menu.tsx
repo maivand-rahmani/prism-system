@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 
+import { useReadingDirection } from "../hooks/useReadingDirection.js";
 import { cn } from "../utils/cn.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
@@ -16,10 +17,15 @@ export { DropdownMenuPrimitive };
  * merges `className` and adds stable `data-slot` markers, leaving surfaces,
  * item states, and motion values to the design system.
  *
- * The root, portal, and sub roots render no DOM of their own, so they are
- * re-exported directly from Radix rather than wrapped.
+ * The portal and sub roots render no DOM of their own, so they are re-exported
+ * directly from Radix. The root only adds the page's reading direction.
  */
-export const DropdownMenu = DropdownMenuPrimitive.Root;
+export function DropdownMenu({
+  dir,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return <DropdownMenuPrimitive.Root dir={useReadingDirection(dir)} {...props} />;
+}
 export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
