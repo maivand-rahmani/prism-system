@@ -14,6 +14,14 @@ Predictable results for people, CI, and agents.
 - `components`, `icons`, and `tokens` accept `--search`; `components` and `icons` accept
   `--available`. Typos in commands, options, and names get a suggestion.
 - `help <command>` and `help --json` describe one command or the whole command catalog.
+- TUI: `?` lists the keys of a screen, `m` opens Manage on every tab, catalog filters
+  search the whole catalog and preview matches while typing, file previews show changed
+  lines, an empty project names what would block an install, and a failed check opens its
+  repairs with `f`.
+- TUI fixes: Esc now works on Manage, details, and catalog screens (it was swallowed there),
+  pasted text reaches inputs, a check shows its failures first and above the fold, and the
+  connected home fits an 80x24 terminal.
+- `recover` names a missing package file as the cause and suggests the exact reinstall.
 - A failed package-manager run reports that dependencies may have changed, with the
   manager's own error.
 - `check` reports one missing package once instead of failing every dependent check.

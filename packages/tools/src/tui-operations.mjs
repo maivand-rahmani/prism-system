@@ -88,7 +88,7 @@ import { listInstalledSkills, SKILL_AGENT_IDS, SKILL_SCOPE_VALUES } from "./skil
 import { planSkillOperation, executeSkillOperation } from "./skills.mjs";
 import { checkCliUpdate, selfUpdate } from "./self-update.mjs";
 import { describeOutcome, errorCodeOf } from "./outcome.mjs";
-import { CAPTURED_MANAGER_STDIO } from "./package-manager.mjs";
+import { CAPTURED_MANAGER_STDIO, detectPackageManager } from "./package-manager.mjs";
 import {
   buildRecoverySuggestions,
   collectRecoveryReport,
@@ -243,6 +243,19 @@ function baseProjectState(cwd) {
     reason: null,
     failures: [],
   };
+}
+
+/**
+ * What an install would refuse in an empty project, known before the person
+ * browses the registry and picks a system. Read-only and offline.
+ */
+function setupReadiness(consumerRoot) {
+  try {
+    const { manager } = detectPackageManager({ consumerRoot });
+    return { ready: true, manager, blocker: null };
+  } catch (error) {
+    return { ready: false, manager: null, blocker: errorMessage(error) };
+  }
 }
 
 function failProjectState(state, error) {
@@ -770,6 +783,7 @@ export function createTuiOperations({
       if (config === null && isEmptyDiscoveryReason(reason)) {
         state.status = PROJECT_STATES.EMPTY;
         state.reason = `${reason} ${EMPTY_STATE_HINT}`;
+        state.setup = setupReadiness(consumerRoot);
         return state;
       }
       return failProjectState(state, reason);

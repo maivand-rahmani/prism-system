@@ -853,7 +853,9 @@ test("use preview clearly separates install-and-connect and never executes befor
     () => /CONFIG_BEFORE_EXACT/.test(app.lastFrame() ?? ""),
     "exact config before content in the modal",
   );
-  assert.match(app.lastFrame(), /AFTER · PRESENT/);
+  assert.match(app.lastFrame(), /CHANGES · \+\d+ -\d+/, "changed lines are shown first");
+  await press(app, "f");
+  assert.match(app.lastFrame(), /AFTER · PRESENT/, "the exact content is one key away");
   assert.match(app.lastFrame(), /DIFF 1\/2/);
   assert.doesNotMatch(app.lastFrame(), /USE_AFTER_MARKER/);
   assert.doesNotMatch(app.lastFrame(), /Scroll up|Scroll down|Previous file|Next file/i);
@@ -1038,7 +1040,7 @@ test("connected tabs use only returned manifest component keys and declared cate
   assert.doesNotMatch(app.lastFrame(), /data-display|invented/);
   assert.match(app.lastFrame(), /Available: Card/);
   assert.doesNotMatch(app.lastFrame(), /SELECTED COMPONENT|j\/k select|required entries/);
-  assert.match(app.lastFrame(), /Category membership and availability/);
+  await scrollDownUntil(app, /Category membership and availability/, "the category note");
   app.unmount();
 });
 
@@ -1656,13 +1658,7 @@ test("Checks explain scope, report results, and require an explicit CSS path for
   await press(app, "c");
   await waitFor(() => calls.some(([name]) => name === "check"), "health report");
   assert.match(app.lastFrame(), /7 passed, 1 not checked/);
-  assert.doesNotMatch(
-    app.lastFrame(),
-    /not_checked/i,
-    "individual status details begin below the viewport",
-  );
-  await scrollDownUntil(app, /not_checked/i, "the individual health-check status");
-  assert.match(app.lastFrame(), /not_checked/i);
+  assert.match(app.lastFrame(), /not_checked/i, "each status is visible without scrolling");
   assert.match(app.lastFrame(), /Run check\s+\(c\)/i);
   await press(app, "d");
   await waitFor(() => calls.some(([name]) => name === "doctor"), "doctor diagnostics");
@@ -1670,7 +1666,6 @@ test("Checks explain scope, report results, and require an explicit CSS path for
   await press(app, "u");
   await waitFor(() => calls.some(([name]) => name === "usage"), "strict usage check");
   assert.match(app.lastFrame(), /strict AST validation/i);
-  assert.doesNotMatch(app.lastFrame(), /src\/view\.tsx:2/);
   await scrollDownUntil(app, /src\/view\.tsx:2/, "the strict usage finding");
   assert.match(app.lastFrame(), /src\/view\.tsx:2/);
 

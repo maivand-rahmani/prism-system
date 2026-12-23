@@ -103,6 +103,10 @@ export function useTuiController(services) {
   const [selectedComponentName, setSelectedComponentName] = useState(null);
   const [componentCatalog, setComponentCatalog] = useState(null);
   const [componentError, setComponentError] = useState(null);
+  const [componentQuery, setComponentQuery] = useState("");
+  const [componentDraft, setComponentDraft] = useState("");
+  const [helpReturnView, setHelpReturnView] = useState("main");
+  const [recoveryReturnView, setRecoveryReturnView] = useState("manage-home");
   const [selectedExtensionName, setSelectedExtensionName] = useState(null);
   const [tokenCatalog, setTokenCatalog] = useState(null);
   const [tokenError, setTokenError] = useState(null);
@@ -126,6 +130,7 @@ export function useTuiController(services) {
   const [checkResult, setCheckResult] = useState(null);
   const [checkError, setCheckError] = useState(null);
   const [checkKind, setCheckKind] = useState(null);
+  const [checkCssPath, setCheckCssPath] = useState("");
   const [cssDraft, setCssDraft] = useState("");
   const [operation, setOperation] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -284,10 +289,24 @@ export function useTuiController(services) {
     [recoveryCssPath, recoveryEntry, services],
   );
 
-  const openRecovery = useCallback(() => {
-    setView("recovery-home");
-    void loadRecovery();
-  }, [loadRecovery]);
+  const openRecovery = useCallback(
+    ({ returnView = "manage-home", cssPath } = {}) => {
+      setRecoveryReturnView(returnView);
+      setNotice(null);
+      setOperation(null);
+      setView("recovery-home");
+      if (typeof cssPath === "string" && cssPath !== "") {
+        setRecoveryCssPath(cssPath);
+        void loadRecovery({ cssPath });
+      } else void loadRecovery();
+    },
+    [loadRecovery],
+  );
+
+  const openHelp = useCallback(() => {
+    setHelpReturnView(view);
+    setView("help");
+  }, [view]);
 
   const searchCatalog = useCallback(
     async (query, { refresh = false, context = searchContext } = {}) => {
@@ -425,10 +444,31 @@ export function useTuiController(services) {
       const groups = Array.isArray(tokenCatalog?.groupNames) ? tokenCatalog.groupNames : [];
       const current = groups.indexOf(tokenGroup);
       if (groups.length === 0) return;
+      setTokenQuery("");
       setTokenGroup(groups[(Math.max(0, current) + direction + groups.length) % groups.length]);
     },
     [tokenCatalog, tokenGroup],
   );
+
+  const selectTokenGroup = useCallback((group) => {
+    setTokenQuery("");
+    setTokenGroup(group);
+  }, []);
+
+  /** The filter shown on the active catalog tab, or null when nothing is filtered. */
+  const activeFilter =
+    { components: componentQuery, tokens: tokenQuery, icons: iconQuery }[activeTab] || null;
+  const clearFilter = useCallback(() => {
+    if (activeTab === "components") setComponentQuery("");
+    if (activeTab === "tokens") setTokenQuery("");
+    if (activeTab === "icons") setIconQuery("");
+  }, [activeTab]);
+
+  /** A section is shown whole: leaving a filter on would silently hide entries. */
+  const openComponentSection = useCallback((section) => {
+    setComponentQuery("");
+    setComponentSection(section);
+  }, []);
 
   const openManagedFilePreview = useCallback(() => {
     if (!pendingConfirmation) return;
@@ -832,12 +872,20 @@ export function useTuiController(services) {
         setIconCatalog(null);
         setIconError(null);
         setSearchContext("catalog");
+        setCheckResult(null);
+        setCheckError(null);
+        setCheckKind(null);
         if (applied || result?.ok === true) setView("main");
         else setView(returnView);
         if (refreshed?.status === "connected") setView("main");
       } else if (type === "skill") {
         void loadSkills("all");
       } else if (type === "recovery") {
+        // A repair can change what the project is; never keep the old state or
+        // the check report that led here.
+        readProjectState();
+        setCheckResult(null);
+        setCheckError(null);
         void loadRecovery();
       } else if (type === "self-update" && selfUpdate?.verified) {
         const version = selfUpdate.installedVersion ?? selfUpdate.targetVersion ?? null;
@@ -962,6 +1010,7 @@ export function useTuiController(services) {
       setCheckError(null);
       setCheckResult(null);
       setCheckKind(kind);
+      setCheckCssPath(kind === "tailwind" ? (cssPath ?? "") : "");
       setOperation({ status: "loading", label: `Running ${kind}` });
       try {
         await Promise.resolve();
@@ -976,7 +1025,8 @@ export function useTuiController(services) {
         setOperation({
           status: ok ? "success" : "error",
           label: `${label} ${ok ? "complete" : "reported failures"}`,
-          detail: result?.summary ?? failuresOf(result).join(" ") ?? "",
+          // The report below states the result once; do not repeat it here.
+          detail: null,
         });
         if (!ok) setCheckError(failuresOf(result).join(" ") || "The report contains failures.");
         if (kind === "tailwind" && result?.ok && result?.plan?.changed) {
@@ -1094,12 +1144,16 @@ export function useTuiController(services) {
   }, [services]);
 
   const submitSearch = (value = searchDraft) => void searchCatalog(value);
+  const applyComponentFilter = (value = componentDraft) => {
+    setComponentQuery(value.trim());
+    setView("main");
+  };
   const applyTokenFilter = (value = tokenDraft) => {
-    setTokenQuery(value);
+    setTokenQuery(value.trim());
     setView("main");
   };
   const applyIconFilter = (value = iconDraft) => {
-    setIconQuery(value);
+    setIconQuery(value.trim());
     setView("main");
   };
   const submitUpgrade = (value = upgradeVersion) => {
@@ -1151,6 +1205,11 @@ export function useTuiController(services) {
     selectedComponentName,
     componentCatalog,
     componentError,
+    componentQuery,
+    componentDraft,
+    helpReturnView,
+    recoveryReturnView,
+    activeFilter,
     selectedExtensionName,
     tokenCatalog,
     tokenError,
@@ -1174,6 +1233,7 @@ export function useTuiController(services) {
     checkResult,
     checkError,
     checkKind,
+    checkCssPath,
     cssDraft,
     operation,
     notice,
@@ -1210,6 +1270,8 @@ export function useTuiController(services) {
     setSelectedComponentName,
     setComponentCatalog,
     setComponentError,
+    setComponentQuery,
+    setComponentDraft,
     setSelectedExtensionName,
     setTokenCatalog,
     setTokenError,
@@ -1265,6 +1327,10 @@ export function useTuiController(services) {
     loadIconCatalog,
     selectTab,
     cycleTokenGroup,
+    selectTokenGroup,
+    clearFilter,
+    openComponentSection,
+    openHelp,
     openManagedFilePreview,
     openManifestDiffPreview,
     openInspection,
@@ -1283,6 +1349,7 @@ export function useTuiController(services) {
     submitSkillAgent,
     checkCliUpdateNow,
     submitSearch,
+    applyComponentFilter,
     applyTokenFilter,
     applyIconFilter,
     submitUpgrade,

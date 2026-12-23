@@ -1,3 +1,4 @@
+import { diffStat, unifiedDiff } from "../../text-diff.mjs";
 import { MANAGED_FILE_KINDS } from "./constants.mjs";
 
 export function isRecord(value) {
@@ -300,6 +301,33 @@ export function fileContentRows(effect, maxWidth) {
   return rows;
 }
 
+/**
+ * The changed lines of one file with their hunk positions, wrapped to the
+ * viewport. Every wrapped part repeats its `+`/`-` sign, so meaning never
+ * depends on color.
+ */
+export function fileDiffRows(effect, maxWidth) {
+  const diff = unifiedDiff({ path: effect.path, before: effect.before, after: effect.after });
+  if (diff === "") return [{ kind: "note", text: "(no line changes in this file)" }];
+  const { added, removed } = diffStat(effect.before, effect.after);
+  const title =
+    effect.before === null ? "NEW FILE" : effect.after === null ? "REMOVED FILE" : "CHANGES";
+  const rows = [{ kind: "section", text: `${title} · +${added} -${removed}` }];
+  // The two file headers repeat the path shown above the list.
+  for (const line of diff.trimEnd().split("\n").slice(2)) {
+    if (line.startsWith("@@") || line.startsWith("\\")) {
+      rows.push({ kind: "note", text: line });
+      continue;
+    }
+    const sign = line[0];
+    const kind = sign === "+" ? "added" : sign === "-" ? "removed" : "content";
+    for (const text of wrapFileLine(line.slice(1), maxWidth - 2)) {
+      rows.push({ kind, text: `${sign} ${text}` });
+    }
+  }
+  return rows;
+}
+
 export function wrapFileLine(value, maxWidth) {
   if (value === "") return [""];
   const rows = [];
@@ -343,11 +371,16 @@ export function previewViewportRows(rows) {
 export function resultRows(result, kind) {
   if (!isRecord(result)) return [];
   if (kind === "check" || kind === "doctor") {
-    return (Array.isArray(result.checks) ? result.checks : []).map((item, index) => ({
-      id: `${kind}-${item.id ?? item.label ?? index}`,
-      label: `${item.status ?? (item.ok === false ? "FAILED" : "PASSED")}  ${item.label ?? item.id ?? "Check"}`,
-      description: item.detail ?? "",
-    }));
+    const failed = (item) => item.status === "failed" || item.ok === false;
+    // Failures first: a long report must not hide the reason it failed.
+    const checks = Array.isArray(result.checks) ? result.checks : [];
+    return [...checks.filter(failed), ...checks.filter((item) => !failed(item))].map(
+      (item, index) => ({
+        id: `${kind}-${item.id ?? item.label ?? index}`,
+        label: `${item.status ?? (item.ok === false ? "FAILED" : "PASSED")}  ${item.label ?? item.id ?? "Check"}`,
+        description: item.detail ?? "",
+      }),
+    );
   }
   if (kind === "usage") {
     return (Array.isArray(result.findings) ? result.findings : []).map((finding, index) => ({

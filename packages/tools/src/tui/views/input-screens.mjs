@@ -1,12 +1,14 @@
 import { Text } from "ink";
 import { Fragment } from "react";
 import { EXACT_VERSION, skillAgentIdsFor } from "../utils/constants.mjs";
+import { filterPreviewText } from "../utils/catalog-view.mjs";
 import { Heading, TextInputCompat, h, paragraph } from "../primitives.mjs";
 import { InlineTaskActions } from "../components/InlineTaskActions.mjs";
 import { MouseLayout } from "runeframe";
 
 export const INPUT_VIEWS = Object.freeze([
   "search-input",
+  "component-search",
   "token-search",
   "icon-search",
   "upgrade-input",
@@ -32,6 +34,7 @@ export function renderInput(props) {
       actions: props.screenActions,
       keys: [
         "submit-search",
+        "apply-component-filter",
         "apply-filter",
         "apply-icon-filter",
         "preview-upgrade",
@@ -57,6 +60,9 @@ function renderInputContent(props) {
     setSearchDraft,
     submitSearch,
     searchContext,
+    componentDraft,
+    setComponentDraft,
+    applyComponentFilter,
     tokenDraft,
     setTokenDraft,
     applyTokenFilter,
@@ -101,13 +107,35 @@ function renderInputContent(props) {
       }),
     ]);
   }
+  const matchPreview = (draft) =>
+    h(Text, { key: "matches", wrap: "wrap" }, filterPreviewText(view, draft, props));
+  if (view === "component-search") {
+    return paragraph([
+      h(Heading, { key: "title" }, "Filter components"),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "Search required and optional components by name, variant, size, part, or category; nothing is fetched.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: componentDraft,
+        placeholder: "Dialog, destructive, forms",
+        onChange: setComponentDraft,
+        onSubmit: applyComponentFilter,
+        onCancel: () => setView("main"),
+        maxLength: 120,
+      }),
+      matchPreview(componentDraft),
+    ]);
+  }
   if (view === "token-search") {
     return paragraph([
       h(Heading, { key: "title" }, "Filter token names"),
       h(
         Text,
         { key: "copy", dimColor: true },
-        "Search the loaded public manifest names and mappings; no token values are fetched.",
+        "Search the loaded public manifest names and mappings in every group; no token values are fetched.",
       ),
       h(TextInputCompat, {
         key: "input",
@@ -118,6 +146,7 @@ function renderInputContent(props) {
         onCancel: () => setView("main"),
         maxLength: 120,
       }),
+      matchPreview(tokenDraft),
     ]);
   }
   if (view === "icon-search") {
@@ -137,6 +166,7 @@ function renderInputContent(props) {
         onCancel: () => setView("main"),
         maxLength: 120,
       }),
+      matchPreview(iconDraft),
     ]);
   }
   if (view === "upgrade-input") {

@@ -1,6 +1,8 @@
 /** The public facade a second front end (MCP, scripts) builds on. */
 
 import assert from "node:assert/strict";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import {
@@ -9,7 +11,7 @@ import {
   filterComponentCatalog,
   plannedFileEffects,
 } from "../src/index.mjs";
-import { createConsumer, snapshot, startRegistry } from "./consumer-fixture.mjs";
+import { createConsumer, snapshot, startRegistry, writeFile } from "./consumer-fixture.mjs";
 
 test("preview, diff, and execute work without the CLI and refuse a stale plan", async (t) => {
   const root = createConsumer(t);
@@ -72,4 +74,22 @@ test("package-manager output is captured for the caller", async (t) => {
   assert.deepEqual(calls, [["ignore", "pipe", "pipe"]]);
   assert.match(result.failures.join("\n"), /E403/);
   assert.equal(prism.describeOutcome("install", result).code, "partial");
+});
+
+test("recovery names the real cause and a command that fixes it", (t) => {
+  const missingFile = createConsumer(t, { connected: true });
+  rmSync(join(missingFile, "node_modules/@prism-system/ui-system-a/dist/index.css"));
+  const [reinstall, ...others] = createPrismOperations({ cwd: missingFile }).runRecovery()
+    .suggestions;
+  assert.equal(reinstall.id, "styles-export");
+  assert.deepEqual(reinstall.command.args.slice(0, 2), ["install", "@prism-system/ui-system-a"]);
+  assert.match(reinstall.command.args[2], /^\d+\.\d+\.\d+/);
+  assert.deepEqual(others, []);
+
+  const unreadable = createConsumer(t, { connected: true });
+  writeFile(unreadable, "package.json", "{");
+  const ids = createPrismOperations({ cwd: unreadable })
+    .runRecovery()
+    .suggestions.map((suggestion) => suggestion.id);
+  assert.deepEqual(ids, ["repair-config"], "an unreadable file is not a missing system");
 });

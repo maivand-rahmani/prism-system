@@ -36,6 +36,7 @@ export function renderShell(props) {
     selectedIconName,
     checkKind,
     catalogLoaded,
+    componentQuery,
     tokenQuery,
     iconQuery,
   } = props;
@@ -50,7 +51,6 @@ export function renderShell(props) {
             operation.status === "neutral" ? "Neutral" : operation.status,
             "status",
           ),
-          h(Text, { key: "gap" }, " "),
           h(Text, { key: "label", bold: true }, operation.label),
           operation.detail &&
             h(Text, { key: "detail", dimColor: true, wrap: "wrap" }, `  ${operation.detail}`),
@@ -102,7 +102,13 @@ export function renderShell(props) {
   const checksActionLocation = checksActionPlacement(rows, checksPage);
   const checksActionsInTabs = checksActionLocation === "tabs";
   const checksActionsInMain = checksActionLocation === "main";
-  const checkActionKeys = new Set(["run-check", "run-doctor", "run-usage", "check-css"]);
+  const checkActionKeys = new Set([
+    "find-repair",
+    "run-check",
+    "run-doctor",
+    "run-usage",
+    "check-css",
+  ]);
   inlineActionGeometry?.setChrome(geometryRefs);
   const content = renderScreen({
     ...props,
@@ -126,6 +132,8 @@ export function renderShell(props) {
     openManage: props.openManage,
     setView: props.setView,
     detailReturnView: props.detailReturnView,
+    recoveryReturnView: props.recoveryReturnView,
+    helpReturnView: props.helpReturnView,
     skillDialogOpen: props.skillDialogOpen,
   });
 
@@ -206,6 +214,7 @@ export function renderShell(props) {
     selectedIconName ?? "",
     checkKind ?? "",
     catalogLoaded,
+    componentQuery ?? "",
     tokenQuery,
     iconQuery,
     operation?.status ?? "",

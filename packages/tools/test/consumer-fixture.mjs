@@ -70,14 +70,21 @@ export function installSystem(root, manifest) {
  */
 export function createConsumer(
   t,
-  { manifest = SYSTEM_A, declared = true, installed = true, connected = false, css = null } = {},
+  {
+    manifest = SYSTEM_A,
+    declared = true,
+    installed = true,
+    connected = false,
+    css = null,
+    manager = "npm@10.0.0",
+  } = {},
 ) {
   const root = temporaryDirectory(t);
   writeJson(root, "package.json", {
     name: "consumer-app",
     version: "0.0.0",
     private: true,
-    packageManager: "npm@10.0.0",
+    ...(manager === null ? {} : { packageManager: manager }),
     dependencies: {
       ...(declared ? { [manifest.package]: manifest.version } : {}),
       ...(css === null ? {} : { tailwindcss: "4.1.0" }),

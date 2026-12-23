@@ -847,7 +847,9 @@ export function buildRecoverySuggestions(report, context = {}) {
       }),
     );
   }
-  if (selection.status === "none" || selection.status === "invalid") {
+  // An unreadable package.json says nothing about what is installed.
+  const unreadable = config.status === "malformed" && selection.status === "none";
+  if (!unreadable && (selection.status === "none" || selection.status === "invalid")) {
     suggestions.push(
       suggestion({
         id: "install-design-system",
@@ -1003,25 +1005,36 @@ export function buildRecoverySuggestions(report, context = {}) {
       }),
     );
   }
-  if (diagnosis.stylesExport?.status === "issue") {
+  const reinstall = [
+    "install",
+    diagnosis.installed?.packageName ?? selection.packageName ?? "<package>",
+    ...(diagnosis.installed?.version ? [diagnosis.installed.version] : []),
+    "--cwd",
+    root,
+  ];
+  if (diagnosis.stylesExport?.status === CHECK_STATUS.FAILED) {
     suggestions.push(
       suggestion({
         id: "styles-export",
-        label: "Review the stylesheet export",
+        label: "Reinstall the package: its stylesheet is missing",
         reason: diagnosis.stylesExport.detail,
-        args: ["check", "--cwd", root],
+        args: reinstall,
         kind: "manual",
+        risk: "medium",
+        requiresConfirmation: true,
       }),
     );
   }
-  if (diagnosis.tailwindBridge?.status === "issue") {
+  if (diagnosis.tailwindBridge?.status === CHECK_STATUS.FAILED) {
     suggestions.push(
       suggestion({
         id: "tailwind-bridge",
-        label: "Review the Tailwind bridge export",
+        label: "Reinstall the package: its Tailwind bridge is missing",
         reason: diagnosis.tailwindBridge.detail,
-        args: ["doctor", "--cwd", root],
+        args: reinstall,
         kind: "manual",
+        risk: "medium",
+        requiresConfirmation: true,
       }),
     );
   }

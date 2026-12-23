@@ -1,6 +1,12 @@
 import React from "react";
-import { Text } from "ink";
-import { Badge, Button, MouseLayout, TextInput as RuneframeTextInput } from "runeframe";
+import { Text, usePaste } from "ink";
+import {
+  Badge,
+  Button,
+  MouseLayout,
+  TextInput as RuneframeTextInput,
+  useKeyHandler,
+} from "runeframe";
 import { displayValue } from "./utils/format.mjs";
 
 export const h = React.createElement;
@@ -16,7 +22,12 @@ export function statusBadge(kind, label, key) {
           : kind === "info"
             ? "info"
             : "neutral";
-  return h(Badge, { key, variant, compact: true }, label.toUpperCase());
+  // The gap keeps the status word apart from whatever follows it on the line.
+  return h(
+    MouseLayout,
+    { key, marginRight: 1, flexShrink: 0 },
+    h(Badge, { variant, compact: true }, label.toUpperCase()),
+  );
 }
 
 export function line(children, props = {}) {
@@ -101,6 +112,31 @@ export function catalogDetail(label, value, key) {
   );
 }
 
+/** Text that arrived in one piece, reduced to one printable line. */
+export function pastedLine(text) {
+  return text
+    .replace(/\s*[\r\n]+\s*/g, " ")
+    .replace(/\p{Cc}/gu, "")
+    .trim();
+}
+
+/**
+ * Runeframe's input accepts one character per event and drops everything longer,
+ * so a pasted path or version, or very fast typing, would vanish without a word.
+ */
 export function TextInputCompat(props) {
+  const { value, onChange, maxLength = Infinity } = props;
+  const append = (text) => onChange?.(`${value}${text}`.slice(0, maxLength));
+  usePaste((text) => append(pastedLine(text)));
+  useKeyHandler(
+    (event) => {
+      const text = event.rawInput ?? "";
+      if (event.ctrl || event.meta || text.length < 2 || /\p{Cc}/u.test(text)) return false;
+      append(text);
+      return true;
+    },
+    "textinput",
+    { priority: 70 },
+  );
   return h(RuneframeTextInput, props);
 }

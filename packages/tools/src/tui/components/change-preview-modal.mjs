@@ -4,6 +4,7 @@ import { List, useKeyHandler } from "runeframe";
 import {
   displayValue,
   fileContentRows,
+  fileDiffRows,
   managedFileKindLabel,
   previewViewportRows,
 } from "../utils/format.mjs";
@@ -12,6 +13,7 @@ import { Heading, KeyButton, h, line, paragraph } from "../primitives.mjs";
 export function ChangePreviewModal({ modalProps = {}, closeModal = () => {} }) {
   const { columns = 80, rows = 24 } = useWindowSize();
   const [fileIndex, setFileIndex] = useState(0);
+  const [showFullContent, setShowFullContent] = useState(false);
   const closePreview = useCallback(() => closeModal(), [closeModal]);
   const compact = columns < 58 || rows < 18;
   const files = Array.isArray(modalProps.files) ? modalProps.files : [];
@@ -53,6 +55,17 @@ export function ChangePreviewModal({ modalProps = {}, closeModal = () => {} }) {
     { priority: 50, deps: [files.length, isFileDiff, moveFile] },
   );
 
+  const toggleFullContent = useCallback(() => setShowFullContent((shown) => !shown), []);
+  useKeyHandler(
+    (event) => {
+      if (!isFileDiff || event.key !== "f") return false;
+      toggleFullContent();
+      return true;
+    },
+    "modal",
+    { priority: 50, deps: [isFileDiff, toggleFullContent] },
+  );
+
   const closeAction = h(KeyButton, {
     key: "close",
     shortcut: "Esc",
@@ -62,7 +75,10 @@ export function ChangePreviewModal({ modalProps = {}, closeModal = () => {} }) {
   });
 
   if (isFileDiff && selectedFile) {
-    const contentRows = fileContentRows(selectedFile, Math.max(8, columns - 12));
+    const contentRows = (showFullContent ? fileContentRows : fileDiffRows)(
+      selectedFile,
+      Math.max(8, columns - 12),
+    );
     const fileLabel = managedFileKindLabel(selectedFile.kind);
     const changeStatus =
       selectedFile.changed === true
@@ -94,7 +110,16 @@ export function ChangePreviewModal({ modalProps = {}, closeModal = () => {} }) {
         }),
       );
     }
-    footerActions.push(closeAction);
+    footerActions.push(
+      h(KeyButton, {
+        key: "toggle-content",
+        shortcut: "f",
+        label: showFullContent ? "Changes only" : compact ? "Full" : "Full before/after",
+        onActivate: toggleFullContent,
+        compact: true,
+      }),
+      closeAction,
+    );
 
     return paragraph([
       h(Heading, { key: "title" }, "Managed-file changes"),
@@ -107,10 +132,12 @@ export function ChangePreviewModal({ modalProps = {}, closeModal = () => {} }) {
       h(
         Text,
         { key: "scroll-hint", dimColor: true, wrap: "wrap" },
-        files.length > 1 ? "↑/↓ scroll · ←/→ change diff · Esc close" : "↑/↓ scroll · Esc close",
+        files.length > 1
+          ? "↑/↓ scroll · ←/→ change diff · f full/changes · Esc close"
+          : "↑/↓ scroll · f full/changes · Esc close",
       ),
       h(List, {
-        key: `managed-file-${fileIndex}`,
+        key: `managed-file-${fileIndex}-${showFullContent ? "full" : "changes"}`,
         items,
         maxVisible: previewViewportRows(rows),
         renderItem: (item, { focused }) => {
@@ -121,7 +148,15 @@ export function ChangePreviewModal({ modalProps = {}, closeModal = () => {} }) {
           if (row.kind === "note") {
             return h(Text, { dimColor: true, wrap: "wrap" }, `  ${row.text}`);
           }
-          return h(Text, { bold: focused }, `│ ${row.text}`);
+          if (row.kind === "added" || row.kind === "removed") {
+            const color = row.kind === "added" ? "green" : "red";
+            return h(Text, { color, bold: focused }, row.text);
+          }
+          return h(
+            Text,
+            { bold: focused, dimColor: !showFullContent },
+            showFullContent ? `│ ${row.text}` : row.text,
+          );
         },
       }),
       line(footerActions, { key: "footer", flexWrap: "wrap" }),

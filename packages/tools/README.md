@@ -77,8 +77,10 @@ a child terminal; argument commands and `--help` remain plain CLI invocations.
 
 The main screen reflects the project state: with nothing installed it offers the
 read-only catalog (browse, search, inspect a release); an installed-but-unconfigured
-package offers Configure / Connect; a connected project gets tabs `1`–`5` for Systems,
-Components, Tokens, Checks, and Icons. Press `m` for **Manage**, which groups:
+package offers Configure / Connect; a connected project gets tabs `1`–`5` (or `←`/`→`) for
+Systems, Components, Tokens, Checks, and Icons. An empty project also names what would
+block an install, such as a missing package manager, before you pick a system. Press `m`
+on any tab for **Manage**, which groups:
 
 - **System lifecycle** (`s`) — switch to another exact release after a usage-aware
   compatibility review, or remove an unused system as a separate operation;
@@ -89,8 +91,12 @@ Components, Tokens, Checks, and Icons. Press `m` for **Manage**, which groups:
 - **Project recovery** (`r`) — offline diagnosis first, then only applicable repairs.
 
 Contextual controls and their shortcuts appear on the relevant screen; the footer is
-reserved for navigation. `Esc` goes back or cancels, and `q` (or `Ctrl+C`; `Ctrl+C` in a
-text field) exits.
+reserved for navigation. `?` lists every key of the current screen. `Esc` goes back,
+cancels, or clears a filter, and `q` (or `Ctrl+C`; `Ctrl+C` in a text field) exits.
+
+In **Components**, **Tokens**, and **Icons**, `/` filters the whole catalog, not only the
+open section, and shows the matches while you type. After a failed check, `f` opens the
+repairs that apply to it; the same key works when the project state cannot be read.
 
 In **Skills**, click a skill or select it with the keyboard and press Enter to open its
 details. Choose an agent and project or global scope in the dialog, then choose Install,
@@ -108,7 +114,8 @@ package-manager command, and planned file effects; a switch adds usage/compatibi
 coverage, a removal lists preserved files, a skill change shows its source revision and
 placements, and a CLI update shows the installation context. Nothing is applied until you
 confirm with `y` or Apply; `Esc`/`n` cancels. Enter activates the focused control. When a
-preview lists managed files, press `v` to inspect each file's exact before/after content.
+preview lists managed files, press `v` to see each file's changed lines, and `f` there to
+switch to its exact before/after content.
 If the state changes after review, the operation is refused instead of applying a stale plan.
 
 On a release details screen with nothing installed, `i` installs only, `u` installs and
