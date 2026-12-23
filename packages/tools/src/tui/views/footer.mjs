@@ -151,6 +151,13 @@ export function buildFooterActions(props) {
     componentQuery,
     setComponentDraft,
     applyComponentFilter,
+    canCreateComponent,
+    openNewComponent,
+    newComponentName,
+    newComponentNameProblem,
+    submitComponentName,
+    newComponentSummary,
+    submitComponentSummary,
     activeFilter,
     clearFilter,
     checkError,
@@ -237,6 +244,28 @@ export function buildFooterActions(props) {
         () => applyComponentFilter(),
         { variant: "primary" },
       );
+    } else if (view === "component-name-input") {
+      addFooterAction(
+        "name-component",
+        "Enter",
+        "Next: what it is for",
+        () => submitComponentName(),
+        {
+          variant: "primary",
+          disabled: newComponentNameProblem(newComponentName) !== null,
+        },
+      );
+    } else if (view === "component-summary-input") {
+      addFooterAction(
+        "preview-component",
+        "Enter",
+        "Preview files",
+        () => void submitComponentSummary(),
+        {
+          variant: "primary",
+          disabled: !newComponentSummary.trim(),
+        },
+      );
     } else if (view === "token-search") {
       addFooterAction("apply-filter", "Enter", "Apply filter", () => applyTokenFilter(), {
         variant: "primary",
@@ -303,7 +332,9 @@ export function buildFooterActions(props) {
       );
     }
     addFooterAction("cancel-input", "Esc", "Cancel", () => {
-      if (view === "upgrade-input" || view === "css-input") setNotice(null);
+      if (["upgrade-input", "css-input"].includes(view) || view.startsWith("component-")) {
+        setNotice(null);
+      }
       if (view === "css-input" || view === "lifecycle-css-input") setCssDraft("");
       if (view === "use-agent-input") setView("details");
       else if (view === "skill-agent-input") setView("skills-home");
@@ -312,6 +343,7 @@ export function buildFooterActions(props) {
         setView("recovery-home");
       else if (view === "search-input")
         setView(searchContext === "switch" ? "switch-search" : "main");
+      else if (view === "component-summary-input") setView("component-name-input");
       else setView("main");
     });
   } else if (isDetailView) {
@@ -427,6 +459,16 @@ export function buildFooterActions(props) {
                 active: !activeFilter && componentSection === "extensions",
               },
             );
+          }
+          addFooterAction(
+            "project-components",
+            "a",
+            "Added by project",
+            () => openComponentSection("project"),
+            { active: !activeFilter && componentSection === "project" },
+          );
+          if (canCreateComponent) {
+            addFooterAction("new-component", "n", "New component", openNewComponent);
           }
           addFooterAction("reload-components", "l", "Reload", () => {
             setComponentError(null);

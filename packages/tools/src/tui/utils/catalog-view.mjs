@@ -15,8 +15,13 @@ import {
 const list = (value) => (Array.isArray(value) ? value : []);
 const isActive = (query) => typeof query === "string" && query.trim() !== "";
 
-/** A component is available when the manifest lists it and never marks it missing. */
-export function isComponentAvailable(catalog, name) {
+/**
+ * A system component is available when the manifest lists it and never marks it
+ * missing. A component the project adds carries its own answer.
+ */
+export function isComponentAvailable(catalog, component) {
+  if (component.kind === "project") return component.available === true;
+  const { name } = component;
   return list(catalog?.available).includes(name) && !list(catalog?.unavailable).includes(name);
 }
 
@@ -28,8 +33,10 @@ export function isComponentAvailable(catalog, name) {
 export function componentEntries(catalog, { section = "required", query = "" } = {}) {
   const components = list(catalog?.components);
   if (isActive(query)) {
-    return filterComponentCatalog({ ...catalog, components }, { search: query }).components;
+    const matching = filterComponentCatalog({ ...catalog, components }, { search: query });
+    return [...matching.components, ...matching.project.components];
   }
+  if (section === "project") return list(catalog?.project?.components);
   if (section !== "required" && section !== "optional") return [];
   return components.filter((component) => component[section] === true);
 }

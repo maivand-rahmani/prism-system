@@ -11,9 +11,10 @@ import { render } from "ink-testing-library";
 import React from "react";
 import { FrameworkProvider, MouseLayout, ScreenRegistry } from "runeframe";
 
-import { createPrismOperations } from "../src/index.mjs";
+import { checkProjectComponents, createPrismOperations } from "../src/index.mjs";
 import TuiApp, { ChangePreviewModal } from "../src/tui-app.mjs";
 import { createConsumer, snapshot, writeFile } from "./consumer-fixture.mjs";
+import { NATIVE, createPlatformConsumer } from "./platform-fixture.mjs";
 
 const h = React.createElement;
 const registry = new ScreenRegistry();
@@ -90,6 +91,109 @@ test("components are found across sections and the filter is easy to leave", asy
   await see(/No components match this filter/);
   await press("o");
   await see(/optional components/);
+});
+
+test("a project adds its own component after reviewing the files", async (t) => {
+  const cwd = createConsumer(t, { connected: true });
+  const { see, press, type } = open(t, cwd);
+  await see(/CONNECTED/);
+  await press("2");
+  await see(/required components/);
+  await press("a");
+  await see(/adds no components of its own yet/);
+
+  await press("n");
+  await see(/1 of 2/);
+  await type("Button");
+  await press("enter");
+  await see(/Button/);
+  await see(/1 of 2/);
+  for (let index = 0; index < "Button".length; index += 1) await press("\u007f");
+  await type("StreakBadge");
+  await press("enter");
+  await see(/2 of 2 · what StreakBadge is for/);
+  await type("Shows a streak.");
+  const before = snapshot(cwd);
+  await press("enter");
+  await see(/Confirm new component StreakBadge/);
+  await see(/prism\.components\.json · new/);
+  assert.deepEqual(snapshot(cwd), before);
+
+  await press("n");
+  await see(/nothing was changed/);
+  assert.deepEqual(snapshot(cwd), before);
+
+  await press("n");
+  await see(/StreakBadge/);
+  await press("enter");
+  await see(/Shows a streak/);
+  await press("enter");
+  await see(/Confirm new component StreakBadge/);
+  await press("y");
+  await see(/StreakBadge created/);
+  const frame = await see(/Components this project adds/);
+  assert.match(frame, /AVAILABLE {2}StreakBadge/);
+  assert.match(frame, /import \{ StreakBadge \}/);
+  assert.equal(checkProjectComponents({ cwd }).ok, true);
+
+  await press("/");
+  await type("streak");
+  await see(/1 match: StreakBadge/);
+  await press("enter");
+  await see(/StreakBadge · added by this project/);
+});
+
+test("reviewing the files does not lose the new component, and native tokens show how code reads them", async (t) => {
+  const cwd = createPlatformConsumer(t, [NATIVE]);
+  const { see, press, type } = open(t, cwd);
+  await see(/CONNECTED/);
+  await press("3");
+  await see(/React Native: colors\.text\.primary/);
+  await press("2");
+  await see(/required components/);
+  await press("n");
+  await type("StreakBadge");
+  await press("enter");
+  await type("Shows a streak.");
+  await press("enter");
+  await see(/IMPORT · NATIVE/);
+  await press("v");
+  await see(/DIFF 1\//);
+  await press("escape");
+  await see(/Confirm new component StreakBadge/);
+  await press("n");
+  await see(/nothing was changed/);
+  await see(/required components/);
+  await press("n");
+  await see(/StreakBadge/);
+  await press("enter");
+  await see(/Shows a streak/);
+  await press("enter");
+  await press("v");
+  await see(/DIFF 1\//);
+  await press("escape");
+  await see(/Confirm new component StreakBadge/);
+  await press("y");
+  await see(/AVAILABLE {2}StreakBadge/);
+  await see(/PLATFORMS {2}React Native/);
+});
+
+test("a component that cannot be created leaves the project and the typed text alone", async (t) => {
+  const cwd = createConsumer(t, { connected: true });
+  const { see, press, type } = open(t, cwd);
+  await see(/CONNECTED/);
+  await press("2");
+  await see(/required components/);
+  writeFile(cwd, "prism.components.json", "{ broken");
+  const before = snapshot(cwd);
+  await press("n");
+  await type("StreakBadge");
+  await press("enter");
+  await type("Shows a streak.");
+  await press("enter");
+  await see(/not valid JSON/);
+  await see(/2 of 2/);
+  assert.deepEqual(snapshot(cwd), before);
 });
 
 test("pasted text and fast typing reach the input", async (t) => {

@@ -118,6 +118,8 @@ export function useNavigationKeys(props) {
     loadRecovery,
     openUseAgentInput,
     openSkillAgentInput,
+    canCreateComponent,
+    openNewComponent,
     selectTab,
     loadComponentCatalog,
     loadIconCatalog,
@@ -541,6 +543,14 @@ export function useNavigationKeys(props) {
         if (event.key === "x" && (componentCatalog?.extensions?.length ?? 0) > 0) {
           openComponentSection("extensions");
           setSelectedExtensionName(componentCatalog.extensions[0].name ?? null);
+          return true;
+        }
+        if (event.key === "a" && componentCatalog) {
+          openComponentSection("project");
+          return true;
+        }
+        if (event.key === "n" && componentCatalog && canCreateComponent) {
+          openNewComponent();
           return true;
         }
         if (event.key === "l") {

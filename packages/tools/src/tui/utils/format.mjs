@@ -264,6 +264,7 @@ export function managedFileKindLabel(kind) {
   if (kind === "design-system-config") return "DESIGN-SYSTEM CONFIG";
   if (kind === "legacy-agents") return "LEGACY AGENTS (REMOVED)";
   if (kind === "css") return "CSS FILE";
+  if (kind === "component-kit") return "COMPONENT LIST";
   return "SOURCE FILE";
 }
 

@@ -2,6 +2,7 @@ import { Text } from "ink";
 import { Button, List, MouseLayout } from "runeframe";
 import { CATEGORY_NAMES } from "../utils/constants.mjs";
 import { InlineTaskActions } from "../components/InlineTaskActions.mjs";
+import { compatibilityProblems } from "../../project-catalog.mjs";
 import {
   componentEntries,
   iconEntries,
@@ -18,6 +19,62 @@ import {
   resultRows,
 } from "../utils/format.mjs";
 import { Heading, catalogDetail, h, line, paragraph, rule, statusBadge } from "../primitives.mjs";
+
+const PLATFORM_LABELS = { web: "Web", native: "React Native" };
+
+/** What a project component is, how to import it, and what keeps it from working. */
+function projectComponentDetails(component) {
+  const problems = compatibilityProblems(component);
+  const platforms = Object.keys(component.platforms).map(
+    (platform) => PLATFORM_LABELS[platform] ?? platform,
+  );
+  return paragraph(
+    [
+      rule("SELECTED COMPONENT", "project-detail-rule"),
+      h(Heading, { key: "project-name", compact: true }, component.name),
+      catalogDetail("PURPOSE", component.summary, "purpose"),
+      component.importPath !== null &&
+        catalogDetail(
+          "IMPORT",
+          `import { ${component.name} } from "${displayValue(component.importPath)}"`,
+          "import",
+        ),
+      catalogDetail("PLATFORMS", platforms.join(", "), "platforms"),
+      catalogDetail(
+        "WORKS WITH INSTALLED",
+        problems.length === 0 ? "yes" : problems.join(". "),
+        "compatibility",
+      ),
+      catalogDetail(
+        "DECLARED IN",
+        component.source === null ? "prism.components.json" : component.source,
+        "source",
+      ),
+    ],
+    { key: "project-details", marginTop: 1 },
+  );
+}
+
+/** Shown before a project has any component of its own. */
+function projectComponentsIntro(canCreate) {
+  return paragraph(
+    [
+      h(
+        Text,
+        { key: "none", wrap: "wrap" },
+        "This project adds no components of its own yet. Add one when the design system has no component for what the product needs.",
+      ),
+      h(
+        Text,
+        { key: "how", dimColor: true, wrap: "wrap" },
+        canCreate
+          ? "Press n: name it, say what it is for, and review the files before anything is written."
+          : "Create one with prism-ds components create <Name>.",
+      ),
+    ],
+    { key: "project-intro", marginTop: 1 },
+  );
+}
 
 export function renderComponents(props) {
   const {
@@ -61,7 +118,7 @@ export function renderComponents(props) {
   const filtering = componentQuery !== "";
   // A filter searches the whole catalog, whichever section was open before it.
   const componentSection = filtering ? "filter" : props.componentSection;
-  const available = (component) => isComponentAvailable(componentCatalog, component.name);
+  const available = (component) => isComponentAvailable(componentCatalog, component);
   const categories = isRecord(componentCatalog.capabilities?.categories)
     ? componentCatalog.capabilities.categories
     : {};
@@ -71,7 +128,9 @@ export function renderComponents(props) {
     ? "matching"
     : componentSection === "optional"
       ? "optional"
-      : "required";
+      : componentSection === "project"
+        ? "project"
+        : "required";
   const entries = componentEntries(componentCatalog, {
     section: componentSection,
     query: componentQuery,
@@ -89,6 +148,9 @@ export function renderComponents(props) {
       : (visibleEntries.find((component) => component.name === selectedComponentName) ??
         visibleEntries[0] ??
         null);
+  const projectProblems = Array.isArray(componentCatalog.project?.problems)
+    ? componentCatalog.project.problems
+    : [];
   const selectedComponentIndex = selectedComponent
     ? visibleEntries.findIndex((component) => component.name === selectedComponent.name)
     : -1;
@@ -98,7 +160,9 @@ export function renderComponents(props) {
       label:
         componentSection === "extensions"
           ? `EXTENSION  ${component.name}`
-          : `${available(component) ? "AVAILABLE" : "UNAVAILABLE"}  ${component.name}`,
+          : `${available(component) ? "AVAILABLE" : "UNAVAILABLE"}  ${component.name}${
+              filtering && component.kind === "project" ? " · added by this project" : ""
+            }`,
       description: "",
       component,
     };
@@ -110,7 +174,9 @@ export function renderComponents(props) {
       { key: "title" },
       componentSection === "extensions"
         ? "Declared system extensions"
-        : "Manifest component catalog",
+        : componentSection === "project"
+          ? "Components this project adds"
+          : "Manifest component catalog",
     ),
     actions(
       [
@@ -120,6 +186,8 @@ export function renderComponents(props) {
         "optional",
         "categories",
         "extensions",
+        "project-components",
+        "new-component",
         "reload-components",
         "refresh-project",
       ],
@@ -132,15 +200,19 @@ export function renderComponents(props) {
         ? `${extensions.length} declared extension${extensions.length === 1 ? "" : "s"}`
         : componentSection === "categories"
           ? `${categoryEntries.length} capability categories`
-          : `${sectionAvailableCount} available · ${sectionUnavailableCount} unavailable · ${entries.length} ${entriesLabel} components${filtering ? ` · filter: ${componentQuery}` : ""}`,
+          : componentSection === "project"
+            ? `${entries.length} component${entries.length === 1 ? "" : "s"} added by this project`
+            : `${sectionAvailableCount} available · ${sectionUnavailableCount} unavailable · ${entries.length} ${entriesLabel} components${filtering ? ` · filter: ${componentQuery}` : ""}`,
     ),
     componentSection !== "extensions" &&
       componentSection !== "categories" &&
+      entries.length > 0 &&
       h(Text, { key: "component-navigation-hint", dimColor: true }, "j/k select · ↑/↓ scroll"),
     componentSection !== "extensions" &&
       componentSection !== "categories" &&
       (entries.length > 12 || filtering) &&
       selectedComponent &&
+      selectedComponent.kind !== "project" &&
       paragraph(
         [
           line(
@@ -162,6 +234,14 @@ export function renderComponents(props) {
           ),
         ],
         { key: "component-details", marginTop: 1 },
+      ),
+    componentSection === "project" &&
+      projectProblems.map((problem, index) =>
+        h(
+          Text,
+          { key: `project-problem-${index}`, color: "yellow", wrap: "wrap" },
+          `Fix first: ${problem}`,
+        ),
       ),
     componentSection === "categories"
       ? categoryEntries.length === 0
@@ -232,15 +312,18 @@ export function renderComponents(props) {
                 ? componentItems.length
                 : Math.max(2, Math.min(12, componentItems.length, rows - 11)),
           })
-        : h(
-            Text,
-            { key: "empty", dimColor: true },
-            componentSection === "extensions"
-              ? "This system does not publish any custom extensions."
-              : filtering
-                ? "No components match this filter. Every word must occur; Esc clears it."
-                : `No ${entriesLabel} catalog entries were returned.`,
-          ),
+        : componentSection === "project"
+          ? projectComponentsIntro(screenActions.some(({ key }) => key === "new-component"))
+          : h(
+              Text,
+              { key: "empty", dimColor: true },
+              componentSection === "extensions"
+                ? "This system does not publish any custom extensions."
+                : filtering
+                  ? "No components match this filter. Every word must occur; Esc clears it."
+                  : `No ${entriesLabel} catalog entries were returned.`,
+            ),
+    selectedComponent?.kind === "project" && projectComponentDetails(selectedComponent),
     componentSection === "extensions" &&
       selectedExtension &&
       paragraph(
@@ -279,7 +362,9 @@ export function renderComponents(props) {
         ? "Only declared extensions are shown. Details reflect this installed public manifest."
         : componentSection === "categories"
           ? "Category membership and availability reflect the installed manifest; categories are not exhaustive."
-          : `${componentItems.length} ${entriesLabel} entries · j/k select · ↑/↓ scroll · availability reflects this installed public manifest.`,
+          : componentSection === "project"
+            ? "Read from prism.components.json. The Checks tab verifies the document and the sources."
+            : `${componentItems.length} ${entriesLabel} entries · j/k select · ↑/↓ scroll · availability reflects this installed public manifest.`,
     ),
   ]);
 }
@@ -334,10 +419,14 @@ export function renderTokens(props) {
           .filter((value) => typeof value === "string" && value !== "")
           .join(" · ") || "No named Tailwind mapping"
       : "No named Tailwind mapping";
+    const access =
+      typeof token.native === "string"
+        ? `React Native: ${token.native}`
+        : `CSS: ${displayValue(token.cssVariable)} · Tailwind: ${tailwind}`;
     return {
       id: `token-${token.group}-${token.path}-${index}`,
       label: query ? `${token.group}  ${token.name ?? token.path}` : (token.name ?? token.path),
-      description: `Path: ${displayValue(token.path)} · CSS: ${displayValue(token.cssVariable)} · Tailwind: ${tailwind}`,
+      description: `Path: ${displayValue(token.path)} · ${access}`,
     };
   });
 

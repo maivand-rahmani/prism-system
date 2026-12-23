@@ -9,6 +9,8 @@ import { MouseLayout } from "runeframe";
 export const INPUT_VIEWS = Object.freeze([
   "search-input",
   "component-search",
+  "component-name-input",
+  "component-summary-input",
   "token-search",
   "icon-search",
   "upgrade-input",
@@ -35,6 +37,8 @@ export function renderInput(props) {
       keys: [
         "submit-search",
         "apply-component-filter",
+        "name-component",
+        "preview-component",
         "apply-filter",
         "apply-icon-filter",
         "preview-upgrade",
@@ -63,6 +67,13 @@ function renderInputContent(props) {
     componentDraft,
     setComponentDraft,
     applyComponentFilter,
+    newComponentName,
+    setNewComponentName,
+    newComponentNameProblem,
+    submitComponentName,
+    newComponentSummary,
+    setNewComponentSummary,
+    submitComponentSummary,
     tokenDraft,
     setTokenDraft,
     applyTokenFilter,
@@ -127,6 +138,52 @@ function renderInputContent(props) {
         maxLength: 120,
       }),
       matchPreview(componentDraft),
+    ]);
+  }
+  if (view === "component-name-input") {
+    return paragraph([
+      h(Heading, { key: "title" }, "New component · 1 of 2 · name"),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "Name the component the way code will use it. Nothing is written until you confirm the files.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: newComponentName,
+        placeholder: "StreakBadge",
+        onChange: setNewComponentName,
+        onSubmit: submitComponentName,
+        onCancel: () => {
+          setNotice(null);
+          setView("main");
+        },
+        validate: newComponentNameProblem,
+        maxLength: 60,
+      }),
+    ]);
+  }
+  if (view === "component-summary-input") {
+    return paragraph([
+      h(Heading, { key: "title" }, `New component · 2 of 2 · what ${newComponentName} is for`),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "One sentence. People and coding agents read it to decide when to use the component.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: newComponentSummary,
+        placeholder: "Shows how many days in a row a habit was kept.",
+        onChange: setNewComponentSummary,
+        onSubmit: submitComponentSummary,
+        onCancel: () => {
+          setNotice(null);
+          setView("component-name-input");
+        },
+        validate: (value) => (value.trim() ? null : "Say in one sentence what it is for."),
+        maxLength: 200,
+      }),
     ]);
   }
   if (view === "token-search") {

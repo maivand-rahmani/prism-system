@@ -105,6 +105,12 @@ In **Components**, **Tokens**, and **Icons**, `/` filters the whole catalog, not
 open section, and shows the matches while you type. After a failed check, `f` opens the
 repairs that apply to it; the same key works when the project state cannot be read.
 
+In **Components**, `a` lists the components this project adds itself, with their import,
+platforms, and compatibility with the installed packages. `n` creates one: enter a name and
+one sentence about its purpose, review the files with `v`, and confirm. Cancelling writes
+nothing and keeps what you typed. This is `prism-ds components create` without its options;
+use the command to choose a folder, a category, or platforms.
+
 In **Skills**, click a skill or select it with the keyboard and press Enter to open its
 details. Choose an agent and project or global scope in the dialog, then choose Install,
 Update, or Remove to review the proposed change. Opening the dialog and changing these

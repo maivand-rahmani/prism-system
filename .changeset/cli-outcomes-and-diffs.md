@@ -14,7 +14,8 @@ Predictable results for people, CI, and agents.
 - **Your own components:** `components create <Name>` adds a component that takes its values
   from the installed system and declares it in `prism.components.json`; `components check`
   verifies the document, the sources, and the compatibility with the installed packages.
-  `components`, `check`, and the managed `AGENTS.md` section include them.
+  `components`, `check`, and the managed `AGENTS.md` section include them. In the TUI,
+  `a` on the Components tab lists them and `n` creates one after a review of its files.
 - **React Native:** native packages (`@prism-system/ui-<id>-native`) work with every command.
   `--platform web|native` chooses one when both are installed, which now counts as one
   system; `check` compares the pair, and `check-usage` reports literal colors, type sizes,

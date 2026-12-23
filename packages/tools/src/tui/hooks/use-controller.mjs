@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useModal } from "runeframe";
+import { additionalNameProblem } from "@prism-system/contract/kit";
 import { EXACT_VERSION } from "../utils/constants.mjs";
 import {
   clearRememberedConfirmation,
@@ -105,6 +106,8 @@ export function useTuiController(services) {
   const [componentError, setComponentError] = useState(null);
   const [componentQuery, setComponentQuery] = useState("");
   const [componentDraft, setComponentDraft] = useState("");
+  const [newComponentName, setNewComponentName] = useState("");
+  const [newComponentSummary, setNewComponentSummary] = useState("");
   const [helpReturnView, setHelpReturnView] = useState("main");
   const [recoveryReturnView, setRecoveryReturnView] = useState("manage-home");
   const [selectedExtensionName, setSelectedExtensionName] = useState(null);
@@ -634,14 +637,27 @@ export function useTuiController(services) {
     [actionForCurrentContext, services, view],
   );
 
+  /** Back to the component list with what was typed: a file preview drops both. */
+  const returnToComponents = useCallback(
+    ({ name = "", summary = "" } = {}) => {
+      setNewComponentName(name);
+      setNewComponentSummary(summary);
+      selectTab("components");
+    },
+    [selectTab],
+  );
+
   const cancelConfirmation = useCallback(() => {
     if (!pendingConfirmation) return;
     clearRememberedConfirmation(services);
+    if (pendingConfirmation.type === "component") {
+      returnToComponents(pendingConfirmation.preview.request);
+    }
     if (pendingConfirmation.type === "skill") setSkillDialogOpen(false);
     setView(pendingConfirmation.returnView);
     setPendingConfirmation(null);
     setOperation({ status: "neutral", label: "Cancelled · nothing was changed" });
-  }, [pendingConfirmation, services]);
+  }, [pendingConfirmation, returnToComponents, services]);
 
   const beginSkillMutation = useCallback(
     async (actionName) => {
@@ -798,6 +814,68 @@ export function useTuiController(services) {
     setView("skill-agent-input");
   }, []);
 
+  const canCreateComponent = typeof services.previewComponent === "function";
+
+  /** Cancelling keeps what was typed, so opening it again continues from there. */
+  const openNewComponent = useCallback(() => {
+    setNotice(null);
+    setView("component-name-input");
+  }, []);
+
+  const newComponentNameProblem = useCallback(
+    (value) => {
+      const name = value.trim();
+      const problem = additionalNameProblem(name);
+      if (problem !== null) return `The name ${problem}`;
+      const isTaken = [
+        ...(componentCatalog?.components ?? []),
+        ...(componentCatalog?.extensions ?? []),
+        ...(componentCatalog?.project?.components ?? []),
+      ].some((component) => component.name === name);
+      return isTaken ? `${name} already exists. Choose another name.` : null;
+    },
+    [componentCatalog],
+  );
+
+  const submitComponentName = (value = newComponentName) => {
+    const problem = newComponentNameProblem(value);
+    if (problem !== null) {
+      setNotice({ type: "error", message: problem });
+      return;
+    }
+    setNewComponentName(value.trim());
+    setNotice(null);
+    setView("component-summary-input");
+  };
+
+  const submitComponentSummary = async (value = newComponentSummary) => {
+    const summary = value.trim();
+    if (summary === "" || operationLock.current) return;
+    operationLock.current = true;
+    setNewComponentSummary(summary);
+    setNotice(null);
+    setOperation({ status: "loading", label: "Preparing the component files" });
+    try {
+      const preview = await services.previewComponent({ name: newComponentName, summary });
+      if (preview?.ok !== true) {
+        const detail = failuresOf(preview).join(" ") || "The component could not be planned.";
+        setOperation({ status: "error", label: "Component preview failed", detail });
+        setNotice({ type: "error", message: detail });
+        return;
+      }
+      setPendingConfirmation({
+        type: "component",
+        action: { kind: "component", name: newComponentName },
+        preview,
+        returnView: "main",
+      });
+      setOperation({ status: "info", label: "Review the files before creating them" });
+      setView("confirm");
+    } finally {
+      operationLock.current = false;
+    }
+  };
+
   const confirmMutation = useCallback(async () => {
     if (!pendingConfirmation || executeLock.current || operationLock.current) return;
     executeLock.current = true;
@@ -822,6 +900,8 @@ export function useTuiController(services) {
         result = await services.executeCliUpdate(action.options, preview);
       } else if (type === "recovery") {
         result = await services.executeRecoveryAction(action, preview);
+      } else if (type === "component") {
+        result = await services.createComponent(preview);
       } else result = await services.executeMutation(action, preview);
 
       const selfUpdate = type === "self-update" ? describeSelfUpdate(result) : null;
@@ -878,6 +958,15 @@ export function useTuiController(services) {
         if (applied || result?.ok === true) setView("main");
         else setView(returnView);
         if (refreshed?.status === "connected") setView("main");
+      } else if (type === "component" && result?.ok === true) {
+        notes.push("Fill in the generated source; it already uses design-system values.");
+        notes.push(...result.warnings);
+        returnToComponents();
+        loadComponentCatalog(true);
+        openComponentSection("project");
+        setSelectedComponentName(action.name);
+      } else if (type === "component") {
+        returnToComponents(preview.request);
       } else if (type === "skill") {
         void loadSkills("all");
       } else if (type === "recovery") {
@@ -946,6 +1035,8 @@ export function useTuiController(services) {
           : applied
             ? `${action.kind[0].toUpperCase()}${action.kind.slice(1)} partially applied`
             : `${action.kind[0].toUpperCase()}${action.kind.slice(1)} not completed`;
+      } else if (type === "component") {
+        label = result?.ok ? `${action.name} created` : `${action.name} was not created`;
       } else if (type === "self-update") {
         if (selfUpdate?.verified) {
           label = "CLI update verified";
@@ -1001,7 +1092,16 @@ export function useTuiController(services) {
       operationLock.current = false;
       executeLock.current = false;
     }
-  }, [loadRecovery, loadSkills, pendingConfirmation, readProjectState, services]);
+  }, [
+    loadComponentCatalog,
+    loadRecovery,
+    loadSkills,
+    openComponentSection,
+    pendingConfirmation,
+    readProjectState,
+    returnToComponents,
+    services,
+  ]);
 
   const runCheckAction = useCallback(
     async (kind, cssPath) => {
@@ -1207,6 +1307,10 @@ export function useTuiController(services) {
     componentError,
     componentQuery,
     componentDraft,
+    canCreateComponent,
+    newComponentName,
+    newComponentNameProblem,
+    newComponentSummary,
     helpReturnView,
     recoveryReturnView,
     activeFilter,
@@ -1272,6 +1376,8 @@ export function useTuiController(services) {
     setComponentError,
     setComponentQuery,
     setComponentDraft,
+    setNewComponentName,
+    setNewComponentSummary,
     setSelectedExtensionName,
     setTokenCatalog,
     setTokenError,
@@ -1330,6 +1436,9 @@ export function useTuiController(services) {
     selectTokenGroup,
     clearFilter,
     openComponentSection,
+    openNewComponent,
+    submitComponentName,
+    submitComponentSummary,
     openHelp,
     openManagedFilePreview,
     openManifestDiffPreview,
