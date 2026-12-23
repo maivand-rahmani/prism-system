@@ -50,11 +50,13 @@ function RecipePage({
   const { Heading, Text } = system.components;
   const Tabs = withParts(system.components.Tabs, "List", "Trigger", "Content");
   const missing = missingParts(recipe, system);
+  // Every system has its own Tabs, so the open tab must outlive a switch.
+  const [tab, setTab] = useAddressChoice("tab", ["preview", "code", "details"], "preview");
   return (
     <main className="recipe-page">
       <Heading level={1}>{recipe.title}</Heading>
       <Text as="span">{recipe.summary}</Text>
-      <Tabs defaultValue="preview">
+      <Tabs value={tab} onValueChange={setTab}>
         <Tabs.List aria-label="Recipe">
           <Tabs.Trigger value="preview">Preview</Tabs.Trigger>
           <Tabs.Trigger value="code">Code</Tabs.Trigger>
