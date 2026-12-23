@@ -15,26 +15,33 @@ component catalog. Development-stage history is archived under
 
 ## Contract and capability authority
 
-`@prism-system/ui-core` and the checked schemas define **one current contract**,
-identified by the numeric `contractVersion: 4`. Exactly twenty-nine components are
-required; seventeen more are optional capabilities. Systems implement all required
-contracts and only real optional implementations. Exact names and types are in
+There is **one current contract**, identified by the numeric `contractVersion: 4`.
+`@prism-system/contract` owns the names, the platform expectations, and the manifest rules;
+`@prism-system/ui-core` owns the web types and `@prism-system/native-core` the React Native
+ones. On the web exactly twenty-nine components are required; thirty-one more are optional
+capabilities. Systems implement all required contracts and only real optional
+implementations. Exact names and types are in
+`packages/contract/src/components.js`,
+`packages/contract/src/platforms.js`,
 `packages/core/src/contracts`,
 `packages/core/src/design-system/components.ts`,
 `packages/core/src/design-system/design-system.ts`, and the
 `schemas` directory (`design-system.schema.json`,
-`design-system.source.schema.json`, and `tokens.source.schema.json`). Read core's
+`design-system.source.schema.json`, and `tokens.source.schema.json`). Read
 `REQUIRED_COMPONENTS` and `OPTIONAL_COMPONENTS`; do not copy those arrays into skills or
 briefs. A consumer needs only the installed public manifest, declarations, and shipped
 docs. If the installed runtime component map, manifest, and public exports disagree,
 report the package inconsistency and stop assuming any conflicting capability is usable;
 do not repair it by consulting a source checkout.
 
-The generated public manifest declares `schemaVersion: 5` and the numeric
-`contractVersion: 4`; the package-owned source descriptor is `schemaVersion: 4` and is
-never shipped. There is only one current shipped shape: readers built for schema 4 must
+The generated public web manifest declares `schemaVersion: 5` and the numeric
+`contractVersion: 4`; the native package of a system ships its own manifest with
+`platform: "native"` and `schemaVersion: 1`; the package-owned source descriptor is `schemaVersion: 4` and is
+never shipped. There is only one current shipped shape per platform: readers built for schema 4 must
 be upgraded in lockstep, an older `prism-ds` cannot read a schema-5 manifest, and current
-tools reject schema-4 and older manifests. Other shapes fail closed. Consumers follow the installed
+tools reject schema-4 and older manifests. Readers also reject unknown optional component
+names, including when the schema version has not changed; update `prism-ds` alongside a
+system that declares newly added optional components. Other shapes fail closed. Consumers follow the installed
 public manifest and shipped docs, without needing this source checkout. Never guess from
 package name or version number. Availability is only the presence of a key in the
 manifest `components` map: all required names plus keys for actual optional
@@ -48,6 +55,16 @@ edit, or repeat `capabilities` in `design-system.source.json`. A brief's request
 capabilities are requests only. Actual implementation, runtime map, public export, CSS
 component entry, descriptor, and generated manifest must agree; absent optional entries
 mean unavailable.
+
+Icons are a separate optional catalog of fifty semantic names, never components and never
+a capability category. The contract owns the vocabulary, core only `IconProps`/`IconComponent`, and the
+`${Name}Icon` export convention; each system owns its glyphs, color inheritance, stroke,
+default size, and optional motion. A declaring system publishes real exports from the
+reserved `./icons` entrypoint and lists a canonical subset in the descriptor `icons`
+section; the generated manifest exposes availability as `publicApi["./icons"]` (there is
+no top-level icons field and the manifest stays schema 5). A system without `./icons`
+ships no icons, and tools must never infer availability from core. See the icons
+reference (`skills/references/icons.md`).
 
 ## Package sources and generated artifacts
 
@@ -73,6 +90,8 @@ Depth, dimensional styling, and animation can be implemented inside any existing
 contract without creating a different component name, folder, or token source.
 Independent custom components have their own API, are declared by the package descriptor
 `entrypoints`/`extensions`, and are never canonical capabilities.
+A component that one product needs belongs to neither: the product declares it in
+`prism.components.json` and builds it on `--prism-*` variables or `usePrismTheme()`.
 For creation, modification, and consumption of either, read
 [visual effects and custom components](visual-effects-and-custom-components.md).
 That reference distinguishes declared custom entries from undeclared ones; custom

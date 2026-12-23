@@ -1,7 +1,7 @@
 ---
 name: modify-design-system
 description: >-
-  Modify an existing Prism design-system package in its source repository: tokens,
+  Modify an existing Prism design system, web or React Native, in its source repository: tokens,
   variants, states, optional capabilities, public API, styles, or package docs,
   preserving contract version 4 and the system's visual language.
 ---
@@ -23,7 +23,10 @@ catalog here.
 Read the actual system and the user's intent before deciding anything: `package.json` for
 the exact contract version, the design brief, package instructions, `tokens.source.json`,
 component styles and implementations, public exports and entrypoints, the source
-descriptor, the generated manifest, tests, and shipped documentation. Learn the system's
+descriptor, the generated manifest, tests, and shipped documentation. Check whether
+`packages/<id>-native` exists: then the system has two packages, and every change is for both
+or deliberately for one. Read the local
+[React Native reference](./references/react-native.md) before touching it. Learn the system's
 established token semantics, variant conventions, and visual language, and restate the
 request in your own words. The shipped package is the current truth; when the brief,
 docs, or examples disagree with the implementation, report the mismatch and confirm
@@ -61,6 +64,7 @@ adjustment) should be implemented without an interview. Ask a short question onl
 genuine choice changes the outcome:
 
 - which package or screen is in scope;
+- whether a look change is for the website, the mobile app, or both, when the system has both;
 - whether a requested pattern is reusable system language or one product's composition;
 - whether a visual change is a system-wide redesign or a targeted component fix;
 - whether an optional capability belongs in the package or should be composed by the app.
@@ -136,6 +140,13 @@ generated `tokens.css` plus exactly the declared component stylesheets in canoni
 descriptor order. Removing a capability removes all of those entries. Never add empty
 stubs; an omitted optional entry means unavailable from that system.
 
+Icons are a separate optional catalog, not an optional component. Add, replace, or remove
+one glyph in its own `src/icons/<Name>.tsx`, keep the `${Name}Icon` export and `IconProps`
+stable, update the descriptor `icons.names` in canonical order, keep real exports from the
+reserved `./icons` entrypoint, and regenerate the manifest. Availability is the generated
+`publicApi["./icons"]`, never a top-level field or the core vocabulary. See the local
+[icons reference](./references/icons.md).
+
 Regenerate the TypeScript/CSS/Tailwind bridge/manifest through the repository's
 `pnpm ds:manifest <id> --write` command. Never hand-edit generated token artifacts or
 `design-system.json`, and never add a `capabilities` block to the source descriptor
@@ -143,10 +154,23 @@ Regenerate the TypeScript/CSS/Tailwind bridge/manifest through the repository's
 manifest reader built for schema 4 or older must be updated in lockstep, because current
 tooling rejects schema 4 and older readers cannot parse schema 5.
 
+The same command converts the tokens for the system's React Native package
+(`packages/<id>-native`), when there is one. That package has no token source of its own: a
+token change reaches both platforms, so check both. A component there is a separate
+implementation on `@prism-system/native-core` and never imports the web package. When the
+request is to give a web-only system a mobile version, run
+`pnpm ds:create <id> --platforms native` and refine the result; do not write the package by
+hand.
+
+A token file exported by Studio (`/studio` in Showcase) is a finished `tokens.source.json`:
+review its diff, put it in place of the current one, and regenerate as above.
+
 Use package-local patterns already established by the target system. If a user requests a
 reusable new pattern, first look for an existing core contract; when none fits, do not
-invent a new core capability as part of ordinary package work. Keep a product-specific
-scenario in the app or document the contract gap for a separate explicit core design
+invent a new core capability as part of ordinary package work. A component that one product
+needs is a project component, declared in that product's `prism.components.json`
+(`pnpm ds:component create`, or `prism-ds components create` in a product repository). Keep a
+product-specific scenario in the app or document the contract gap for a separate explicit core design
 decision.
 
 A system-specific custom export does not become a canonical capability. Declare it in the
@@ -161,8 +185,8 @@ and generated manifest format; changes to the format require coordinated readers
 ## Validate and hand back
 
 Run `pnpm ds:check <id>` once after the final package edits. Unless invoked with
-`--no-commands`, it runs the package's own typecheck/lint/build scripts, the Showcase and
-Reference App integration scripts, and the structural contract checks (component folders,
+`--no-commands`, it runs the package's own typecheck/lint/build scripts, the same ones and the
+behavior tests of the native package, the Showcase and Reference App integration scripts, and the structural contract checks (component folders,
 barrel, runtime map, stylesheet order, manifest, version consistency). Do not rerun those
 package or app commands redundantly. Extend or adjust tests to match
 the change's effects when relevant, covering keyboard and focus behavior, reduced-motion
@@ -172,7 +196,8 @@ alignment or release metadata is affected. Run consumer usage or visual checks w
 change affects a consumer or rendered behavior.
 
 Add a user-visible Changeset for every package change by running `pnpm changeset` and
-recording the package and appropriate bump/reason. A Changeset records release intent; it
+recording the package and appropriate bump/reason. When the change reaches both platforms,
+name both packages. A Changeset records release intent; it
 does not version or publish. Versioning, release preparation, and publishing remain
 separate explicit actions; never infer approval for them from a request to modify a
 package.

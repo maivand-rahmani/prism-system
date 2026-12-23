@@ -15,6 +15,11 @@ remain authoritative. The shipped manifest (`schemaVersion: 5`) carries the
 architecture plan (`docs/archive/plans/motion-3d-and-project-components.md`) records the
 implemented stages and the remaining runtime QA.
 
+Icons are a separate optional catalog, not custom components or extensions. An icon
+never enters `entrypoints`/`extensions` as a component and never becomes a canonical
+name; it is declared through `design-system.source.json` `icons` and published from the
+reserved `./icons` entrypoint as `${Name}Icon`. See `skills/references/icons.md`.
+
 ## Existing component treatment
 
 A dimensional or animated `Button` remains `Button` when its semantics and public
@@ -66,6 +71,13 @@ A component with its own API, such as an interactive keyboard scene, is differen
 from the visual treatment of an existing contract. Such a component may be DOM-only,
 animated, or genuinely 3D; those properties do not determine its ownership or make
 it a new shared contract. Keep business data, routes, and workflows in the product.
+
+Choose the owner first. A component that belongs to one system's visual language is a
+system extension, described below. A component that a product or a group of products needs
+belongs to them: declare it in their own `prism.components.json`, read only `--prism-*`
+variables on the web and `usePrismTheme()` in React Native, and verify it with
+`ds:component check`. It needs no change to a system package. The
+specification (`docs/v4/README.md`) describes the file and the workflow.
 
 The runtime registry and descriptor/manifest `components` maps accept only
 the canonical shared names. A custom component is declared separately through the source

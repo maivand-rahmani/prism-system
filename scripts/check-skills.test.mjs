@@ -33,7 +33,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { normalizeBrief } from "./create-design-system.mjs";
-import { SKILL_REFERENCE_SOURCES, syncSkillReferences } from "./sync-skill-references.mjs";
+import {
+  SKILL_REFERENCE_SOURCES,
+  syncInstalledSkills,
+  syncSkillReferences,
+} from "./sync-skill-references.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skillsRoot = join(repoRoot, "skills");
@@ -533,6 +537,14 @@ test("every skill folder ships its own reference copies with no drift", () => {
     result.unexpected,
     [],
     `unexpected files under skills/*/references:\n${result.unexpected.join("\n")}`,
+  );
+});
+
+test("the skills an agent reads in this repository are the current ones", () => {
+  assert.deepEqual(
+    syncInstalledSkills({ root: repoRoot }).stale,
+    [],
+    "run node scripts/sync-skill-references.mjs --write",
   );
 });
 

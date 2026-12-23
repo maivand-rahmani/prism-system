@@ -40,8 +40,8 @@
     "platform": {
       "type": "string",
       "minLength": 1,
-      "description": "Primary platform(s) the interface targets.",
-      "examples": ["responsive web", "desktop app", "mobile web", "cross-platform"]
+      "description": "Primary platform(s) the interface targets. Name React Native when the product has an installed mobile app: `pnpm ds:create --platforms web,native` then creates a package for each platform. The generator does not read this field.",
+      "examples": ["responsive web", "web and React Native", "React Native app", "mobile web"]
     },
     "interfaceType": {
       "type": "string",

@@ -131,9 +131,10 @@ config design-system`; both hold the identical subtree. `connect` keeps whicheve
   its texts, connect the product's data, and keep its loading, empty, and error states.
   Recipes come from `@prism-system/recipes`, when installed, and from the project itself. An
   older `prism-ds` has no such command.
-- **React Native:** a system's native package has its own name, usually ending in `-native`,
-  and its own manifest. It has no CSS and no Tailwind bridge: read tokens through
-  `usePrismTheme()`, and never import the web package in a native app or the reverse.
+- **React Native:** a system's native package is named `@prism-system/ui-<id>-native` and has
+  its own manifest. It has no CSS and no Tailwind bridge: read tokens through
+  `usePrismTheme()`, and never import the web package in a native app or the reverse. Setup and
+  checks of an Expo app are in the [React Native reference](react-native.md).
 - **Adding a component the system does not have:** first check the list above and compose
   existing components if they are enough. When the product needs a component of its own and
   the user asked for it, preview with `npx prism-ds components create <Name> --cwd
