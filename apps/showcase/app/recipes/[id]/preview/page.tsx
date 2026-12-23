@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "@prism-system/recipes/live.css";
 import "@prism-examples/habit-kit/recipes.css";
+import "../../recipes.css";
 import { allRecipes, findRecipe } from "../../recipe-index";
 import { RecipePreview } from "../../recipe-preview";
 

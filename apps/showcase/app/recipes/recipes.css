@@ -106,3 +106,10 @@
 .recipe-details li {
   line-height: 1.6;
 }
+
+/* A block, unlike a whole page, stands in a column that a product would give it. */
+.recipe-stage:not(:has(main)) {
+  margin-inline: auto;
+  max-width: 44rem;
+  padding: var(--prism-spacing-semantic-inset);
+}

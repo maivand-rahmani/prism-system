@@ -60,7 +60,7 @@ export function RecipePreview({ id }: { id: string }) {
   const { Example, props, uiClass } = loaded;
   return (
     // Several systems share this document, so the tokens come from the nearest UI class.
-    <div className={uiClass} data-recipe={id}>
+    <div className={`${uiClass} recipe-stage`} data-recipe={id}>
       <Example {...props} />
     </div>
   );
