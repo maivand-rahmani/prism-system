@@ -52,7 +52,8 @@ moves to another system.
 - **Style.** `style` accepts placement only (margins, flex, size, position). Color, type,
   radius, and padding come from tokens.
 - **Text size.** Text follows the system setting and controls grow with it. The initials
-  inside the fixed circle of `Avatar` stop at 1.4 times.
+  inside the fixed circle of `Avatar` stop at 1.4 times. Android cuts letters at the line, so
+  a heading on several lines is looser there than on iOS.
 - **Direction.** Components follow `direction` of the provider, also when it differs from
   the direction React Native started with.
 - **Gestures.** `Slider`, sheets, and toasts use React Native's own responder, so no gesture

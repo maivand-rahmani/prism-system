@@ -48,9 +48,9 @@
 | Поток | Статус | Доказательство | Открыто |
 | --- | --- | --- | --- |
 | Общая основа | готово | `pnpm test`, типы, lint, `pnpm ds:check-all`; упакованные пакеты: `pnpm quality:artifacts`, `quality:next`, `quality:expo` (Expo SDK 58, сборка Metro для iOS и Android) | |
-| Компоненты проектов | готово для веба, native проверен типами и сборкой Metro | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Запуск на устройстве |
+| Компоненты проектов | готово для веба, native проверен в эмуляторе Android | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Симулятор iOS, телефон |
 | Редизайн System PLR | перенесён из `main` 0.5.0 | 34 компонента `./product` в манифесте, каталоге и [таблице платформ](v4/platforms.md); новые цвета, шрифты и `spring` в токенах обеих платформ; импорт одного компонента `./product` не тянет остальные | У всех 34 нет native-версии |
-| React Native | в работе | `packages/system-plr-native`: 31 компонент базового набора и 50 иконок с тестами на JavaScript React Native, `apps/native-gallery`, `pnpm quality:expo` | Успешный прогон на симуляторе и эмуляторе, реальные устройства |
+| React Native | готово, ждёт симулятора iOS | `packages/system-plr-native`: 31 компонент базового набора и 50 иконок; `pnpm quality:native`; витрина `apps/native-gallery` из упакованных пакетов: 18 сценариев в эмуляторе Android 16 проходят, снимки просмотрены; [таблица поддержки](v4/platforms.md); `pnpm quality:expo` | Прогон на симуляторе iOS (приложение собирается), телефоны, 29 контрактов без native |
 | CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта, рецепты пакета и самого проекта; вход для MCP: `createPrismOperations` | Windows-терминал и экранный диктор не проверены |
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Реальные устройства, программы чтения с экрана, forced colors |
 | Новая система для сайта и приложения | готово, на телефоне не запускали | `ds:create --platforms`, `templates/design-system-native`, [руководство](new-product.md), `scripts/create-native-design-system.test.mjs` | Реальные устройства |
@@ -75,8 +75,8 @@
 
 ## Не проверено
 
-- iOS и Android: нативная витрина запускается в CI на симуляторе и эмуляторе, успешного
-  прогона там ещё не было. Реальных устройств в проверке нет.
+- iOS: приложение витрины собирается в CI, но сценарии на симуляторе ещё не прошли. Android:
+  только эмулятор. Реальных телефонов, VoiceOver и TalkBack в проверке нет.
 - Рецепты: все снимки в трёх системах просмотрены, найденное исправлено; поведение
   проверено в Chromium, Firefox и WebKit. Нативные рецепты проверены только типами и тестами на
   JavaScript React Native; тексты на дари не вычитывал носитель языка.
@@ -97,11 +97,13 @@ tarball-файлами. Changesets готовы; пробный `pnpm version-pa
 - **сайт:** Vercel выкладывает Showcase в production;
 - **проверки:** CI и нативный прогон; на выпуск они не влияют, его держит только `verify.yml`.
 
-**До слияния.** Владелец один раз заводит на npm имена `contract`, `native-core`,
-`ui-system-plr-native`, `recipes` и `mcp`: первая версия вручную и
+**До слияния.** npm принимает публикацию из GitHub только для имени, которое там уже есть.
+Пустые версии 0.0.0 пакетов `contract`, `native-core`, `ui-system-plr-native`, `recipes` и `mcp`
+заведены 23 декабря 2026. Остаётся подтвердить у каждого
 [trusted publisher](https://docs.npmjs.com/trusted-publishers) с workflow `publish.yml` и
-окружением `npm-release`. Разрешение сгорает, если за два дня не было публикации. Пока имён нет,
-`release.yml` останавливается до version PR, а `pnpm release` не публикует ничего.
+окружением `npm-release` (`npm trust list`, npm 11.15 или новее). Разрешение сгорает, если за два
+дня не было публикации. Имена `release.yml` проверяет сам, разрешения отсюда не видны: без них
+публикация остановится на `contract`, до всего, что от него зависит.
 
 **Порядок.** `scripts/publish-packages.mjs` публикует по одному пакету, сначала зависимости, и
 останавливается на первой ошибке, поэтому система не попадёт на npm раньше `contract` и

@@ -220,12 +220,16 @@ const RUN = {
     await shot("sheet");
     await input.tap();
     await until(() => driver.keyboardShown(), "the keyboard did not open");
-    await sleep(900);
+    // The system reports the keyboard before a slow emulator has drawn it.
+    await until(
+      async () => (await (await id("habit-name")).box()).y < resting.y - 100,
+      `the sheet did not rise from ${resting.y}`,
+      20_000,
+    );
+    await sleep(600);
     const { width, height } = await driver.window();
-    const lifted = await (await id("habit-name")).box();
     const button = await (await id("sheet-done")).box();
     await shot("sheet-keyboard");
-    assert(lifted.y < resting.y - 100, `the sheet did not rise: ${resting.y} -> ${lifted.y}`);
     assert(button.bottom < height - 180, `the button is under the keyboard: ${button.bottom}`);
     await (await id("habit-name")).clear();
     await (await id("habit-name")).type("Walking");

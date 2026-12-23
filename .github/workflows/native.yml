@@ -76,7 +76,7 @@ jobs:
     concurrency:
       group: native-${{ matrix.runner }}-${{ github.ref }}
       cancel-in-progress: false
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -181,8 +181,11 @@ jobs:
 
       - name: Drive the gallery
         run: |
-          npx --no-install appium --log-level info --log appium.log > /dev/null 2>&1 &
-          curl -fsS --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:4723/status
+          npx --no-install appium --log-level info --log appium.log > appium-start.log 2>&1 &
+          if ! curl -fs --retry 300 --retry-delay 1 --retry-connrefused http://127.0.0.1:4723/status; then
+            tail -40 appium-start.log
+            exit 1
+          fi
           node e2e.mjs ${{ matrix.platform }} "${{ steps.build.outputs.app }}"
         working-directory: quality/native
 

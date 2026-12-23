@@ -30,6 +30,7 @@ A component that belongs to one product can use the same building blocks as the 
 | `createStyles`                             | Styles computed from the theme once per theme         |
 | `useFieldControl`                          | State, name, and error of the surrounding `FormField` |
 | `useContentColor`                          | Ink of the colored surface around an icon or text     |
+| `androidLineHeight`                        | Line height that survives Android 14 text enlarging   |
 | `useSlider`                                | Tap, drag, and screen-reader actions of a range       |
 | `useOverlayTransition`, `useDragToDismiss` | Entering, leaving, and dragging a layer               |
 | `snapNumber`, `parseNumberText`            | Step grid and localized digits                        |
