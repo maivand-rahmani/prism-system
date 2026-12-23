@@ -1594,7 +1594,6 @@ button.maivand-plr-steps-button {
 }
 :where(.maivand-plr-ui) .maivand-plr-calendar-day[data-other] {
   color: var(--maivand-plr-color-text-muted);
-  opacity: 0.6;
 }
 :where(.maivand-plr-ui) .maivand-plr-calendar-day[aria-current="date"] {
   color: var(--maivand-plr-color-accent-clay);

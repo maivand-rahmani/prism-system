@@ -23,5 +23,6 @@ Fix defects found by the first browser run of the component suites.
 - System A: the spinner of a loading `Button` and the dot of a `Badge` are drawn.
 - Systems A and B: a focused tab panel shows a focus ring, and in Safari so do the date and
   time fields.
+- System PLR: the days of the neighboring months in `Calendar` reach AA contrast.
 - All systems: a named `Avatar` is exposed as an image and `Toast.Viewport` as a region,
   so their labels are valid ARIA.
