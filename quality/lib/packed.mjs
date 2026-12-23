@@ -22,19 +22,26 @@ export function registeredSystems(root = ROOT) {
   return readJson(join(root, "config", "design-systems.json")).designSystems;
 }
 
-/**
- * Publishable UI packages: every non-private `packages/*` entry except the
- * CLI, which has its own packed gate in `ds:check-tools`.
- */
-export function publishablePackages(root = ROOT) {
+/** Node programs, not UI: they have packed checks of their own. */
+const TOOLING = ["@prism-system/tools", "@prism-system/mcp"];
+const isTooling = ({ pkg }) => TOOLING.includes(pkg.name);
+
+function publicPackages(root) {
   return readdirSync(join(root, "packages"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => join(root, "packages", entry.name))
     .filter((dir) => existsSync(join(dir, "package.json")))
     .map((dir) => ({ dir, pkg: readJson(join(dir, "package.json")) }))
-    .filter(({ pkg }) => pkg.private !== true && pkg.name !== "@prism-system/tools")
+    .filter(({ pkg }) => pkg.private !== true)
     .sort((a, b) => a.pkg.name.localeCompare(b.pkg.name));
 }
+
+/**
+ * Publishable UI packages: every non-private `packages/*` entry except the CLI
+ * (`ds:check-tools`) and the MCP server (`quality:mcp`).
+ */
+export const publishablePackages = (root = ROOT) =>
+  publicPackages(root).filter((entry) => !isTooling(entry));
 
 function mustRun(command, args, options, label) {
   const result = runCommand(command, args, options);
@@ -61,18 +68,26 @@ export function removeRunDirectory(directory, tempRoot = TEMP_ROOT) {
   rmSync(directory, { recursive: true, force: true });
 }
 
+/** Pack every publishable UI package. See {@link packPackages}. */
+export const packWorkspace = (runDirectory, root = ROOT) =>
+  packPackages(runDirectory, publishablePackages(root));
+
+/** Pack the CLI and the MCP server. See {@link packPackages}. */
+export const packTooling = (runDirectory, root = ROOT) =>
+  packPackages(runDirectory, publicPackages(root).filter(isTooling));
+
 /**
- * Pack every publishable UI package into `<runDirectory>/pack` and unpack each
- * tarball into `<runDirectory>/node_modules/<name>`.
+ * Pack packages into `<runDirectory>/pack` and unpack each tarball into
+ * `<runDirectory>/node_modules/<name>`.
  *
  * Returns a map of package name to `{ dir, pkg, tarball, sourceDir }`.
  */
-export function packWorkspace(runDirectory, root = ROOT) {
+function packPackages(runDirectory, entries) {
   const packDir = join(runDirectory, "pack");
   mkdirSync(packDir, { recursive: true });
   const packages = new Map();
-  for (const { dir: sourceDir, pkg } of publishablePackages(root)) {
-    if (!existsSync(join(sourceDir, "dist"))) {
+  for (const { dir: sourceDir, pkg } of entries) {
+    if (pkg.scripts?.build && !existsSync(join(sourceDir, "dist"))) {
       throw new Error(`${pkg.name} has no dist/; run pnpm build first`);
     }
     const before = new Set(readdirSync(packDir));

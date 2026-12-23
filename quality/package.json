@@ -14,7 +14,8 @@
     "apps": "playwright test --config=playwright.apps.config.ts",
     "recipes": "playwright test --config=playwright.recipes.config.ts",
     "next-consumer": "node scripts/check-next-consumer.mjs",
-    "expo-consumer": "node scripts/check-expo-consumer.mjs"
+    "expo-consumer": "node scripts/check-expo-consumer.mjs",
+    "mcp-consumer": "node scripts/check-mcp-consumer.mjs"
   },
   "dependencies": {
     "@prism-system/contract": "workspace:*",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@modelcontextprotocol/client": "2.6.0",
     "@playwright/test": "1.66.1",
     "@types/node": "22.18.0",
     "@types/react": "19.3.0",

@@ -40,6 +40,7 @@
     "quality:recipes": "pnpm --filter @prism-system/quality recipes",
     "quality:next": "pnpm --filter @prism-system/quality next-consumer",
     "quality:expo": "pnpm --filter @prism-system/quality expo-consumer",
+    "quality:mcp": "pnpm --filter @prism-system/quality mcp-consumer",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "version-packages-and-sync": "pnpm version-packages && pnpm ds:sync-versions",
