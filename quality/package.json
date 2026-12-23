@@ -13,6 +13,7 @@
     "visual": "playwright test --project=visual",
     "apps": "playwright test --config=playwright.apps.config.ts",
     "recipes": "playwright test --config=playwright.recipes.config.ts",
+    "recipes-visual": "playwright test --config=playwright.recipes.config.ts recipes-visual",
     "next-consumer": "node scripts/check-next-consumer.mjs",
     "expo-consumer": "node scripts/check-expo-consumer.mjs",
     "mcp-consumer": "node scripts/check-mcp-consumer.mjs"

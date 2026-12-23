@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, overflowing, systems, test } from "./harness";
 import { isReady, openRecipe, recipes, type RecipeOptions } from "./recipe-harness";
@@ -15,8 +14,6 @@ const VIEWS: (RecipeOptions & { width: number })[] = [
   { width: 390, theme: "light", locale: "fa" },
   { width: 1280, theme: "dark", locale: "fa" },
 ];
-const FIRST_VIEW = "1280px light en";
-const PICTURES = fileURLToPath(new URL("../report/recipes", import.meta.url));
 
 for (const system of systems) {
   for (const recipe of recipes.filter((entry) => isReady(entry, system))) {
@@ -31,16 +28,6 @@ for (const system of systems) {
               "dir",
               options.locale === "fa" ? "rtl" : "ltr",
             );
-            // Pictures for a person to judge the look: every view of the default state.
-            if (state === "default" || view === FIRST_VIEW) {
-              await page.screenshot({
-                path: `${PICTURES}/${recipe.id}.${system.id}.${state}.${view.replaceAll(" ", "-")}.jpg`,
-                type: "jpeg",
-                quality: 75,
-                fullPage: true,
-                animations: "disabled",
-              });
-            }
             expect.soft(await overflowing(page), `${view}: wider than the screen`).toEqual([]);
             await expect(root).not.toBeEmpty();
             if (options.locale === "fa") {

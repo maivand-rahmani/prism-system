@@ -38,6 +38,7 @@
     "quality:apps": "pnpm --filter @prism-system/quality apps",
     "quality:native": "pnpm --filter @prism-system/ui-system-plr-native --filter @prism-examples/habit-kit --filter @prism-system/recipes test:native",
     "quality:recipes": "pnpm --filter @prism-system/quality recipes",
+    "quality:recipes-visual": "pnpm --filter @prism-system/quality recipes-visual",
     "quality:next": "pnpm --filter @prism-system/quality next-consumer",
     "quality:expo": "pnpm --filter @prism-system/quality expo-consumer",
     "quality:mcp": "pnpm --filter @prism-system/quality mcp-consumer",

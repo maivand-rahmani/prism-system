@@ -58,13 +58,16 @@ jobs:
       - name: Build packages
         run: pnpm build --filter "./packages/*"
 
+      - name: Build Showcase, which shows the recipes
+        run: pnpm build --filter "@prism-system/showcase"
+
       # Playwright writes a missing screenshot and still fails its test.
       - name: Record
-        run: pnpm quality:visual || true
+        run: pnpm quality:visual || true; pnpm quality:recipes-visual || true
 
       # Two equal runs prove the screenshots are stable; a changed look fails here.
       - name: Compare a second run with the recorded screenshots
-        run: pnpm quality:visual
+        run: pnpm quality:visual && pnpm quality:recipes-visual
 
       - name: Hand over the screenshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -5,7 +5,8 @@ const PORT = 4313;
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /recipes(-behavior)?\.spec\.ts/,
+  testMatch: /recipes(-behavior|-visual)?\.spec\.ts/,
+  snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
   outputDir: "./report/results-recipes",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
