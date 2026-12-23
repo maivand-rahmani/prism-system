@@ -2001,6 +2001,18 @@ button.maivand-plr-steps-button {
   height: 32%;
   right: 7%;
 }
+/* The words reach across the scene; let a press through to whoever stands behind them. */
+:where(.maivand-plr-ui)
+  .maivand-plr-sky-scene:has(.maivand-plr-sky-foreground)
+  + .maivand-plr-sky-content {
+  pointer-events: none;
+}
+:where(.maivand-plr-ui)
+  .maivand-plr-sky-scene:has(.maivand-plr-sky-foreground)
+  + .maivand-plr-sky-content
+  :is(a, button, input, select, [tabindex]) {
+  pointer-events: auto;
+}
 /* Whoever stands on the hills keeps to the end side, away from the words. */
 :where(.maivand-plr-ui) .maivand-plr-sky-foreground {
   block-size: 56%;
