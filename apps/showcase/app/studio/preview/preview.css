@@ -91,11 +91,11 @@ html:has(.preview-root) {
   gap: var(--prism-spacing-scale-3);
 }
 
-.preview-message > :last-child:not(:only-child) {
+.preview-message > * {
   flex: none;
 }
 
-.preview-message > div {
+.preview-message > .preview-message-text {
   flex: 1;
   min-width: 0;
 }

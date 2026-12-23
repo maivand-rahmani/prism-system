@@ -43,7 +43,10 @@ export const test = base.extend<{ consoleGuard: void }>({
         errors.push(`pageerror: ${error.message}`);
       });
       page.on("console", (message) => {
-        if (message.type() === "error") errors.push(`console: ${message.text()}`);
+        if (message.type() !== "error") return;
+        // WebKit does not know the key and says so; Chrome and Firefox use it for the keyboard.
+        if (message.text().includes('"interactive-widget" not recognized')) return;
+        errors.push(`console: ${message.text()}`);
       });
       await use();
       expect(errors, "the page must not report errors").toEqual([]);
