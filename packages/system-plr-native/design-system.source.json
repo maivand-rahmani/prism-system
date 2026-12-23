@@ -1,0 +1,14 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/native-design-system.source.schema.json",
+  "schemaVersion": 1,
+  "platform": "native",
+  "contractVersion": 4,
+  "name": "Plan Like Rahmani",
+  "entrypoints": {
+    ".": {
+      "source": "./src/index.ts",
+      "requires": ["react-native"]
+    }
+  },
+  "components": {}
+}

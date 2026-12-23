@@ -1367,8 +1367,18 @@ async function runHarnessInternal(options) {
         system,
       }));
 
-    const packed = { core: null, tools: null, systems: new Map() };
+    const packed = { contract: null, core: null, tools: null, systems: new Map() };
     record("pack and extract workspace artifacts", () => {
+      packed.contract = packAndExtract({
+        target: {
+          id: "contract",
+          label: "@prism-system/contract",
+          packageDir: join(root, "packages", "contract"),
+        },
+        runDirectory,
+        log,
+        failures: packFailures,
+      });
       packed.core = packAndExtract({
         target: { id: "core", label: "@prism-system/ui-core", packageDir: coreDir },
         runDirectory,
@@ -1427,7 +1437,7 @@ async function runHarnessInternal(options) {
 
     if (staticOnly) {
       skip("consumer matrix", "--static-only");
-    } else if (packed.core === null || packed.tools === null || packFailures.length > 0) {
+    } else if (packFailures.length > 0) {
       skip("consumer matrix", "packing the workspace artifacts did not succeed");
     } else {
       const tscPath = resolveWorkspaceTsc(root);
@@ -1491,6 +1501,7 @@ async function runHarnessInternal(options) {
                 "--no-fund",
                 "--no-save",
                 "--no-package-lock",
+                packed.contract.tarballPath,
                 packed.core.tarballPath,
                 extracted.tarballPath,
                 ...baseSpecs,
@@ -1758,6 +1769,7 @@ async function runHarnessInternal(options) {
                   "--no-fund",
                   "--no-save",
                   "--no-package-lock",
+                  packed.contract.tarballPath,
                   packed.core.tarballPath,
                   extracted.tarballPath,
                   ...baseSpecs,
@@ -1963,6 +1975,7 @@ async function runHarnessInternal(options) {
       if (
         systemExtensions.length === 0 ||
         staticOnly ||
+        packed.contract === null ||
         packed.core === null ||
         packed.tools === null
       )

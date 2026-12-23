@@ -1,15 +1,11 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { InputSharedProps } from "@prism-system/contract";
+import type { ComponentPropsWithoutRef } from "react";
 import type { Size } from "../types/common.js";
 
 export type InputSize = Size;
 
-export interface InputOwnProps {
-  size?: InputSize;
-  /** Marks the field as invalid and sets `aria-invalid`. */
-  invalid?: boolean;
-  startAdornment?: ReactNode;
-  endAdornment?: ReactNode;
-}
+/** `invalid` sets `aria-invalid`. */
+export type InputOwnProps = InputSharedProps;
 
 /**
  * Note: the native `size` attribute (a number) is intentionally omitted so the

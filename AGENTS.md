@@ -21,9 +21,13 @@ design-systems/
 │   ├── showcase/          # component laboratory (live catalog at /showcase/<id>)
 │   └── reference-app/     # fixed composition test bed
 ├── packages/
-│   ├── core/              # @prism-system/ui-core  — unstyled shared foundation
+│   ├── contract/          # @prism-system/contract — platform-neutral vocabulary, tokens, catalog
+│   ├── core/              # @prism-system/ui-core  — unstyled web foundation
+│   ├── native-core/       # @prism-system/native-core — unstyled React Native foundation
 │   ├── system-a/          # @prism-system/ui-system-a — test design system
 │   ├── system-b/          # @prism-system/ui-system-b — test design system
+│   ├── system-plr/        # @prism-system/ui-system-plr — Plan Like Rahmani, web
+│   ├── system-plr-native/ # @prism-system/ui-system-plr-native — the same system, React Native
 │   └── tools/             # @prism-system/tools — published consumer tooling (prism-ds)
 ├── quality/               # browser, visual, and packed-artifact checks (private)
 ├── templates/design-system/   # current package template used by `pnpm ds:create`
@@ -34,6 +38,7 @@ design-systems/
 ├── schemas/               # manifest, config, and token schemas
 └── docs/
     ├── guide.md           # human guide
+    ├── roadmap.md         # single roadmap: audit, decisions, status, open work
     ├── v4/                # current specification, recipes, and quality criteria
     └── archive/           # historical development-stage material
 ```
@@ -44,13 +49,23 @@ design-systems/
 
 ## Package boundaries
 
-- `@prism-system/ui-core` is the **unstyled** technical foundation. It owns contracts,
-  shared types, utilities, accessibility helpers, and common hooks.
+- `@prism-system/contract` is the **platform-neutral** half: component and icon
+  vocabulary, native expectations, shared semantic props, the token engine, the native
+  manifest and recipe shapes, and the joined catalog. It imports no DOM, CSS, Radix, React
+  Native, or Node built-in, and it contains no component and no token value. Every other
+  package and script derives these lists from it; never copy one.
+- `@prism-system/native-core` is the **unstyled** React Native foundation: native
+  contracts, `PrismProvider`, font and text-style resolution, platform preferences.
+- `@prism-system/ui-core` is the **unstyled** web foundation. It owns DOM contracts,
+  utilities, accessibility helpers, and hooks, and re-exports the vocabulary.
   It must never contain colors, tokens, typography, spacing, radius, shadows,
   motion values, or component appearance.
 - Each `@prism-system/ui-system-*` package owns the **entire visual language**: tokens,
   styling, variants, states, and the concrete implementations of the shared
   component contract. It consumes `@prism-system/ui-core` and nothing from other systems.
+- A `@prism-system/ui-system-*-native` package implements the same system in React Native.
+  It owns no token source: `pnpm ds:manifest <web-id> --write` converts the web package's
+  `tokens.source.json`. It consumes `native-core` and `contract` only, never a web package.
 - `@prism-system/tools` is the **published tooling** (the `prism-ds` executable), not a
   UI package. It is independent of `@prism-system/ui-core` and every design system and
   imports no repository source at runtime. Its `search`/`info` commands are explicit
@@ -70,12 +85,16 @@ design-systems/
 ## Dependency direction
 
 ```text
-apps/*  ──────────────►  @prism-system/ui-system-*  ──────────────►  @prism-system/ui-core
+web:     apps/*  ──►  ui-system-*         ──►  ui-core      ──►  contract
+native:  apps/*  ──►  ui-system-*-native  ──►  native-core  ──►  contract
 ```
 
 Rules:
 
-- `core` never imports from a design system or an app.
+- Web and native packages never import each other, directly or through a dependency.
+  `scripts/platform-boundaries.test.mjs` enforces it.
+- `contract` imports nothing from the workspace; `core` and `native-core` never import from
+  a design system or an app.
 - A design system never imports from another design system.
 - Apps never import from `core` internals or duplicate UI components from packages.
 - Cross-package imports use the published `@prism-system/*` package names, never
@@ -84,7 +103,11 @@ Rules:
 ## The shared component contract
 
 There is exactly **one current contract**, identified at runtime by the numeric
-`contractVersion: 4`. It lives in `@prism-system/ui-core`:
+`contractVersion: 4`. The names live in `@prism-system/contract`, the web types in
+`@prism-system/ui-core`, and the native types in `@prism-system/native-core`. The
+required and optional split below is the web requirement; the native base set and every
+deliberate platform difference are in `packages/contract/src/platforms.js`, and a native
+package declares only components that really work:
 
 - **Required.** Exactly 29 components every design system must export with a
   compatible API:
@@ -108,7 +131,7 @@ TreeView, TimeField, SearchField, CheckboxGroup, RangeSlider, DateRangePicker,
 Spinner, FileDropzone
 ```
 
-The contract types live in `@prism-system/ui-core` as one neutral API:
+The web contract types live in `@prism-system/ui-core` as one API:
 `DesignSystemComponents`, `REQUIRED_COMPONENTS`, `OPTIONAL_COMPONENTS`,
 `defineDesignSystem`, `DesignSystem` (with numeric `contractVersion: 4`), and the single
 `createDesignSystemRegistry`. Do not add parallel versioned aliases, string contract
@@ -142,7 +165,11 @@ contract and does not create a second runtime registry. Consumers import a custo
 extension from its declared entrypoint, and `prism-ds` validates requirements only for a
 selected entry, never for an unused extension.
 
-There is exactly one current shipped manifest shape. Current tooling requires
+There is exactly one current shipped manifest shape per platform. A native package ships
+`design-system.json` with `platform: "native"` and its own `schemaVersion: 1`, validated
+by `@prism-system/contract/catalog`; each component lists the environments that really
+verified it. The web shape is unchanged and has no `platform` field. For web packages,
+current tooling requires
 `schemaVersion: 5` and rejects schema-4 and older manifests; manifest readers built for
 schema 4 must be upgraded in lockstep, and an older published `prism-ds` cannot read a
 schema-5 manifest. Older schema-5 readers also reject optional component names they do
@@ -152,8 +179,8 @@ optional components, upgrade `prism-ds` to a reader that knows those names.
 ## The shared icon catalog
 
 Icons are a separate optional catalog, not components and not capability categories.
-`@prism-system/ui-core` owns only the neutral vocabulary and prop shape: the exact fifty
-canonical `ICON_NAMES`, `ICON_CATEGORIES`, `IconName`, `IconProps`, `IconComponent`, and
+`@prism-system/contract` owns the neutral vocabulary and `@prism-system/ui-core`
+re-exports it with the web prop shape: the exact fifty canonical `ICON_NAMES`, `ICON_CATEGORIES`, `IconName`, `IconProps`, `IconComponent`, and
 the stable `${Name}Icon` export convention. Core contains no SVG path data, no Lucide
 dependency, no color, stroke, default visual size, or motion.
 
@@ -291,7 +318,7 @@ Design-system factory and lifecycle commands (maintainer tooling in this reposit
 pnpm ds:create <id>                 # generate a new design-system package
 pnpm ds:register <id>               # register/sync a package in the registry
 pnpm ds:check <id>                  # validate a package
-pnpm ds:manifest <id> [--write]     # check/regenerate the shipped manifest
+pnpm ds:manifest <id> [--write]     # check/regenerate manifests and tokens, web and native
 pnpm ds:sync-versions [id] [--check] # align runtime/manifest/registry versions
 pnpm ds:release <id> --approved     # prepare a release (never versions/publishes)
 pnpm ds:check-tools                 # packed tooling and manifest check

@@ -89,6 +89,12 @@ import {
   checkTokenArtifactFiles,
   tokenNaming,
 } from "./design-system-tokens.mjs";
+import {
+  NATIVE_PACKAGE_SUFFIX,
+  buildNativeManifest,
+  findNativePackageDir,
+  renderNativeSourceFiles,
+} from "./native-design-system-manifest.mjs";
 
 export {
   CAPABILITY_CATEGORIES,
@@ -2339,9 +2345,66 @@ export function renderTokenArtifactFiles(packageDir) {
   return buildTokenArtifactFiles({ tokensExport, uiClass, resolvedTokens });
 }
 
+/** Inputs shared by every native generation step, or `null` without a native package. */
+function readNativeInputs({ id, packageDir }) {
+  const nativeDir = findNativePackageDir(packageDir);
+  if (!nativeDir) return null;
+  const { name, version } = readJsonFile(join(packageDir, "package.json"));
+  return {
+    systemId: id,
+    packageDir: nativeDir,
+    webPackage: { name, version },
+    resolvedTokens: resolveTokenSource(readTokensSource(packageDir)),
+  };
+}
+
+/**
+ * Build the manifest of the system's native package from {@link readNativeInputs},
+ * with the same static export analysis the web manifest uses.
+ */
+function buildNativeManifestFrom(inputs) {
+  const label = `Native ${DESIGN_SYSTEM_SOURCE_FILENAME}`;
+  return buildNativeManifest({
+    ...inputs,
+    analyzeCatalog: ({ packageDir, descriptor }) =>
+      analyzeDesignSystemCatalog({
+        packageDir,
+        descriptor: {
+          ...descriptor,
+          entrypoints: normalizeEntrypoints(descriptor.entrypoints, `${label} "entrypoints"`),
+          ...(descriptor.icons
+            ? { icons: normalizeIcons(descriptor.icons, `${label} "icons"`) }
+            : {}),
+        },
+      }),
+  });
+}
+
+/** Drift of a system's native package, or an empty list when it has none. */
+function checkNativeArtifacts({ id, packageDir }) {
+  const inputs = readNativeInputs({ id, packageDir });
+  if (!inputs) return [];
+  const paths = renderNativeSourceFiles(inputs)
+    .filter((file) => !existsSync(file.path) || readFileSync(file.path, "utf8") !== file.content)
+    .map((file) => file.path);
+  const manifestPath = join(inputs.packageDir, DESIGN_SYSTEM_MANIFEST_FILENAME);
+  const serialize = (manifest) => JSON.stringify(canonicalize(manifest));
+  if (
+    !existsSync(manifestPath) ||
+    serialize(readJsonFile(manifestPath)) !== serialize(buildNativeManifestFrom(inputs))
+  ) {
+    paths.push(manifestPath);
+  }
+  return paths.map(
+    (path) =>
+      `Native artifact ${relative(dirname(inputs.packageDir), path).split("\\").join("/")} is ` +
+      `missing or out of date; regenerate it with "pnpm ds:manifest ${id} --write".`,
+  );
+}
+
 /**
  * Compare the on-disk manifest and the three token artifacts with a freshly
- * built/rendered set.
+ * built/rendered set, together with the system's native package if it has one.
  *
  * @returns {{ ok: boolean, failures: string[], expected: object | null, actual: object | null, tokenArtifacts: object | null }}
  */
@@ -2394,6 +2457,7 @@ export function checkDesignSystemManifest({ id, packageDir }) {
     });
     tokenArtifacts = result.artifacts;
     failures.push(...result.failures);
+    failures.push(...checkNativeArtifacts({ id, packageDir }));
   } catch (error) {
     failures.push(error.message);
   }
@@ -2478,7 +2542,8 @@ function writeFilesTransactional(writes) {
 /**
  * Build, format, and atomically write the generated manifest plus the three
  * deterministic token artifacts (`src/tokens/index.ts`, `src/styles/tokens.css`,
- * `src/styles/tailwind.css`) in one transaction.
+ * `src/styles/tailwind.css`) in one transaction, together with the generated
+ * files of the system's native package.
  */
 export async function writeDesignSystemManifest({ id, packageDir }) {
   const { manifest, manifestSource, tokenArtifacts } = await renderDesignSystemArtifacts({
@@ -2492,6 +2557,17 @@ export async function writeDesignSystemManifest({ id, packageDir }) {
       content: artifact.content,
     })),
   ];
+  const nativeInputs = readNativeInputs({ id, packageDir });
+  if (nativeInputs) {
+    // The export graph imports the generated modules, so they are written first.
+    writeFilesTransactional(renderNativeSourceFiles(nativeInputs));
+    const nativeManifestPath = join(nativeInputs.packageDir, DESIGN_SYSTEM_MANIFEST_FILENAME);
+    const nativeManifest = serializeManifest(buildNativeManifestFrom(nativeInputs));
+    writes.push({
+      path: nativeManifestPath,
+      content: await formatSource(nativeManifest, nativeManifestPath),
+    });
+  }
   writeFilesTransactional(writes);
   return manifest;
 }
@@ -2506,13 +2582,14 @@ export function helpText() {
     "",
     "Check (default) or regenerate packages/<id>/design-system.json from the",
     "package-owned design-system.source.json and the authoritative package.json",
-    "version.",
+    "version. A system with a packages/<id>-native package is checked and",
+    "regenerated together with it, because both platforms share one token source.",
     "",
     "Arguments:",
     "  <id>                  Lower-kebab-case system id (e.g. system-a).",
     "",
     "Options:",
-    "  --write               Regenerate design-system.json.",
+    "  --write               Regenerate the manifests and token artifacts.",
     "  --root <path>         Root holding packages/ (default: repo root).",
     "  -h, --help            Show this help.",
     "",
@@ -2583,6 +2660,15 @@ async function main(argv) {
     const id = assertSystemId(options.id);
     const root = resolve(options.root ?? repoRoot());
     const packageDir = join(root, PACKAGE_DIRECTORY, id);
+    if (
+      id.endsWith(NATIVE_PACKAGE_SUFFIX) &&
+      findNativePackageDir(packageDir.slice(0, -NATIVE_PACKAGE_SUFFIX.length))
+    ) {
+      const webId = id.slice(0, -NATIVE_PACKAGE_SUFFIX.length);
+      throw new Error(
+        `"${id}" is generated from the tokens of "${webId}"; run "pnpm ds:manifest ${webId}".`,
+      );
+    }
     if (options.write) {
       await writeDesignSystemManifest({ id, packageDir });
       process.stdout.write(`Wrote ${DESIGN_SYSTEM_MANIFEST_FILENAME} for "${id}".\n`);

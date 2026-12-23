@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/maivand-rahmani/prism-system/schemas/recipes.schema.json",
+  "title": "Prism recipe index",
+  "description": "Generated recipes.json shipped by the recipes package. Validated by @prism-system/contract/catalog.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "generated",
+    "contractVersion",
+    "package",
+    "version",
+    "recipes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "generated": {
+      "type": "string"
+    },
+    "contractVersion": {
+      "const": 4
+    },
+    "package": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/recipe"
+      }
+    }
+  },
+  "$defs": {
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "category",
+        "states",
+        "supports",
+        "accessibility",
+        "platforms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "layout",
+            "navigation",
+            "dashboard",
+            "form",
+            "auth",
+            "settings",
+            "list",
+            "table",
+            "information"
+          ]
+        },
+        "states": {
+          "type": "array",
+          "uniqueItems": true,
+          "contains": {
+            "const": "default"
+          },
+          "items": {
+            "enum": ["default", "loading", "empty", "error", "success"]
+          }
+        },
+        "supports": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["darkTheme", "rtl", "responsive"],
+          "properties": {
+            "darkTheme": {
+              "type": "boolean"
+            },
+            "rtl": {
+              "type": "boolean"
+            },
+            "responsive": {
+              "type": "boolean"
+            }
+          }
+        },
+        "accessibility": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What the composition guarantees for keyboard, focus, and screen readers.",
+          "minItems": 1
+        },
+        "platforms": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "A platform is present only when a real implementation exists.",
+          "properties": {
+            "web": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source", "export", "components", "icons", "dependencies", "verified"],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "pattern": "^\\./.+",
+                  "description": "Package-relative path of the copyable source."
+                },
+                "export": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9]*$"
+                },
+                "components": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Every contract component the source uses, in canonical order.",
+                  "minItems": 1
+                },
+                "icons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Every canonical icon the source uses, in canonical order."
+                },
+                "dependencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "range"],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "range": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "verified": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": ["types", "render", "visual", "a11y"]
+                  },
+                  "description": "Checks that really ran. Empty means unverified."
+                }
+              }
+            },
+            "native": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source", "export", "components", "icons", "dependencies", "verified"],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "pattern": "^\\./.+",
+                  "description": "Package-relative path of the copyable source."
+                },
+                "export": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Za-z0-9]*$"
+                },
+                "components": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Every contract component the source uses, in canonical order.",
+                  "minItems": 1
+                },
+                "icons": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Every canonical icon the source uses, in canonical order."
+                },
+                "dependencies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "range"],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "range": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "verified": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "types",
+                      "render",
+                      "ios-simulator",
+                      "android-emulator",
+                      "ios-device",
+                      "android-device"
+                    ]
+                  },
+                  "description": "Checks that really ran. Empty means unverified."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

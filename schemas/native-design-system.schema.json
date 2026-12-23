@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/maivand-rahmani/prism-system/schemas/native-design-system.schema.json",
+  "title": "Prism native design-system manifest",
+  "description": "Generated manifest shipped by a React Native design-system package at ./manifest. Validated by @prism-system/contract/catalog.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "generated",
+    "platform",
+    "contractVersion",
+    "id",
+    "system",
+    "name",
+    "package",
+    "version",
+    "exports",
+    "publicApi",
+    "entrypoints",
+    "components",
+    "tokens",
+    "docs"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "generated": {
+      "const": "prism-system/design-system-manifest"
+    },
+    "platform": {
+      "const": "native"
+    },
+    "contractVersion": {
+      "const": 4
+    },
+    "id": {
+      "type": "string",
+      "pattern": "-native$"
+    },
+    "system": {
+      "type": "string",
+      "description": "Id of the design system shared with the web package."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "package": {
+      "type": "string",
+      "pattern": "^@prism-system/ui-[a-z0-9-]+-native$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "exports": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "publicApi": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "entrypoints": {
+      "type": "object",
+      "required": [".", "./tokens"],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirements"],
+        "properties": {
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "kind", "range", "optional"],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": ["dependency", "peer"]
+                },
+                "range": {
+                  "type": "string"
+                },
+                "optional": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      },
+      "description": "Only components that really work. Names come from the shared vocabulary in @prism-system/contract, whose validator is authoritative."
+    },
+    "extensions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiVersion", "entrypoint", "description", "docs", "example"],
+        "properties": {
+          "apiVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "entrypoint": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "docs": {
+            "type": "string",
+            "pattern": "^\\./.+"
+          },
+          "example": {
+            "type": "string",
+            "pattern": "^\\./.+"
+          },
+          "effects": {
+            "$ref": "#/$defs/effects"
+          }
+        }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groups", "artifacts", "source"],
+      "properties": {
+        "groups": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "themes",
+            "typography",
+            "spacing",
+            "containers",
+            "breakpoints",
+            "layers",
+            "radius",
+            "shadow",
+            "motion"
+          ],
+          "properties": {
+            "themes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "typography": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "spacing": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "containers": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "breakpoints": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "layers": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "radius": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "shadow": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "motion": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["typescript"],
+          "properties": {
+            "typescript": {
+              "const": "./tokens"
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package", "version", "fingerprint"],
+          "description": "The exact web release and token decisions this package was generated from.",
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$"
+            },
+            "fingerprint": {
+              "type": "string",
+              "pattern": "^fnv1a64-[0-9a-f]{16}$"
+            }
+          }
+        }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "readme": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "agents": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "components": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "usage": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "foundations": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        }
+      },
+      "required": ["readme", "agents"]
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variants", "sizes", "members", "verified"],
+      "properties": {
+        "variants": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sizes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "members": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Static compound parts, e.g. Header."
+        },
+        "verified": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "types",
+              "render",
+              "ios-simulator",
+              "android-emulator",
+              "ios-device",
+              "android-device"
+            ]
+          },
+          "description": "Environments in which the component really ran. Empty means unverified."
+        },
+        "differences": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Differences from the contract's native expectation that are specific to this system.",
+          "minItems": 1
+        },
+        "effects": {
+          "$ref": "#/$defs/effects"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "docs": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "example": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["features", "rendering", "reducedMotion"],
+      "properties": {
+        "features": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["depth", "motion", "3d"]
+          }
+        },
+        "rendering": {
+          "enum": ["view", "canvas"]
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "fallback": {
+          "enum": ["static", "none"]
+        }
+      }
+    }
+  }
+}

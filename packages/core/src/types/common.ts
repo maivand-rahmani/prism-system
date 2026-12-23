@@ -2,17 +2,10 @@
  * Shared, styling-agnostic types used by the component contracts.
  *
  * These types describe semantics only. They deliberately contain no concrete
- * token values, colors, spacing, or other visual decisions.
+ * token values, colors, spacing, or other visual decisions. The ones that mean
+ * the same on every platform come from `@prism-system/contract`.
  */
-
-/** Shared control sizes used across component contracts. */
-export type Size = "sm" | "md" | "lg";
-
-/** Shared orientation for components such as Tabs. */
-export type Orientation = "horizontal" | "vertical";
-
-/** Text direction. */
-export type Direction = "ltr" | "rtl";
+export type { Direction, Orientation, Size } from "@prism-system/contract";
 
 /** Logical side used by overlay-style components such as Select. */
 export type Side = "top" | "right" | "bottom" | "left";

@@ -1,3 +1,10 @@
+import {
+  OPTIONAL_COMPONENTS,
+  REQUIRED_COMPONENTS,
+  type ComponentName,
+  type OptionalComponentName,
+  type RequiredComponentName,
+} from "@prism-system/contract";
 import type { ComponentType, ReactElement, RefAttributes } from "react";
 import type {
   AccordionContentProps,
@@ -552,78 +559,22 @@ export interface DesignSystemComponents {
   FileDropzone?: FileDropzoneComponent;
 }
 
-export type DesignSystemComponentName = keyof DesignSystemComponents;
+/**
+ * The canonical name lists live in the platform-neutral contract package. The
+ * two checks below fail to compile when a name is added there without a
+ * matching entry in {@link DesignSystemComponents}, or the other way around.
+ */
+export { OPTIONAL_COMPONENTS, REQUIRED_COMPONENTS };
 
-/** The twenty-nine required component names, in canonical order. */
-export const REQUIRED_COMPONENTS = [
-  "Button",
-  "Input",
-  "Textarea",
-  "Card",
-  "Badge",
-  "Checkbox",
-  "RadioGroup",
-  "Switch",
-  "Select",
-  "Tabs",
-  "Dialog",
-  "DropdownMenu",
-  "Tooltip",
-  "Separator",
-  "Heading",
-  "Text",
-  "Link",
-  "Container",
-  "Stack",
-  "FormField",
-  "Center",
-  "Cluster",
-  "Sidebar",
-  "AspectRatio",
-  "Combobox",
-  "DatePicker",
-  "NumberField",
-  "Slider",
-  "FileUpload",
-] as const satisfies readonly DesignSystemComponentName[];
+type AssertSameNames<Left extends Right, Right extends string> = [Right] extends [Left]
+  ? Left
+  : never;
 
-/** The thirty-one optional component names, in canonical order. */
-export const OPTIONAL_COMPONENTS = [
-  "Grid",
-  "Section",
-  "Fieldset",
-  "Alert",
-  "Progress",
-  "Skeleton",
-  "Toast",
-  "Accordion",
-  "Avatar",
-  "Breadcrumbs",
-  "Pagination",
-  "Table",
-  "Metric",
-  "DescriptionList",
-  "Timeline",
-  "Meter",
-  "EmptyState",
-  "Popover",
-  "AlertDialog",
-  "ToggleGroup",
-  "Toolbar",
-  "TagGroup",
-  "ListBox",
-  "TreeView",
-  "TimeField",
-  "SearchField",
-  "CheckboxGroup",
-  "RangeSlider",
-  "DateRangePicker",
-  "Spinner",
-  "FileDropzone",
-] as const satisfies readonly DesignSystemComponentName[];
-
-type RequiredComponentName = (typeof REQUIRED_COMPONENTS)[number];
-type OptionalComponentName = (typeof OPTIONAL_COMPONENTS)[number];
+/** Every name the shared contract may declare. */
+export type DesignSystemComponentName = AssertSameNames<
+  ComponentName,
+  keyof DesignSystemComponents
+>;
 
 /**
  * A component value a design system may declare in the shared contract.

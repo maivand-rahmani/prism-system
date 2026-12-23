@@ -9,7 +9,7 @@ import type {
   ComboboxProps,
 } from "../contracts/combobox.js";
 import { useComposedRefs } from "../hooks/useComposedRefs.js";
-import { useControllableState } from "../hooks/useControllableState.js";
+import { useControllableState } from "@prism-system/contract/react";
 import { useIsomorphicLayoutEffect } from "../hooks/useIsomorphicLayoutEffect.js";
 import { cn } from "../utils/cn.js";
 

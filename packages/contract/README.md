@@ -5,16 +5,20 @@ Studio, the CLI, MCP, and the generators must agree on, and nothing that draws.
 
 It has no runtime dependency and imports neither the DOM, CSS, Radix, nor React Native.
 
-| Entry | Contents |
-| --- | --- |
-| `@prism-system/contract` | Component and icon vocabulary, platform expectations, shared semantic props |
-| `@prism-system/contract/tokens` | Validation, resolution, diff, contrast, and web and native rendering of `tokens.source.json` |
-| `@prism-system/contract/catalog` | Native manifest and recipe index validation, and `createCatalog` |
+| Entry                            | Contents                                                                                     |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `@prism-system/contract`         | Component and icon vocabulary, platform expectations, shared semantic props                  |
+| `@prism-system/contract/tokens`  | Validation, resolution, diff, contrast, and web and native rendering of `tokens.source.json` |
+| `@prism-system/contract/catalog` | Native manifest and recipe index validation, and `createCatalog`                             |
 
 ## Components and platforms
 
 ```ts
-import { NATIVE_CORE_COMPONENTS, REQUIRED_COMPONENTS, platformExpectation } from "@prism-system/contract";
+import {
+  NATIVE_CORE_COMPONENTS,
+  REQUIRED_COMPONENTS,
+  platformExpectation,
+} from "@prism-system/contract";
 
 platformExpectation("Slider");
 // { web: "required", native: { level: "core", parity: "adapted", note: "Reports a number…" } }
@@ -26,7 +30,11 @@ platform only when the installed package's manifest declares it.
 ## Tokens
 
 ```ts
-import { inspectTokenSource, resolveTokenSource, toNativeTokens } from "@prism-system/contract/tokens";
+import {
+  inspectTokenSource,
+  resolveTokenSource,
+  toNativeTokens,
+} from "@prism-system/contract/tokens";
 
 const { issues } = inspectTokenSource(draft); // every problem, each with a token path
 const resolved = resolveTokenSource(draft); // CSS literals, references resolved

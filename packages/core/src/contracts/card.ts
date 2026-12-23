@@ -1,14 +1,10 @@
+import type { CardSharedProps } from "@prism-system/contract";
 import type { ComponentPropsWithoutRef } from "react";
 import type { AsChildProp } from "../types/common.js";
 
-export type CardVariant = "default" | "muted" | "outline" | "elevated" | "interactive";
+export type { CardPadding, CardVariant } from "@prism-system/contract";
 
-export type CardPadding = "none" | "sm" | "md" | "lg";
-
-export interface CardOwnProps extends AsChildProp {
-  variant?: CardVariant;
-  padding?: CardPadding;
-}
+export interface CardOwnProps extends CardSharedProps, AsChildProp {}
 
 /**
  * Card is a compound component. Implementations must attach the sub-components

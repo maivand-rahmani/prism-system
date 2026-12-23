@@ -1,0 +1,63 @@
+{
+  "name": "@prism-system/ui-system-plr-native",
+  "version": "0.0.0",
+  "description": "Plan Like Rahmani for React Native — native tokens generated from the web system's token source, with native component implementations.",
+  "license": "MIT",
+  "prismSystem": {
+    "name": "Plan Like Rahmani",
+    "platform": "native",
+    "contractVersion": 4,
+    "tokensExport": "systemPlrNativeTokens"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maivand-rahmani/prism-system"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./manifest": "./design-system.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "AGENTS.md",
+    "design-system.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "clean": "rimraf dist .turbo"
+  },
+  "dependencies": {
+    "@prism-system/contract": "workspace:*",
+    "@prism-system/native-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19.1.0",
+    "react-native": ">=0.81.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

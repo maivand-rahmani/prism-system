@@ -1,13 +1,7 @@
+import type { HeadingLevel } from "@prism-system/contract";
 import type { ComponentPropsWithoutRef } from "react";
 
-/**
- * Heading levels, mapped by implementations to the matching native `h1`-`h6`.
- *
- * The level is required so the document outline stays explicit and intentional.
- * It is semantic information, never a visual size; the design system owns how a
- * given level actually looks.
- */
-export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type { HeadingLevel };
 
 export interface HeadingOwnProps {
   /** Semantic heading level. Implementations render the matching `h1`-`h6`. */

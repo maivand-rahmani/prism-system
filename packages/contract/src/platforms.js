@@ -36,164 +36,183 @@ export const PLATFORMS = Object.freeze(/** @type {const} */ (["web", "native"]))
  * @typedef {Readonly<{ level: NativeLevel, parity: NativeParity, note?: string }>} NativeExpectation
  */
 
-/**
- * @param {"core" | "optional"} level
- * @returns {NativeExpectation}
- */
-const shared = (level) => Object.freeze({ level, parity: "shared" });
+/** The agreed native base set, in canonical order. */
+export const NATIVE_CORE_COMPONENTS = Object.freeze(
+  /** @type {const} */ ([
+    "Button",
+    "Input",
+    "Textarea",
+    "Card",
+    "Badge",
+    "Checkbox",
+    "RadioGroup",
+    "Switch",
+    "Select",
+    "Tabs",
+    "Dialog",
+    "Separator",
+    "Heading",
+    "Text",
+    "Link",
+    "Container",
+    "Stack",
+    "FormField",
+    "Center",
+    "Cluster",
+    "AspectRatio",
+    "NumberField",
+    "Slider",
+    "Section",
+    "Alert",
+    "Progress",
+    "Skeleton",
+    "Toast",
+    "Avatar",
+    "EmptyState",
+    "Spinner",
+  ]),
+);
+
+/** @typedef {(typeof NATIVE_CORE_COMPONENTS)[number]} NativeCoreComponentName */
+
+/** @typedef {Pick<NativeExpectation, "parity" | "note">} ParityDeclaration */
+
+/** @type {ParityDeclaration} */
+const shared = Object.freeze({ parity: "shared" });
 
 /**
- * @param {"core" | "optional"} level
  * @param {string} note
- * @returns {NativeExpectation}
+ * @returns {ParityDeclaration}
  */
-const adapted = (level, note) => Object.freeze({ level, parity: "adapted", note });
+const adapted = (note) => Object.freeze({ parity: "adapted", note });
 
 /**
  * @param {string} note
- * @returns {NativeExpectation}
+ * @returns {ParityDeclaration}
  */
-const unsupported = (note) => Object.freeze({ level: "none", parity: "none", note });
+const unsupported = (note) => Object.freeze({ parity: "none", note });
 
-/**
- * The native expectation of every canonical component.
- *
- * @type {Readonly<Record<ComponentName, NativeExpectation>>}
- */
-export const NATIVE_EXPECTATIONS = Object.freeze({
-  Button: shared("core"),
-  Input: shared("core"),
-  Textarea: shared("core"),
-  Card: shared("core"),
-  Badge: shared("core"),
-  Checkbox: shared("core"),
-  RadioGroup: shared("core"),
-  Switch: shared("core"),
+/** @type {Readonly<Record<ComponentName, ParityDeclaration>>} */
+const NATIVE_PARITY = Object.freeze({
+  Button: shared,
+  Input: shared,
+  Textarea: shared,
+  Card: shared,
+  Badge: shared,
+  Checkbox: shared,
+  RadioGroup: shared,
+  Switch: shared,
   Select: adapted(
-    "core",
     "Opens a native sheet or modal list instead of an anchored listbox; typeahead does not exist on touch.",
   ),
   Tabs: adapted(
-    "core",
     "Selection is by touch or screen-reader action; arrow-key activation and `activationMode` are web-only.",
   ),
   Dialog: adapted(
-    "core",
     "Uses the platform modal. Hardware back closes it on Android; portals and pointer-outside callbacks are web-only.",
   ),
-  DropdownMenu: adapted(
-    "optional",
-    "Presented as an action sheet or anchored menu; submenus are web-only.",
-  ),
+  DropdownMenu: adapted("Presented as an action sheet or anchored menu; submenus are web-only."),
   Tooltip: adapted(
-    "optional",
     "There is no hover. A hint opens on long press and is never the only source of information.",
   ),
-  Separator: shared("core"),
-  Heading: shared("core"),
-  Text: shared("core"),
+  Separator: shared,
+  Heading: shared,
+  Text: shared,
   Link: adapted(
-    "core",
     "Opens a URL or calls the product's router; there is no middle click or new-tab behavior.",
   ),
-  Container: shared("core"),
-  Stack: shared("core"),
+  Container: shared,
+  Stack: shared,
   FormField: adapted(
-    "core",
     "Associates label, help, and error through accessibility props instead of DOM ids.",
   ),
-  Center: shared("core"),
-  Cluster: shared("core"),
+  Center: shared,
+  Cluster: shared,
   Sidebar: adapted(
-    "optional",
     "Meaningful on tablets and in landscape; phones use a drawer or tab bar owned by the product's navigation.",
   ),
-  AspectRatio: shared("core"),
-  Combobox: adapted(
-    "optional",
-    "Search and options are shown in a sheet so the keyboard does not cover them.",
-  ),
-  DatePicker: adapted(
-    "optional",
-    "Needs the platform date picker, a native module the application installs.",
-  ),
+  AspectRatio: shared,
+  Combobox: adapted("Search and options are shown in a sheet so the keyboard does not cover them."),
+  DatePicker: adapted("Needs the platform date picker, a native module the application installs."),
   NumberField: adapted(
-    "core",
     "Uses a numeric keyboard; min, max, and step are enforced by the component, not the platform input.",
   ),
   Slider: adapted(
-    "core",
     "Reports a number through `onValueChange` instead of a DOM change event and exposes increment and decrement actions.",
   ),
   FileUpload: adapted(
-    "optional",
     "Needs a document or image picker, a native module the application installs.",
   ),
-  Grid: shared("optional"),
-  Section: shared("core"),
-  Fieldset: shared("optional"),
-  Alert: shared("core"),
-  Progress: shared("core"),
-  Skeleton: shared("core"),
+  Grid: shared,
+  Section: shared,
+  Fieldset: shared,
+  Alert: shared,
+  Progress: shared,
+  Skeleton: shared,
   Toast: adapted(
-    "core",
     "Announced through the accessibility API and positioned inside the safe area; there is no hover pause.",
   ),
-  Accordion: shared("optional"),
-  Avatar: shared("core"),
+  Accordion: shared,
+  Avatar: shared,
   Breadcrumbs: adapted(
-    "optional",
     "Rarely appropriate on phones, where the navigation header already shows the parent.",
   ),
-  Pagination: adapted("optional", "Lists usually load on scroll; explicit pages remain available."),
+  Pagination: adapted("Lists usually load on scroll; explicit pages remain available."),
   Table: adapted(
-    "optional",
     "React Native has no table semantics. Rows are announced as grouped cells and wide tables scroll horizontally.",
   ),
-  Metric: shared("optional"),
-  DescriptionList: shared("optional"),
-  Timeline: shared("optional"),
-  Meter: shared("optional"),
-  EmptyState: shared("core"),
+  Metric: shared,
+  DescriptionList: shared,
+  Timeline: shared,
+  Meter: shared,
+  EmptyState: shared,
   Popover: adapted(
-    "optional",
     "Anchored on tablets, presented as a sheet on phones; pointer-outside callbacks are web-only.",
   ),
-  AlertDialog: adapted("optional", "Uses the platform modal and never closes on an outside press."),
-  ToggleGroup: shared("optional"),
+  AlertDialog: adapted("Uses the platform modal and never closes on an outside press."),
+  ToggleGroup: shared,
   Toolbar: adapted(
-    "optional",
     "Roving focus is web-only; actions remain individually focusable by assistive technology.",
   ),
-  TagGroup: shared("optional"),
-  ListBox: shared("optional"),
+  TagGroup: shared,
+  ListBox: shared,
   TreeView: adapted(
-    "optional",
     "Expansion is exposed through accessibility state; tree keyboard navigation is web-only.",
   ),
-  TimeField: adapted(
-    "optional",
-    "Needs the platform time picker, a native module the application installs.",
-  ),
+  TimeField: adapted("Needs the platform time picker, a native module the application installs."),
   SearchField: adapted(
-    "optional",
     "Submits from the keyboard's search key; the clear control is always a separate target.",
   ),
-  CheckboxGroup: shared("optional"),
-  RangeSlider: adapted("optional", "Each bound is a separate adjustable control."),
+  CheckboxGroup: shared,
+  RangeSlider: adapted("Each bound is a separate adjustable control."),
   DateRangePicker: adapted(
-    "optional",
     "Needs the platform date picker, a native module the application installs.",
   ),
-  Spinner: shared("core"),
+  Spinner: shared,
   FileDropzone: unsupported(
     "Files cannot be dragged onto a phone screen from another application. Use FileUpload.",
   ),
 });
 
-/** The agreed native base set, in canonical order. */
-export const NATIVE_CORE_COMPONENTS = Object.freeze(
-  COMPONENT_NAMES.filter((name) => NATIVE_EXPECTATIONS[name].level === "core"),
+/** @type {ReadonlySet<string>} */
+const NATIVE_CORE_SET = new Set(NATIVE_CORE_COMPONENTS);
+
+/**
+ * @param {ComponentName} name
+ * @returns {NativeExpectation}
+ */
+function toExpectation(name) {
+  const declaration = NATIVE_PARITY[name];
+  const level =
+    declaration.parity === "none" ? "none" : NATIVE_CORE_SET.has(name) ? "core" : "optional";
+  return Object.freeze({ level, ...declaration });
+}
+
+/** The native expectation of every canonical component, in canonical order. */
+export const NATIVE_EXPECTATIONS = Object.freeze(
+  /** @type {Record<ComponentName, NativeExpectation>} */ (
+    Object.fromEntries(COMPONENT_NAMES.map((name) => [name, toExpectation(name)]))
+  ),
 );
 
 /** Every component a native package may declare, in canonical order. */
