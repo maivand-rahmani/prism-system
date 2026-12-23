@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
 
+type ThemeTokens = { themes: Record<"light" | "dark", unknown> };
 type RegistryEntry = { id: string; name: string; packagePath: string; uiClass: string };
 type Manifest = { components: Record<string, { variants: string[]; sizes: string[] }> };
 
@@ -13,7 +14,13 @@ export const systems = json<{ designSystems: RegistryEntry[] }>(
   "config/design-systems.json",
 ).designSystems.map((entry) => {
   const manifest = json<Manifest>(`${entry.packagePath}/design-system.json`);
-  return { ...entry, components: Object.keys(manifest.components) };
+  const { themes } = json<ThemeTokens>(`${entry.packagePath}/tokens.source.json`);
+  return {
+    ...entry,
+    components: Object.keys(manifest.components),
+    /** False when both themes are declared with the same values. */
+    themesDiffer: JSON.stringify(themes.light) !== JSON.stringify(themes.dark),
+  };
 });
 
 export type System = (typeof systems)[number];
@@ -103,7 +110,38 @@ export const OVERLAYS: Record<string, { open: (root: Locator) => Promise<void>; 
     role: "listbox",
   },
   Tooltip: {
-    open: (root) => root.getByRole("button", { name: "Point or focus" }).focus(),
+    open: async (root) => {
+      const trigger = root.getByRole("button", { name: "Point or focus" });
+      // Focusing an off-screen trigger scrolls, and a scroll closes the tooltip.
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.focus();
+    },
     role: "tooltip",
   },
 };
+
+/** Elements whose box leaves the viewport horizontally, scrollable areas aside. */
+export const overflowing = (page: Page) =>
+  page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const scrolls = (node: Element | null): boolean => {
+      for (let current = node; current && current !== document.body;) {
+        if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(current).overflowX)) return true;
+        current = current.parentElement;
+      }
+      return false;
+    };
+    const found = [...document.querySelectorAll("main *")]
+      .filter((node) => {
+        const box = node.getBoundingClientRect();
+        if (box.width === 0 || box.height === 0 || scrolls(node.parentElement)) return false;
+        return box.right > width + 1 || box.left < -1;
+      })
+      .map((node) => {
+        const component = node.closest("[data-component]")?.getAttribute("data-component");
+        const box = node.getBoundingClientRect();
+        const name = `${node.tagName.toLowerCase()}.${[...node.classList].join(".")}`;
+        return `${component}: ${name} ${Math.round(box.left)}..${Math.round(box.right)}`;
+      });
+    return [...new Set(found)];
+  });

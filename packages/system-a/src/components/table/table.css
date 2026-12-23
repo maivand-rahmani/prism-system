@@ -25,7 +25,7 @@
   font-size: var(--maivand-a-typography-label-size);
   letter-spacing: var(--maivand-a-typography-label-tracking);
   padding-block: var(--maivand-a-spacing-scale-2);
-  text-align: left;
+  text-align: start;
   text-transform: uppercase;
 }
 :where(.maivand-a-ui) .maivand-a-table-head {
@@ -38,7 +38,7 @@
   inset-block-start: 0;
   letter-spacing: var(--maivand-a-typography-label-tracking);
   position: sticky;
-  text-align: left;
+  text-align: start;
   text-transform: uppercase;
   z-index: var(--maivand-a-layers-sticky);
 }

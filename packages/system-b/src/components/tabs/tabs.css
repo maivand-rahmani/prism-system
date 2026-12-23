@@ -32,6 +32,11 @@
     var(--maivand-b-motion-easing-standard);
   outline: 0;
 }
+/* A panel without focusable content is a tab stop itself and must show it. */
+:where(.maivand-b-ui) .maivand-b-tabs-content:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--maivand-b-color-border-focus) 45%, transparent);
+  outline-offset: 2px;
+}
 :where(.maivand-b-ui) .maivand-b-tabs-content[hidden] {
   display: none;
 }

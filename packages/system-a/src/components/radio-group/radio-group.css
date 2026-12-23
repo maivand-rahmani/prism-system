@@ -28,7 +28,7 @@
   min-width: 0;
   padding: var(--maivand-a-spacing-scale-1) 0;
   position: relative;
-  text-align: left;
+  text-align: start;
   transition: color var(--maivand-a-transition-control);
 }
 :where(.maivand-a-ui) .maivand-a-radio-item::before {

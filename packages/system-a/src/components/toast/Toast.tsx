@@ -194,6 +194,8 @@ export const ToastViewport = React.forwardRef<HTMLOListElement, ToastViewportPro
     return (
       <ol
         ref={ref}
+        // Toasts are live regions, not list items, so the container is a region.
+        role="region"
         aria-label={ariaLabel ?? "Notifications"}
         className={cn("maivand-a-ui", "maivand-a-toast-viewport", className)}
         {...props}

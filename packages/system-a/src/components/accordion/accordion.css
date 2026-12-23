@@ -22,7 +22,7 @@
   justify-content: space-between;
   min-height: var(--maivand-a-control-height-lg);
   padding: var(--maivand-a-spacing-scale-3) 0;
-  text-align: left;
+  text-align: start;
   transition:
     background-color var(--maivand-a-transition-control),
     color var(--maivand-a-transition-control);

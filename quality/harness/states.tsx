@@ -248,7 +248,9 @@ export const states: Record<string, StateFactory> = {
                 <Combobox.Item value="cherry">Cherry</Combobox.Item>
               </Combobox.Content>
             </Combobox>
-            <button type="submit">Submit fruit</button>
+            <button type="submit" data-harness-control>
+              Submit fruit
+            </button>
           </form>
         ),
       },
@@ -457,7 +459,7 @@ function TimedToast({ Toast }: { Toast: ToastParts }) {
   const [shown, setShown] = React.useState(false);
   return (
     <div>
-      <button type="button" onClick={() => setShown(true)}>
+      <button type="button" data-harness-control onClick={() => setShown(true)}>
         Show timed toast
       </button>
       <Toast.Provider duration={1200}>

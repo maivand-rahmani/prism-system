@@ -26,8 +26,12 @@ for (const system of systems) {
         test(component, async ({ page }) => {
           const root = await openHarness(page, system, component, { theme });
           const found = new Map<string, string>();
-          const scan = async (state: string) => {
-            const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+          const scan = async (state: "closed" | "open") => {
+            const builder = new AxeBuilder({ page }).withTags(TAGS);
+            // A modal layer hides the page behind it and traps focus itself. axe
+            // cannot see the trap; behavior.spec.ts presses Tab to prove it.
+            if (state === "open") builder.disableRules(["aria-hidden-focus"]);
+            const { violations } = await builder.analyze();
             for (const violation of violations) {
               const nodes = violation.nodes.map(
                 (node) => `${node.target.join(" ")}: ${node.any[0]?.message ?? violation.help}`,

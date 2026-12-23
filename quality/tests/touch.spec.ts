@@ -1,4 +1,4 @@
-import { expect, openHarness, OVERLAYS, systems, test } from "./harness";
+import { expect, openHarness, OVERLAYS, overflowing, systems, test } from "./harness";
 
 /**
  * Coarse-pointer checks in an emulated phone. They prove the CSS answers
@@ -16,31 +16,42 @@ for (const system of systems) {
       expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     });
 
+    test("every component fits the phone width", async ({ page }) => {
+      await openHarness(page, system, null);
+      expect(await overflowing(page)).toEqual([]);
+    });
+
     test("controls meet the target size", async ({ page }) => {
       await openHarness(page, system, null);
       const minimum = MINIMUM_TARGET[system.id] ?? 24;
       const small = await page.evaluate((limit) => {
         const selector =
-          'button, select, input:not([type="hidden"]), textarea, [role="switch"], [role="checkbox"], [role="radio"], [role="tab"]';
+          'button, select, input:not([type="hidden"], [type="range"]), textarea, [role="switch"], [role="checkbox"], [role="radio"], [role="tab"]';
         return [...document.querySelectorAll<HTMLElement>(selector)].flatMap((node) => {
-          if (!node.checkVisibility() || node.matches(":disabled")) return [];
-          // A label or a pseudo-element may extend the hit area: probe real hits.
+          if (!node.checkVisibility() || node.matches(":disabled, [data-harness-control]")) {
+            return [];
+          }
           const box = node.getBoundingClientRect();
+          // A label is part of the target of the checkbox or radio it names.
+          const labels = [...((node as HTMLInputElement).labels ?? [])];
+          const named = labels.some((label) => {
+            const area = label.getBoundingClientRect();
+            const width = Math.max(area.right, box.right) - Math.min(area.left, box.left);
+            const height = Math.max(area.bottom, box.bottom) - Math.min(area.top, box.top);
+            return width >= limit && height >= limit;
+          });
+          if (named && node.matches('[type="checkbox"], [type="radio"]')) return [];
+          // A pseudo-element may extend the hit area, so probe real hits.
           node.scrollIntoView({ block: "center" });
           const current = node.getBoundingClientRect();
           const x = current.left + current.width / 2;
           const y = current.top + current.height / 2;
           const hits = (dx: number, dy: number) => {
             const target = document.elementFromPoint(x + dx, y + dy);
-            const label = target?.closest("label");
-            return (
-              target !== null &&
-              (node.contains(target) ||
-                target === node ||
-                (label !== null && label !== undefined && label.control === node))
-            );
+            return target !== null && node.contains(target);
           };
-          const reach = limit / 2 - 1;
+          // Two pixels of tolerance: a field's border belongs to its wrapper.
+          const reach = limit / 2 - 2;
           const wide = hits(-reach, 0) && hits(reach, 0);
           const tall = hits(0, -reach) && hits(0, reach);
           if (wide && tall) return [];

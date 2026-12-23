@@ -91,6 +91,7 @@
   font-size: 15px;
 }
 :where(.maivand-b-ui).maivand-b-button-icon {
+  min-height: 40px;
   min-width: 40px;
   padding: 0;
 }

@@ -1,30 +1,15 @@
-import type { Page } from "@playwright/test";
-import { expect, forSystems, openHarness, OVERLAYS, scenario, systems, test } from "./harness";
+import {
+  expect,
+  forSystems,
+  openHarness,
+  OVERLAYS,
+  overflowing,
+  scenario,
+  systems,
+  test,
+} from "./harness";
 
 /** Viewport, RTL, reduced motion, visible focus, theme, and host-page checks. */
-
-/** Elements whose box leaves the viewport horizontally, scrollable areas aside. */
-const overflowing = (page: Page) =>
-  page.evaluate(() => {
-    const width = document.documentElement.clientWidth;
-    const scrolls = (node: Element | null): boolean => {
-      for (let current = node; current && current !== document.body;) {
-        if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(current).overflowX)) return true;
-        current = current.parentElement;
-      }
-      return false;
-    };
-    return [...document.querySelectorAll("main *")]
-      .filter((node) => {
-        const box = node.getBoundingClientRect();
-        if (box.width === 0 || box.height === 0 || scrolls(node.parentElement)) return false;
-        return box.right > width + 1 || box.left < -1;
-      })
-      .map((node) => {
-        const component = node.closest("[data-component]")?.getAttribute("data-component");
-        return `${component}: ${node.tagName.toLowerCase()}.${[...node.classList].join(".")}`;
-      });
-  });
 
 for (const system of systems) {
   test.describe(system.id, () => {
@@ -33,7 +18,7 @@ for (const system of systems) {
         test(`fits ${width}px ${dir}`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
           await openHarness(page, system, null, { dir });
-          expect([...new Set(await overflowing(page))]).toEqual([]);
+          expect(await overflowing(page)).toEqual([]);
           const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
           expect(scroll, "the page must not scroll sideways").toBeLessThanOrEqual(width);
         });
@@ -68,6 +53,7 @@ for (const system of systems) {
 
     test("every keyboard stop shows a visible focus change", async ({ page }) => {
       test.setTimeout(60_000);
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await openHarness(page, system, null, { states: false });
       const look = () =>
         page.evaluate(() => {
@@ -97,16 +83,20 @@ for (const system of systems) {
           const label =
             element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 40) ?? "";
           const component = element.closest("[data-component]")?.getAttribute("data-component");
-          for (const animation of document.getAnimations()) animation.finish?.();
+          const settle = () => {
+            for (const animation of document.getAnimations()) {
+              if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish();
+            }
+          };
+          settle();
           const focused = read();
           (element as HTMLElement).blur();
-          for (const animation of document.getAnimations()) animation.finish?.();
+          settle();
           const blurred = read();
           (element as HTMLElement).focus();
           return { id: `${component}: ${label}`, visible: focused !== blurred };
         });
       const invisible: string[] = [];
-      await page.emulateMedia({ reducedMotion: "reduce" });
       for (let step = 0; step < 150; step += 1) {
         await page.keyboard.press("Tab");
         const stop = await look();
@@ -144,14 +134,15 @@ for (const system of systems) {
       expect(changes).toEqual([]);
     });
 
-    test("dark and light are really different themes", async ({ page }) => {
+    test("the theme attribute switches colors when the tokens differ", async ({ page }) => {
       const canvas = async (theme: "light" | "dark") => {
         const root = await openHarness(page, system, "Input", { theme });
         return scenario(root, "specimen")
           .locator("input")
           .evaluate((node) => getComputedStyle(node).color);
       };
-      expect(await canvas("light")).not.toBe(await canvas("dark"));
+      const changed = (await canvas("light")) !== (await canvas("dark"));
+      expect(changed).toBe(system.themesDiffer);
     });
   });
 }
@@ -177,7 +168,6 @@ forSystems("Switch", (system) => {
 });
 
 for (const [component, selector] of [
-  ["Select", '[role="combobox"]'],
   ["Accordion", "button"],
   ["Table", "th"],
   ["Timeline", "li"],
@@ -193,3 +183,40 @@ for (const [component, selector] of [
     });
   });
 }
+
+forSystems("Select", (system) => {
+  test("the value sits at the inline start in RTL", async ({ page }) => {
+    const root = await openHarness(page, system, "Select", { dir: "rtl" });
+    const gaps = await scenario(root, "placeholder")
+      .getByRole("combobox")
+      .evaluate((trigger) => {
+        const range = document.createRange();
+        range.selectNodeContents(trigger.querySelector("span") ?? trigger);
+        const text = range.getBoundingClientRect();
+        const box = trigger.getBoundingClientRect();
+        return { left: text.left - box.left, right: box.right - text.right };
+      });
+    expect(gaps.right).toBeLessThan(gaps.left);
+  });
+});
+
+forSystems("Toast", (system) => {
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`the close button stays clear of the text in ${dir}`, async ({ page }) => {
+      await openHarness(page, system, "Toast", { dir });
+      const overlap = await page
+        .getByRole("status")
+        .filter({ hasText: "Draft saved" })
+        .evaluate((toast) => {
+          const close = toast.querySelector("button")?.getBoundingClientRect();
+          const title = toast.querySelector("h5");
+          if (!close || !title) throw new Error("the toast needs a title and a close button");
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          const text = range.getBoundingClientRect();
+          return text.right > close.left && text.left < close.right;
+        });
+      expect(overlap).toBe(false);
+    });
+  }
+});

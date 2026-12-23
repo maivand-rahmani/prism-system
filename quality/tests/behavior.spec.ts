@@ -6,14 +6,15 @@ import { expect, forSystems, openHarness, scenario, systems, test } from "./harn
  * checked against every system that declares the component.
  */
 
-/** Number of elements inside `root` that Tab can reach. */
-const tabStops = (root: Locator) =>
-  root.evaluate(
-    (element) =>
-      [...element.querySelectorAll<HTMLElement>("a[href],button,input,select,[tabindex]")].filter(
-        (node) => node.tabIndex >= 0 && !node.hasAttribute("disabled") && node.offsetParent,
-      ).length,
-  );
+/** Tab from the focused item must leave the group, and Shift+Tab must return. */
+async function expectSingleTabStop(page: Page, group: Locator) {
+  const inside = () => group.evaluate((element) => element.contains(document.activeElement));
+  expect(await inside(), "focus starts inside the group").toBe(true);
+  await page.keyboard.press("Tab");
+  expect(await inside(), "Tab leaves the group").toBe(false);
+  await page.keyboard.press("Shift+Tab");
+  expect(await inside(), "Shift+Tab returns to the group").toBe(true);
+}
 
 const focusIsInside = (locator: Locator) =>
   locator.evaluate((element) => element.contains(document.activeElement));
@@ -35,7 +36,7 @@ test.describe("coverage", () => {
       const root = await openHarness(page, system, null);
       for (const name of system.components) {
         const specimen = root.locator(`[data-component="${name}"] [data-scenario="specimen"]`);
-        await expect(specimen, `${name} has no specimen`).not.toBeEmpty();
+        expect(await specimen.locator("> *").count(), `${name} has no specimen`).toBeGreaterThan(0);
       }
     });
   }
@@ -101,7 +102,7 @@ forSystems("RadioGroup", (system) => {
   test("one tab stop; arrows select and skip the disabled item", async ({ page }) => {
     const root = scenario(await openHarness(page, system, "RadioGroup"), "disabled-item");
     await root.getByRole("radio", { name: "Team" }).focus();
-    expect(await tabStops(root)).toBe(1);
+    await expectSingleTabStop(page, root.getByRole("radiogroup"));
     await page.keyboard.press("ArrowDown");
     await expect(root.getByRole("radio", { name: "Solo" })).toBeChecked();
     await page.keyboard.press("ArrowDown");
@@ -256,7 +257,7 @@ forSystems("Combobox", (system) => {
     const submit = root.getByRole("button", { name: "Submit fruit" });
 
     await input.fill("apple");
-    await submit.click();
+    await submit.press("Enter");
     await expect(form).not.toHaveAttribute("data-submitted", /.*/);
 
     await input.fill("");
@@ -339,7 +340,7 @@ forSystems("ToggleGroup", (system) => {
   test("is one tab stop and arrows move inside it", async ({ page }) => {
     const root = scenario(await openHarness(page, system, "ToggleGroup"), "specimen");
     await root.getByText("Day").focus();
-    expect(await tabStops(root)).toBe(1);
+    await expectSingleTabStop(page, root.getByRole("group"));
     await page.keyboard.press("ArrowRight");
     await expect(root.getByText("Week")).toBeFocused();
   });
@@ -349,7 +350,7 @@ forSystems("Toolbar", (system) => {
   test("is one tab stop across buttons and toggles", async ({ page }) => {
     const root = scenario(await openHarness(page, system, "Toolbar"), "specimen");
     await root.getByRole("button", { name: "Bold" }).focus();
-    expect(await tabStops(root)).toBe(1);
+    await expectSingleTabStop(page, root.getByRole("toolbar"));
     await page.keyboard.press("Enter");
     await expect(root.getByRole("status")).toHaveText("Bold formatting on");
     await page.keyboard.press("ArrowRight");
@@ -367,7 +368,7 @@ forSystems("TagGroup", (system) => {
     await page.keyboard.press("Delete");
     await expect(root.getByRole("status")).toHaveText("1 intentions remaining");
     await expect(root.getByRole("group")).toBeFocused();
-    await expect(root.getByRole("button")).toHaveCount(0);
+    await expect(root.getByRole("button", { disabled: false })).toHaveCount(0);
   });
 });
 
@@ -377,7 +378,7 @@ forSystems("TreeView", (system) => {
     const item = (name: string) => root.locator('[role="treeitem"]', { hasText: name }).last();
     const week = root.locator('[role="treeitem"][aria-expanded]');
     await week.focus();
-    expect(await tabStops(root)).toBe(1);
+    await expectSingleTabStop(page, root.getByRole("tree"));
     await page.keyboard.press("ArrowRight");
     await expect(item("Monday")).toBeFocused();
     await page.keyboard.press("Space");

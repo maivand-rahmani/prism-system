@@ -1,6 +1,7 @@
 :where(.maivand-b-ui).maivand-b-field {
   display: grid;
   gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
 }
 :where(.maivand-b-ui) .maivand-b-label {
   color: var(--maivand-b-color-text-primary);

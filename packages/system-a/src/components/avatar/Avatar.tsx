@@ -31,6 +31,8 @@ const AvatarRoot = React.forwardRef<HTMLSpanElement, AvatarProps>(function Avata
     <AvatarContext.Provider value={value}>
       <span
         ref={ref}
+        // A bare span cannot carry a name; a named avatar is one image.
+        role={props["aria-label"] || props["aria-labelledby"] ? "img" : undefined}
         data-status={status}
         className={cn("maivand-a-ui", "maivand-a-avatar", className)}
         {...props}

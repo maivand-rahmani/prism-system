@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import type { RegisteredSystem } from "../../apps/showcase/app/registry";
 import { OptionalSpecimen } from "../../apps/showcase/app/showcase-ui/optional-specimens";
 import { RequiredSpecimen } from "../../apps/showcase/app/showcase-ui/required-specimens";
-import { runtimeComponent } from "../../apps/showcase/app/showcase-ui/system-theme";
+import { runtimeComponent, tokenAt } from "../../apps/showcase/app/showcase-ui/system-theme";
 import { states } from "./states";
 
 type OptionalSpecimenName = React.ComponentProps<typeof OptionalSpecimen>["name"];
@@ -22,6 +22,10 @@ export function mountHarness(system: RegisteredSystem, requiredNames: readonly s
   root.dataset.prismTheme = query.get("theme") === "dark" ? "dark" : "light";
   root.style.colorScheme = root.dataset.prismTheme;
   root.dir = query.get("dir") === "rtl" ? "rtl" : "ltr";
+  // The page paints the theme canvas, so contrast is measured where it happens.
+  const tokens = system.tokens as unknown as Record<string, unknown>;
+  const canvas = tokenAt(tokens, `themes.${root.dataset.prismTheme}.color.surface.canvas`);
+  document.body.style.background = String(canvas);
   const density = query.get("density");
   if (density) root.dataset.prismDensity = density;
 

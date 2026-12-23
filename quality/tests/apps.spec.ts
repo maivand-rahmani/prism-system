@@ -79,7 +79,10 @@ test.describe("Reference App", () => {
       const { violations } = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa"])
         .analyze();
-      expect(violations.map(({ id, nodes }) => `${id} × ${nodes.length}`)).toEqual([]);
+      const found = violations.flatMap(({ id, nodes }) =>
+        nodes.map((node) => `${id} ${node.target.join(" ")}: ${node.any[0]?.message ?? ""}`),
+      );
+      expect(found).toEqual([]);
     });
   }
 });

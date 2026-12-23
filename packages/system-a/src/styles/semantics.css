@@ -162,6 +162,7 @@
   --maivand-a-touch-target: 2.75rem;
   --maivand-a-switch-hit-size: 2.75rem;
   /* The thumb travel of the 36×20 track and its 32×16 / 44×28 variants. */
+  --maivand-a-switch-direction: 1;
   --maivand-a-switch-travel-sm: 1.125rem;
   --maivand-a-switch-travel-md: 1rem;
   --maivand-a-switch-travel-lg: 0.5rem;
