@@ -46,7 +46,7 @@
     "quality:mcp": "pnpm --filter @prism-system/quality mcp-consumer",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "version-packages-and-sync": "pnpm version-packages && pnpm ds:sync-versions",
+    "version-packages-and-sync": "pnpm version-packages && pnpm ds:sync-versions && turbo run build --filter @prism-system/recipes",
     "release": "node scripts/sync-design-system-versions.mjs --check && turbo run build && changeset publish"
   },
   "pnpm": {

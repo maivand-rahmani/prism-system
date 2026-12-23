@@ -496,11 +496,13 @@ function writeIconCatalogFixture(t, { extra = false, omit = null } = {}) {
     `${declared.map((name) => `declare const ${name}: unknown;`).join("\n")}\nexport { ${declared.join(", ")} };\n`,
     "utf8",
   );
-  writeFileSync(
-    join(dir, "dist", "icons", "index.mjs"),
-    `${declared.map((name) => `const ${name} = () => null;`).join("\n")}\nexport { ${declared.join(", ")} };\n`,
-    "utf8",
-  );
+  for (const file of ["index.mjs", "client.mjs"]) {
+    writeFileSync(
+      join(dir, "dist", "icons", file),
+      `${declared.map((name) => `const ${name} = () => null;`).join("\n")}\nexport { ${declared.join(", ")} };\n`,
+      "utf8",
+    );
+  }
   writeFileSync(
     join(dir, "dist", "icons", "index.js"),
     `"use strict";\nmodule.exports = { ${declared.join(", ")} };\n`,
@@ -514,6 +516,7 @@ function writeIconCatalogFixture(t, { extra = false, omit = null } = {}) {
     exports: {
       "./icons": {
         types: "./dist/icons/index.d.ts",
+        webpack: "./dist/icons/client.mjs",
         import: "./dist/icons/index.mjs",
         require: "./dist/icons/index.js",
       },
@@ -594,6 +597,7 @@ test("the generated template ships fifty icons and builds the icons entrypoint",
   const pkg = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
   assert.deepEqual(pkg.exports["./icons"], {
     types: "./dist/icons/index.d.ts",
+    webpack: "./dist/icons/client.mjs",
     import: "./dist/icons/index.mjs",
     require: "./dist/icons/index.js",
   });

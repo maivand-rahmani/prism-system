@@ -321,6 +321,7 @@ test("descriptor, barrel, runtime map, stylesheet, icons, and entrypoints agree"
   }
   assert.deepEqual(pkg.exports["./icons"], {
     types: "./dist/icons/index.d.ts",
+    webpack: "./dist/icons/client.mjs",
     import: "./dist/icons/index.mjs",
     require: "./dist/icons/index.js",
   });

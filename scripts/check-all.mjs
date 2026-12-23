@@ -125,11 +125,13 @@ const SYSTEM_IDS = ["system-a", "system-b"];
 const ICONS_ENTRYPOINT = "./icons";
 const ICONS_EXPORT_TARGET = Object.freeze({
   types: "./dist/icons/index.d.ts",
+  webpack: "./dist/icons/client.mjs",
   import: "./dist/icons/index.mjs",
   require: "./dist/icons/index.js",
 });
 const ICONS_PACKED_ARTIFACTS = Object.freeze([
   "dist/icons/index.d.ts",
+  "dist/icons/client.mjs",
   "dist/icons/index.mjs",
   "dist/icons/index.js",
 ]);
