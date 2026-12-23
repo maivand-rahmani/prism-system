@@ -22,7 +22,41 @@
     "./package.json": "./package.json"
   },
   "publicApi": {
-    ".": ["DesignSystem", "systemPlrNativeTokens"],
+    ".": [
+      "Button",
+      "Input",
+      "Textarea",
+      "Card",
+      "Badge",
+      "Checkbox",
+      "RadioGroup",
+      "Switch",
+      "Select",
+      "Tabs",
+      "Dialog",
+      "Separator",
+      "Heading",
+      "Text",
+      "Link",
+      "Container",
+      "Stack",
+      "FormField",
+      "Center",
+      "Cluster",
+      "AspectRatio",
+      "NumberField",
+      "Slider",
+      "Section",
+      "Alert",
+      "Progress",
+      "Skeleton",
+      "Toast",
+      "Avatar",
+      "EmptyState",
+      "Spinner",
+      "DesignSystem",
+      "systemPlrNativeTokens"
+    ],
     "./tokens": ["systemPlrNativeTokens"]
   },
   "entrypoints": {
@@ -33,6 +67,12 @@
           "kind": "peer",
           "range": ">=0.81.0",
           "optional": false
+        },
+        {
+          "name": "react-native-safe-area-context",
+          "kind": "peer",
+          "range": ">=5.6.0",
+          "optional": false
         }
       ]
     },
@@ -40,7 +80,194 @@
       "requirements": []
     }
   },
-  "components": {},
+  "components": {
+    "Button": {
+      "variants": ["primary", "secondary", "outline", "ghost", "destructive", "link"],
+      "sizes": ["sm", "md", "lg", "icon"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Input": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Textarea": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Card": {
+      "variants": ["default", "muted", "outline", "elevated", "interactive"],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render"]
+    },
+    "Badge": {
+      "variants": ["default", "secondary", "success", "warning", "danger", "info", "outline"],
+      "sizes": ["sm", "md"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Checkbox": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "RadioGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"],
+      "verified": ["types", "render"]
+    },
+    "Switch": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Select": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": ["Trigger", "Value", "Content", "Group", "Label", "Item", "Separator"],
+      "verified": ["types", "render"]
+    },
+    "Tabs": {
+      "variants": [],
+      "sizes": [],
+      "members": ["List", "Trigger", "Content"],
+      "verified": ["types", "render"]
+    },
+    "Dialog": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Trigger", "Content", "Header", "Footer", "Title", "Description", "Close"],
+      "verified": ["types", "render"]
+    },
+    "Separator": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Heading": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Text": {
+      "variants": ["body", "handwriting"],
+      "sizes": ["xs", "sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Link": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Container": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Stack": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "FormField": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Label", "Control", "Description", "Error"],
+      "verified": ["types", "render"]
+    },
+    "Center": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Cluster": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "AspectRatio": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "NumberField": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Slider": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Section": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render"]
+    },
+    "Alert": {
+      "variants": ["info", "success", "warning", "danger"],
+      "sizes": [],
+      "members": ["Title", "Description"],
+      "verified": ["types", "render"]
+    },
+    "Progress": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Skeleton": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Toast": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"],
+      "verified": ["types", "render"]
+    },
+    "Avatar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Image", "Fallback"],
+      "verified": ["types", "render"]
+    },
+    "EmptyState": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Title", "Description", "Action"],
+      "verified": ["types", "render"]
+    },
+    "Spinner": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    }
+  },
   "tokens": {
     "groups": {
       "themes": [

@@ -1,5 +1,6 @@
 import { defineNativeDesignSystem } from "@prism-system/native-core";
 
+import * as components from "./components/index.js";
 import { systemPlrNativeTokens } from "./tokens/index.js";
 import { VERSION } from "./version.js";
 
@@ -12,5 +13,5 @@ export const DesignSystem = defineNativeDesignSystem({
   version: VERSION,
   contractVersion: 4,
   tokens: systemPlrNativeTokens,
-  components: {},
+  components,
 });

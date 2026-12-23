@@ -29,13 +29,17 @@ import type {
   TextareaSharedProps,
   ToastSharedProps,
 } from "@prism-system/contract";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type {
   ImageProps,
+  PressableInstance,
   PressableProps,
   StyleProp,
+  TextInputInstance,
   TextInputProps,
+  TextInstance,
   TextProps,
+  ViewInstance,
   ViewProps,
   ViewStyle,
 } from "react-native";
@@ -77,16 +81,23 @@ type LayoutProperty =
 export type LayoutStyle = StyleProp<Pick<ViewStyle, LayoutProperty>>;
 
 /** Props of a component whose root is a `View`. */
-export type NativeViewProps = Omit<ViewProps, "style"> & { style?: LayoutStyle };
+export type NativeViewProps = Omit<ViewProps, "style"> & {
+  style?: LayoutStyle;
+  ref?: Ref<ViewInstance>;
+};
 
 /** Props of a component whose root is a `Text`. */
-export type NativeTextProps = Omit<TextProps, "style" | "role"> & { style?: LayoutStyle };
+export type NativeTextProps = Omit<TextProps, "style" | "role"> & {
+  style?: LayoutStyle;
+  ref?: Ref<TextInstance>;
+};
 
 /** Props of a component whose root is a `Pressable`. */
 export type NativePressableProps = Omit<PressableProps, "style" | "children" | "disabled"> & {
   children?: ReactNode;
   style?: LayoutStyle;
   disabled?: boolean;
+  ref?: Ref<PressableInstance>;
 };
 
 /** Requires an accessible name on a component that has no visible text. */
@@ -110,6 +121,7 @@ export type NativeInputProps = InputSharedProps &
     style?: LayoutStyle;
     disabled?: boolean;
     required?: boolean;
+    ref?: Ref<TextInputInstance>;
   };
 
 export type NativeTextareaProps = TextareaSharedProps &
@@ -117,6 +129,7 @@ export type NativeTextareaProps = TextareaSharedProps &
     style?: LayoutStyle;
     disabled?: boolean;
     required?: boolean;
+    ref?: Ref<TextInputInstance>;
   };
 
 /** `variant="interactive"` is a single pressable and needs `onPress`. */
@@ -159,7 +172,12 @@ export type NativeDialogProps = OpenStateProps & { children?: ReactNode };
 export type NativeDialogTriggerProps = NativePressableProps & NativeAsChildProp;
 export type NativeDialogCloseProps = NativePressableProps & NativeAsChildProp;
 export type NativeDialogContentProps = NativeViewProps & {
-  /** Closes on an outside press. Hardware back always closes on Android. Defaults to `true`. */
+  /**
+   * `center` is a card in the middle of the screen. `sheet` rises from the
+   * bottom edge and can also be dragged down. Defaults to `center`.
+   */
+  presentation?: "center" | "sheet";
+  /** Closes on an outside press and, for a sheet, on a drag. Hardware back always closes on Android. Defaults to `true`. */
   dismissable?: boolean;
 };
 export type NativeDialogHeaderProps = NativeViewProps;
@@ -200,7 +218,11 @@ export interface NativeFormFieldControlProps {
 export type NativeFormFieldDescriptionProps = NativeTextProps;
 export type NativeFormFieldErrorProps = NativeTextProps;
 
-/** `null` is an empty field. The component parses and clamps; it never reports `NaN`. */
+/**
+ * `null` is an empty field. While typing, only a value inside the bounds is
+ * reported; leaving the field clamps it and snaps it to `step`. `NaN` is never
+ * reported.
+ */
 export type NativeNumberFieldProps = Omit<
   NativeInputProps,
   "value" | "defaultValue" | "onChange" | "onChangeText" | "keyboardType" | "inputMode"
@@ -211,23 +233,26 @@ export type NativeNumberFieldProps = Omit<
   min?: number;
   max?: number;
   step?: number;
+  /** Accessible names of the step buttons. They default to English. */
+  incrementLabel?: string;
+  decrementLabel?: string;
 };
 
-export type NativeSliderProps = Omit<NativeViewProps, "children"> &
-  NativeAccessibleName & {
-    value?: number;
-    defaultValue?: number;
-    onValueChange?: (value: number) => void;
-    /** Called once when the gesture or accessibility action ends. */
-    onValueCommit?: (value: number) => void;
-    min?: number;
-    max?: number;
-    step?: number;
-    disabled?: boolean;
-    invalid?: boolean;
-    /** Text announced for a value. Defaults to the number itself. */
-    formatValue?: (value: number) => string;
-  };
+/** Needs `accessibilityLabel` outside a `FormField`, which otherwise supplies the name. */
+export type NativeSliderProps = Omit<NativeViewProps, "children"> & {
+  value?: number;
+  defaultValue?: number;
+  onValueChange?: (value: number) => void;
+  /** Called once when the gesture or accessibility action ends. */
+  onValueCommit?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  disabled?: boolean;
+  invalid?: boolean;
+  /** Text announced for a value. Defaults to the number itself. */
+  formatValue?: (value: number) => string;
+};
 
 export type NativeAlertProps = AlertSharedProps & Omit<NativeViewProps, "role">;
 export type NativeAlertTitleProps = NativeTextProps;

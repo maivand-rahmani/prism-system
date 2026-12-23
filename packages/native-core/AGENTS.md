@@ -9,4 +9,6 @@ Package-local instructions. Read the repository root `AGENTS.md` first.
   come from tokens.
 - Component names and their native expectations live in `@prism-system/contract`
   (`platforms.js`). `src/contract/components.test.ts` proves that the two agree.
+- `src/behavior` holds unstyled behavior that more than one component or a project-owned
+  component needs. It never decides a color, a size, or a text.
 - Every value a component draws with comes from `usePrismTheme()`.

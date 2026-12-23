@@ -13,6 +13,7 @@ const directories = [
   "packages/contract/test",
   "packages/core/src/design-system",
   "packages/core/src/primitives",
+  "packages/native-core/test",
   "packages/system-a",
   "packages/system-b",
   "packages/system-plr",

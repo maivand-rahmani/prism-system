@@ -3,9 +3,9 @@
 The unstyled React Native foundation of Prism. It is to native design systems what
 `@prism-system/ui-core` is to web ones.
 
-It contains the component contracts for React Native, the theme provider, and the
-resolution of fonts, text styles, and reduced motion. It contains no visual decision and
-no token value. An application normally installs a system package, such as
+It contains the component contracts for React Native, the theme provider, the resolution of
+fonts, text styles, and reduced motion, and unstyled behavior. It contains no visual decision
+and no token value. An application normally installs a system package, such as
 `@prism-system/ui-system-plr-native`, which depends on this one.
 
 ```tsx
@@ -21,5 +21,17 @@ import { systemPlrNativeTokens } from "@prism-system/ui-system-plr-native/tokens
 reduced-motion setting. Load fonts in the application and pass them as `fonts`; a family
 that is not registered falls back to the platform font.
 
-Requires React 19.1 or newer and React Native 0.81 or newer. The behavior has not been
-verified on an iOS or Android device yet; see `docs/roadmap.md` in the repository.
+## Behavior for your own components
+
+A component that belongs to one product can use the same building blocks as the system:
+
+| Export                                     | Purpose                                               |
+| ------------------------------------------ | ----------------------------------------------------- |
+| `createStyles`                             | Styles computed from the theme once per theme         |
+| `useFieldControl`                          | State, name, and error of the surrounding `FormField` |
+| `useContentColor`                          | Ink of the colored surface around an icon or text     |
+| `useSlider`                                | Tap, drag, and screen-reader actions of a range       |
+| `useOverlayTransition`, `useDragToDismiss` | Entering, leaving, and dragging a layer               |
+| `snapNumber`, `parseNumberText`            | Step grid and localized digits                        |
+
+Requires React 19.1 or newer and React Native 0.81 or newer.

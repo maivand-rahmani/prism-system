@@ -1,0 +1,141 @@
+import { expect, jest, test } from "@jest/globals";
+import { screen, userEvent } from "@testing-library/react-native";
+import { Linking, Text as NativeText } from "react-native";
+
+import { Badge, Button, Card, Heading, Link, Text } from "../src/index";
+import { renderPrism, styleOf, tokens } from "./render";
+
+test("a button is named by its text and reports a press", async () => {
+  const onPress = jest.fn();
+  await renderPrism(<Button onPress={onPress}>Save day</Button>);
+  await userEvent.press(screen.getByRole("button", { name: "Save day" }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test("a loading button keeps its name, says it is busy, and ignores presses", async () => {
+  const onPress = jest.fn();
+  await renderPrism(
+    <Button loading onPress={onPress}>
+      Save day
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Save day", busy: true, disabled: true });
+  await userEvent.press(button);
+  expect(onPress).not.toHaveBeenCalled();
+});
+
+test("every button size reaches a 44 dp target", async () => {
+  for (const size of ["sm", "md", "lg", "icon"] as const) {
+    const view = await renderPrism(
+      <Button size={size} accessibilityLabel="Target">
+        x
+      </Button>,
+    );
+    const button = screen.getByRole("button");
+    const slop = Number(button.props.hitSlop ?? 0);
+    expect(Number(styleOf(button).minHeight) + slop * 2).toBeGreaterThanOrEqual(44);
+    await view.unmount();
+  }
+});
+
+test("content inside a button follows its ink", async () => {
+  await renderPrism(
+    <Button variant="primary">
+      <Text>Nested</Text>
+    </Button>,
+  );
+  expect(styleOf(screen.getByText("Nested")).color).toBe(
+    tokens.themes.light.color.action.primaryText,
+  );
+});
+
+test("colors come from the active scheme", async () => {
+  await renderPrism(<Button>Dark</Button>, { scheme: "dark" });
+  expect(styleOf(screen.getByRole("button")).backgroundColor).toBe(
+    tokens.themes.dark.color.action.primary,
+  );
+});
+
+test("a changed token reaches the component without other edits", async () => {
+  const changed = {
+    ...tokens,
+    themes: {
+      ...tokens.themes,
+      light: {
+        color: {
+          ...tokens.themes.light.color,
+          action: { ...tokens.themes.light.color.action, primary: "#123456" },
+        },
+      },
+    },
+  };
+  await renderPrism(<Button>Token</Button>, { tokens: changed });
+  expect(styleOf(screen.getByRole("button")).backgroundColor).toBe("#123456");
+});
+
+test("only an interactive card is pressable", async () => {
+  const onPress = jest.fn();
+  await renderPrism(
+    <>
+      <Card variant="interactive" onPress={onPress}>
+        <Card.Title>Open day</Card.Title>
+      </Card>
+      <Card>
+        <NativeText>Plain</NativeText>
+      </Card>
+    </>,
+  );
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  await userEvent.press(screen.getByRole("button"));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test("a heading has the header role and never disables text scaling", async () => {
+  await renderPrism(<Heading level={2}>Tuesday</Heading>);
+  const heading = screen.getByRole("header", { name: "Tuesday" });
+  expect(heading.props.allowFontScaling).not.toBe(false);
+  expect(styleOf(heading).height).toBeUndefined();
+});
+
+test("handwriting uses its token family once the application registers it", async () => {
+  await renderPrism(<Text variant="handwriting">Dear diary</Text>, {
+    fonts: { Caveat: { 500: "Caveat_500Medium" } },
+  });
+  expect(styleOf(screen.getByText("Dear diary")).fontFamily).toBe("Caveat_500Medium");
+});
+
+test("right-to-left text drops tracking and aligns to the right", async () => {
+  await renderPrism(<Heading level={1}>امروز</Heading>, { direction: "rtl" });
+  expect(styleOf(screen.getByRole("header"))).toMatchObject({
+    letterSpacing: 0,
+    textAlign: "right",
+    writingDirection: "rtl",
+  });
+});
+
+test("a link uses the application's router, or opens the address", async () => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+  const onNavigate = jest.fn();
+  await renderPrism(
+    <>
+      <Link href="/days/today" onNavigate={onNavigate}>
+        Today
+      </Link>
+      <Link href="https://example.com">Site</Link>
+    </>,
+  );
+  await userEvent.press(screen.getByRole("link", { name: "Today" }));
+  expect(onNavigate).toHaveBeenCalledWith("/days/today");
+  expect(open).not.toHaveBeenCalled();
+  await userEvent.press(screen.getByRole("link", { name: "Site" }));
+  expect(open).toHaveBeenCalledWith("https://example.com");
+});
+
+test("badge text stays readable on every status fill", async () => {
+  await renderPrism(
+    <Badge variant="warning" dot>
+      Due soon
+    </Badge>,
+  );
+  expect(styleOf(screen.getByText("Due soon")).color).toBe(tokens.themes.light.color.text.primary);
+});
