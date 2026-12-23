@@ -9,12 +9,15 @@ import {
 } from "@prism-system/contract/catalog";
 import type { ComponentKit } from "@prism-system/contract/kit";
 import registry from "../../../config/design-systems.json";
+import { allRecipes } from "./recipes/recipe-index";
 
 export type ComponentRecord = Exclude<CatalogComponent, { origin: "system" }>;
 export type ComponentPageData = {
   component: ComponentRecord;
   /** The packages of this system, `null` when a platform has none. */
   packages: { web: string; native: string | null };
+  /** The web recipes that use the component. */
+  recipes: { id: string; title: string }[];
 };
 
 const root = resolve(process.cwd(), "../..");
@@ -53,5 +56,15 @@ export const listComponentPages = () =>
 export function readComponentPage(id: string, name: string): ComponentPageData | null {
   const catalog = readCatalog(id);
   const component = catalog?.components.find((item) => segmentOf(item) === name);
-  return catalog && component ? { component, packages: catalog.packages } : null;
+  if (!catalog || !component) return null;
+  const recipes = allRecipes
+    .filter(({ platforms }) => {
+      const used: readonly string[] = [
+        ...(platforms.web?.components ?? []),
+        ...(platforms.web?.additional ?? []),
+      ];
+      return used.includes(component.id);
+    })
+    .map(({ id, title }) => ({ id, title }));
+  return { component, packages: catalog.packages, recipes };
 }

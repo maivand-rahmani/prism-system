@@ -54,7 +54,7 @@ export function ShowcaseHeader({
   const Select = withParts(system.components.Select, "Trigger", "Value", "Content", "Item");
   return (
     <header className="showcase-header">
-      <AppNav current="components" />
+      <AppNav current="components" systemId={system.id} />
       <div className="showcase-actions">
         {children}
         <div className="system-picker-label">

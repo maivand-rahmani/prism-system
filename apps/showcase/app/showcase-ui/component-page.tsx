@@ -32,7 +32,7 @@ export function ComponentPage({
   const router = useRouter();
   const system = getRegisteredSystem(systemId);
   const theme = useShowcaseTheme(system);
-  const { component, packages } = data;
+  const { component, packages, recipes } = data;
   const { Badge, Heading, Text } = system.components;
   const shipped = component.availability.some((entry) => entry.platform === "web");
   return (
@@ -79,6 +79,17 @@ export function ComponentPage({
         {shipped && <ImportLine component={component} packageName={packages.web} />}
         {shipped && (
           <Tokens system={system} name={component.name} isKit={component.origin === "kit"} />
+        )}
+        {recipes.length > 0 && (
+          <Section title="Recipes that use it">
+            <ul className="component-page-link">
+              {recipes.map(({ id, title }) => (
+                <li key={id}>
+                  <Link href={`/recipes/${id}?system=${system.id}`}>{title}</Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
         )}
         {component.origin === "kit" && component.component.accessibility.length > 0 && (
           <Section title="Accessibility">

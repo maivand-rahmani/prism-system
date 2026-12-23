@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AppNav } from "../app-nav";
 import { getRegisteredSystem, registeredSystems, type RegisteredSystem } from "../registry";
 import {
   hasDarkTheme,
@@ -43,7 +44,7 @@ export function RecipeShell({
   const [mode, setMode] = React.useState<ThemeMode>("light");
   const system = getRegisteredSystem(systemId);
   const Select = withParts(system.components.Select, "Trigger", "Value", "Content", "Item");
-  const { Button, Link } = system.components;
+  const { Button } = system.components;
 
   // The boot script already applied the saved or system theme before paint.
   React.useEffect(() => setMode(readThemeFromDocument()), []);
@@ -55,10 +56,7 @@ export function RecipeShell({
       style={shellThemeStyle(system)}
     >
       <header className="showcase-header">
-        <nav className="recipe-path" aria-label="Showcase">
-          <Link href={`/showcase/${system.id}`}>Components</Link>
-          <Link href={`/recipes?system=${system.id}`}>Recipes</Link>
-        </nav>
+        <AppNav current="recipes" systemId={system.id} />
         <div className="showcase-actions">
           <div className="system-picker-label">
             <span id="recipe-system-label">Design system</span>

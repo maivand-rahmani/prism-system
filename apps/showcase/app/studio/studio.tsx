@@ -4,6 +4,7 @@ import { Alert, Badge, Button, SearchField, Select, ToggleGroup } from "@prism-s
 import { resolveTokenSource } from "@prism-system/contract/tokens";
 import * as React from "react";
 import { AppNav } from "../app-nav";
+import { registeredSystems } from "../registry";
 import { componentKits } from "../component-kits";
 import { applyTheme, readThemeFromDocument, type AppTheme } from "../theme";
 import type { TokenUsage } from "./channel";
@@ -160,7 +161,8 @@ export function Studio({ sources }: { sources: StudioSources }) {
     <main className="studio maivand-a-ui" data-prism-density="compact" data-pane={pane}>
       <h1 className="studio-hidden">Prism Studio</h1>
       <header className="studio-top">
-        <AppNav current="studio" />
+        {/* A new system lives in this browser, so the other pages cannot open it. */}
+        <AppNav current="studio" systemId={subject.isNew ? registeredSystems[0]!.id : subject.id} />
         <Select
           value={subject.id}
           onValueChange={(id) => (id === NEW_SYSTEM ? setDialog("new") : studio.open(id))}
