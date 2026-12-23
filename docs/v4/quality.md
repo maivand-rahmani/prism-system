@@ -43,7 +43,12 @@ CI, release и проверка перед publish используют один
 | Набор | Когда | Состав |
 | --- | --- | --- |
 | `pull-request` | каждый pull request | `components`, `visual`, `apps` |
-| `full` | каждый push в `main` и вручную | то же, плюс `engines` (Firefox, WebKit, эмуляция iPhone), `next`, `expo`, `extensions` (`check-custom-components.mjs`) |
+| `full` | каждый push в `main` и в интеграционную ветку, вручную | то же, плюс `engines` (Firefox, WebKit, эмуляция iPhone), `next`, `expo`, `extensions` (`check-custom-components.mjs`) |
+
+Нативные пакеты проверяет отдельный [native.yml](../../.github/workflows/native.yml):
+тесты поведения на каждый pull request, а после push — витрина, собранная из упакованных
+пакетов, в эмуляторе Android и симуляторе iOS. Сценарии описаны в `quality/native/e2e.mjs`,
+что именно они доказывают — в `quality/native/coverage.mjs`.
 
 Каждая проверка сохраняет артефакт `quality-<имя>`: HTML-отчёт с трассировкой и
 снимками упавших тестов, JSON и Markdown-сводку.
@@ -68,7 +73,7 @@ CI, release и проверка перед publish используют один
 - Сравнение снимков с эталоном: эталонов ещё нет, поэтому `quality:visual` только
   рисует каждый компонент, ловит ошибки страницы и сохраняет снимки в отчёт. Сравнение
   включается полем `gate` в `quality/visual.config.json`.
-- Реальные устройства iOS и Android. `phone` и `iphone` эмулируют размер экрана,
+- Реальные устройства iOS и Android: симулятор и эмулятор их не заменяют. В браузере `phone` и `iphone` эмулируют размер экрана,
   касание и coarse-указатель на настольном движке: экранная клавиатура, safe areas
   и масштабирование полей в iOS остаются непроверенными.
 - Программы чтения с экрана: проверяются роли, имена и связи, а не озвучивание.

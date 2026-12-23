@@ -79,11 +79,7 @@ for (const system of systems) {
       }
     });
 
-    test("every keyboard stop shows a visible focus change", async ({ page, browserName }) => {
-      test.fail(
-        system.id === "system-plr" && browserName === "webkit",
-        "DateRangePicker; its styles belong to the redesign on feature/plr-bookmark-brand",
-      );
+    test("every keyboard stop shows a visible focus change", async ({ page }) => {
       test.setTimeout(60_000);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await openHarness(page, system, null, { states: false });
