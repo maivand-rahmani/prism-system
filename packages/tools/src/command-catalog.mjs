@@ -27,6 +27,8 @@ const WRITES = Object.freeze({
   imports: "reviewed-imports",
   skills: "agent-skills",
   cli: "prism-ds",
+  components: "component-files",
+  kit: "prism.components.json",
 });
 
 const PREVIEW = ["dry-run", "diff"];
@@ -142,26 +144,54 @@ export const COMMANDS = Object.freeze({
   components: command({
     group: "build",
     summary: "Component catalog, or one component in detail.",
-    usage: "[name] --cwd <root> [--search <text>] [--available] [--json]",
+    usage: "[name] --cwd <root> [--search <text>] [--available] [--platform web|native] [--json]",
     maxPositionals: 1,
     booleans: ["available", "json"],
-    values: ["cwd", "search"],
+    values: ["cwd", "search", "platform"],
+  }),
+  "components create": command({
+    group: "build",
+    summary: "Add a component of your own beside the system.",
+    usage:
+      '<Name> --cwd <root> --summary "<sentence>" [--platforms web,native] ' +
+      "[--category <kebab>] [--directory <folder>] [--import <specifier>] [--dry-run] [--diff] " +
+      "[--json]",
+    writes: [WRITES.components, WRITES.kit],
+    confirmation: "invocation",
+    maxPositionals: 1,
+    booleans: [...PREVIEW, "json"],
+    values: ["cwd", "summary", "platforms", "category", "directory", "import"],
+  }),
+  "components check": command({
+    group: "build",
+    summary: "Check the components your project adds.",
+    usage: "--cwd <root> [--json]",
+    booleans: ["json"],
+    values: ["cwd"],
   }),
   icons: command({
     group: "build",
     summary: "Icon catalog, or one icon with its import.",
-    usage: "[name] --cwd <root> [--search <text>] [--available] [--json]",
+    usage: "[name] --cwd <root> [--search <text>] [--available] [--platform web|native] [--json]",
     maxPositionals: 1,
     booleans: ["available", "json"],
-    values: ["cwd", "search"],
+    values: ["cwd", "search", "platform"],
   }),
   tokens: command({
     group: "build",
     summary: "Token names with their CSS and Tailwind mappings.",
-    usage: "[group] --cwd <root> [--search <text>] [--json]",
+    usage: "[group] --cwd <root> [--search <text>] [--platform web|native] [--json]",
     maxPositionals: 1,
     booleans: ["json"],
-    values: ["cwd", "search"],
+    values: ["cwd", "search", "platform"],
+  }),
+  recipes: command({
+    group: "build",
+    summary: "Installed recipes and what each one needs.",
+    usage: "[id] --cwd <root> [--search <text>] [--available] [--platform web|native] [--json]",
+    maxPositionals: 1,
+    booleans: ["available", "json"],
+    values: ["cwd", "search", "platform"],
   }),
   check: command({
     group: "verify",
@@ -269,7 +299,7 @@ export const COMMANDS = Object.freeze({
   }),
 });
 
-/** Root command words, without `skills` subcommands. */
+/** Root command words, without the subcommands of `skills` and `components`. */
 export const ROOT_COMMANDS = Object.freeze([
   ...new Set(Object.keys(COMMANDS).map((name) => name.split(" ")[0])),
 ]);

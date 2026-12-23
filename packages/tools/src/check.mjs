@@ -30,7 +30,14 @@
  *      are reported, never treated as a failure);
  *   8. the optional reserved `./icons` icon catalog: a system without icons is
  *      reported `not_checked`, while a declared catalog is verified against its
- *      public API and package export target.
+ *      public API and package export target;
+ *   9. the package of the same system on the other platform, when the project
+ *      installs both: one identity, and tokens made from the same web release;
+ *  10. the components the project adds in `prism.components.json`: the document,
+ *      its files, and whether the installed packages have what they use.
+ *
+ * A React Native package has no CSS, so the stylesheet and Tailwind checks are
+ * `not_applicable` for it.
  *
  * Every check is captured independently: a failure in one never aborts the
  * report, checks that depend on an unresolved package are `not_checked`, and each returns a stable status — `passed`, `failed`, `not_checked`,
@@ -48,6 +55,7 @@ import {
   discoverConsumerPackage,
   readConsumerConfig,
   readConsumerPackageJson,
+  resolveCompanionPackage,
   resolveConsumerRoot,
   resolveInstalledDesignSystem,
 } from "./consumer.mjs";
@@ -57,8 +65,9 @@ import { checkUsage } from "./usage.mjs";
 import { buildComponentCatalog } from "./components.mjs";
 import { buildIconCatalog } from "./icons.mjs";
 import { TAILWIND_PACKAGE, setupTailwind } from "./tailwind-setup.mjs";
-import { detectManifestContract } from "./manifest.mjs";
+import { detectManifestContract, manifestPlatform } from "./manifest.mjs";
 import { ERROR_CODES, errorCodeOf } from "./outcome.mjs";
+import { checkProjectComponents } from "./project-components.mjs";
 import { parseExactSemver } from "./semver.mjs";
 
 /** Stable check statuses. */
@@ -81,6 +90,8 @@ export const CHECK_IDS = Object.freeze({
   components: "components",
   icons: "icons",
   entry: "entry",
+  platforms: "platforms",
+  projectComponents: "project-components",
 });
 
 /** Public subpath every design system exposes its ordinary stylesheet on. */
@@ -142,6 +153,17 @@ function failed(options) {
 
 function notChecked(options) {
   return makeCheck({ ...options, status: CHECK_STATUS.NOT_CHECKED });
+}
+
+function notApplicable(options) {
+  return makeCheck({ ...options, status: CHECK_STATUS.NOT_APPLICABLE });
+}
+
+/** Run a CSS check, or say why a React Native package has none. */
+function webOnly(state, { id, label }, check) {
+  return state.installed !== null && manifestPlatform(state.installed.manifest) === "native"
+    ? notApplicable({ id, label, detail: "A React Native package has no stylesheet." })
+    : check();
 }
 
 /* -------------------------------------------------------------------------- */
@@ -599,6 +621,27 @@ function checkUsageCheck(state) {
   }
 }
 
+/**
+ * A native package declares a component only when it really works and grows
+ * towards the core set, so a missing one is named but is not a failure.
+ */
+function nativeComponentsCheck(catalog) {
+  const missing = catalog.components
+    .filter((component) => component.required && !component.available)
+    .map((component) => component.name);
+  const { required, optional, available } = catalog.counts;
+  return passed({
+    id: CHECK_IDS.components,
+    label: "component availability",
+    required: true,
+    detail:
+      `${available} native component(s) available; ${required - missing.length}/${required} of ` +
+      `the native core set, ${optional} more optional` +
+      (missing.length > 0 ? `; not implemented yet: ${missing.join(", ")}` : ""),
+    report: catalog,
+  });
+}
+
 function checkComponents(state) {
   if (state.consumerRoot === null) {
     return notChecked({
@@ -616,6 +659,7 @@ function checkComponents(state) {
   }
   try {
     const catalog = buildComponentCatalog({ manifest: state.installed.manifest });
+    if (catalog.platform === "native") return nativeComponentsCheck(catalog);
     const missingRequired = catalog.components
       .filter((component) => component.required && !component.available)
       .map((component) => component.name);
@@ -746,6 +790,71 @@ function checkEntryPrerequisites(state, entry) {
   });
 }
 
+/** Compare the web and the native package of one system when a project has both. */
+function checkPlatforms(state) {
+  const check = { id: CHECK_IDS.platforms, label: "platform packages" };
+  if (state.installed === null) return notChecked({ ...check, detail: UNRESOLVED_DETAIL });
+  const companion = resolveCompanionPackage({
+    consumerRoot: state.consumerRoot,
+    packageName: state.packageName,
+  });
+  if (companion === null) {
+    return notApplicable({
+      ...check,
+      detail: `Only the ${manifestPlatform(state.installed.manifest)} package is installed.`,
+    });
+  }
+  if (companion.error !== undefined) {
+    return failed({ ...check, required: true, detail: companion.error });
+  }
+  const pair = [state.installed.manifest, companion.installed.manifest];
+  const native = pair.find((manifest) => manifestPlatform(manifest) === "native");
+  const web = pair.find((manifest) => manifestPlatform(manifest) === "web");
+  const names = `${web.package}@${web.version} and ${native.package}@${native.version}`;
+  const { source } = native.tokens;
+  const report = { web: web.package, native: native.package, tokenSource: { ...source } };
+  if (source.version !== web.version) {
+    return notChecked({
+      ...check,
+      detail:
+        `${names}: the native tokens were made from ${source.package}@${source.version}, so ` +
+        "equal values on both platforms are not proven. Install releases made together.",
+      report,
+    });
+  }
+  return passed({
+    ...check,
+    required: true,
+    detail: `${names} share one token source`,
+    report,
+  });
+}
+
+/** Check the components the project adds beside its design system. */
+function checkAdditionalComponents(state) {
+  const check = { id: CHECK_IDS.projectComponents, label: "project components" };
+  if (state.consumerRoot === null) {
+    return notChecked({ ...check, detail: "Consumer root could not be resolved." });
+  }
+  const report = checkProjectComponents({ cwd: state.consumerRoot });
+  if (report.kits.length === 0) {
+    return notApplicable({ ...check, detail: "This project declares no additional components." });
+  }
+  if (!report.ok) {
+    return failed({ ...check, required: true, detail: report.failures.join(" "), report });
+  }
+  const names = report.components.map((component) => component.id);
+  return passed({
+    ...check,
+    required: true,
+    detail:
+      report.systemError === null
+        ? `${names.length} component(s) ready to use${names.length > 0 ? `: ${names.join(", ")}` : ""}`
+        : "documents and sources are valid; compatibility needs an installed design system",
+    report,
+  });
+}
+
 /* -------------------------------------------------------------------------- */
 /* Report                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -763,6 +872,7 @@ function checkEntryPrerequisites(state, entry) {
  *   ok: boolean,
  *   cwd: string | null,
  *   package: string | null,
+ *   platform: "web" | "native" | null,
  *   contractVersion: 4 | null,
  *   version: string | null,
  *   status: "passed" | "failed",
@@ -799,14 +909,26 @@ export function checkDesignSystem({ cwd, cssPath, entry } = {}) {
   const checks = [];
   checks.push(checkConfig(state, rootErrorMessage));
   checks.push(checkDoctor(state, rootErrorMessage));
-  checks.push(checkStylesExport(state));
-  checks.push(checkTailwindBridge(state));
-  checks.push(checkTailwindPrerequisite(state));
-  checks.push(checkCssImports(state, cssPath));
+  checks.push(
+    webOnly(state, { id: CHECK_IDS.stylesExport, label: "stylesheet export" }, () =>
+      checkStylesExport(state),
+    ),
+    webOnly(state, { id: CHECK_IDS.tailwindBridge, label: "tailwind bridge" }, () =>
+      checkTailwindBridge(state),
+    ),
+    webOnly(state, { id: CHECK_IDS.tailwindPrerequisite, label: "tailwind prerequisite" }, () =>
+      checkTailwindPrerequisite(state),
+    ),
+    webOnly(state, { id: CHECK_IDS.cssImports, label: "css imports" }, () =>
+      checkCssImports(state, cssPath),
+    ),
+  );
   checks.push(checkUsageCheck(state));
   checks.push(checkComponents(state));
   checks.push(checkIcons(state));
   checks.push(checkEntryPrerequisites(state, entry));
+  checks.push(checkPlatforms(state));
+  checks.push(checkAdditionalComponents(state));
 
   const counts = {
     passed: 0,
@@ -830,6 +952,7 @@ export function checkDesignSystem({ cwd, cssPath, entry } = {}) {
     ok,
     cwd: state.consumerRoot,
     package: state.packageName,
+    platform: state.installed === null ? null : manifestPlatform(state.installed.manifest),
     contractVersion: state.contractVersion,
     version: state.version,
     status: ok ? CHECK_STATUS.PASSED : CHECK_STATUS.FAILED,
@@ -851,6 +974,11 @@ export function checkHelpText() {
     "is checked only when --css <file> is given; otherwise the report does not scan for",
     "or guess a CSS file. A system without a reserved ./icons public API is reported as",
     "not checked, never as a failure. Nothing is written.",
+    "",
+    "A React Native package has no CSS, so its stylesheet and Tailwind checks do not",
+    "apply. When the web and the native package of one system are both installed, the",
+    "report also compares them. Components that the project adds in",
+    "prism.components.json are checked with their files and their compatibility.",
     "",
     "With --entry the named installed extension, declared entrypoint, or contained",
     "consumer file is scanned for literal import/require specifiers and every declared",

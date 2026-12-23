@@ -28,9 +28,11 @@ export const EXIT_CODES = Object.freeze({
 export const ERROR_CODES = Object.freeze({
   cwdRequired: "cwd-required",
   cwdInvalid: "cwd-invalid",
+  invalidArgument: "invalid-argument",
   noDesignSystem: "no-design-system",
   multipleDesignSystems: "multiple-design-systems",
   notInstalled: "not-installed",
+  platformNotInstalled: "platform-not-installed",
   registryUnreachable: "registry-unreachable",
   registryNotFound: "registry-not-found",
   unknownName: "unknown-name",
@@ -74,7 +76,7 @@ const STARTED_BOUNDARIES = new Set([
 
 const CONFIRMATION_BOUNDARIES = new Set(["confirmation-required", "consent"]);
 const USAGE_BOUNDARIES = new Set(["arguments"]);
-const USAGE_ERROR_CODES = new Set([ERROR_CODES.cwdRequired]);
+const USAGE_ERROR_CODES = new Set([ERROR_CODES.cwdRequired, ERROR_CODES.invalidArgument]);
 
 /** True when a failed operation may already have changed the project. */
 export function wasChangeStarted(result) {
@@ -153,6 +155,9 @@ export function nextStepsFor({ command, code, errorCode, boundary, cwd, rerun } 
       step("See which repairs apply", commandLine("recover", "--cwd", root)),
     ];
   }
+  if (errorCode === ERROR_CODES.platformNotInstalled) {
+    return [step("See which systems have a package for that platform", commandLine("search"))];
+  }
   if (errorCode === ERROR_CODES.registryUnreachable) {
     return [step("Check the network connection or the --registry URL, then retry")];
   }
@@ -160,7 +165,7 @@ export function nextStepsFor({ command, code, errorCode, boundary, cwd, rerun } 
     return [step("List the packages and versions that exist", commandLine("search"))];
   }
   if (errorCode === ERROR_CODES.unknownName) {
-    return ["components", "icons", "tokens"].includes(command)
+    return ["components", "icons", "tokens", "recipes"].includes(command)
       ? [step("List the available names", commandLine(command, "--cwd", root))]
       : [];
   }

@@ -12,6 +12,12 @@
  */
 
 import {
+  NATIVE_MANIFEST_SCHEMA_VERSION,
+  inspectNativeManifest,
+  isNativeManifest,
+} from "@prism-system/contract/catalog";
+
+import {
   CAPABILITY_CATEGORIES,
   CAPABILITY_CATEGORY_FIELDS,
   CAPABILITY_CATEGORY_KEYS,
@@ -508,16 +514,32 @@ function collectRulesFailures(value, failures) {
   }
 }
 
+/** The platform a shipped manifest is for. Only a native manifest names its own. */
+export function manifestPlatform(manifest) {
+  return isNativeManifest(manifest) ? "native" : "web";
+}
+
+/** The Showcase page of the design system. Both platforms of a system share it. */
+export function showcaseRoute(manifest) {
+  return `/showcase/${isNativeManifest(manifest) ? manifest.system : manifest.id}`;
+}
+
+/** The manifest schema version each platform currently ships. */
+export function expectedSchemaVersion(manifest) {
+  return isNativeManifest(manifest) ? NATIVE_MANIFEST_SCHEMA_VERSION : MANIFEST_SCHEMA_VERSION;
+}
+
 /**
- * Strict current-contract detection. Only `(schemaVersion: 5,
- * contractVersion: 4)` is recognized; every other combination (including
- * missing fields and retired string `contract` markers) returns `null` so
- * callers can fail closed.
+ * Strict current-contract detection. A web manifest is recognized only as
+ * `(schemaVersion: 5, contractVersion: 4)` and a native one, which marks itself
+ * with `platform: "native"`, only as `(schemaVersion: 1, contractVersion: 4)`.
+ * Every other combination (including missing fields and retired string
+ * `contract` markers) returns `null` so callers can fail closed.
  */
 export function detectManifestContract(manifest) {
   if (!isPlainObject(manifest)) return null;
   if (
-    manifest.schemaVersion === MANIFEST_SCHEMA_VERSION &&
+    manifest.schemaVersion === expectedSchemaVersion(manifest) &&
     manifest.contractVersion === CONTRACT_VERSION
   ) {
     return CONTRACT_VERSION;
@@ -530,8 +552,25 @@ function unsupportedManifestMessage(manifest) {
   return (
     `Unsupported manifest metadata (schemaVersion ${show(manifest.schemaVersion)}, ` +
     `contractVersion ${show(manifest.contractVersion)}); expected ` +
-    `(schemaVersion ${MANIFEST_SCHEMA_VERSION}, contractVersion ${CONTRACT_VERSION}).`
+    `(schemaVersion ${expectedSchemaVersion(manifest)}, contractVersion ${CONTRACT_VERSION}).`
   );
+}
+
+/** Every problem of a native manifest, with the same identity checks as a web one. */
+function collectNativeManifestFailures(manifest, { packageName, version }) {
+  const failures = inspectNativeManifest(manifest).map((issue) => issue.message);
+  for (const [field, expected] of [
+    ["package", packageName],
+    ["version", version],
+  ]) {
+    if (expected !== undefined && manifest[field] !== expected) {
+      failures.push(
+        `${field} ${JSON.stringify(manifest[field] ?? null)} does not match ` +
+          `${JSON.stringify(expected)}.`,
+      );
+    }
+  }
+  return failures;
 }
 
 /** Collect the component-map violations (all required names, known optionals only). */
@@ -847,8 +886,9 @@ function collectCurrentManifestFailures(manifest, { packageName, version } = {})
 /**
  * Collect every schema violation for a manifest as actionable strings.
  *
- * Dispatch is strict on `(schemaVersion: 5, contractVersion: 4)`; any other
- * pair fails closed with a single dispatch failure.
+ * Dispatch is strict on the current pair of versions of the manifest's platform
+ * (see {@link detectManifestContract}); any other pair fails closed with a
+ * single dispatch failure. The native shape is owned by `@prism-system/contract`.
  *
  * @param {unknown} manifest
  * @param {{ packageName?: string, version?: string }} [options] When provided,
@@ -858,7 +898,9 @@ function collectCurrentManifestFailures(manifest, { packageName, version } = {})
 export function collectManifestFailures(manifest, { packageName, version } = {}) {
   if (!isPlainObject(manifest)) return ["manifest must be a JSON object."];
   if (detectManifestContract(manifest) === null) return [unsupportedManifestMessage(manifest)];
-  return collectCurrentManifestFailures(manifest, { packageName, version });
+  return isNativeManifest(manifest)
+    ? collectNativeManifestFailures(manifest, { packageName, version })
+    : collectCurrentManifestFailures(manifest, { packageName, version });
 }
 
 /**

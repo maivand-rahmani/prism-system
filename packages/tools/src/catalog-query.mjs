@@ -28,12 +28,27 @@ const categoriesOf = (catalog, name) =>
 export function componentSearchText(component, catalog) {
   return texts([
     component.name,
+    component.id,
     component.description,
+    component.summary,
+    component.category,
     component.importPath,
     component.variants ?? [],
     component.sizes ?? [],
     component.members ?? [],
     categoriesOf(catalog, component.name),
+  ]);
+}
+
+/** Searchable text of one recipe. */
+export function recipeSearchText(recipe) {
+  return texts([
+    recipe.id,
+    recipe.title,
+    recipe.summary,
+    recipe.category,
+    recipe.states,
+    ...Object.values(recipe.platforms).map(({ components }) => components),
   ]);
 }
 
@@ -50,25 +65,38 @@ export function tokenSearchText(token) {
     token.group,
     token.theme,
     token.cssVariable,
+    token.native,
     token.tailwind?.variable,
     token.tailwind?.utility,
     token.tailwind?.variant,
   ]);
 }
 
-/** Components and extensions that match; `available` also drops missing optionals. */
+/**
+ * Components, extensions, and project components that match; `available` also
+ * drops the ones the installed package cannot provide.
+ */
 export function filterComponentCatalog(catalog, { search = "", available = false } = {}) {
   const matches = (entry) =>
     matchesQuery(componentSearchText(entry, catalog), search) &&
     (!available || entry.available === true);
   const components = catalog.components.filter(matches);
   const extensions = (catalog.extensions ?? []).filter(matches);
-  return {
-    ...catalog,
-    components,
-    extensions,
-    filter: { search, available, matched: components.length + extensions.length },
+  const project = {
+    ...catalog.project,
+    components: (catalog.project?.components ?? []).filter(matches),
   };
+  const matched = components.length + extensions.length + project.components.length;
+  return { ...catalog, components, extensions, project, filter: { search, available, matched } };
+}
+
+/** Recipes that match; `available` also drops the ones that miss a part. */
+export function filterRecipeCatalog(catalog, { search = "", available = false } = {}) {
+  const recipes = catalog.recipes.filter(
+    (recipe) =>
+      matchesQuery(recipeSearchText(recipe), search) && (!available || recipe.available === true),
+  );
+  return { ...catalog, recipes, filter: { search, available, matched: recipes.length } };
 }
 
 /** Icons that match; `available` also drops names the system does not publish. */

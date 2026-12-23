@@ -56,6 +56,7 @@ import {
   resolveConsumerRoot,
   resolveInstalledDesignSystem,
 } from "./consumer.mjs";
+import { manifestPlatform } from "./manifest.mjs";
 
 /** Installed package whose major version gates the Tailwind v4 bridge. */
 export const TAILWIND_PACKAGE = "tailwindcss";
@@ -319,6 +320,12 @@ function verifyInstalledSystem({ packageName, expectedVersion, installed }) {
     failures.push(`Installed "${packageName}" has no version.`);
   }
   const manifest = installed.manifest;
+  if (manifestPlatform(manifest) === "native") {
+    throw new Error(
+      `"${packageName}" is a React Native package and has no stylesheet, so there is no Tailwind ` +
+        "bridge to load. Read its values with usePrismTheme() from @prism-system/native-core.",
+    );
+  }
   if (!isPlainObject(manifest)) {
     failures.push(`Installed "${packageName}" has no readable public ./manifest object.`);
   } else {

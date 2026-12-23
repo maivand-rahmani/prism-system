@@ -223,6 +223,7 @@ const TOOLS_COMMANDS = [
   "components",
   "icons",
   "tokens",
+  "recipes",
   "check",
   "check-usage",
   "doctor",
@@ -354,6 +355,32 @@ function stageRuntimeDependencies(targetRoot, dependencies) {
       cpSync(source, target, { recursive: true });
     }
   }
+}
+
+/**
+ * Put the packed `@prism-system/contract` where the packed tools resolve it. It is
+ * packed like the tools, because the CLI must work with what its consumers get and
+ * not with the workspace source.
+ */
+function stagePackedContract(targetRoot, toolsPackage) {
+  const name = "@prism-system/contract";
+  assert(
+    /^\d+\.\d+\.\d+/.test(toolsPackage.dependencies?.[name] ?? ""),
+    `packed tools must depend on an exact ${name} version`,
+  );
+  const sourceDir = join(ROOT, "packages", "contract");
+  if (!existsSync(join(sourceDir, "dist"))) {
+    const build = runPnpm(["--filter", name, "build"]);
+    assert(build.status === 0, `building ${name} failed: ${output(build)}`);
+  }
+  const pack = runPnpm(["pack", "--pack-destination", PACK_DIR], { cwd: sourceDir });
+  assert(pack.status === 0, `pnpm pack failed for ${name}: ${output(pack)}`);
+  const tarball = readdirSync(PACK_DIR).find((file) => file.includes("contract"));
+  assert(tarball, `no ${name} tarball was produced`);
+  const target = join(targetRoot, "node_modules", ...name.split("/"));
+  mkdirSync(target, { recursive: true });
+  const extract = runTar(["-xzf", join(PACK_DIR, tarball), "-C", target, "--strip-components=1"]);
+  assert(extract.status === 0, `failed to extract ${name}: ${output(extract)}`);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -690,6 +717,8 @@ runCheck("pack and inspect the @prism-system/tools artifact", () => {
     "package/src/components.mjs",
     "package/src/icons.mjs",
     "package/src/tokens.mjs",
+    "package/src/project-catalog.mjs",
+    "package/src/project-components.mjs",
     "package/src/check.mjs",
     "package/src/tailwind-setup.mjs",
     "package/README.md",
@@ -726,11 +755,12 @@ runCheck("pack and inspect the @prism-system/tools artifact", () => {
   // scanner-backed switch/recover steps can lazy-load it without a network
   // install.
   // The packed checks below exercise argument-driven commands only. TypeScript
-  // is the sole runtime dependency they load; the inline TUI dependencies stay
+  // is the only registry dependency they load; the inline TUI dependencies stay
   // lazy and are installed normally by package consumers.
   stageRuntimeDependencies(join(extracted, ".."), {
     typescript: pkg.dependencies.typescript,
   });
+  stagePackedContract(TOOLS_EXTRACT, pkg);
   toolsPackageJson = pkg;
   toolsPackageJson.extractedDir = extracted;
 });
@@ -1260,6 +1290,33 @@ runCheck("packed icons reports absence without implying availability", () => {
   assert(requestedIcon?.importStatement === null, `${target.id} requested importStatement`);
 
   assert(hashTree(dir) === before, `${target.id} icons must be read-only`);
+});
+
+runCheck("packed components create and check keep a project component valid", () => {
+  const [target] = targets;
+  const dir = makeConsumer("project-component", {
+    packageName: target.packageName,
+    version: target.version,
+    sourceDir: target.extractedPackageDir,
+  });
+  const run = (...args) => runPackedTools(["components", ...args, "--cwd", dir, "--json"]);
+  const before = hashTree(dir);
+  const create = ["create", "HabitRing", "--summary", "Shows the progress of a habit."];
+  const preview = run(...create, "--dry-run");
+  assert(preview.status === 0, `components create --dry-run failed: ${output(preview)}`);
+  assert(hashTree(dir) === before, "components create --dry-run must not write");
+  const created = run(...create);
+  assert(created.status === 0, `components create failed: ${output(created)}`);
+  const check = run("check");
+  assert(check.status === 0, `components check failed: ${output(check)}`);
+  const usage = runPackedTools(["check-usage", "--cwd", dir]);
+  assert(usage.status === 0, `a new component breaks strict usage: ${output(usage)}`);
+  assert(run(...create).status === 1, "components create must refuse an existing component");
+
+  const [css] = listFiles(dir).filter((file) => file.endsWith("habit-ring.css"));
+  assert(css, "components create must write a stylesheet");
+  writeFile(dir, css, ".habit-ring { color: #ff0000; }\n");
+  assert(run("check").status === 1, "components check must reject a literal color");
 });
 
 runCheck("connect migrates a legacy .design-system install in one run", () => {

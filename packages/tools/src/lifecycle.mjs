@@ -82,6 +82,7 @@ import {
   applyConsumerConfigToPackageJson,
   buildConsumerConfig,
   buildManagedBlock,
+  counterpartPackageName,
   discoverConsumerPackage,
   normalizeRequestedPackage,
   planConnectForTarget,
@@ -2241,12 +2242,22 @@ function planRemoveIntegrations({
   const expectedBlocks =
     version === null || !configMatchesInstalled
       ? []
-      : [
-          buildManagedBlock({ packageName, version, strict, contractVersion }),
-          ...(config === null
-            ? [buildManagedBlock({ packageName, version, strict: !strict, contractVersion })]
-            : []),
-        ];
+      : (config === null ? [strict, !strict] : [strict]).flatMap((mode) =>
+          // The block names the other platform's package and the project's own
+          // components only while the project has them.
+          [null, counterpartPackageName(packageName)].flatMap((companionPackage) =>
+            [false, true].map((hasOwnComponents) =>
+              buildManagedBlock({
+                packageName,
+                version,
+                strict: mode,
+                contractVersion,
+                companionPackage,
+                hasOwnComponents,
+              }),
+            ),
+          ),
+        );
 
   const configPath = resolveConsumerPath(
     consumerRoot,

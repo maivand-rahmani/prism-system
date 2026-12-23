@@ -10,16 +10,17 @@
 
 import { createHash } from "node:crypto";
 
+import { NATIVE_CORE_COMPONENTS } from "@prism-system/contract";
+
 import {
   COMPONENT_NAMES,
   CONTRACT_VERSION,
-  OPTIONAL_COMPONENTS,
   PACKAGE_SCOPE,
   REQUIRED_COMPONENTS,
 } from "./constants.mjs";
 import { buildExtensionCatalogEntries } from "./components.mjs";
-import { isSupportedPackageName, normalizeRequestedPackage } from "./consumer.mjs";
-import { validateDesignSystemManifest } from "./manifest.mjs";
+import { isSupportedPackageName, normalizeRequestedPackage, packagePlatform } from "./consumer.mjs";
+import { manifestPlatform, showcaseRoute, validateDesignSystemManifest } from "./manifest.mjs";
 import { ERROR_CODES, codedError, errorCodeOf } from "./outcome.mjs";
 import { assertExactSemver, compareSemverDesc, isExactSemver } from "./semver.mjs";
 import { extractTarballFile } from "./tarball.mjs";
@@ -244,6 +245,7 @@ export function toCatalogEntry(object) {
   return {
     name: pkg.name,
     version: pkg.version,
+    platform: packagePlatform(pkg.name),
     description: typeof pkg.description === "string" ? pkg.description : "",
     keywords: Array.isArray(pkg.keywords)
       ? pkg.keywords.filter((keyword) => typeof keyword === "string")
@@ -280,6 +282,7 @@ export function toCatalogEntryFromPackument(packument) {
   return {
     name: packument.name,
     version,
+    platform: packagePlatform(packument.name),
     description,
     keywords: keywords.filter((keyword) => typeof keyword === "string"),
   };
@@ -776,10 +779,13 @@ export function buildInfoResult(info) {
   const tokens = isPlainObject(manifest.tokens) ? manifest.tokens : {};
   const entrypoints = isPlainObject(manifest.entrypoints) ? manifest.entrypoints : {};
   const extensions = buildExtensionCatalogEntries(manifest);
+  const platform = manifestPlatform(manifest);
+  const baseComponents = platform === "native" ? NATIVE_CORE_COMPONENTS : REQUIRED_COMPONENTS;
   return {
     package: info.package,
     version: info.version,
     name: manifest.name,
+    platform,
     contractVersion: CONTRACT_VERSION,
     design: {
       density: typeof design.density === "string" ? design.density : null,
@@ -796,8 +802,10 @@ export function buildInfoResult(info) {
     rules: manifest.rules,
     availableComponents: COMPONENT_NAMES.filter((name) => name in components),
     capabilities: {
-      required: [...REQUIRED_COMPONENTS],
-      optional: OPTIONAL_COMPONENTS.filter((name) => name in components),
+      required: [...baseComponents],
+      optional: COMPONENT_NAMES.filter(
+        (name) => name in components && !baseComponents.includes(name),
+      ),
     },
     tokens: {
       groups: isPlainObject(tokens.groups) ? tokens.groups : {},
@@ -805,7 +813,7 @@ export function buildInfoResult(info) {
     },
     docs: isPlainObject(manifest.docs) ? manifest.docs : {},
     showcase: {
-      route: `/showcase/${manifest.id}`,
+      route: showcaseRoute(manifest),
     },
     manifest,
   };

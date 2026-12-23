@@ -21,7 +21,7 @@ function readPackageVersion() {
   }
 }
 
-const NAME_COLUMN = 16;
+const NAME_COLUMN = 19;
 
 /** Root commands of one goal; `skills` subcommands share a single line. */
 function groupLines(group) {
@@ -86,7 +86,9 @@ export function helpText() {
     "                                   instructions only, never dependencies.",
     "  connect/check-usage/doctor/      offline and never edit dependencies (connect writes",
     "  config/components/icons/tokens/  only the consumer config/AGENTS files; config only",
-    "  check                            moves that configuration; the rest are read-only).",
+    "  check/recipes                    moves that configuration; the rest are read-only).",
+    "  components create                offline; writes only new files and",
+    "                                   prism.components.json, never over an existing file.",
     "  setup-tailwind                   offline; the only command that edits its explicitly",
     "                                   named --css file, and it writes nothing in --dry-run",
     "                                   or --check.",
@@ -296,13 +298,16 @@ export function helpTextForUse() {
 
 export function componentsHelpText() {
   return [
-    `Usage: ${CLI_NAME} components [name] --cwd <consumer-root> [--json]`,
+    `Usage: ${CLI_NAME} components [name] --cwd <consumer-root> [options]`,
+    `       ${CLI_NAME} components create <Name> --cwd <consumer-root> --summary "<sentence>"`,
+    `       ${CLI_NAME} components check --cwd <consumer-root>`,
     "",
     "Offline, read-only component catalog for the design system installed in a",
     "consumer. It reports the components declared by the installed package's public",
     "./manifest export and the capability categories with availability derived",
-    "only from those declared components. It never installs, executes package",
-    "code, or reaches the network.",
+    "only from those declared components, followed by the components the project adds",
+    "in prism.components.json. It never installs, executes package code, or reaches",
+    "the network. `create` and `check` have their own --help.",
     "",
     "Arguments:",
     "  [name]                Optional single component name. A known-but-unavailable",
@@ -312,6 +317,81 @@ export function componentsHelpText() {
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
     "  --search <text>       Show only entries that contain every given word.",
     "  --available           Hide names this system does not ship.",
+    "  --platform <name>     web or native, when the project installs both packages.",
+    "  --json                Emit stable JSON.",
+    "  -h, --help            Show this help.",
+    "",
+  ].join("\n");
+}
+
+export function componentsCreateHelpText() {
+  return [
+    `Usage: ${CLI_NAME} components create <Name> --cwd <consumer-root> --summary "<sentence>" [options]`,
+    "",
+    "Add a component the design system does not have. It creates a small component that",
+    "already works and takes every color, size, and radius from the installed system,",
+    "with its example and documentation, and declares it in prism.components.json, where",
+    "Showcase, Studio, and agents find it. The code is yours to change.",
+    "",
+    "Offline. It never overwrites a file and never installs anything; when a write",
+    "fails, the files it created are removed again.",
+    "",
+    "Arguments:",
+    "  <Name>                PascalCase name that the design system does not use.",
+    "",
+    "Options:",
+    "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
+    "  --summary <sentence>  What the component is for (required).",
+    "  --platforms <list>    web, native, or web,native. Default: the installed packages.",
+    "  --category <name>     Lower-kebab group in the catalog. Default: general.",
+    "  --directory <folder>  Folder of the component. Default: a folder for it inside the",
+    "                        project's components folder.",
+    "  --import <specifier>  What your code writes after `from`. Default: the tsconfig",
+    "                        alias that covers the folder, or its path from the root.",
+    "  --dry-run             List the files without writing.",
+    "  --diff                Also print the content of every file.",
+    "  --json                Emit one JSON object with the plan and the outcome.",
+    "  -h, --help            Show this help.",
+    "",
+  ].join("\n");
+}
+
+export function componentsCheckHelpText() {
+  return [
+    `Usage: ${CLI_NAME} components check --cwd <consumer-root> [--json]`,
+    "",
+    "Check every component the project adds in prism.components.json: the document, the",
+    "files it names, literal colors and variables that tie it to one system, undeclared",
+    "or foreign-platform imports, and whether the installed packages have the",
+    "components, icons, and tokens it uses. Kits that dependencies ship are checked for",
+    "compatibility. Offline and read-only; the source is read, never run.",
+    "",
+    "Options:",
+    "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
+    "  --json                Emit one JSON object with every problem and the outcome.",
+    "  -h, --help            Show this help.",
+    "",
+    "Exit code is 1 when a component has a problem, and 0 when the project adds none.",
+    "",
+  ].join("\n");
+}
+
+export function recipesHelpText() {
+  return [
+    `Usage: ${CLI_NAME} recipes [id] --cwd <consumer-root> [options]`,
+    "",
+    "List the recipes of an installed Prism recipe package, with what each one needs and",
+    "whether the installed design system has it. Offline and read-only: a project",
+    "without a recipe package gets an empty list.",
+    "",
+    "Arguments:",
+    "  [id]                  Optional recipe id to show in detail.",
+    "",
+    "Options:",
+    "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
+    "  --search <text>       Show only entries that contain every given word.",
+    "  --available           Hide recipes that miss a part.",
+    "  --platform <name>     web or native, when the project installs both packages.",
     "  --json                Emit stable JSON.",
     "  -h, --help            Show this help.",
     "",
@@ -336,6 +416,7 @@ export function iconsHelpText() {
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
     "  --search <text>       Show only entries that contain every given word.",
     "  --available           Hide names this system does not ship.",
+    "  --platform <name>     web or native, when the project installs both packages.",
     "  --json                Emit stable JSON.",
     "  -h, --help            Show this help.",
     "",
@@ -350,7 +431,9 @@ export function tokensHelpText() {
     `Usage: ${CLI_NAME} tokens [group] --cwd <consumer-root> [--json]`,
     "",
     "Offline, read-only token catalog for the design system installed in a consumer.",
-    "It reports the semantic token groups and the generated CSS/Tailwind names.",
+    "It reports the semantic token groups and the generated CSS/Tailwind names. A React",
+    "Native package has none of those: its tokens show what code reads from",
+    "usePrismTheme() instead.",
     "",
     "Arguments:",
     "  [group]               Optional token group: themes, typography, spacing,",
@@ -359,6 +442,7 @@ export function tokensHelpText() {
     "Options:",
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
     "  --search <text>       Show only entries that contain every given word.",
+    "  --platform <name>     web or native, when the project installs both packages.",
     "  --json                Emit stable JSON.",
     "  -h, --help            Show this help.",
     "",
@@ -373,6 +457,9 @@ export function checkHelpText() {
     "diagnostics, public stylesheet/bridge exports, strict usage, and component",
     "availability. The CSS import order is checked only when --css <file> is given;",
     "otherwise the report does not scan for or guess a CSS file. Nothing is written.",
+    "A React Native package has no CSS, so those checks do not apply to it. The report",
+    "also compares the web and the native package of one system when both are installed,",
+    "and checks the components the project adds in prism.components.json.",
     "",
     "With --css the file is checked read-only against the setup-tailwind planner: the",
     "report passes only when no import change would be written, and fails when imports",

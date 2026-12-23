@@ -271,10 +271,11 @@ which covers declared effects, custom extensions, and their entrypoint requireme
   `config/design-systems.json` registry. Showcase and Reference App integrate registered
   systems from that registry. A generated package ships the full fifty-icon catalog by
   default, with its own `./icons` entrypoint and Lucide dependency.
-- `@prism-system/tools` ships the consumer `prism-ds` CLI with nineteen root commands:
+- `@prism-system/tools` ships the consumer `prism-ds` CLI with twenty root commands:
   explicit network reads (`search`, `info`), dependency-mutating commands (`install`,
   `use`, `upgrade`, `switch`, `remove`), configuration (`connect`, `config`), catalog reads
-  (`components`, `icons`, `tokens`), Tailwind v4 setup (`setup-tailwind`), offline checks
+  (`components`, `icons`, `tokens`, `recipes`), project-owned components
+  (`components create/check`), Tailwind v4 setup (`setup-tailwind`), offline checks
   (`check`, `check-usage`, `doctor`), skill management (`skills list/add/update/remove`),
   CLI self-update (`self-update`), and project recovery (`recover`). `switch` reviews
   actual usage against the target manifest, blocks on missing support, exposes dynamic
@@ -350,9 +351,12 @@ npx prism-ds use <package-or-id> [version] --cwd <consumer-root> [--tailwind --c
 npx prism-ds upgrade <package-or-id> <exact-version> --cwd <consumer-root> [--with-entry <value>] [--peer <name@version>] [--dry-run]
 npx prism-ds switch <target> [version] --cwd <consumer-root> [--css <file>] [--with-entry <value>] [--peer <name@version>] [--dry-run|--yes]
 npx prism-ds remove [package] --cwd <consumer-root> [--css <file>] [--dry-run|--yes]
-npx prism-ds components [name] --cwd <consumer-root> [--search <text>] [--available]
-npx prism-ds icons [name] --cwd <consumer-root> [--search <text>] [--available]
-npx prism-ds tokens [group] --cwd <consumer-root> [--search <text>]
+npx prism-ds components [name] --cwd <consumer-root> [--search <text>] [--available] [--platform web|native]
+npx prism-ds components create <Name> --cwd <consumer-root> --summary "<sentence>" [--platforms web,native] [--dry-run] [--diff]
+npx prism-ds components check --cwd <consumer-root>
+npx prism-ds icons [name] --cwd <consumer-root> [--search <text>] [--available] [--platform web|native]
+npx prism-ds tokens [group] --cwd <consumer-root> [--search <text>] [--platform web|native]
+npx prism-ds recipes [id] --cwd <consumer-root> [--search <text>] [--available] [--platform web|native]
 npx prism-ds check --cwd <consumer-root> [--css <file>] [--entry <path-or-extension>]
 npx prism-ds setup-tailwind --cwd <consumer-root> --css <file> [--dry-run|--check]
 npx prism-ds connect [package] --cwd <consumer-root> [--strict|--no-strict] [--check] [--dry-run]

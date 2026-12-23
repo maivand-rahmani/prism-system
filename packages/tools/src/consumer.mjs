@@ -34,8 +34,9 @@
  * importing package internals. Verification requires exact
  * equality among the consumer config version (when present), the installed
  * `package.json` version, the shipped `design-system.json` version, and the
- * package identity. The shipped manifest must declare the current metadata —
- * `schemaVersion: 5` and `contractVersion: 4`; any other shape fails closed.
+ * package identity. The shipped manifest must declare the current metadata of its
+ * platform (web `schemaVersion: 5`, native `schemaVersion: 1`, and
+ * `contractVersion: 4` for both); any other shape fails closed.
  *
  * This module is both a library and the implementation behind the `prism-ds`
  * CLI. It never falls back to a repository root: every entry point requires an
@@ -56,11 +57,14 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 
+import { PLATFORMS } from "@prism-system/contract";
+import { NATIVE_PACKAGE_SUFFIX } from "@prism-system/contract/catalog";
+import { COMPONENT_KIT_FILENAME } from "@prism-system/contract/kit";
+
 import {
   CONTRACT_VERSION,
   MANIFEST_EXPORT_SUBPATH,
   MANIFEST_EXPORT_TARGET,
-  MANIFEST_SCHEMA_VERSION,
   PACKAGE_SCOPE,
   RESERVED_SYSTEM_IDS,
   SYSTEM_ID_PATTERN,
@@ -69,7 +73,12 @@ import {
   resolveRealPath,
   toPackageName,
 } from "./constants.mjs";
-import { collectManifestFailures, detectManifestContract } from "./manifest.mjs";
+import {
+  collectManifestFailures,
+  detectManifestContract,
+  expectedSchemaVersion,
+  manifestPlatform,
+} from "./manifest.mjs";
 import { ERROR_CODES, codedError, errorCodeOf } from "./outcome.mjs";
 
 /**
@@ -529,6 +538,69 @@ export function normalizeIgnoreGlobs(consumerRoot, value, label = "ignore") {
   });
 }
 
+/** The platform of a design-system package. A native package is always `ui-<system>-native`. */
+export function packagePlatform(packageName) {
+  return packageName.endsWith(NATIVE_PACKAGE_SUFFIX) ? "native" : "web";
+}
+
+/**
+ * The package of the same design system on the other platform: `ui-x` for
+ * `ui-x-native`, and the reverse.
+ */
+export function counterpartPackageName(packageName) {
+  return packageName.endsWith(NATIVE_PACKAGE_SUFFIX)
+    ? packageName.slice(0, -NATIVE_PACKAGE_SUFFIX.length)
+    : `${packageName}${NATIVE_PACKAGE_SUFFIX}`;
+}
+
+/**
+ * One package per design system. A project that installs both the web and the
+ * native package of one system uses one system, and its web package leads.
+ */
+export function primaryPackages(names) {
+  return names.filter(
+    (name) =>
+      !name.endsWith(NATIVE_PACKAGE_SUFFIX) || !names.includes(counterpartPackageName(name)),
+  );
+}
+
+/** The other platform's package of the same system, when the project declares it. */
+export function declaredCompanionPackage({ consumerRoot, packageName }) {
+  const companion = counterpartPackageName(packageName);
+  return declaredDependencyNames(consumerRoot).includes(companion) ? companion : null;
+}
+
+/** Declared dependency names of a consumer, or none when package.json cannot be read. */
+function declaredDependencyNames(consumerRoot) {
+  try {
+    const pkg = readConsumerPackageJson(consumerRoot).json;
+    return ["dependencies", "devDependencies"].flatMap((field) =>
+      isPlainObject(pkg[field]) ? Object.keys(pkg[field]) : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The installed package of the same system on the other platform, or `null` when
+ * the project does not declare one. A declared companion that cannot be read is
+ * returned with `error` instead of `installed`.
+ *
+ * @returns {{ packageName: string, installed?: object, error?: string } | null}
+ */
+export function resolveCompanionPackage({ consumerRoot, packageName }) {
+  const companion = declaredCompanionPackage({ consumerRoot, packageName });
+  if (companion === null) return null;
+  try {
+    const installed = resolveInstalledDesignSystem({ consumerRoot, packageName: companion });
+    verifyConsumerDesignSystem({ packageName: companion, expectedVersion: null, installed });
+    return { packageName: companion, installed };
+  } catch (error) {
+    return { packageName: companion, error: error.message };
+  }
+}
+
 /**
  * Resolve the candidate design system package for a consumer root.
  *
@@ -572,7 +644,7 @@ export function discoverConsumerPackage({
     ...(isPlainObject(pkg.dependencies) ? pkg.dependencies : {}),
     ...(isPlainObject(pkg.devDependencies) ? pkg.devDependencies : {}),
   };
-  const candidates = Object.keys(dependencies).filter(isSupportedPackageName);
+  const candidates = primaryPackages(Object.keys(dependencies).filter(isSupportedPackageName));
   if (candidates.length === 0) {
     throw codedError(
       ERROR_CODES.noDesignSystem,
@@ -727,11 +799,11 @@ export function resolveInstalledDesignSystem({ consumerRoot, packageName }) {
 }
 
 /**
- * Require exact version/identity equality and the current contract metadata
- * (`schemaVersion: 5`, numeric `contractVersion: 4`). Any other shape fails
- * closed. Throws with every failure aggregated.
+ * Require exact version/identity equality and the current contract metadata of
+ * the manifest's platform. Any other shape fails closed. Throws with every
+ * failure aggregated.
  *
- * @returns {{ version: string, contractVersion: 4 }}
+ * @returns {{ version: string, contractVersion: 4, platform: "web" | "native" }}
  */
 export function verifyConsumerDesignSystem({ packageName, expectedVersion, installed }) {
   const failures = [];
@@ -753,10 +825,9 @@ export function verifyConsumerDesignSystem({ packageName, expectedVersion, insta
       )} does not match installed version ${JSON.stringify(installedVersion ?? null)}.`,
     );
   }
-  // The manifest must declare exactly the current metadata: schemaVersion 5 and
-  // the numeric contractVersion 4. Any other shape fails closed here; for a
-  // recognized manifest the full shape validation below reports the specific
-  // invalid fields.
+  // The manifest must declare exactly the current metadata of its platform. Any
+  // other shape fails closed here; for a recognized manifest the full shape
+  // validation below reports the specific invalid fields.
   if (detectManifestContract(installed.manifest) === null) {
     if (installed.manifest?.contractVersion !== CONTRACT_VERSION) {
       failures.push(
@@ -765,11 +836,12 @@ export function verifyConsumerDesignSystem({ packageName, expectedVersion, insta
         )} must be the numeric ${CONTRACT_VERSION}.`,
       );
     }
-    if (installed.manifest?.schemaVersion !== MANIFEST_SCHEMA_VERSION) {
+    const schemaVersion = expectedSchemaVersion(installed.manifest);
+    if (installed.manifest?.schemaVersion !== schemaVersion) {
       failures.push(
         `Shipped manifest schemaVersion ${JSON.stringify(
           installed.manifest?.schemaVersion ?? null,
-        )} must be ${MANIFEST_SCHEMA_VERSION}.`,
+        )} must be ${schemaVersion}.`,
       );
     }
   }
@@ -791,7 +863,59 @@ export function verifyConsumerDesignSystem({ packageName, expectedVersion, insta
   if (failures.length > 0) {
     throw new Error(failures.join(" "));
   }
-  return { version: installedVersion, contractVersion: CONTRACT_VERSION };
+  return {
+    version: installedVersion,
+    contractVersion: CONTRACT_VERSION,
+    platform: manifestPlatform(installed.manifest),
+  };
+}
+
+/**
+ * The verified design system a project uses, read through its public manifest.
+ *
+ * `platform` selects the package for that platform when the project installs the
+ * web and the native package of one system; without it the configured package
+ * answers.
+ *
+ * @param {{ cwd?: string, platform?: "web" | "native" }} [options]
+ * @returns {{ consumerRoot: string, packageName: string, version: string,
+ *   platform: "web" | "native", installed: object, manifest: object }}
+ */
+export function readInstalledSystem({ cwd, platform } = {}) {
+  if (platform !== undefined && !PLATFORMS.includes(platform)) {
+    throw codedError(
+      ERROR_CODES.invalidArgument,
+      `Unknown platform ${JSON.stringify(platform)}; use ${PLATFORMS.join(" or ")}.`,
+    );
+  }
+  const consumerRoot = resolveConsumerRoot({ cwd });
+  const discovered = discoverConsumerPackage({ consumerRoot });
+  const isConfigured =
+    platform === undefined || packagePlatform(discovered.packageName) === platform;
+  const packageName = isConfigured
+    ? discovered.packageName
+    : declaredCompanionPackage({ consumerRoot, packageName: discovered.packageName });
+  if (packageName === null) {
+    throw codedError(
+      ERROR_CODES.platformNotInstalled,
+      `This project uses "${discovered.packageName}" and has no ${platform} package of the same ` +
+        `system ("${counterpartPackageName(discovered.packageName)}").`,
+    );
+  }
+  const installed = resolveInstalledDesignSystem({ consumerRoot, packageName });
+  const { version } = verifyConsumerDesignSystem({
+    packageName,
+    expectedVersion: isConfigured ? discovered.expectedVersion : null,
+    installed,
+  });
+  return {
+    consumerRoot,
+    packageName,
+    version,
+    platform: manifestPlatform(installed.manifest),
+    installed,
+    manifest: installed.manifest,
+  };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -888,25 +1012,73 @@ export function renderConsumerAgents({ packageName, version, strict, contractVer
   ].join("\n");
 }
 
+/** What an agent has to know about the values of each platform's components. */
+const PLATFORM_RULES = Object.freeze({
+  web: [
+    "- Compose existing components with props. Do not restyle them, copy package CSS, or",
+    "  override the visual language.",
+    "- Layout (`grid`, `flex`, `gap`, responsive rules, positioning, page composition) belongs",
+    "  to the product. Colors, typography, spacing, radius, borders, shadows, states, variants,",
+    "  and motion belong to the design system.",
+  ],
+  native: [
+    "- Compose existing components with props. Do not restyle them or override the visual",
+    "  language.",
+    "- Layout (flexbox, positioning, safe areas, screen composition) belongs to the product.",
+    "  Colors, typography, spacing, radius, borders, shadows, states, variants, and motion come",
+    "  from `usePrismTheme()` of `@prism-system/native-core`, never from literal values.",
+  ],
+});
+
+/** How an agent finds and adds the components a project keeps beside its system. */
+const OWN_COMPONENT_RULES = Object.freeze([
+  `- Components this project adds are declared in \`${COMPONENT_KIT_FILENAME}\`. Use one before`,
+  `  writing another, add a new one with \`${CLI_NAME} components create\`, and run`,
+  `  \`${CLI_NAME} components check\` after changing one.`,
+]);
+
+/** Every public import path of a package, as Markdown. */
+function importPathList(packageName) {
+  const subpaths =
+    packagePlatform(packageName) === "native"
+      ? ["", "/tokens", "/manifest"]
+      : ["", "/tokens", "/styles.css", "/tailwind.css", "/manifest"];
+  const paths = subpaths.map((subpath) => `\`${packageName}${subpath}\``);
+  return `${paths.slice(0, -1).join(", ")}, and ${paths.at(-1)}`;
+}
+
+/** The lines that a second package of the same system adds to the managed block. */
+function companionLines(companionPackage) {
+  if (companionPackage === null) return { identity: [], rules: [] };
+  const [label, files] =
+    packagePlatform(companionPackage) === "native"
+      ? ["React Native package", "React Native files"]
+      : ["Web package", "web files"];
+  return {
+    identity: [`- ${label}: \`${companionPackage}\``],
+    rules: [`- In ${files}, import from ${importPathList(companionPackage)} instead.`],
+  };
+}
+
 /**
  * Render the managed contract block inserted into the consumer root `AGENTS.md`.
  *
  * This is the single agent-instruction surface: it carries the full guidance an
  * agent needs (configuration, read order, and rules) so no separate
- * `.design-system/AGENTS.md` is required.
+ * `.design-system/AGENTS.md` is required. `companionPackage` names the package
+ * of the same system on the other platform when the project uses both, and
+ * `hasOwnComponents` says that the project declares additional components.
  */
-export function buildManagedBlock({ packageName, version, strict, contractVersion }) {
+export function buildManagedBlock({
+  packageName,
+  version,
+  strict,
+  contractVersion,
+  companionPackage = null,
+  hasOwnComponents = false,
+}) {
   const manifestRequest = `${packageName}${MANIFEST_EXPORT_SUBPATH.replace(/^\./, "")}`;
-  const importPaths = [
-    `\`${packageName}\``,
-    `\`${packageName}/tokens\``,
-    `\`${packageName}/styles.css\``,
-    `\`${packageName}/tailwind.css\``,
-    `\`${manifestRequest}\``,
-  ];
-  const importList = `${importPaths.slice(0, -1).join(", ")}, and ${
-    importPaths[importPaths.length - 1]
-  }`;
+  const companion = companionLines(companionPackage);
   const mode = contractVersion
     ? `contract version \`${contractVersion}\`, strict mode: \`${strict}\``
     : `strict mode: \`${strict}\``;
@@ -928,6 +1100,7 @@ export function buildManagedBlock({ packageName, version, strict, contractVersio
     ...(contractVersion ? [`- Contract version: \`${contractVersion}\``] : []),
     `- Manifest: \`${manifestRequest}\``,
     `- Strict mode: \`${strict}\``,
+    ...companion.identity,
     "",
     "### Read before implementing UI",
     "",
@@ -941,18 +1114,16 @@ export function buildManagedBlock({ packageName, version, strict, contractVersio
     "",
     "### Rules",
     "",
-    `- Import only from ${importList}. Never import package internals.`,
-    "- Compose existing components with props. Do not restyle them, copy package CSS, or",
-    "  override the visual language.",
-    "- Layout (`grid`, `flex`, `gap`, responsive rules, positioning, page composition) belongs",
-    "  to the product. Colors, typography, spacing, radius, borders, shadows, states, variants,",
-    "  and motion belong to the design system.",
+    `- Import only from ${importPathList(packageName)}. Never import package internals.`,
+    ...companion.rules,
+    ...PLATFORM_RULES[packagePlatform(packageName)],
     "- In strict mode, do not introduce arbitrary colors, radius, or shadows, do not duplicate",
     "  primitives, and do not create local replacements for components the design system",
     "  already provides.",
     "- A reusable visual pattern shared across the product belongs in the design system",
     "  package. Product-specific and feature components stay in the project and are composed",
     "  from design system primitives.",
+    ...(hasOwnComponents ? OWN_COMPONENT_RULES : []),
     `- After changing the installed version, re-run \`${CLI_NAME} connect\` and verify types and build.`,
     MANAGED_BLOCK_END,
   ].join("\n");
@@ -1089,7 +1260,14 @@ function planConnectFiles({
   }
 
   const config = buildConsumerConfig({ packageName, version, strict, ignore });
-  const block = buildManagedBlock({ packageName, version, strict, contractVersion });
+  const block = buildManagedBlock({
+    packageName,
+    version,
+    strict,
+    contractVersion,
+    companionPackage: declaredCompanionPackage({ consumerRoot, packageName }),
+    hasOwnComponents: existsSync(join(consumerRoot, COMPONENT_KIT_FILENAME)),
+  });
   const rootAgentsAfter = applyManagedBlock(readIfExists(rootAgentsPath), block);
 
   const fileEffect = (kind, path, after) => {
@@ -1270,13 +1448,10 @@ export function planConnectForTarget({
         `"${targetVersion}".`,
     );
   }
-  if (
-    manifest.contractVersion !== CONTRACT_VERSION ||
-    manifest.schemaVersion !== MANIFEST_SCHEMA_VERSION
-  ) {
+  if (detectManifestContract(manifest) === null) {
     throw new Error(
       `Target manifest must declare contractVersion ${CONTRACT_VERSION} and schemaVersion ` +
-        `${MANIFEST_SCHEMA_VERSION}; received contractVersion ${JSON.stringify(
+        `${expectedSchemaVersion(manifest)}; received contractVersion ${JSON.stringify(
           manifest.contractVersion ?? null,
         )}/schemaVersion ${JSON.stringify(manifest.schemaVersion ?? null)}.`,
     );

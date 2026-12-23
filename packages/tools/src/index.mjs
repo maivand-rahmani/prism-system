@@ -33,6 +33,8 @@ export * from "./use-skills.mjs";
 export * from "./catalog-query.mjs";
 export * from "./command-catalog.mjs";
 export * from "./operations.mjs";
+export * from "./project-catalog.mjs";
+export * from "./project-components.mjs";
 export * from "./outcome.mjs";
 export * from "./suggest.mjs";
 export * from "./text-diff.mjs";

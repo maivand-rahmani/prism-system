@@ -38,6 +38,7 @@ import {
   LEGACY_CONSUMER_CONFIG_FILENAME,
   connectDesignSystem,
   isSupportedPackageName,
+  primaryPackages,
   normalizeRequestedPackage,
   readConsumerConfig,
   resolveConsumerPath,
@@ -94,6 +95,7 @@ function addState(states, id, status, detail, extra = {}) {
 
 /** A check that never ran is `not_checked`, not a second report of its cause. */
 function addCheckState(states, id, check) {
+  if (check.status === CHECK_STATUS.NOT_APPLICABLE) return;
   if (check.status === CHECK_STATUS.PASSED) addState(states, id, "ok", check.detail);
   else if (check.status === CHECK_STATUS.NOT_CHECKED) {
     addState(states, id, "not_checked", check.detail);
@@ -356,17 +358,17 @@ export function collectRecoveryReport({
   }
 
   // Structured package selection (explicit option, config, or dependencies).
-  const candidates = [];
+  const declared = [];
   if (consumerPackageJson !== null) {
     for (const field of DEPENDENCY_FIELDS) {
       const dependencies = consumerPackageJson[field];
       if (!isPlainObject(dependencies)) continue;
       for (const name of Object.keys(dependencies)) {
-        if (isSupportedPackageName(name) && !candidates.includes(name)) candidates.push(name);
+        if (isSupportedPackageName(name) && !declared.includes(name)) declared.push(name);
       }
     }
-    candidates.sort();
   }
+  const candidates = primaryPackages(declared).sort();
   let selected = null;
   if (explicit !== undefined && explicit !== null && String(explicit).trim() !== "") {
     try {
@@ -683,6 +685,17 @@ export function collectRecoveryReport({
         ...(ok ? {} : { severity: "blocker", kind: "components" }),
       });
     }
+    for (const [id, label] of [
+      [CHECK_IDS.platforms, "platforms"],
+      [CHECK_IDS.projectComponents, "project-components"],
+    ]) {
+      const found = findCheck(check, id);
+      if (found) addCheckState(states, label, found);
+    }
+    const additional = findCheck(check, CHECK_IDS.projectComponents);
+    if (additional?.status === CHECK_STATUS.FAILED) {
+      diagnosis.projectComponents = { status: "issue", detail: additional.detail };
+    }
   } else if (entry !== undefined && entry !== null && String(entry).trim() !== "" && installed) {
     // Fallback when the aggregated check is disabled: structured entry scan only.
     const result = collectEntryPrerequisites({
@@ -978,6 +991,18 @@ export function buildRecoverySuggestions(report, context = {}) {
         label: "Review entry prerequisites",
         reason: diagnosis.entry.detail,
         args: ["doctor", "--cwd", root, "--entry", entryTarget],
+        kind: "manual",
+      }),
+    );
+  }
+
+  if (diagnosis.projectComponents?.status === "issue") {
+    suggestions.push(
+      suggestion({
+        id: "project-components",
+        label: "Fix the components this project adds",
+        reason: diagnosis.projectComponents.detail,
+        args: ["components", "check", "--cwd", root],
         kind: "manual",
       }),
     );

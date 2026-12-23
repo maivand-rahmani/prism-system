@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { CONTRACT_VERSION, ICON_ENTRYPOINT, assertWithin } from "./constants.mjs";
 import { collectEntryPrerequisites } from "./entry-scan.mjs";
 import { buildIconCatalog } from "./icons.mjs";
-import { detectManifestContract } from "./manifest.mjs";
+import { detectManifestContract, manifestPlatform } from "./manifest.mjs";
 import { errorCodeOf } from "./outcome.mjs";
 import {
   CONSUMER_CONFIG_LABEL,
@@ -286,20 +286,23 @@ export function collectDoctorReport({ cwd, package: explicitPackage, entry } = {
 
   // Exact version/identity invariants.
   try {
-    const { version } = verifyConsumerDesignSystem({
+    const { version, platform } = verifyConsumerDesignSystem({
       packageName: discovered.packageName,
       expectedVersion: discovered.expectedVersion,
       installed,
     });
-    checks.push(info("version/identity invariants", `exact match at ${version}`));
+    checks.push(info("version/identity invariants", `exact match at ${version} (${platform})`));
   } catch (error) {
     checks.push(failure("version/identity invariants", error.message));
   }
 
   // Tailwind v4 bridge: the manifest advertises `./tailwind.css`, the package
   // exposes the matching public export, and its target is a contained regular
-  // file.
-  if (detectManifestContract(installed.manifest) === CONTRACT_VERSION) {
+  // file. A native package has no CSS at all.
+  if (
+    detectManifestContract(installed.manifest) === CONTRACT_VERSION &&
+    manifestPlatform(installed.manifest) === "web"
+  ) {
     try {
       const bridgePath = verifyTailwindBridge({
         installed,

@@ -51,12 +51,14 @@ export function installSystem(root, manifest) {
     version: manifest.version,
     exports: {
       "./manifest": "./design-system.json",
-      "./tailwind.css": "./dist/tailwind.css",
-      "./styles.css": "./dist/index.css",
+      ...(manifest.platform === "native"
+        ? {}
+        : { "./tailwind.css": "./dist/tailwind.css", "./styles.css": "./dist/index.css" }),
       ...(manifest.exports?.["./icons"] ? { "./icons": manifest.exports["./icons"] } : {}),
     },
   });
   writeJson(root, join(base, "design-system.json"), manifest);
+  if (manifest.platform === "native") return;
   writeFile(root, join(base, "dist/tailwind.css"), "/* tailwind bridge */\n");
   writeFile(root, join(base, "dist/index.css"), "/* styles */\n");
   const icons = manifest.exports?.["./icons"];

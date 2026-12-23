@@ -25,7 +25,8 @@ function reportSearch(result) {
   }
   if (result.results.length === 0) process.stdout.write("  (none found)\n");
   for (const entry of result.results) {
-    process.stdout.write(`  ${entry.name}@${entry.version}\n`);
+    const platform = entry.platform === "native" ? "  [React Native]" : "";
+    process.stdout.write(`  ${entry.name}@${entry.version}${platform}\n`);
     if (entry.description) process.stdout.write(`    ${entry.description}\n`);
     if (entry.keywords.length > 0) {
       process.stdout.write(`    keywords: ${entry.keywords.join(", ")}\n`);
@@ -70,13 +71,16 @@ function reportInfo(result) {
   const write = (line) => process.stdout.write(`${line}\n`);
   write(`${result.package}@${result.version}`);
   write(`  name:      ${result.name}`);
-  write(`  density:   ${result.design.density ?? "(unset)"}`);
-  write(`  theme:     ${result.design.theme ?? "(unset)"}`);
-  write(`  radius:    ${result.design.radius ?? "(unset)"}`);
+  write(`  platform:  ${result.platform}`);
+  if (result.platform === "web") {
+    write(`  density:   ${result.design.density ?? "(unset)"}`);
+    write(`  theme:     ${result.design.theme ?? "(unset)"}`);
+    write(`  radius:    ${result.design.radius ?? "(unset)"}`);
+  }
   if (result.design.keywords.length > 0) {
     write(`  keywords:  ${result.design.keywords.join(", ")}`);
   }
-  write(`  components: ${Object.keys(result.components).join(", ")}`);
+  write(`  components: ${result.availableComponents.join(", ") || "(none yet)"}`);
   if (result.availableExtensions.length === 0) return;
   write(`  extensions: ${result.availableExtensions.join(", ")}`);
   for (const extension of result.extensions) {

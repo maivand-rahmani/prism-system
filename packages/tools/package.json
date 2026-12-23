@@ -32,6 +32,7 @@
     "clean": "rimraf .turbo"
   },
   "dependencies": {
+    "@prism-system/contract": "workspace:*",
     "ink": "^7.0.2",
     "react": "^19.2.5",
     "runeframe": "0.5.3",

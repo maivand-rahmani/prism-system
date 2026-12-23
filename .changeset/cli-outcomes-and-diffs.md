@@ -11,6 +11,16 @@ Predictable results for people, CI, and agents.
   `4` registry unavailable, `5` a change started and did not finish; `1` stays for every
   other failure. Scripts that compare with exactly `1` should test for non-zero.
 - `--diff` shows a unified diff of every file a dry run or a change touches.
+- **Your own components:** `components create <Name>` adds a component that takes its values
+  from the installed system and declares it in `prism.components.json`; `components check`
+  verifies the document, the sources, and the compatibility with the installed packages.
+  `components`, `check`, and the managed `AGENTS.md` section include them.
+- **React Native:** native packages (`@prism-system/ui-<id>-native`) work with every command.
+  `--platform web|native` chooses one when both are installed, which now counts as one
+  system; `check` compares the pair, and `check-usage` reports literal colors, type sizes,
+  radii, and shadows in native source instead of web style rules.
+- `recipes` lists the recipes of an installed Prism recipe package and what each one needs.
+- Shared names come from `@prism-system/contract`, a new runtime dependency.
 - `components`, `icons`, and `tokens` accept `--search`; `components` and `icons` accept
   `--available`. Typos in commands, options, and names get a suggestion.
 - `help <command>` and `help --json` describe one command or the whole command catalog.

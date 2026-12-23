@@ -147,6 +147,7 @@ test("a no-query search falls back to ranked search when the scope index is unav
     {
       name: "@prism-system/ui-system-a",
       version: "4.0.0",
+      platform: "web",
       description: "System A",
       keywords: ["design-system"],
     },

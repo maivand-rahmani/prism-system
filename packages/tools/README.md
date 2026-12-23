@@ -5,11 +5,11 @@ styles in the npm registry, explicitly installs or upgrades one in a product, co
 the consumer contract, reads the installed component, icon, and token catalogs, validates strict
 usage, sets up the Tailwind v4 bridge, and diagnoses the result.
 
-- **Executable:** `prism-ds` with nineteen root commands (`search`, `info`, `install`,
+- **Executable:** `prism-ds` with twenty root commands (`search`, `info`, `install`,
   `use`, `upgrade`, `switch`, `remove`, `connect`, `config`, `components`, `icons`, `tokens`,
-  `check`, `check-usage`, `setup-tailwind`, `doctor`, `skills`, `self-update`, `recover`,
-  `--help`). `skills` has `list`/`add`/`update`/`remove` subcommands; they are not
-  separate root command names.
+  `recipes`, `check`, `check-usage`, `setup-tailwind`, `doctor`, `skills`, `self-update`, `recover`,
+  `--help`). `skills` has `list`/`add`/`update`/`remove` subcommands and `components` has
+  `create`/`check`; they are not separate root command names.
 - **Interactive by default:** bare `prism-ds` (no arguments) run from the product root
   renders an inline interactive TUI in the current terminal, in place, and never spawns
   a child terminal or window. Argument commands and `--help` remain plain CLI
@@ -17,9 +17,15 @@ usage, sets up the Tailwind v4 bridge, and diagnoses the result.
   check; `PRISM_DS_UPDATE_CHECK=0` disables it. Navigation and confirmation are described
   under [Interactive TUI](#interactive-tui).
 - **Not a UI package:** it depends on no design system and on no `@prism-system/ui-*`
-  package. TypeScript and the Runeframe/Ink TUI runtime are its only runtime dependencies.
-- **One current contract:** it reads the current manifest shape (`schemaVersion: 5`,
-  numeric `contractVersion: 4`) and rejects any other shape. The package-owned
+  package. Its runtime dependencies are `@prism-system/contract` (the shared names, catalog,
+  and component-kit rules; data and pure functions only), TypeScript, and the Runeframe/Ink
+  TUI runtime.
+- **Web and React Native:** a web package ships `schemaVersion: 5` and a native one, always
+  named `@prism-system/ui-<id>-native`, ships `platform: "native"` with its own
+  `schemaVersion: 1`. Both use `contractVersion: 4`; any other shape is rejected. A project
+  that installs both packages of one system has one design system, and its web package leads
+  unless the configuration names the native one.
+- **One current contract:** the package-owned
   `design-system.source.json` descriptor is `schemaVersion: 4` and is never shipped;
   this tooling never sees it. The manifest's `entrypoints`, `extensions`, and `effects`
   metadata is the only source for the custom-extension catalog and selected-entry
@@ -33,8 +39,9 @@ usage, sets up the Tailwind v4 bridge, and diagnoses the result.
   `npx skills@1.7.0` and mutate only the selected skill directory; `setup-tailwind`
   mutates only the explicitly named consumer CSS file; `connect`/`config` write only the
   consumer configuration (`package.json#designSystem` or `.design-system/config.json`) and
-  the managed section in the root `AGENTS.md`; `components`/`tokens`/`check`/`check-usage`/
-  `doctor`, default `recover`, and `skills list` are offline (`check-usage` and other
+  the managed section in the root `AGENTS.md`; `components create` writes only new files and
+  `prism.components.json`, never over an existing file; `components`/`tokens`/`recipes`/
+  `check`/`check-usage`/`doctor`, default `recover`, and `skills list` are offline (`check-usage` and other
   scanner-backed steps may lazy-load TypeScript). The bare-TUI startup update check is
   the only automatic network read and can be disabled with `PRISM_DS_UPDATE_CHECK=0`.
   No postinstall, no source copying, no publishing, no hidden package selection, and no
@@ -170,9 +177,11 @@ them: arguments, network use, what each may write, and whether it needs `--yes`.
 
 **For another front end.** `createPrismOperations({ cwd })` exposes the same read,
 `preview*`, and `execute*` operations the TUI uses. Execution re-plans, compares with the
-accepted preview, and refuses on any drift. `describeOutcome`, `COMMANDS`,
-`filterComponentCatalog`/`filterIconCatalog`/`filterTokenCatalog`, and `collectFileDiffs`
-are exported beside it, so an MCP server or a script needs no copy of this logic.
+accepted preview, and refuses on any drift. `readCatalog()` returns the shared catalog of
+`@prism-system/contract/catalog` for everything installed in the project, and
+`previewComponent()`/`createComponent()` add a project component the same reviewed way.
+`describeOutcome`, `COMMANDS`, the `filter*Catalog` functions, and `collectFileDiffs` are
+exported beside it, so an MCP server or a script needs no copy of this logic.
 
 ## Network commands
 
@@ -407,7 +416,7 @@ target location active? — and exits 1 when a move is pending; it is not a gene
 check (that is `connect --check`). `--dry-run` writes nothing, and `--json` emits
 machine-readable output only.
 
-### `prism-ds components [name] --cwd <consumer-root> [--search <text>] [--available]`
+### `prism-ds components [name] --cwd <consumer-root> [--search <text>] [--available] [--platform <name>]`
 
 Offline, read-only component catalog for the installed design system, read only through its
 public `./manifest` (no package code is executed, nothing is written). It lists the 29
@@ -425,6 +434,55 @@ selects one known component or declared extension, including an unavailable opti
 unknown name is rejected. The example route is
 derived from the validated manifest `id` as `/showcase/<id>`. The TUI Components view reads
 the same catalog and shows its extension section only for a system that declares one.
+
+The components a project adds itself are listed after the system's own, with their import
+path and whether the installed package has everything they use.
+
+For a React Native package the base set is the native core of the contract. A component is
+listed as available only when the package declares it, with the environments in which it was
+verified, and a name with no native form is marked as such. `--platform web|native` selects
+the package when a project installs both; `icons`, `tokens`, and `recipes` accept it too.
+
+### `prism-ds components create <Name> --cwd <consumer-root> --summary "<sentence>"`
+
+Offline. Adds a component that the design system does not have and this project needs. It
+writes a small component that already works, takes every color, size, and radius from the
+installed system (`--prism-*` variables on the web, `usePrismTheme()` on native), and comes
+with an example and documentation. The component is declared in `prism.components.json`, so
+this CLI, Showcase, Studio, and coding agents list it next to the built-in ones. The code
+belongs to the project and is meant to be changed.
+
+- `--platforms web,native` — default: every platform the project has a package for. Without
+  an installed system, name them explicitly.
+- `--directory <folder>` — default: a folder for the component inside `src/components`,
+  `components`, or `app/components`, whichever exists.
+- `--import <specifier>` — what product code writes. Default: the `tsconfig.json` alias that
+  covers the folder, or the path from the project root.
+- `--category <name>` — lower-kebab group in the catalog; default `general`.
+
+A contract component name, an icon name, a name that exists, an existing file, or a folder
+outside the project is refused. New files are created exclusively and the document is
+updated last; when a write fails, what the run created is removed. `--dry-run` and `--diff`
+show every file first. After the first component, run `connect` once so that the managed
+`AGENTS.md` section tells agents about the project's own components.
+
+### `prism-ds components check --cwd <consumer-root>`
+
+Offline and read-only. Checks the project's `prism.components.json`, the files it names, and
+their source: a missing export, test, example, or documentation, literal colors, variables
+that tie a component to one system, undeclared packages, and imports of the other platform.
+Then it compares each component with the installed packages: every contract component, icon,
+and optional token it uses has to exist there. Kits shipped by declared dependencies are
+checked for compatibility; their source is their owner's concern. The same check is part of
+`check`. Exit code 1 means a component has a problem; a project without its own components
+passes.
+
+### `prism-ds recipes [id] --cwd <consumer-root> [--search <text>] [--available] [--platform <name>]`
+
+Offline and read-only. Lists the recipes in the `recipes.json` of an installed
+`@prism-system/*` package with the components, icons, and project components each one uses
+and whether the installed system has them. A project without such a package gets an empty
+list. No recipe package is published yet; the reader follows `schemas/recipes.schema.json`.
 
 ### `prism-ds icons [name] --cwd <consumer-root> [--search <text>] [--available]`
 
@@ -447,7 +505,9 @@ Offline, read-only catalog of semantic token names mapped to the CSS custom prop
 Tailwind bridge names the installed system actually generates. Prefixes come only from
 `manifest.tokens.names` (`cssVariablePrefix`, `tailwindUtilityPrefix`); token values are
 never published, and generated CSS/TypeScript artifacts are never read or executed.
-`[group]` selects one of the nine token groups.
+`[group]` selects one of the nine token groups. A React Native package has no CSS names;
+its tokens show the expression that code reads from `usePrismTheme()` instead, such as
+`tokens.spacing.scale[2]`.
 
 ### `prism-ds check --cwd <consumer-root> [--css <file>] [--entry <path-or-extension>]`
 
@@ -457,7 +517,10 @@ captured independently and a stable status (`passed`, `failed`, `not_checked`,
 `.design-system/config.json`), the full `doctor`
 diagnostics (including the `./tailwind.css` bridge), the public `./styles.css` export, the
 Tailwind v4 prerequisite, the CSS import order, strict usage, required/optional
-component availability, and the optional icon catalog. A system without icons is never
+component availability, the optional icon catalog, the web and native package of one
+system when both are installed, and the project's own components. The stylesheet and
+Tailwind checks are `not_applicable` to a React Native package, and a native core component
+that is not implemented yet is named without failing. A system without icons is never
 failed for that absence; a declared icon catalog must match its real `publicApi["./icons"]`
 exports and package export target. The CSS import order is checked **only** when an explicit
 `--css <file>` is given; with no `--css`

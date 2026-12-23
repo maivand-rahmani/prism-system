@@ -48,21 +48,20 @@
  * Namespaces with no named bridge mapping (`layers`, motion `duration`) report
  * `tailwind: null`; they are never turned into fabricated utility classes.
  * Breakpoints are reported as variants, not utility classes.
+ *
+ * A native manifest has no CSS and no Tailwind names. Its tokens report `null`
+ * for both and carry `native` instead: the expression a component reads from
+ * `usePrismTheme()`, such as `colors.text.primary` or `tokens.spacing.scale[2]`.
  */
 
+import { CONTRACT_VERSION, TOKEN_NAMESPACE_PATTERN, TOKEN_GROUP_KEYS } from "./constants.mjs";
+import { readInstalledSystem } from "./consumer.mjs";
 import {
-  CONTRACT_VERSION,
-  MANIFEST_SCHEMA_VERSION,
-  TOKEN_NAMESPACE_PATTERN,
-  TOKEN_GROUP_KEYS,
-} from "./constants.mjs";
-import {
-  discoverConsumerPackage,
-  resolveConsumerRoot,
-  resolveInstalledDesignSystem,
-  verifyConsumerDesignSystem,
-} from "./consumer.mjs";
-import { detectManifestContract, isUniqueStringArray } from "./manifest.mjs";
+  detectManifestContract,
+  expectedSchemaVersion,
+  isUniqueStringArray,
+  manifestPlatform,
+} from "./manifest.mjs";
 import { ERROR_CODES, codedError } from "./outcome.mjs";
 import { didYouMean } from "./suggest.mjs";
 
@@ -102,6 +101,23 @@ function normalizePrefix(value, label) {
     );
   }
   return prefix;
+}
+
+/** `["scale", "0.5"]` -> `.scale["0.5"]`, the way JavaScript reads the same path. */
+function accessorPath(segments) {
+  return segments
+    .map((segment) => {
+      if (/^[A-Za-z_$][\w$]*$/.test(segment)) return `.${segment}`;
+      return /^(?:0|[1-9]\d*)$/.test(segment) ? `[${segment}]` : `[${JSON.stringify(segment)}]`;
+    })
+    .join("");
+}
+
+/** What native code reads after `const { colors, tokens } = usePrismTheme();`. */
+function nativeAccessor({ group, segments }) {
+  return group === "themes"
+    ? `colors${accessorPath(segments.slice(2))}`
+    : `tokens.${group}${accessorPath(segments)}`;
 }
 
 /** Read the required `tokens.names` prefixes, or throw a clear failure. */
@@ -282,8 +298,9 @@ function computeTailwind({ group, segments, twPrefix }) {
 /**
  * Build one token entry: the semantic name, its CSS custom property, and its
  * generated Tailwind mapping (or `null` when there is no named mapping).
+ * `prefixes` is `null` for a native package.
  */
-function buildTokenEntry({ group, path, cssPrefix, twPrefix }) {
+function buildTokenEntry({ group, path, prefixes }) {
   const raw = requireNonEmptyString(path, `tokens.groups.${group} entry`);
   const segments = raw.split(".");
   if (segments.some((segment) => segment.length === 0)) {
@@ -312,8 +329,12 @@ function buildTokenEntry({ group, path, cssPrefix, twPrefix }) {
     path: raw,
     group,
     theme,
-    cssVariable: `--${cssPrefix}-${kebabPath(cssSegments)}`,
-    tailwind: computeTailwind({ group, segments, twPrefix }),
+    ...(prefixes === null
+      ? { cssVariable: null, tailwind: null, native: nativeAccessor({ group, segments }) }
+      : {
+          cssVariable: `--${prefixes.css}-${kebabPath(cssSegments)}`,
+          tailwind: computeTailwind({ group, segments, twPrefix: prefixes.tailwind }),
+        }),
   };
 }
 
@@ -338,9 +359,9 @@ function selectRequestedGroup({ requested, groups }) {
  * from {@link listDesignSystemTokens} so the mapping rules can be exercised
  * against manifest data without any consumer or filesystem access.
  *
- * A manifest requires `tokens.names.cssVariablePrefix` and
+ * A web manifest requires `tokens.names.cssVariablePrefix` and
  * `tokens.names.tailwindUtilityPrefix` and fails closed when either is missing
- * or invalid.
+ * or invalid. A native manifest has neither and reports `prefixes: null`.
  *
  * @param {{ manifest: object, group?: string }} [options]
  * @returns {{
@@ -362,12 +383,13 @@ export function buildTokenCatalog({ manifest, group } = {}) {
   }
   if (detectManifestContract(manifest) === null) {
     throw new Error(
-      `Unsupported design-system manifest; expected schemaVersion ${MANIFEST_SCHEMA_VERSION} ` +
+      `Unsupported design-system manifest; expected schemaVersion ${expectedSchemaVersion(manifest)} ` +
         `and contractVersion ${CONTRACT_VERSION}.`,
     );
   }
 
-  const prefixes = readTokenPrefixes(manifest);
+  const platform = manifestPlatform(manifest);
+  const prefixes = platform === "native" ? null : readTokenPrefixes(manifest);
   const tokenGroups = isPlainObject(manifest.tokens.groups) ? manifest.tokens.groups : null;
   if (tokenGroups === null) {
     throw new Error('Manifest is missing "tokens.groups".');
@@ -388,9 +410,7 @@ export function buildTokenCatalog({ manifest, group } = {}) {
     }
     return {
       group: key,
-      tokens: paths.map((path) =>
-        buildTokenEntry({ group: key, path, cssPrefix: prefixes.css, twPrefix: prefixes.tailwind }),
-      ),
+      tokens: paths.map((path) => buildTokenEntry({ group: key, path, prefixes })),
     };
   });
 
@@ -401,6 +421,7 @@ export function buildTokenCatalog({ manifest, group } = {}) {
 
   return {
     contractVersion: CONTRACT_VERSION,
+    platform,
     supported: true,
     reason: null,
     id: manifest.id,
@@ -425,7 +446,7 @@ export function buildTokenCatalog({ manifest, group } = {}) {
  * prefixes are read only from `manifest.tokens.names`; no package.json metadata,
  * CSS artifact, code execution, write, or network access is used.
  *
- * @param {{ cwd?: string, group?: string }} [options] `cwd` is the required
+ * @param {{ cwd?: string, group?: string, platform?: "web" | "native" }} [options] `cwd` is the required
  *   consumer root (it never falls back to a repository root); `group` optionally
  *   selects one of the nine token groups.
  * @returns {{
@@ -444,24 +465,15 @@ export function buildTokenCatalog({ manifest, group } = {}) {
  *   requested: object | null,
  * }}
  */
-export function listDesignSystemTokens({ cwd, group } = {}) {
-  const consumerRoot = resolveConsumerRoot({ cwd });
-  const discovered = discoverConsumerPackage({ consumerRoot });
-  const installed = resolveInstalledDesignSystem({
-    consumerRoot,
-    packageName: discovered.packageName,
-  });
-  const { version } = verifyConsumerDesignSystem({
-    packageName: discovered.packageName,
-    expectedVersion: discovered.expectedVersion,
-    installed,
-  });
-  const catalog = buildTokenCatalog({ manifest: installed.manifest, group });
+export function listDesignSystemTokens({ cwd, group, platform } = {}) {
+  const { packageName, version, manifest } = readInstalledSystem({ cwd, platform });
+  const catalog = buildTokenCatalog({ manifest, group });
   return {
     ok: true,
     supported: catalog.supported,
     contractVersion: catalog.contractVersion,
-    package: discovered.packageName,
+    platform: catalog.platform,
+    package: packageName,
     version,
     id: catalog.id,
     name: catalog.name,

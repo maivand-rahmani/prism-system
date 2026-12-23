@@ -120,7 +120,18 @@ config design-system`; both hold the identical subtree. `connect` keeps whicheve
   `outcome`; there, read `ok` and `failures`.
 - **Finding a component, icon, or token:** `npx prism-ds components --cwd <consumer-root>
 --search "<words>" --available` lists only shipped matches; `icons` accepts the same options
-  and `tokens` accepts `--search`.
+  and `tokens` accepts `--search`. The list also shows the components this project added
+  itself. When the web and the React Native package of one system are installed, add
+  `--platform native` for the native one.
+- **Adding a component the system does not have:** first check the list above and compose
+  existing components if they are enough. When the product needs a component of its own and
+  the user asked for it, preview with `npx prism-ds components create <Name> --cwd
+<consumer-root> --summary "<what it is for>" --dry-run`, then run it without `--dry-run`. It
+  writes a working starter that uses the system's tokens and declares it in
+  `prism.components.json`. Replace the placeholder content, keep every color, size, and
+  radius on `--prism-*` variables (web) or `usePrismTheme()` (native), and finish with
+  `npx prism-ds components check --cwd <consumer-root>`. An older `prism-ds` has no such
+  command; there, keep the component in the product and compose it from the system.
 - **Discovery:** `search` and `info` are explicit network, read-only. Use them to ground
   options; they never write or install.
 

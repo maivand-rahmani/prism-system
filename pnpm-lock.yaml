@@ -442,6 +442,9 @@ importers:
 
   packages/tools:
     dependencies:
+      '@prism-system/contract':
+        specifier: workspace:*
+        version: link:../contract
       ink:
         specifier: ^7.0.2
         version: 7.1.1(@types/react@19.3.0)(react-devtools-core@6.1.5)(react@19.3.0)

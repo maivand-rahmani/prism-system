@@ -13,8 +13,9 @@
  * Boundaries: `search`/`info` are explicit network, read-only. `install`/`use`/
  * `upgrade` are the only commands that mutate consumer dependencies (via a fixed
  * npm/pnpm command), and `upgrade` only when explicitly invoked.
- * `connect`/`check-usage`/`doctor`/`components`/`tokens`/`check`/`setup-tailwind`
- * are offline; `setup-tailwind` edits only its explicit `--css` file (never on
+ * `connect`/`check-usage`/`doctor`/`components`/`tokens`/`recipes`/`check`/
+ * `setup-tailwind` are offline; `components create` writes only new files and
+ * `prism.components.json`; `setup-tailwind` edits only its explicit `--css` file (never on
  * `--dry-run`/`--check`). No postinstall, no source copying, no publishing, and
  * no hidden package selection. TypeScript is lazy-loaded only for `check-usage`
  * and `check` (which invokes the usage checker).
@@ -53,6 +54,7 @@ import {
   runSetupTailwindCommand,
   runTokensCommand,
 } from "./cli/commands/inspect.mjs";
+import { runRecipesCommand } from "./cli/commands/project.mjs";
 import { runRemoveCommand, runSwitchCommand } from "./cli/commands/lifecycle.mjs";
 import { runSkillsCommand } from "./cli/commands/skills.mjs";
 import { runRecoverCommand, runSelfUpdateCommand } from "./cli/commands/maintenance.mjs";
@@ -74,6 +76,7 @@ export {
   iconsHelpText,
   infoHelpText,
   installHelpText,
+  recipesHelpText,
   recoverHelpText,
   removeHelpText,
   searchHelpText,
@@ -95,6 +98,7 @@ export {
   runIconsCommand,
   runInfoCommand,
   runInstallCommand,
+  runRecipesCommand,
   runRecoverCommand,
   runRemoveCommand,
   runSearchCommand,
@@ -123,6 +127,7 @@ const RUNNERS = {
   components: runComponentsCommand,
   icons: runIconsCommand,
   tokens: runTokensCommand,
+  recipes: runRecipesCommand,
   check: runCheckCommand,
   "setup-tailwind": runSetupTailwindCommand,
   upgrade: runUpgradeCommand,

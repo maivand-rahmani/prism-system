@@ -16,6 +16,11 @@ import {
   setupTailwindHelpText,
   tokensHelpText,
 } from "../help.mjs";
+import {
+  compatibilityLines,
+  runComponentsCheckCommand,
+  runComponentsCreateCommand,
+} from "./project.mjs";
 
 function requirementLines(requirements) {
   return requirements.map(
@@ -35,10 +40,32 @@ function filterLines(filter) {
   return [`  filter: ${terms.join(", ")}; ${filter.matched} match(es)`];
 }
 
-/** One requested component or extension, without the rest of the catalog. */
+/** What the contract expects of a component on the platform of the catalog. */
+function expectationLabel(component) {
+  if (component.required) return "required";
+  return component.optional ? "optional" : "not a native component";
+}
+
+/** One requested component, extension, or project component, without the rest. */
 function reportRequestedComponent(result) {
   const requested = result.requested;
   const lines = [`${result.package}@${result.version}`];
+  if (requested.kind === "project") {
+    lines.push(
+      `Requested ${requested.name}: added by ${requested.source ?? "this project"} (${requested.id}), ` +
+        `${requested.status}, ${requested.available ? "ready" : "not ready"}`,
+      `  ${requested.summary}`,
+      ...Object.entries(requested.platforms).map(
+        ([platform, target]) =>
+          `  ${`${platform}:`.padEnd(9)} import { ${requested.name} } from "${target.import}";`,
+      ),
+      `  variants: ${requested.variants.join(", ") || "(none)"}`,
+      `  sizes:    ${requested.sizes.join(", ") || "(none)"}`,
+      `  docs:     ${requested.docs}`,
+      ...compatibilityLines(requested).map((line) => `  ${line}`),
+    );
+    return `${lines.join("\n")}\n`;
+  }
   if (requested.kind === "extension") {
     lines.push(
       `Requested ${requested.name}: extension → ${requested.importPath} (api v${requested.apiVersion})`,
@@ -47,9 +74,10 @@ function reportRequestedComponent(result) {
     return `${lines.join("\n")}\n`;
   }
   lines.push(
-    `Requested ${requested.name}: ${requested.required ? "required" : "optional"}, ` +
+    `Requested ${requested.name}: ${expectationLabel(requested)}, ` +
       `${requested.available ? "available" : "unavailable"}`,
   );
+  if (requested.note !== undefined) lines.push(`  on native: ${requested.note}`);
   if (requested.available) {
     lines.push(
       `  import:   import { ${requested.name} } from "${result.package}";`,
@@ -58,6 +86,9 @@ function reportRequestedComponent(result) {
       `  members:  ${requested.members.join(", ") || "(none)"}`,
       `  example:  ${result.showcase.route}`,
     );
+    if (result.platform === "native") {
+      lines.push(`  verified: ${requested.verified.join(", ") || "(nothing recorded)"}`);
+    }
   } else {
     lines.push("  This system does not ship it; do not import it or write a replacement for it.");
   }
@@ -81,7 +112,7 @@ function reportComponentCatalog(result) {
   }
   lines.push(...filterLines(result.filter), "");
   for (const component of result.components) {
-    const kind = component.required ? "required" : "optional";
+    const kind = expectationLabel(component);
     const state = component.available ? "available" : "unavailable";
     lines.push(`  ${component.name}  [${kind}] ${state}`);
   }
@@ -96,6 +127,16 @@ function reportComponentCatalog(result) {
       lines.push(`      ${extension.requirements.length} requirement(s)${effect}`);
     }
   }
+  if (result.project.components.length > 0) {
+    lines.push("", `  added by this project (${result.project.components.length}):`);
+    for (const component of result.project.components) {
+      lines.push(
+        `    ${component.name}  [${component.status}] ${component.available ? "ready" : "not ready"}` +
+          `  ${component.importPath ?? `no ${result.platform} implementation`}`,
+      );
+    }
+  }
+  for (const problem of result.project.problems) lines.push("", `  Warning: ${problem}`);
   lines.push("");
   return lines.join("\n");
 }
@@ -107,14 +148,29 @@ async function filterCatalog(filterName, catalog, { search, available }) {
   return filters[filterName](catalog, { search: search ?? "", available });
 }
 
+const COMPONENT_SUBCOMMANDS = {
+  create: runComponentsCreateCommand,
+  check: runComponentsCheckCommand,
+};
+
 export async function runComponentsCommand(argv) {
+  // Component names are PascalCase, so a lower-case word can only be a subcommand.
+  const [subcommand, ...rest] = argv;
+  if (Object.hasOwn(COMPONENT_SUBCOMMANDS, subcommand ?? "")) {
+    await COMPONENT_SUBCOMMANDS[subcommand](rest);
+    return;
+  }
   const input = readArguments("components", argv, componentsHelpText);
   if (input === null) return;
   const { options, positionals } = input;
   let result;
   try {
     const { listDesignSystemComponents } = await import("../../components.mjs");
-    const catalog = listDesignSystemComponents({ cwd: options.cwd, name: positionals[0] });
+    const catalog = listDesignSystemComponents({
+      cwd: options.cwd,
+      name: positionals[0],
+      platform: options.platform,
+    });
     result = await filterCatalog("filterComponentCatalog", catalog, options);
   } catch (error) {
     finishError("components", input, "Component catalog failed", error);
@@ -132,8 +188,12 @@ function reportTokenCatalog(result) {
   const lines = [
     `${result.package}@${result.version} — token catalog (contract version ${result.contractVersion})`,
   ];
-  lines.push(`  css prefix:      ${result.prefixes.css}`);
-  lines.push(`  tailwind prefix: ${result.prefixes.tailwind}`);
+  if (result.prefixes === null) {
+    lines.push("  const { colors, tokens } = usePrismTheme();  // @prism-system/native-core");
+  } else {
+    lines.push(`  css prefix:      ${result.prefixes.css}`);
+    lines.push(`  tailwind prefix: ${result.prefixes.tailwind}`);
+  }
   lines.push(`  ${result.counts.groups} group(s), ${result.counts.tokens} token(s)`);
   lines.push(...filterLines(result.filter), "");
   const groups = result.requested
@@ -142,6 +202,10 @@ function reportTokenCatalog(result) {
   for (const group of groups) {
     lines.push(`  ${group.group} (${group.tokens.length})`);
     for (const token of group.tokens) {
+      if (token.native !== undefined) {
+        lines.push(`    ${token.name}${token.theme ? ` (${token.theme})` : ""}  ${token.native}`);
+        continue;
+      }
       const mapped = token.tailwind
         ? (token.tailwind.utility ?? token.tailwind.variant ?? "(bridge variable)")
         : "(none)";
@@ -165,7 +229,11 @@ export async function runTokensCommand(argv) {
   let result;
   try {
     const { listDesignSystemTokens } = await import("../../tokens.mjs");
-    const catalog = listDesignSystemTokens({ cwd: options.cwd, group: positionals[0] });
+    const catalog = listDesignSystemTokens({
+      cwd: options.cwd,
+      group: positionals[0],
+      platform: options.platform,
+    });
     result = await filterCatalog("filterTokenCatalog", catalog, options);
   } catch (error) {
     finishError("tokens", input, "Token catalog failed", error);
@@ -242,7 +310,11 @@ export async function runIconsCommand(argv) {
   let result;
   try {
     const { listDesignSystemIcons } = await import("../../icons.mjs");
-    const catalog = listDesignSystemIcons({ cwd: options.cwd, name: positionals[0] });
+    const catalog = listDesignSystemIcons({
+      cwd: options.cwd,
+      name: positionals[0],
+      platform: options.platform,
+    });
     result = await filterCatalog("filterIconCatalog", catalog, options);
   } catch (error) {
     finishError("icons", input, "Icon catalog failed", error);

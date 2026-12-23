@@ -12,6 +12,12 @@
  *   const result = await prism.executeMutation({ kind: "connect" }, preview);
  *   prism.describeOutcome("connect", result);            // code and next steps
  *
+ * Reading what a project can build with, and adding to it, works the same way:
+ *
+ *   prism.readCatalog();                       // systems, components, recipes
+ *   const preview = await prism.previewComponent({ name: "HabitRing", summary });
+ *   await prism.createComponent(preview);      // the previewed files, or nothing
+ *
  * Package-manager output is captured, never printed, so a caller may own stdout
  * (a JSON or MCP stdio stream). `COMMANDS` says which operations are read-only.
  */

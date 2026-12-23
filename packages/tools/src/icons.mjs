@@ -19,7 +19,6 @@ import {
   ICON_CATEGORIES,
   ICON_ENTRYPOINT,
   ICON_NAMES,
-  MANIFEST_SCHEMA_VERSION,
   iconCategoryOf,
   iconExportName,
   iconNameFromExportName,
@@ -27,16 +26,14 @@ import {
 import { entrypointImportPath } from "./components.mjs";
 import { ERROR_CODES, codedError } from "./outcome.mjs";
 import { didYouMean } from "./suggest.mjs";
-import {
-  discoverConsumerPackage,
-  resolveConsumerRoot,
-  resolveInstalledDesignSystem,
-  verifyConsumerDesignSystem,
-} from "./consumer.mjs";
+import { readInstalledSystem } from "./consumer.mjs";
 import {
   collectEntrypointsFailures,
   collectIconEntrypointFailures,
   detectManifestContract,
+  expectedSchemaVersion,
+  manifestPlatform,
+  showcaseRoute,
 } from "./manifest.mjs";
 
 function isPlainObject(value) {
@@ -125,7 +122,7 @@ export function buildIconCatalog({ manifest, name } = {}) {
   }
   if (detectManifestContract(manifest) === null) {
     throw new Error(
-      `Unsupported design-system manifest; expected schemaVersion ${MANIFEST_SCHEMA_VERSION} ` +
+      `Unsupported design-system manifest; expected schemaVersion ${expectedSchemaVersion(manifest)} ` +
         `and contractVersion ${CONTRACT_VERSION}.`,
     );
   }
@@ -185,10 +182,11 @@ export function buildIconCatalog({ manifest, name } = {}) {
 
   return {
     contractVersion: CONTRACT_VERSION,
+    platform: manifestPlatform(manifest),
     id: manifest.id,
     name: manifest.name,
     package: manifest.package,
-    showcase: { route: `/showcase/${manifest.id}/icons` },
+    showcase: { route: `${showcaseRoute(manifest)}/icons` },
     supported,
     entrypoint: supported ? ICON_ENTRYPOINT : null,
     importPath,
@@ -213,24 +211,14 @@ export function buildIconCatalog({ manifest, name } = {}) {
  * identity/version), and reads the real icon availability. It never writes,
  * installs, executes package code, or accesses the network.
  *
- * @param {{ cwd?: string, name?: string }} [options]
+ * @param {{ cwd?: string, name?: string, platform?: "web" | "native" }} [options]
  */
-export function listDesignSystemIcons({ cwd, name } = {}) {
-  const consumerRoot = resolveConsumerRoot({ cwd });
-  const discovered = discoverConsumerPackage({ consumerRoot });
-  const installed = resolveInstalledDesignSystem({
-    consumerRoot,
-    packageName: discovered.packageName,
-  });
-  const { version } = verifyConsumerDesignSystem({
-    packageName: discovered.packageName,
-    expectedVersion: discovered.expectedVersion,
-    installed,
-  });
-  const catalog = buildIconCatalog({ manifest: installed.manifest, name });
+export function listDesignSystemIcons({ cwd, name, platform } = {}) {
+  const { packageName, version, manifest } = readInstalledSystem({ cwd, platform });
+  const catalog = buildIconCatalog({ manifest, name });
   return {
     ok: true,
-    package: discovered.packageName,
+    package: packageName,
     version,
     ...catalog,
   };

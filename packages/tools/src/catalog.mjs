@@ -30,6 +30,7 @@ import {
   readJsonFile,
 } from "./constants.mjs";
 import { planEntryAndPeers, verifyPeerInstallations } from "./entry-scan.mjs";
+import { manifestPlatform } from "./manifest.mjs";
 import { errorCodeOf } from "./outcome.mjs";
 import {
   buildInstallCommand,
@@ -184,6 +185,12 @@ function verifyInstalledTailwindV4({ consumerRoot }) {
  * }}
  */
 function planUseTailwind({ consumerRoot, packageName, cssPath, manifest, version }) {
+  if (manifestPlatform(manifest) === "native") {
+    throw new Error(
+      `--tailwind does not apply to "${packageName}@${version}": a React Native package has no ` +
+        "stylesheet. Repeat the command without --tailwind and --css.",
+    );
+  }
   if (
     manifest?.contractVersion !== CONTRACT_VERSION ||
     manifest?.schemaVersion !== MANIFEST_SCHEMA_VERSION
