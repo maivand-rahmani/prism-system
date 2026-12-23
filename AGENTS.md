@@ -348,7 +348,10 @@ pnpm quality:visual                 # visual regression against baselines
 pnpm quality:apps                   # built Showcase and Reference App
 pnpm quality:engines                # Firefox, WebKit, emulated iPhone
 pnpm quality:recipes                # every recipe live: states, widths, themes, RTL, a11y
+pnpm quality:apps-engines           # Showcase, Studio, Reference App: Firefox, WebKit
+pnpm quality:recipes-engines        # recipes: Firefox, WebKit
 pnpm quality:native                 # native components rendered and pressed under Jest
+pnpm quality:mcp                    # packed MCP server and CLI in a clean project
 pnpm quality:next                   # packed packages in a clean Next.js app
 pnpm quality:expo                   # packed native packages in a clean Expo app
 pnpm quality:mcp                    # packed MCP server in a clean project

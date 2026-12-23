@@ -11,7 +11,7 @@ const app = (name: string, port: number) => ({
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /(apps|studio)\.spec\.ts/,
+  testMatch: /(apps|studio|studio-failures)\.spec\.ts/,
   outputDir: "./report/results-apps",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
@@ -21,6 +21,11 @@ export default defineConfig({
     ["html", { outputFolder: "./report/html-apps", open: "never" }],
     ["json", { outputFile: "./report/apps.json" }],
   ],
-  use: { ...devices["Desktop Chrome"], trace: "retain-on-failure", screenshot: "only-on-failure" },
+  use: { trace: "retain-on-failure", screenshot: "only-on-failure" },
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
   webServer: [app("showcase", 4311), app("reference-app", 4312)],
 });

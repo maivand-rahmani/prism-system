@@ -36,6 +36,8 @@
     "quality:engines": "pnpm --filter @prism-system/quality engines",
     "quality:visual": "pnpm --filter @prism-system/quality visual",
     "quality:apps": "pnpm --filter @prism-system/quality apps",
+    "quality:apps-engines": "pnpm --filter @prism-system/quality apps-engines",
+    "quality:recipes-engines": "pnpm --filter @prism-system/quality recipes-engines",
     "quality:native": "pnpm --filter @prism-system/ui-system-plr-native --filter @prism-examples/habit-kit --filter @prism-system/recipes test:native",
     "quality:recipes": "pnpm --filter @prism-system/quality recipes",
     "quality:recipes-visual": "pnpm --filter @prism-system/quality recipes-visual",

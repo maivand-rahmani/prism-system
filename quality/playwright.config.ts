@@ -11,7 +11,7 @@ const PORT = 4310;
 
 export default defineConfig({
   testDir: "./tests",
-  testIgnore: ["apps.spec.ts", "studio.spec.ts", "recipes*.spec.ts"],
+  testIgnore: ["apps.spec.ts", "studio*.spec.ts", "recipes*.spec.ts"],
   outputDir: "./report/results",
   snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
   fullyParallel: true,

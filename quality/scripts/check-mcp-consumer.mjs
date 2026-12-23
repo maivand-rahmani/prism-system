@@ -112,52 +112,132 @@ async function connect(directory, { mode = "auto", allow = [] } = {}) {
   return { client, ask, call, change };
 }
 
-async function readEverything(directory, mode) {
-  const { client, call } = await connect(directory, { mode });
-  const manifest = readJson(join(directory, "node_modules", SYSTEM, "design-system.json"));
-  const status = await call("project_status");
-  assert(status.package === SYSTEM, "project_status names another package");
-  assert(status.server.changes === "read-only", "the server must be read-only by default");
-  const { components } = await call("list_components", { available: true });
-  assert(
-    components.length === Object.keys(manifest.components).length,
-    "list_components differs from the installed manifest",
-  );
-  for (const { name } of components) await call("get_component", { name });
-  assert((await call("list_icons")).icons.length > 0, "no icons");
-  assert((await call("list_tokens")).groups.length > 0, "no tokens");
-  const { recipes } = await call("list_recipes", { available: true });
-  assert(recipes.length > 0, "no recipes");
-  for (const { id } of recipes) await call("get_recipe", { id });
-  const { documents } = await call("read_docs");
-  for (const document of documents) await call("read_docs", { document });
-  await call("check_project");
-  await client.close();
+/** Use a server and always stop it, or a failed check would keep this process alive. */
+async function withServer(directory, options, run) {
+  const session = await connect(directory, options);
+  try {
+    await run(session);
+  } finally {
+    await session.client.close();
+  }
 }
 
-async function changeProject(directory) {
-  const allow = ["connect", "components create", "use"];
-  const { client, ask, call, change } = await connect(directory, { allow });
-  await change({ command: "connect" });
-  await change({
-    command: "components create",
-    name: "HabitRing",
-    summary: "Shows the progress of one habit.",
+const readEverything = (directory, mode) =>
+  withServer(directory, { mode }, async ({ call }) => {
+    const manifest = readJson(join(directory, "node_modules", SYSTEM, "design-system.json"));
+    const status = await call("project_status");
+    assert(status.package === SYSTEM, "project_status names another package");
+    assert(status.server.changes === "read-only", "the server must be read-only by default");
+    const { components } = await call("list_components", { available: true });
+    assert(
+      components.length === Object.keys(manifest.components).length,
+      "list_components differs from the installed manifest",
+    );
+    for (const { name } of components) await call("get_component", { name });
+    assert((await call("list_icons")).icons.length > 0, "no icons");
+    assert((await call("list_tokens")).groups.length > 0, "no tokens");
+    const { recipes } = await call("list_recipes", { available: true });
+    assert(recipes.length > 0, "no recipes");
+    for (const { id } of recipes) await call("get_recipe", { id });
+    const { documents } = await call("read_docs");
+    for (const document of documents) await call("read_docs", { document });
+    await call("check_project");
   });
-  assert(existsSync(join(directory, "prism.components.json")), "no component document");
+
+/** What an agent gets back when it asks for something that is not there. */
+const refuseWrongRequests = (directory) =>
+  withServer(directory, {}, async ({ ask }) => {
+    const requests = [
+      ["get_component", { name: "Buton" }, /Did you mean .{0,2}Button/],
+      ["get_recipe", { id: "no-such-recipe" }, /no-such-recipe/],
+      ["list_tokens", { group: "no-such-group" }, /no-such-group/],
+      ["list_components", { platform: "native" }, /no native package/],
+      ["list_components", { project: ".." }, /outside the workspace/],
+      ["read_docs", { document: "../../package.json" }, /Unknown document/],
+      ["preview_change", { command: "publish" }, /publish|command/],
+      ["get_component", { name: "Button", surprise: true }, /surprise/],
+    ];
+    for (const [name, args, reason] of requests) {
+      const { isError, text } = await ask(name, args);
+      const request = `${name} ${JSON.stringify(args)}`;
+      assert(isError, `${request} did not fail`);
+      assert(reason.test(text), `${request} gave another reason: ${text}`);
+    }
+  });
+
+/** A design system written for another contract must stop both tools, not mislead them. */
+const refuseIncompatibleVersion = (directory) =>
+  withServer(directory, {}, async ({ ask, call }) => {
+    const manifestPath = join(directory, "node_modules", SYSTEM, "design-system.json");
+    const original = readJson(manifestPath);
+    try {
+      write(manifestPath, { ...original, schemaVersion: 99 });
+      const answer = await ask("list_components");
+      assert(answer.isError && answer.text.includes("schemaVersion"), answer.text);
+      assert((await call("project_status")).status === "error", "project_status sees no problem");
+      const { status, output } = prismDs(directory, "check");
+      assert(status === 1 && output.includes("schemaVersion"), `prism-ds check: ${output}`);
+    } finally {
+      write(manifestPath, original);
+    }
+  });
+
+function prismDs(directory, ...args) {
   const cli = join(directory, "node_modules", "@prism-system", "tools", "bin", "prism-ds.mjs");
-  assertSucceeded(
-    runCommand(process.execPath, [cli, "components", "check", "--cwd", directory], {}),
-  );
-
-  const refused = await ask("preview_change", { command: "switch", ...OTHER_SYSTEM });
-  assert(refused.isError && refused.text.includes("Grid"), `not refused: ${refused.text}`);
-
-  await change({ command: "use", ...OTHER_SYSTEM });
-  const status = await call("project_status");
-  assert(status.package === "@prism-system/ui-system-b", `still ${status.package}`);
-  await client.close();
+  const result = runCommand(process.execPath, [cli, ...args, "--cwd", directory, "--json"], {});
+  return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
+
+/** The CLI and the server describe one project, so they must say the same. */
+const agreeWithCli = (directory) =>
+  withServer(directory, {}, async ({ call }) => {
+    const read = (...args) => {
+      const { status, output } = prismDs(directory, ...args);
+      assert(status === 0, `prism-ds ${args.join(" ")}: ${output}`);
+      return JSON.parse(output);
+    };
+    const ready = (list, key) =>
+      list
+        // The server says only when an entry is missing, the CLI always says.
+        .filter(({ available }) => available !== false)
+        .map((entry) => entry[key])
+        .sort()
+        .join();
+    const components = await call("list_components");
+    assert(
+      ready(components.components, "name") === ready(read("components").components, "name"),
+      "components differ",
+    );
+    const recipes = await call("list_recipes");
+    assert(ready(recipes.recipes, "id") === ready(read("recipes").recipes, "id"), "recipes differ");
+    assert(prismDs(directory, "recipes", "no-such-recipe").status === 1, "a wrong recipe passed");
+  });
+
+const changeProject = (directory) =>
+  withServer(
+    directory,
+    { allow: ["connect", "components create", "use"] },
+    async ({ ask, call, change }) => {
+      await change({ command: "connect" });
+      await change({
+        command: "components create",
+        name: "HabitRing",
+        summary: "Shows the progress of one habit.",
+      });
+      assert(existsSync(join(directory, "prism.components.json")), "no component document");
+      const cli = join(directory, "node_modules", "@prism-system", "tools", "bin", "prism-ds.mjs");
+      assertSucceeded(
+        runCommand(process.execPath, [cli, "components", "check", "--cwd", directory], {}),
+      );
+
+      const refused = await ask("preview_change", { command: "switch", ...OTHER_SYSTEM });
+      assert(refused.isError && refused.text.includes("Grid"), `not refused: ${refused.text}`);
+
+      await change({ command: "use", ...OTHER_SYSTEM });
+      const status = await call("project_status");
+      assert(status.package === "@prism-system/ui-system-b", `still ${status.package}`);
+    },
+  );
 
 const run = createRunDirectory("mcp");
 try {
@@ -170,6 +250,15 @@ try {
   );
   await report.check("every read-only tool answers (2025 protocol)", () =>
     readEverything(directory, "legacy"),
+  );
+  await report.check("wrong requests are refused with a reason", () =>
+    refuseWrongRequests(directory),
+  );
+  await report.check("a system of another contract version stops the server and the CLI", () =>
+    refuseIncompatibleVersion(directory),
+  );
+  await report.check("the server and the CLI list the same components and recipes", () =>
+    agreeWithCli(directory),
   );
   await report.check("changes: applied after a yes, refused when a component is missing", () =>
     changeProject(directory),

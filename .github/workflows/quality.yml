@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","recipes","engines","next","expo","mcp","extensions"]' || '["components","visual","apps","recipes"]') }}
+        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","recipes","engines","apps-engines","recipes-engines","next","expo","mcp","extensions"]' || '["components","visual","apps","recipes"]') }}
     env:
       HOME: /root
       NEXT_TELEMETRY_DISABLED: "1"
@@ -65,7 +65,7 @@ jobs:
         run: pnpm build --filter "./packages/*"
 
       - name: Build apps
-        if: matrix.check == 'apps' || matrix.check == 'recipes'
+        if: startsWith(matrix.check, 'apps') || startsWith(matrix.check, 'recipes')
         run: pnpm build --filter "./apps/*"
 
       - name: Run ${{ matrix.check }}
