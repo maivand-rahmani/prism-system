@@ -118,6 +118,16 @@ config design-system`; both hold the identical subtree. `connect` keeps whicheve
   `install`/`use`/`upgrade`, pass `--peer name@exact-version` for a missing peer with a
   non-exact declared range, and validate offline with `check --entry <...>` or
   `doctor --entry <...>`. A missing peer of an unused extension is not a product failure.
+- **Reading results:** add `--json` to any command for one JSON object. Decide by
+  `outcome.code`, not by the text: `ok`, `failed`, `usage`, `confirmation-required` (a valid
+  plan, nothing changed), `unavailable` (registry unreachable, retry later), or `partial`
+  (a change started and did not finish; run `recover` first). `outcome.nextSteps` are
+  suggestions: a step that changes the project still needs the user's explicit intent. Add
+  `--diff` to a dry run to show the user the exact file changes. An older `prism-ds` has no
+  `outcome`; there, read `ok` and `failures`.
+- **Finding a component, icon, or token:** `npx prism-ds components --cwd <consumer-root>
+--search "<words>" --available` lists only shipped matches; `icons` accepts the same options
+  and `tokens` accepts `--search`.
 - **Discovery:** `search` and `info` are explicit network, read-only. Use them to ground
   options; they never write or install.
 

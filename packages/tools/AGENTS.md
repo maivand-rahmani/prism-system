@@ -68,7 +68,11 @@ This package owns:
 - the CLI self-update planner and installation-context detection (`self-update`);
 - the recovery planner (`recover`), which reuses the existing connect and Tailwind
   planners for explicitly selected actions;
-- the published `prism-ds` CLI and its argument handling.
+- the published `prism-ds` CLI and its argument handling;
+- the command catalog (`src/command-catalog.mjs`), the outcome codes, exit codes, and next
+  steps (`src/outcome.mjs`), file diffs (`src/text-diff.mjs`), catalog filters
+  (`src/catalog-query.mjs`), and the `createPrismOperations` facade
+  (`src/operations.mjs`) that every front end shares.
 
 This package must never:
 
@@ -180,6 +184,19 @@ It is read only through its public `exports` (notably `./manifest`).
 - Registry URLs are http(s), credential-free, redirect-rejected, timeout- and size-limited.
   Tarballs are read and parsed in memory only; SRI `dist.integrity` is verified when
   present, and manifest identity/version/contract/schema/shape fail closed.
+
+## Results and front ends
+
+- A command declares its arguments, network use, and writes in `COMMANDS`; parsing, help,
+  and `help --json` read that one entry.
+- With `--json`, stdout is exactly one JSON object carrying `outcome`. Never let a child
+  process inherit stdout there or in the TUI: use `CAPTURED_MANAGER_STDIO`.
+- Exit codes come only from `EXIT_CODES`: `0` ok, `1` failed, `2` usage, `3` confirmation
+  required, `4` registry unavailable, `5` partial. Throw `codedError(ERROR_CODES.…)` where
+  the cause is known instead of matching message text later.
+- Business logic lives in the backends and the operations facade. A front end adds
+  presentation and consent only, and applies a change only with the preview it showed.
+- `outcome`, `text-diff`, `suggest`, `catalog-query`, and `command-catalog` import nothing.
 
 ## Runtime dependencies
 

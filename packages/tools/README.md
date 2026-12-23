@@ -121,6 +121,52 @@ with a clear message while catalog and inventory keep working. The startup updat
 one bounded (2500 ms), nonblocking, read-only request; `PRISM_DS_UPDATE_CHECK=0` disables
 it, and no update is ever installed automatically.
 
+## Results, exit codes, and diffs
+
+Every command accepts `--json`, and then stdout holds exactly one JSON object, on failure
+too; npm/pnpm output is captured and quoted only in failure messages. Next to the
+command's own fields each object carries an `outcome`:
+
+```json
+{
+  "ok": false,
+  "failures": ["..."],
+  "errorCode": "no-design-system",
+  "outcome": {
+    "command": "check",
+    "code": "failed",
+    "exitCode": 1,
+    "message": "...",
+    "nextSteps": [{ "label": "See the published design systems", "command": "prism-ds search" }]
+  }
+}
+```
+
+| Exit code | `outcome.code`          | Meaning                                                                  |
+| --------- | ----------------------- | ------------------------------------------------------------------------ |
+| 0         | `ok`                    | Done, or the read succeeded.                                             |
+| 1         | `failed`                | The operation or a health check failed.                                  |
+| 2         | `usage`                 | Wrong command line; nothing was read or changed.                         |
+| 3         | `confirmation-required` | A valid plan exists and nothing changed; repeat with `--yes`.            |
+| 4         | `unavailable`           | The registry could not be reached; retry later.                          |
+| 5         | `partial`               | A change started and did not finish; run `recover` before anything else. |
+
+`nextSteps` is advice only: no command is ever run for you, and `command` is `null` when a
+step has no single command. Text output prints the same steps after the result.
+
+`--dry-run` plans without writing. `--diff` adds a unified diff of every file the plan
+touches (`diffs[]` with `path`, `kind`, `added`, `removed`, and `diff` in JSON). Files that
+npm/pnpm itself rewrites, such as the lockfile, are not predictable and are not in the diff.
+
+`prism-ds help <command>` shows one command, and `prism-ds help --json` describes all of
+them: arguments, network use, what each may write, and whether it needs `--yes`.
+
+**For another front end.** `createPrismOperations({ cwd })` exposes the same read,
+`preview*`, and `execute*` operations the TUI uses. Execution re-plans, compares with the
+accepted preview, and refuses on any drift. `describeOutcome`, `COMMANDS`,
+`filterComponentCatalog`/`filterIconCatalog`/`filterTokenCatalog`, and `collectFileDiffs`
+are exported beside it, so an MCP server or a script needs no copy of this logic.
+
 ## Network commands
 
 ### `prism-ds search [query...]`
@@ -340,7 +386,7 @@ itself, so a consumer can never be left with two competing configurations. A roo
 `.design-system/config.json` without the `designSystem` wrapper is the pre-`package.json`
 legacy layout and is still migrated automatically.
 
-With no positional it reports the active location and writes nothing (exit 1 when nothing
+With no positional it reports the active location and writes nothing (non-zero when nothing
 is configured). `config package-json` moves the configuration into `package.json#designSystem`
 and removes `.design-system/config.json`; `config design-system` does the reverse and removes
 the `package.json` field. Moving back to `package-json` also retires the `.design-system/`
@@ -354,12 +400,14 @@ target location active? — and exits 1 when a move is pending; it is not a gene
 check (that is `connect --check`). `--dry-run` writes nothing, and `--json` emits
 machine-readable output only.
 
-### `prism-ds components [name] --cwd <consumer-root>`
+### `prism-ds components [name] --cwd <consumer-root> [--search <text>] [--available]`
 
 Offline, read-only component catalog for the installed design system, read only through its
 public `./manifest` (no package code is executed, nothing is written). It lists the 29
-required components plus all 17 known optional contracts, where an undeclared optional
-is reported unavailable with no fabricated metadata. Availability is decided only by the
+required components plus every known optional contract, where an undeclared optional
+is reported unavailable with no fabricated metadata. `--search` matches every given word
+against names, variants, sizes, members, and categories; `--available` hides what this
+system does not ship. Availability is decided only by the
 presence of the component key in `manifest.components`; the generated
 `capabilities.categories` inventory (composition, forms, data-display) is canonical
 category membership, not a second availability list, and category availability is derived
@@ -371,7 +419,7 @@ unknown name is rejected. The example route is
 derived from the validated manifest `id` as `/showcase/<id>`. The TUI Components view reads
 the same catalog and shows its extension section only for a system that declares one.
 
-### `prism-ds icons [name] --cwd <consumer-root>`
+### `prism-ds icons [name] --cwd <consumer-root> [--search <text>] [--available]`
 
 Offline, read-only icon catalog for the installed design system, read only through its
 public `./manifest` (no package code is executed, nothing is written or installed). The
@@ -386,7 +434,7 @@ name is rejected. Text output groups available icons by canonical category and s
 entrypoint, public import path, and requirements; `--json` returns the same catalog in a
 stable machine-readable shape. The TUI Icons view reads the same catalog.
 
-### `prism-ds tokens [group] --cwd <consumer-root>`
+### `prism-ds tokens [group] --cwd <consumer-root> [--search <text>]`
 
 Offline, read-only catalog of semantic token names mapped to the CSS custom properties and
 Tailwind bridge names the installed system actually generates. Prefixes come only from

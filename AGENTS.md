@@ -311,9 +311,9 @@ npx prism-ds use <package-or-id> [version] --cwd <consumer-root> [--tailwind --c
 npx prism-ds upgrade <package-or-id> <exact-version> --cwd <consumer-root> [--with-entry <value>] [--peer <name@version>] [--dry-run]
 npx prism-ds switch <target> [version] --cwd <consumer-root> [--css <file>] [--with-entry <value>] [--peer <name@version>] [--dry-run|--yes]
 npx prism-ds remove [package] --cwd <consumer-root> [--css <file>] [--dry-run|--yes]
-npx prism-ds components [name] --cwd <consumer-root>
-npx prism-ds icons [name] --cwd <consumer-root>
-npx prism-ds tokens [group] --cwd <consumer-root>
+npx prism-ds components [name] --cwd <consumer-root> [--search <text>] [--available]
+npx prism-ds icons [name] --cwd <consumer-root> [--search <text>] [--available]
+npx prism-ds tokens [group] --cwd <consumer-root> [--search <text>]
 npx prism-ds check --cwd <consumer-root> [--css <file>] [--entry <path-or-extension>]
 npx prism-ds setup-tailwind --cwd <consumer-root> --css <file> [--dry-run|--check]
 npx prism-ds connect [package] --cwd <consumer-root> [--strict|--no-strict] [--check] [--dry-run]
@@ -326,6 +326,10 @@ npx prism-ds self-update [--check] [--cwd <consumer-root>] [--global] [--manager
 npx prism-ds recover [package] --cwd <consumer-root> [--css <file>] [--entry <path-or-extension>]
 npx prism-ds recover [package] --cwd <consumer-root> --action <id> [--css <file>] [--dry-run|--yes]
 ```
+
+Every command accepts `--json` (one object with an `outcome`: code, exit code, next steps);
+changes accept `--dry-run`, and file changes `--diff`. Exit codes: `0` ok, `1` failed, `2` usage,
+`3` confirmation required, `4` registry unavailable, `5` partial.
 
 `search`/`info` are explicit network, read-only; `install`/`use`/`upgrade`/`switch`/`remove`
 are the only commands that mutate consumer dependencies (`switch` retains the previous
