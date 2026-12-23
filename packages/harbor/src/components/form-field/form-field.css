@@ -1,0 +1,25 @@
+:where(.maivand-harbor-ui).maivand-harbor-form-field {
+  display: grid;
+  gap: var(--maivand-harbor-spacing-scale-2);
+  min-width: 0;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-form-field-label {
+  color: var(--maivand-harbor-color-text-primary);
+  font-size: var(--maivand-harbor-typography-size-sm);
+  font-weight: var(--maivand-harbor-typography-weight-medium);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-form-field-description,
+.maivand-harbor-form-field-error {
+  font-size: var(--maivand-harbor-typography-size-sm);
+  line-height: var(--maivand-harbor-typography-line-height-normal);
+  margin: 0;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-form-field-description {
+  color: var(--maivand-harbor-color-text-muted);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-form-field-error {
+  color: var(--maivand-harbor-color-status-danger);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-form-field-control {
+  min-width: 0;
+}

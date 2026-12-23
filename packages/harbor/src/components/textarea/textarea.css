@@ -1,0 +1,37 @@
+:where(.maivand-harbor-ui) .maivand-harbor-textarea {
+  background: var(--maivand-harbor-color-surface-raised);
+  border: 1px solid var(--maivand-harbor-color-border-default);
+  border-radius: var(--maivand-harbor-radius-sm);
+  color: var(--maivand-harbor-color-text-primary);
+  min-height: 104px;
+  outline: 0;
+  padding: var(--maivand-harbor-spacing-semantic-inline)
+    var(--maivand-harbor-spacing-semantic-inline);
+  resize: vertical;
+  width: 100%;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--maivand-harbor-color-border-focus) 38%, transparent);
+  outline-offset: 2px;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-textarea:focus {
+  border-color: var(--maivand-harbor-color-border-focus);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--maivand-harbor-color-border-focus) 18%, transparent);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-textarea::placeholder {
+  color: var(--maivand-harbor-color-text-muted);
+  opacity: 0.7;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-textarea[data-size="sm"] {
+  min-height: 76px;
+  padding: var(--maivand-harbor-spacing-scale-2) var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-textarea[data-size="lg"] {
+  min-height: 132px;
+  padding: var(--maivand-harbor-spacing-scale-3) var(--maivand-harbor-spacing-scale-3);
+}

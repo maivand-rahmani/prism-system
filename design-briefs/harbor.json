@@ -1,0 +1,75 @@
+{
+  "project": "Harbor",
+  "product": "A boat rental app for small marinas",
+  "audience": "Engineers reviewing delivery health on desktop and mobile",
+  "platform": "web and React Native",
+  "interfaceType": "analytics console",
+  "dataDensity": "high",
+  "direction": [
+    "calm",
+    "precise",
+    "compact"
+  ],
+  "references": [
+    "Linear"
+  ],
+  "foundations": {
+    "accentDirection": "cool blue used for primary actions",
+    "colorTemperature": "cool neutral",
+    "contrast": "clear text contrast with restrained surface contrast",
+    "typographyCharacter": "compact sans with a clear heading and metric hierarchy",
+    "dominantRadius": "small",
+    "surfaceModel": "flat surfaces with clear borders",
+    "borders": "subtle except on interactive focus",
+    "elevation": "minimal",
+    "motionIntensity": "subtle and reduced-motion aware"
+  },
+  "components": [
+    "project overview page",
+    "invite form"
+  ],
+  "requestedCapabilities": [
+    "Table",
+    "Alert"
+  ],
+  "productCompositions": [
+    "Project overview with filters, activity rows, and responsive summary metrics",
+    "Invite form with validation and success feedback"
+  ],
+  "responsiveRequirements": [
+    "Stack filters above results on narrow screens",
+    "Keep primary actions visible without horizontal scrolling"
+  ],
+  "typographyRequirements": [
+    "Use a meaningful page and section heading hierarchy",
+    "Align metric numerals"
+  ],
+  "stateScenarios": [
+    "Loading project activity",
+    "No activity yet",
+    "Activity request failed with retry",
+    "Invalid invite email"
+  ],
+  "referenceNotes": [
+    "Linear - take: compact density and restrained accent; avoid: copying its exact palette"
+  ],
+  "decisionNotes": [
+    {
+      "topic": "visual direction",
+      "status": "confirmed",
+      "note": "The user chose calm, precise, and compact over a more expressive direction."
+    },
+    {
+      "topic": "foundation bundle",
+      "status": "delegated",
+      "note": "The user delegated the foundations; the agent chose a cool blue accent, restrained surface contrast, minimal elevation, and reduced-motion-aware motion to fit the confirmed direction."
+    }
+  ],
+  "openQuestions": [
+    "Illustration style for a future marketing surface; nonblocking and does not change the approved console direction."
+  ],
+  "avoid": [
+    "heavy shadows",
+    "decorative gradients"
+  ]
+}

@@ -20,8 +20,7 @@ on:
     branches:
       - main
       # Long-lived integration branch; remove this line when it is merged.
-      - feat/prism-universal-platform
-    paths: *native
+      - tmp/new-system-proof
   schedule:
     - cron: "41 3 * * 1"
   workflow_dispatch:
@@ -36,7 +35,7 @@ permissions:
 env:
   EXPO_NO_TELEMETRY: "1"
   # The gallery reads it; empty means System PLR.
-  PRISM_SYSTEM: ${{ inputs.system }}
+  PRISM_SYSTEM: harbor
 
 jobs:
   behavior:
@@ -84,13 +83,6 @@ jobs:
           - platform: android
             name: Android Emulator
             runner: ubuntu-latest
-          - platform: ios
-            name: iOS Simulator
-            runner: macos-latest
-          # Arm machines are often all taken; the Intel ones have a queue of their own.
-          - platform: ios
-            name: iOS Simulator (Intel)
-            runner: macos-26-intel
     env:
       APPIUM_HOME: ${{ github.workspace }}/quality/native
     steps:

@@ -2,6 +2,16 @@
   "version": 3,
   "designSystems": [
     {
+      "id": "harbor",
+      "name": "Harbor",
+      "packageName": "@prism-system/ui-harbor",
+      "packagePath": "packages/harbor",
+      "version": "0.1.0",
+      "uiClass": "maivand-harbor-ui",
+      "tokensExport": "harborTokens",
+      "contractVersion": 4
+    },
+    {
       "id": "system-a",
       "name": "System A",
       "packageName": "@prism-system/ui-system-a",

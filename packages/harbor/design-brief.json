@@ -1,0 +1,60 @@
+{
+  "audience": "Engineers reviewing delivery health on desktop and mobile",
+  "avoid": ["heavy shadows", "decorative gradients"],
+  "components": ["project overview page", "invite form"],
+  "dataDensity": "high",
+  "decisionNotes": [
+    {
+      "note": "The user chose calm, precise, and compact over a more expressive direction.",
+      "status": "confirmed",
+      "topic": "visual direction"
+    },
+    {
+      "note": "The user delegated the foundations; the agent chose a cool blue accent, restrained surface contrast, minimal elevation, and reduced-motion-aware motion to fit the confirmed direction.",
+      "status": "delegated",
+      "topic": "foundation bundle"
+    }
+  ],
+  "direction": ["calm", "precise", "compact"],
+  "foundations": {
+    "accentDirection": "cool blue used for primary actions",
+    "borders": "subtle except on interactive focus",
+    "colorTemperature": "cool neutral",
+    "contrast": "clear text contrast with restrained surface contrast",
+    "dominantRadius": "small",
+    "elevation": "minimal",
+    "motionIntensity": "subtle and reduced-motion aware",
+    "surfaceModel": "flat surfaces with clear borders",
+    "typographyCharacter": "compact sans with a clear heading and metric hierarchy"
+  },
+  "interfaceType": "analytics console",
+  "openQuestions": [
+    "Illustration style for a future marketing surface; nonblocking and does not change the approved console direction."
+  ],
+  "platform": "web and React Native",
+  "product": "A boat rental app for small marinas",
+  "productCompositions": [
+    "Project overview with filters, activity rows, and responsive summary metrics",
+    "Invite form with validation and success feedback"
+  ],
+  "project": "Harbor",
+  "referenceNotes": [
+    "Linear - take: compact density and restrained accent; avoid: copying its exact palette"
+  ],
+  "references": ["Linear"],
+  "requestedCapabilities": ["Table", "Alert"],
+  "responsiveRequirements": [
+    "Stack filters above results on narrow screens",
+    "Keep primary actions visible without horizontal scrolling"
+  ],
+  "stateScenarios": [
+    "Loading project activity",
+    "No activity yet",
+    "Activity request failed with retry",
+    "Invalid invite email"
+  ],
+  "typographyRequirements": [
+    "Use a meaningful page and section heading hierarchy",
+    "Align metric numerals"
+  ]
+}

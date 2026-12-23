@@ -1,0 +1,11 @@
+:where(.maivand-harbor-ui).maivand-harbor-separator {
+  background: var(--maivand-harbor-color-border-default);
+  flex: none;
+  height: 1px;
+  width: 100%;
+}
+:where(.maivand-harbor-ui).maivand-harbor-separator[data-orientation="vertical"] {
+  height: auto;
+  min-height: 20px;
+  width: 1px;
+}

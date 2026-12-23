@@ -1,0 +1,69 @@
+:where(.maivand-harbor-ui).maivand-harbor-card {
+  background: var(--maivand-harbor-color-surface-raised);
+  border: 1px solid var(--maivand-harbor-color-border-default);
+  border-radius: var(--maivand-harbor-radius-lg);
+  color: var(--maivand-harbor-color-text-primary);
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-elevated {
+  border-color: transparent;
+  box-shadow: var(--maivand-harbor-shadow-md);
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-muted {
+  background: var(--maivand-harbor-color-surface-sunken);
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-outline {
+  background: transparent;
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-interactive {
+  cursor: pointer;
+  transition:
+    box-shadow var(--maivand-harbor-motion-duration-fast)
+      var(--maivand-harbor-motion-easing-standard),
+    transform var(--maivand-harbor-motion-duration-fast)
+      var(--maivand-harbor-motion-easing-standard);
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-interactive:hover {
+  box-shadow: var(--maivand-harbor-shadow-sm);
+  transform: translateY(-1px);
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-padding-none {
+  padding: 0;
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-padding-sm {
+  padding: var(--maivand-harbor-spacing-scale-2);
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-padding-md {
+  padding: var(--maivand-harbor-spacing-scale-4);
+}
+:where(.maivand-harbor-ui).maivand-harbor-card-padding-lg {
+  padding: var(--maivand-harbor-spacing-scale-6);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-card-header {
+  display: grid;
+  gap: var(--maivand-harbor-spacing-scale-1);
+  padding: var(--maivand-harbor-spacing-semantic-inset) var(--maivand-harbor-spacing-semantic-inset)
+    0;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-card-content {
+  padding: var(--maivand-harbor-spacing-semantic-inset) var(--maivand-harbor-spacing-semantic-inset);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-card-footer {
+  align-items: center;
+  border-top: 1px solid var(--maivand-harbor-color-border-default);
+  display: flex;
+  gap: var(--maivand-harbor-spacing-semantic-inline);
+  justify-content: flex-end;
+  padding: var(--maivand-harbor-spacing-scale-3) var(--maivand-harbor-spacing-semantic-inset);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-card-title {
+  font-size: var(--maivand-harbor-typography-size-md);
+  font-weight: var(--maivand-harbor-typography-weight-semibold);
+  letter-spacing: var(--maivand-harbor-typography-letter-spacing-tight);
+  margin: 0;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-card-description {
+  color: var(--maivand-harbor-color-text-muted);
+  font-size: var(--maivand-harbor-typography-size-sm);
+  line-height: var(--maivand-harbor-typography-line-height-normal);
+  margin: 0;
+}

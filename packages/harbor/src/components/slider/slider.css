@@ -1,0 +1,53 @@
+:where(.maivand-harbor-ui).maivand-harbor-slider {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+  min-height: var(--maivand-harbor-spacing-scale-8);
+  width: 100%;
+}
+:where(.maivand-harbor-ui).maivand-harbor-slider:focus-visible {
+  border-radius: var(--maivand-harbor-radius-full);
+  box-shadow: var(--maivand-harbor-shadow-focus);
+  outline: 0;
+}
+:where(.maivand-harbor-ui).maivand-harbor-slider::-webkit-slider-runnable-track {
+  background: var(--maivand-harbor-color-surface-sunken);
+  border-radius: var(--maivand-harbor-radius-full);
+  height: var(--maivand-harbor-spacing-scale-1);
+}
+:where(.maivand-harbor-ui).maivand-harbor-slider::-moz-range-track {
+  background: var(--maivand-harbor-color-surface-sunken);
+  border-radius: var(--maivand-harbor-radius-full);
+  height: var(--maivand-harbor-spacing-scale-1);
+}
+:where(
+    .maivand-harbor-ui
+  ).maivand-harbor-slider[aria-invalid="true"]::-webkit-slider-runnable-track,
+:where(.maivand-harbor-ui).maivand-harbor-slider[aria-invalid="true"]::-moz-range-track {
+  background: var(--maivand-harbor-color-status-danger);
+}
+:where(.maivand-harbor-ui).maivand-harbor-slider::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--maivand-harbor-color-action-primary);
+  border: 1px solid var(--maivand-harbor-color-surface-raised);
+  border-radius: var(--maivand-harbor-radius-full);
+  box-shadow: var(--maivand-harbor-shadow-sm);
+  height: var(--maivand-harbor-spacing-scale-4);
+  margin-top: calc(
+    (var(--maivand-harbor-spacing-scale-1) - var(--maivand-harbor-spacing-scale-4)) / 2
+  );
+  width: var(--maivand-harbor-spacing-scale-4);
+}
+:where(.maivand-harbor-ui).maivand-harbor-slider::-moz-range-thumb {
+  background: var(--maivand-harbor-color-action-primary);
+  border: 1px solid var(--maivand-harbor-color-surface-raised);
+  border-radius: var(--maivand-harbor-radius-full);
+  box-shadow: var(--maivand-harbor-shadow-sm);
+  height: var(--maivand-harbor-spacing-scale-4);
+  width: var(--maivand-harbor-spacing-scale-4);
+}
+:where(.maivand-harbor-ui).maivand-harbor-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

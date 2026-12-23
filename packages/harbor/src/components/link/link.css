@@ -1,0 +1,13 @@
+:where(.maivand-harbor-ui).maivand-harbor-link {
+  color: var(--maivand-harbor-color-action-primary);
+  font: inherit;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.18em;
+}
+:where(.maivand-harbor-ui).maivand-harbor-link:hover {
+  color: var(--maivand-harbor-color-action-primary-hover);
+}
+:where(.maivand-harbor-ui).maivand-harbor-link:focus-visible {
+  outline: 2px solid var(--maivand-harbor-color-border-focus);
+  outline-offset: 3px;
+}

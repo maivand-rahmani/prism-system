@@ -1,0 +1,462 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/native-design-system.schema.json",
+  "schemaVersion": 1,
+  "generated": "prism-system/design-system-manifest",
+  "platform": "native",
+  "contractVersion": 4,
+  "id": "harbor-native",
+  "system": "harbor",
+  "name": "Harbor",
+  "package": "@prism-system/ui-harbor-native",
+  "version": "0.1.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./manifest": "./design-system.json",
+    "./package.json": "./package.json"
+  },
+  "publicApi": {
+    ".": [
+      "Button",
+      "Input",
+      "Textarea",
+      "Card",
+      "Badge",
+      "Checkbox",
+      "RadioGroup",
+      "Switch",
+      "Select",
+      "Tabs",
+      "Dialog",
+      "Separator",
+      "Heading",
+      "Text",
+      "Link",
+      "Container",
+      "Stack",
+      "FormField",
+      "Center",
+      "Cluster",
+      "AspectRatio",
+      "NumberField",
+      "Slider",
+      "Section",
+      "Alert",
+      "Progress",
+      "Skeleton",
+      "Toast",
+      "Avatar",
+      "EmptyState",
+      "Spinner",
+      "DesignSystem",
+      "harborNativeTokens"
+    ],
+    "./tokens": ["harborNativeTokens"],
+    "./icons": [
+      "ArrowDownIcon",
+      "ArrowLeftIcon",
+      "ArrowRightIcon",
+      "ArrowUpIcon",
+      "BellIcon",
+      "CalendarIcon",
+      "CheckIcon",
+      "ChevronDownIcon",
+      "ChevronLeftIcon",
+      "ChevronRightIcon",
+      "ChevronUpIcon",
+      "ClockIcon",
+      "CloseIcon",
+      "CopyIcon",
+      "DownloadIcon",
+      "EditIcon",
+      "ErrorIcon",
+      "ExternalLinkIcon",
+      "EyeIcon",
+      "EyeOffIcon",
+      "FileIcon",
+      "FilterIcon",
+      "FolderIcon",
+      "HeartIcon",
+      "HelpIcon",
+      "HomeIcon",
+      "ImageIcon",
+      "InfoIcon",
+      "LinkIcon",
+      "LoadingIcon",
+      "LockIcon",
+      "LogOutIcon",
+      "MailIcon",
+      "MenuIcon",
+      "MinusIcon",
+      "MoreHorizontalIcon",
+      "MoreVerticalIcon",
+      "PlusIcon",
+      "RefreshIcon",
+      "SearchIcon",
+      "SettingsIcon",
+      "ShareIcon",
+      "StarIcon",
+      "SuccessIcon",
+      "TrashIcon",
+      "UnlockIcon",
+      "UploadIcon",
+      "UserIcon",
+      "UsersIcon",
+      "WarningIcon"
+    ]
+  },
+  "entrypoints": {
+    ".": {
+      "requirements": [
+        {
+          "name": "react-native",
+          "kind": "peer",
+          "range": ">=0.81.0",
+          "optional": false
+        },
+        {
+          "name": "react-native-safe-area-context",
+          "kind": "peer",
+          "range": ">=5.6.0",
+          "optional": false
+        }
+      ]
+    },
+    "./tokens": {
+      "requirements": []
+    },
+    "./icons": {
+      "requirements": [
+        {
+          "name": "react-native",
+          "kind": "peer",
+          "range": ">=0.81.0",
+          "optional": false
+        },
+        {
+          "name": "react-native-svg",
+          "kind": "peer",
+          "range": ">=15.12.0",
+          "optional": true
+        },
+        {
+          "name": "lucide-react-native",
+          "kind": "peer",
+          "range": "^1.70.0",
+          "optional": true
+        }
+      ]
+    }
+  },
+  "components": {
+    "Button": {
+      "variants": ["primary", "secondary", "outline", "ghost", "destructive", "link"],
+      "sizes": ["sm", "md", "lg", "icon"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Input": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Textarea": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Card": {
+      "variants": ["default", "muted", "outline", "elevated", "interactive"],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render"]
+    },
+    "Badge": {
+      "variants": ["default", "secondary", "success", "warning", "danger", "info", "outline"],
+      "sizes": ["sm", "md"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Checkbox": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "RadioGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"],
+      "verified": ["types", "render"]
+    },
+    "Switch": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Select": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": ["Trigger", "Value", "Content", "Group", "Label", "Item", "Separator"],
+      "verified": ["types", "render"]
+    },
+    "Tabs": {
+      "variants": [],
+      "sizes": [],
+      "members": ["List", "Trigger", "Content"],
+      "verified": ["types", "render"]
+    },
+    "Dialog": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Trigger", "Content", "Header", "Footer", "Title", "Description", "Close"],
+      "verified": ["types", "render"]
+    },
+    "Separator": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Heading": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Text": {
+      "variants": [],
+      "sizes": ["xs", "sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Link": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Container": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Stack": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "FormField": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Label", "Control", "Description", "Error"],
+      "verified": ["types", "render"]
+    },
+    "Center": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Cluster": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "AspectRatio": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "NumberField": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Slider": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Section": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render"]
+    },
+    "Alert": {
+      "variants": ["info", "success", "warning", "danger"],
+      "sizes": [],
+      "members": ["Title", "Description"],
+      "verified": ["types", "render"]
+    },
+    "Progress": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Skeleton": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Toast": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"],
+      "verified": ["types", "render"]
+    },
+    "Avatar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Image", "Fallback"],
+      "verified": ["types", "render"]
+    },
+    "EmptyState": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Title", "Description", "Action"],
+      "verified": ["types", "render"]
+    },
+    "Spinner": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    }
+  },
+  "tokens": {
+    "groups": {
+      "themes": [
+        "light.color.text.primary",
+        "light.color.text.secondary",
+        "light.color.text.muted",
+        "light.color.text.inverse",
+        "light.color.surface.canvas",
+        "light.color.surface.raised",
+        "light.color.surface.sunken",
+        "light.color.surface.inverse",
+        "light.color.border.default",
+        "light.color.border.strong",
+        "light.color.border.focus",
+        "light.color.action.primary",
+        "light.color.action.primaryHover",
+        "light.color.action.primaryText",
+        "light.color.action.secondary",
+        "light.color.action.secondaryHover",
+        "light.color.action.secondaryText",
+        "light.color.status.info",
+        "light.color.status.success",
+        "light.color.status.warning",
+        "light.color.status.danger",
+        "dark.color.text.primary",
+        "dark.color.text.secondary",
+        "dark.color.text.muted",
+        "dark.color.text.inverse",
+        "dark.color.surface.canvas",
+        "dark.color.surface.raised",
+        "dark.color.surface.sunken",
+        "dark.color.surface.inverse",
+        "dark.color.border.default",
+        "dark.color.border.strong",
+        "dark.color.border.focus",
+        "dark.color.action.primary",
+        "dark.color.action.primaryHover",
+        "dark.color.action.primaryText",
+        "dark.color.action.secondary",
+        "dark.color.action.secondaryHover",
+        "dark.color.action.secondaryText",
+        "dark.color.status.info",
+        "dark.color.status.success",
+        "dark.color.status.warning",
+        "dark.color.status.danger"
+      ],
+      "typography": [
+        "family.sans",
+        "family.mono",
+        "size.xs",
+        "size.sm",
+        "size.md",
+        "size.lg",
+        "size.xl",
+        "size.2xl",
+        "size.3xl",
+        "size.4xl",
+        "weight.light",
+        "weight.normal",
+        "weight.medium",
+        "weight.semibold",
+        "weight.bold",
+        "lineHeight.tight",
+        "lineHeight.normal",
+        "lineHeight.relaxed",
+        "letterSpacing.tight",
+        "letterSpacing.normal",
+        "letterSpacing.wide"
+      ],
+      "spacing": [
+        "scale.0",
+        "scale.1",
+        "scale.2",
+        "scale.3",
+        "scale.4",
+        "scale.6",
+        "scale.8",
+        "scale.12",
+        "scale.16",
+        "scale.24",
+        "semantic.inline",
+        "semantic.inset",
+        "semantic.stack",
+        "semantic.section"
+      ],
+      "containers": ["narrow", "content", "wide", "full"],
+      "breakpoints": ["sm", "md", "lg", "xl"],
+      "layers": ["base", "dropdown", "sticky", "overlay", "modal", "toast", "tooltip"],
+      "radius": ["none", "sm", "md", "lg", "full"],
+      "shadow": ["sm", "md", "lg", "focus"],
+      "motion": [
+        "duration.fast",
+        "duration.normal",
+        "duration.slow",
+        "duration.reduced",
+        "easing.standard",
+        "easing.entrance",
+        "easing.exit"
+      ]
+    },
+    "artifacts": {
+      "typescript": "./tokens"
+    },
+    "source": {
+      "package": "@prism-system/ui-harbor",
+      "version": "0.1.0",
+      "fingerprint": "fnv1a64-c29f65d9711f21d3"
+    }
+  },
+  "docs": {
+    "readme": "./README.md",
+    "agents": "./AGENTS.md"
+  }
+}

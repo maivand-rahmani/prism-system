@@ -1,0 +1,81 @@
+:where(.maivand-harbor-ui).maivand-harbor-checkbox {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-control {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  /* The smallest target that a finger or an unsteady pointer can hit. */
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-control:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--maivand-harbor-color-border-focus) 38%, transparent);
+  outline-offset: 2px;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-box {
+  align-items: center;
+  background: var(--maivand-harbor-color-surface-raised);
+  border: 1px solid var(--maivand-harbor-color-border-strong);
+  border-radius: 5px;
+  display: flex;
+  height: 19px;
+  justify-content: center;
+  transition:
+    background var(--maivand-harbor-motion-duration-fast),
+    border-color var(--maivand-harbor-motion-duration-fast);
+  width: 19px;
+}
+:where(.maivand-harbor-ui)
+  .maivand-harbor-checkbox-control[aria-checked="true"]
+  .maivand-harbor-checkbox-box,
+:where(.maivand-harbor-ui)
+  .maivand-harbor-checkbox-control[aria-checked="mixed"]
+  .maivand-harbor-checkbox-box {
+  background: var(--maivand-harbor-color-action-primary);
+  border-color: var(--maivand-harbor-color-action-primary);
+  color: var(--maivand-harbor-color-action-primary-text);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-mark {
+  color: transparent;
+  font-size: var(--maivand-harbor-typography-size-sm);
+  font-weight: var(--maivand-harbor-typography-weight-bold);
+  line-height: 1;
+}
+:where(.maivand-harbor-ui)
+  .maivand-harbor-checkbox-control[aria-checked="true"]
+  .maivand-harbor-checkbox-mark,
+:where(.maivand-harbor-ui)
+  .maivand-harbor-checkbox-control[aria-checked="mixed"]
+  .maivand-harbor-checkbox-mark {
+  color: var(--maivand-harbor-color-action-primary-text);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-copy {
+  display: grid;
+  gap: var(--maivand-harbor-spacing-scale-1);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-label {
+  font-size: var(--maivand-harbor-typography-size-sm);
+  line-height: var(--maivand-harbor-typography-line-height-normal);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-description {
+  color: var(--maivand-harbor-color-text-muted);
+  font-size: var(--maivand-harbor-typography-size-xs);
+  line-height: var(--maivand-harbor-typography-line-height-normal);
+}
+/* The form value lives in a hidden input as wide as the control; it must not widen an RTL page. */
+:where(.maivand-harbor-ui) .maivand-harbor-checkbox-control + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
+}

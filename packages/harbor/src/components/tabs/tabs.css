@@ -1,0 +1,58 @@
+:where(.maivand-harbor-ui).maivand-harbor-tabs {
+  display: grid;
+  gap: var(--maivand-harbor-spacing-scale-4);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-list {
+  align-items: center;
+  border-bottom: 1px solid var(--maivand-harbor-color-border-default);
+  display: flex;
+  gap: var(--maivand-harbor-spacing-semantic-inset);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-trigger {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--maivand-harbor-color-text-muted);
+  cursor: pointer;
+  font-size: var(--maivand-harbor-typography-size-sm);
+  padding: var(--maivand-harbor-spacing-scale-2) 1px var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-trigger:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--maivand-harbor-color-border-focus) 38%, transparent);
+  outline-offset: 2px;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-trigger:hover {
+  color: var(--maivand-harbor-color-text-primary);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-trigger[data-state="active"] {
+  border-color: var(--maivand-harbor-color-action-primary);
+  color: var(--maivand-harbor-color-action-primary-hover);
+  font-weight: var(--maivand-harbor-typography-weight-semibold);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-content {
+  animation: maivand-harbor-fade-in var(--maivand-harbor-motion-duration-normal)
+    var(--maivand-harbor-motion-easing-standard);
+  outline: 0;
+}
+/* A panel without focusable content is a tab stop itself and must show it. */
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-content:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--maivand-harbor-color-border-focus) 38%, transparent);
+  outline-offset: 2px;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-tabs-content[hidden] {
+  display: none;
+}
+@keyframes maivand-harbor-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

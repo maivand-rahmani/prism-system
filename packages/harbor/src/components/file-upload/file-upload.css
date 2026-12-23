@@ -1,0 +1,32 @@
+:where(.maivand-harbor-ui).maivand-harbor-file-upload {
+  background: var(--maivand-harbor-color-surface-raised);
+  border: 1px solid var(--maivand-harbor-color-border-default);
+  border-radius: var(--maivand-harbor-radius-sm);
+  color: var(--maivand-harbor-color-text-primary);
+  min-height: calc(var(--maivand-harbor-spacing-scale-6) + var(--maivand-harbor-spacing-scale-4));
+  min-width: 0;
+  padding: var(--maivand-harbor-spacing-scale-1);
+  width: 100%;
+}
+:where(.maivand-harbor-ui).maivand-harbor-file-upload::file-selector-button {
+  background: var(--maivand-harbor-color-action-secondary);
+  border: 0;
+  border-radius: var(--maivand-harbor-radius-sm);
+  color: var(--maivand-harbor-color-action-secondary-text);
+  cursor: pointer;
+  font: inherit;
+  margin-inline-end: var(--maivand-harbor-spacing-scale-2);
+  padding: var(--maivand-harbor-spacing-scale-2) var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui).maivand-harbor-file-upload:focus-visible {
+  border-color: var(--maivand-harbor-color-border-focus);
+  box-shadow: var(--maivand-harbor-shadow-focus);
+  outline: 0;
+}
+:where(.maivand-harbor-ui).maivand-harbor-file-upload[aria-invalid="true"] {
+  border-color: var(--maivand-harbor-color-status-danger);
+}
+:where(.maivand-harbor-ui).maivand-harbor-file-upload:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

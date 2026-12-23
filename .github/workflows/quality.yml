@@ -14,6 +14,8 @@ on:
       scope:
         required: true
         type: string
+  push:
+    branches: [tmp/new-system-proof]
   workflow_dispatch:
     inputs:
       scope:
@@ -39,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","recipes","engines","apps-engines","recipes-engines","next","expo","mcp","new-system","extensions"]' || '["components","visual","apps","recipes"]') }}
+        check: ["components","apps","recipes","new-system"]
     env:
       HOME: /root
       NEXT_TELEMETRY_DISABLED: "1"

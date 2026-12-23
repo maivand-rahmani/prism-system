@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 // @prism-system:styles:begin
+import "@prism-system/ui-harbor/styles.css";
 import "@prism-system/ui-system-a/styles.css";
 import "@prism-system/ui-system-b/styles.css";
 import "@prism-system/ui-system-plr/styles.css";

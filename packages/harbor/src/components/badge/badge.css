@@ -1,0 +1,45 @@
+:where(.maivand-harbor-ui).maivand-harbor-badge {
+  align-items: center;
+  border-radius: var(--maivand-harbor-radius-full);
+  display: inline-flex;
+  font-size: var(--maivand-harbor-typography-size-xs);
+  font-weight: var(--maivand-harbor-typography-weight-semibold);
+  gap: var(--maivand-harbor-spacing-scale-2);
+  line-height: 1;
+  white-space: nowrap;
+}
+:where(.maivand-harbor-ui).maivand-harbor-badge-sm {
+  padding: var(--maivand-harbor-spacing-scale-1) var(--maivand-harbor-spacing-scale-2);
+}
+:where(.maivand-harbor-ui).maivand-harbor-badge-md {
+  padding: var(--maivand-harbor-spacing-scale-2) var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui).maivand-harbor-badge-default,
+:where(.maivand-harbor-ui).maivand-harbor-badge-secondary {
+  background: var(--maivand-harbor-color-surface-sunken);
+  color: var(--maivand-harbor-color-text-muted);
+}
+:where(.maivand-harbor-ui).maivand-harbor-badge-success,
+:where(.maivand-harbor-ui).maivand-harbor-badge-info {
+  background: var(--maivand-harbor-color-action-secondary);
+  color: var(--maivand-harbor-color-action-primary-hover);
+}
+:where(.maivand-harbor-ui).maivand-harbor-badge-warning {
+  background: var(--maivand-harbor-color-surface-sunken);
+  color: var(--maivand-harbor-color-text-primary);
+}
+:where(.maivand-harbor-ui).maivand-harbor-badge-danger {
+  background: color-mix(in srgb, var(--maivand-harbor-color-status-danger) 14%, transparent);
+  color: var(--maivand-harbor-color-status-danger);
+}
+:where(.maivand-harbor-ui).maivand-harbor-badge-outline {
+  background: transparent;
+  border: 1px solid var(--maivand-harbor-color-border-default);
+  color: var(--maivand-harbor-color-text-primary);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-badge-dot {
+  background: currentColor;
+  border-radius: 50%;
+  height: 6px;
+  width: 6px;
+}

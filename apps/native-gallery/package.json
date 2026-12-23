@@ -17,6 +17,7 @@
     "@prism-examples/habit-kit": "workspace:*",
     "@prism-system/contract": "workspace:*",
     "@prism-system/native-core": "workspace:*",
+    "@prism-system/ui-harbor-native": "workspace:*",
     "@prism-system/ui-system-plr-native": "workspace:*",
     "expo": "58.1.5",
     "expo-font": "58.0.12",

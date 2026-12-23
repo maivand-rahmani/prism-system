@@ -69,6 +69,9 @@ importers:
       '@prism-system/native-core':
         specifier: workspace:*
         version: link:../../packages/native-core
+      '@prism-system/ui-harbor-native':
+        specifier: workspace:*
+        version: link:../../packages/harbor-native
       '@prism-system/ui-system-plr-native':
         specifier: workspace:*
         version: link:../../packages/system-plr-native
@@ -112,6 +115,9 @@ importers:
       '@prism-system/ui-core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@prism-system/ui-harbor':
+        specifier: workspace:*
+        version: link:../../packages/harbor
       '@prism-system/ui-system-a':
         specifier: workspace:*
         version: link:../../packages/system-a
@@ -158,6 +164,9 @@ importers:
       '@prism-system/ui-core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@prism-system/ui-harbor':
+        specifier: workspace:*
+        version: link:../../packages/harbor
       '@prism-system/ui-system-a':
         specifier: workspace:*
         version: link:../../packages/system-a
@@ -323,6 +332,89 @@ importers:
       react-dom:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
+
+  packages/harbor:
+    dependencies:
+      '@prism-system/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@prism-system/ui-core':
+        specifier: workspace:*
+        version: link:../core
+      '@radix-ui/react-dropdown-menu':
+        specifier: 2.2.1
+        version: 2.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      lucide-react:
+        specifier: 1.70.0
+        version: 1.70.0(@types/react@19.3.0)(react@18.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.0)
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.0
+        version: 18.3.1(react@18.3.1)
+      tsup:
+        specifier: ^8.3.0
+        version: 8.5.1(postcss@8.5.35)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+
+  packages/harbor-native:
+    dependencies:
+      '@prism-system/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@prism-system/native-core':
+        specifier: workspace:*
+        version: link:../native-core
+    devDependencies:
+      '@babel/core':
+        specifier: 7.29.0
+        version: 7.29.0
+      '@jest/globals':
+        specifier: 29.7.0
+        version: 29.7.0
+      '@react-native/babel-preset':
+        specifier: 0.88.2
+        version: 0.88.2(@babel/core@7.29.0)
+      '@react-native/jest-preset':
+        specifier: 0.88.2
+        version: 0.88.2(@babel/core@7.29.0)(react@19.3.0)
+      '@testing-library/react-native':
+        specifier: 14.1.1
+        version: 14.1.1(jest@29.7.0(@types/node@22.18.0))(react-native@0.88.2(@babel/core@7.29.0)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(test-renderer@1.3.4(@types/react@19.3.0)(react@19.3.0))
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      jest:
+        specifier: 29.7.0
+        version: 29.7.0(@types/node@22.18.0)
+      lucide-react-native:
+        specifier: 1.70.0
+        version: 1.70.0(@types/react@19.3.0)(react-native-svg@15.16.0(react-native@0.88.2(@babel/core@7.29.0)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.0)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-native:
+        specifier: 0.88.2
+        version: 0.88.2(@babel/core@7.29.0)(@types/react@19.3.0)(react@19.3.0)
+      react-native-safe-area-context:
+        specifier: 5.11.1
+        version: 5.11.1(react-native@0.88.2(@babel/core@7.29.0)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      react-native-svg:
+        specifier: 15.16.0
+        version: 15.16.0(react-native@0.88.2(@babel/core@7.29.0)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+      test-renderer:
+        specifier: 1.3.4
+        version: 1.3.4(@types/react@19.3.0)(react@19.3.0)
 
   packages/mcp:
     dependencies:

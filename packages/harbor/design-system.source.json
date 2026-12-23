@@ -1,0 +1,173 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/design-system.source.schema.json",
+  "schemaVersion": 4,
+  "contractVersion": 4,
+  "name": "Harbor",
+  "components": {
+    "Button": {
+      "variants": ["primary", "secondary", "outline", "ghost", "destructive", "link"],
+      "sizes": ["sm", "md", "lg", "icon"],
+      "members": []
+    },
+    "Input": { "variants": [], "sizes": ["sm", "md", "lg"], "members": [] },
+    "Textarea": { "variants": [], "sizes": ["sm", "md", "lg"], "members": [] },
+    "Card": {
+      "variants": ["default", "muted", "outline", "elevated", "interactive"],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"]
+    },
+    "Badge": {
+      "variants": ["default", "secondary", "success", "warning", "danger", "info", "outline"],
+      "sizes": ["sm", "md"],
+      "members": []
+    },
+    "Checkbox": { "variants": [], "sizes": ["sm", "md", "lg"], "members": [] },
+    "RadioGroup": { "variants": [], "sizes": [], "members": ["Item", "Indicator"] },
+    "Switch": { "variants": [], "sizes": ["sm", "md", "lg"], "members": ["Thumb"] },
+    "Select": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": ["Trigger", "Value", "Content", "Group", "Label", "Item", "Separator"]
+    },
+    "Tabs": { "variants": [], "sizes": [], "members": ["List", "Trigger", "Content"] },
+    "Dialog": {
+      "variants": [],
+      "sizes": [],
+      "members": [
+        "Trigger",
+        "Portal",
+        "Overlay",
+        "Content",
+        "Header",
+        "Footer",
+        "Title",
+        "Description",
+        "Close"
+      ]
+    },
+    "DropdownMenu": {
+      "variants": [],
+      "sizes": [],
+      "members": [
+        "Trigger",
+        "Portal",
+        "Content",
+        "Group",
+        "Label",
+        "Item",
+        "CheckboxItem",
+        "RadioGroup",
+        "RadioItem",
+        "ItemIndicator",
+        "Separator",
+        "Arrow",
+        "Sub",
+        "SubTrigger",
+        "SubContent"
+      ]
+    },
+    "Tooltip": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Trigger", "Portal", "Content", "Arrow"]
+    },
+    "Separator": { "variants": [], "sizes": [], "members": [] },
+    "Heading": { "variants": [], "sizes": [], "members": [] },
+    "Text": { "variants": [], "sizes": [], "members": [] },
+    "Link": { "variants": [], "sizes": [], "members": [] },
+    "Container": { "variants": [], "sizes": [], "members": [] },
+    "Stack": { "variants": [], "sizes": [], "members": [] },
+    "FormField": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Label", "Control", "Description", "Error"]
+    },
+    "Center": { "variants": [], "sizes": [], "members": [] },
+    "Cluster": { "variants": [], "sizes": [], "members": [] },
+    "Sidebar": { "variants": [], "sizes": [], "members": [] },
+    "AspectRatio": { "variants": [], "sizes": [], "members": [] },
+    "Combobox": { "variants": [], "sizes": [], "members": ["Input", "Content", "Item"] },
+    "DatePicker": { "variants": [], "sizes": [], "members": [] },
+    "NumberField": { "variants": [], "sizes": [], "members": [] },
+    "Slider": { "variants": [], "sizes": [], "members": [] },
+    "FileUpload": { "variants": [], "sizes": [], "members": [] }
+  },
+  "design": {
+    "density": "comfortable",
+    "theme": "light-first",
+    "radius": "small",
+    "keywords": ["restrained", "clear", "accessible"]
+  },
+  "rules": {
+    "allowArbitraryColors": false,
+    "allowArbitraryRadius": false,
+    "allowArbitraryShadows": false,
+    "allowPrimitiveDuplication": false
+  },
+  "entrypoints": {
+    "./icons": {
+      "source": "./src/icons/index.ts",
+      "requires": ["lucide-react"]
+    }
+  },
+  "icons": {
+    "entrypoint": "./icons",
+    "names": [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "ChevronLeft",
+      "ChevronRight",
+      "ChevronUp",
+      "ChevronDown",
+      "Menu",
+      "Home",
+      "Plus",
+      "Minus",
+      "Close",
+      "Check",
+      "Search",
+      "Filter",
+      "Settings",
+      "Edit",
+      "Trash",
+      "Copy",
+      "Download",
+      "Upload",
+      "Share",
+      "Link",
+      "ExternalLink",
+      "File",
+      "Folder",
+      "Image",
+      "Calendar",
+      "Clock",
+      "Info",
+      "Help",
+      "Warning",
+      "Error",
+      "Success",
+      "Loading",
+      "Eye",
+      "EyeOff",
+      "Lock",
+      "Unlock",
+      "User",
+      "Users",
+      "Mail",
+      "Bell",
+      "Heart",
+      "Star",
+      "MoreHorizontal",
+      "MoreVertical",
+      "Refresh",
+      "LogOut"
+    ]
+  },
+  "docs": {
+    "readme": "./README.md",
+    "agents": "./AGENTS.md",
+    "usage": "./USAGE.md"
+  }
+}

@@ -1,0 +1,11 @@
+:where(.maivand-harbor-ui).maivand-harbor-container {
+  margin-inline: auto;
+  max-width: var(--maivand-harbor-containers-content);
+  padding-inline: var(--maivand-harbor-spacing-semantic-inset);
+  width: 100%;
+}
+@media (min-width: 80rem) {
+  :where(.maivand-harbor-ui).maivand-harbor-container[data-width="wide"] {
+    max-width: var(--maivand-harbor-containers-wide);
+  }
+}

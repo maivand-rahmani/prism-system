@@ -1,0 +1,82 @@
+:where(.maivand-harbor-ui).maivand-harbor-field {
+  display: grid;
+  gap: var(--maivand-harbor-spacing-scale-2);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-label {
+  color: var(--maivand-harbor-color-text-primary);
+  font-size: var(--maivand-harbor-typography-size-sm);
+  font-weight: var(--maivand-harbor-typography-weight-semibold);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-hint,
+:where(.maivand-harbor-ui) .maivand-harbor-error {
+  font-size: var(--maivand-harbor-typography-size-xs);
+  line-height: var(--maivand-harbor-typography-line-height-normal);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-hint {
+  color: var(--maivand-harbor-color-text-muted);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-error {
+  color: var(--maivand-harbor-color-status-danger);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-control {
+  align-items: center;
+  background: var(--maivand-harbor-color-surface-raised);
+  border: 1px solid var(--maivand-harbor-color-border-default);
+  border-radius: var(--maivand-harbor-radius-sm);
+  display: flex;
+  min-height: 40px;
+  transition:
+    border-color var(--maivand-harbor-motion-duration-fast)
+      var(--maivand-harbor-motion-easing-standard),
+    box-shadow var(--maivand-harbor-motion-duration-fast)
+      var(--maivand-harbor-motion-easing-standard);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-control:focus-within {
+  border-color: var(--maivand-harbor-color-border-focus);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--maivand-harbor-color-border-focus) 18%, transparent);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-control-error {
+  border-color: var(--maivand-harbor-color-status-danger);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-input {
+  background: transparent;
+  border: 0;
+  color: var(--maivand-harbor-color-text-primary);
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  padding: var(--maivand-harbor-spacing-semantic-inline)
+    var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--maivand-harbor-color-border-focus) 38%, transparent);
+  outline-offset: 2px;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-input::placeholder {
+  color: var(--maivand-harbor-color-text-muted);
+  opacity: 0.7;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-adornment {
+  align-items: center;
+  color: var(--maivand-harbor-color-text-muted);
+  display: flex;
+  padding: 0 var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-control-sm {
+  min-height: 34px;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-control-sm .maivand-harbor-input {
+  font-size: var(--maivand-harbor-typography-size-sm);
+  padding: var(--maivand-harbor-spacing-scale-2) var(--maivand-harbor-spacing-semantic-inline);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-control-lg {
+  min-height: 48px;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-control-lg .maivand-harbor-input {
+  padding: var(--maivand-harbor-spacing-scale-3) var(--maivand-harbor-spacing-scale-3);
+}

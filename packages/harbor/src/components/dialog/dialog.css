@@ -1,0 +1,69 @@
+:where(.maivand-harbor-ui).maivand-harbor-dialog-overlay {
+  background: rgba(24, 29, 35, 0.34);
+  inset: 0;
+  position: fixed;
+  z-index: var(--maivand-harbor-layers-overlay);
+}
+:where(.maivand-harbor-ui).maivand-harbor-dialog-content {
+  animation: maivand-harbor-dialog-in var(--maivand-harbor-motion-duration-normal)
+    var(--maivand-harbor-motion-easing-standard);
+  background: var(--maivand-harbor-color-surface-raised);
+  border: 1px solid var(--maivand-harbor-color-border-default);
+  border-radius: var(--maivand-harbor-radius-lg);
+  box-shadow: var(--maivand-harbor-shadow-md);
+  left: 50%;
+  max-height: calc(100vh - 40px);
+  max-width: 520px;
+  overflow: auto;
+  padding: var(--maivand-harbor-spacing-scale-6);
+  position: fixed;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100vw - 40px);
+  z-index: var(--maivand-harbor-layers-modal);
+}
+:where(.maivand-harbor-ui).maivand-harbor-dialog-content[data-state="closed"] {
+  animation-name: maivand-harbor-dialog-out;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-dialog-header {
+  display: grid;
+  gap: var(--maivand-harbor-spacing-scale-2);
+  margin-bottom: var(--maivand-harbor-spacing-semantic-inset);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-dialog-title {
+  font-size: var(--maivand-harbor-typography-size-xl);
+  letter-spacing: var(--maivand-harbor-typography-letter-spacing-tight);
+  margin: 0;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-dialog-description {
+  color: var(--maivand-harbor-color-text-muted);
+  font-size: var(--maivand-harbor-typography-size-sm);
+  line-height: var(--maivand-harbor-typography-line-height-normal);
+  margin: 0;
+}
+:where(.maivand-harbor-ui) .maivand-harbor-dialog-footer {
+  display: flex;
+  gap: var(--maivand-harbor-spacing-semantic-inline);
+  justify-content: flex-end;
+  margin-top: var(--maivand-harbor-spacing-scale-6);
+}
+@keyframes maivand-harbor-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 6px)) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes maivand-harbor-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 6px)) scale(0.99);
+  }
+}

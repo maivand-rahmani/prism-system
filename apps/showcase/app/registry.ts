@@ -7,6 +7,8 @@ import {
   type DesignSystem,
   type DesignSystemComponents,
 } from "@prism-system/ui-core";
+import { DesignSystem as Harbor, harborTokens } from "@prism-system/ui-harbor";
+import harborManifest from "@prism-system/ui-harbor/manifest";
 import { DesignSystem as SystemA, systemATokens } from "@prism-system/ui-system-a";
 import systemAManifest from "@prism-system/ui-system-a/manifest";
 import { DesignSystem as SystemB, systemBTokens } from "@prism-system/ui-system-b";
@@ -141,6 +143,13 @@ export type RegisteredSystem = Omit<DesignSystem, "components"> & {
 
 /** Every registered system, in stable ascending id order. */
 export const registeredSystems = [
+  {
+    ...Harbor,
+    uiClass: "maivand-harbor-ui",
+    tokens: harborTokens,
+    manifest: harborManifest,
+    nativePackage: "@prism-system/ui-harbor-native",
+  },
   {
     ...SystemA,
     uiClass: "maivand-a-ui",

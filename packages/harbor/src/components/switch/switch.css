@@ -1,0 +1,64 @@
+:where(.maivand-harbor-ui).maivand-harbor-switch {
+  align-items: center;
+  background: var(--maivand-harbor-color-border-strong);
+  border: 0;
+  border-radius: var(--maivand-harbor-radius-full);
+  cursor: pointer;
+  display: inline-flex;
+  height: 24px;
+  padding: 2px;
+  transition: background var(--maivand-harbor-motion-duration-fast);
+  width: 42px;
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--maivand-harbor-color-border-focus) 38%, transparent);
+  outline-offset: 2px;
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch[data-state="checked"] {
+  background: var(--maivand-harbor-color-action-primary);
+}
+:where(.maivand-harbor-ui) .maivand-harbor-switch-thumb {
+  background: var(--maivand-harbor-color-surface-raised);
+  border-radius: 50%;
+  box-shadow: var(--maivand-harbor-shadow-sm);
+  display: block;
+  height: 20px;
+  transform: translateX(0);
+  transition: transform var(--maivand-harbor-motion-duration-fast)
+    var(--maivand-harbor-motion-easing-standard);
+  width: 20px;
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch[data-state="checked"]
+  .maivand-harbor-switch-thumb {
+  transform: translateX(18px);
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch-sm {
+  height: 20px;
+  width: 36px;
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch-sm .maivand-harbor-switch-thumb {
+  height: 16px;
+  width: 16px;
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch-sm[data-state="checked"]
+  .maivand-harbor-switch-thumb {
+  transform: translateX(16px);
+}
+/* The form value lives in a hidden input as wide as the control; it must not widen an RTL page. */
+:where(.maivand-harbor-ui).maivand-harbor-switch + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch[data-state="checked"]:dir(rtl)
+  .maivand-harbor-switch-thumb {
+  transform: translateX(-18px);
+}
+:where(.maivand-harbor-ui).maivand-harbor-switch-sm[data-state="checked"]:dir(rtl)
+  .maivand-harbor-switch-thumb {
+  transform: translateX(-16px);
+}

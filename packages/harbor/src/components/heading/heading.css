@@ -1,0 +1,27 @@
+:where(.maivand-harbor-ui).maivand-harbor-heading {
+  color: var(--maivand-harbor-color-text-primary);
+  font-family: var(--maivand-harbor-typography-family-sans);
+  font-weight: var(--maivand-harbor-typography-weight-semibold);
+  line-height: var(--maivand-harbor-typography-line-height-tight);
+  margin: 0;
+  text-wrap: balance;
+}
+:where(.maivand-harbor-ui).maivand-harbor-heading-1 {
+  font-size: var(--maivand-harbor-typography-size-4xl);
+  letter-spacing: var(--maivand-harbor-typography-letter-spacing-tight);
+}
+:where(.maivand-harbor-ui).maivand-harbor-heading-2 {
+  font-size: var(--maivand-harbor-typography-size-3xl);
+}
+:where(.maivand-harbor-ui).maivand-harbor-heading-3 {
+  font-size: var(--maivand-harbor-typography-size-2xl);
+}
+:where(.maivand-harbor-ui).maivand-harbor-heading-4 {
+  font-size: var(--maivand-harbor-typography-size-xl);
+}
+:where(.maivand-harbor-ui).maivand-harbor-heading-5 {
+  font-size: var(--maivand-harbor-typography-size-lg);
+}
+:where(.maivand-harbor-ui).maivand-harbor-heading-6 {
+  font-size: var(--maivand-harbor-typography-size-md);
+}

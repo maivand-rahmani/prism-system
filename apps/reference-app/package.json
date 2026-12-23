@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@prism-system/ui-core": "workspace:*",
+    "@prism-system/ui-harbor": "workspace:*",
     "@prism-system/ui-system-a": "workspace:*",
     "@prism-system/ui-system-b": "workspace:*",
     "@prism-system/ui-system-plr": "workspace:*",
