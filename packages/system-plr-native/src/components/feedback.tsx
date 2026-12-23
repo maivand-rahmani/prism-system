@@ -12,7 +12,7 @@ import {
 import { useEffect, useRef } from "react";
 import { ActivityIndicator, Animated, Easing, Text, View } from "react-native";
 
-import { tint, withAlpha } from "../internal/color.js";
+import { statusLook, withAlpha } from "../internal/color.js";
 import { typeStyle } from "../internal/typography.js";
 
 export type AlertVariant = "info" | "success" | "warning" | "danger";
@@ -39,7 +39,7 @@ const ALERT_MARK: Record<AlertVariant, string> = {
 function AlertRoot({ variant = "info", role = "status", children, style, ...props }: AlertProps) {
   const theme = usePrismTheme();
   const { colors, tokens, direction } = theme;
-  const color = colors.status[variant];
+  const { ink, fill } = statusLook(theme, variant);
   return (
     <View
       role={role}
@@ -53,9 +53,7 @@ function AlertRoot({ variant = "info", role = "status", children, style, ...prop
           gap: tokens.spacing.scale[3],
           padding: tokens.spacing.scale[4],
           borderRadius: tokens.radius.md,
-          borderWidth: 1,
-          borderColor: tint(color, 0.4, colors.surface.raised),
-          backgroundColor: tint(color, 0.1, colors.surface.raised),
+          backgroundColor: fill,
         },
         style,
       ]}
@@ -68,7 +66,7 @@ function AlertRoot({ variant = "info", role = "status", children, style, ...prop
           alignItems: "center",
           justifyContent: "center",
           borderRadius: tokens.radius.full,
-          backgroundColor: color,
+          backgroundColor: ink,
         }}
       >
         <Text

@@ -26,6 +26,7 @@ import {
 import { manifestPlatform } from "./manifest.mjs";
 import { ERROR_CODES, codedError } from "./outcome.mjs";
 import { didYouMean } from "./suggest.mjs";
+import { dependencyNamesOf, listWorkspaces } from "./workspaces.mjs";
 
 /** The recipe index at the root of a project or of a package that ships recipes. */
 export const RECIPE_INDEX_FILENAME = "recipes.json";
@@ -33,20 +34,27 @@ export const RECIPE_INDEX_FILENAME = "recipes.json";
 const RECIPE_SCHEMA_MARK = "prism-system/schemas/recipes.schema.json";
 const PRISM_SCOPE = "@prism-system/";
 
-function isPlainObject(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/** Every package the project declares and really has in its own `node_modules`. */
-function declaredPackages(consumerRoot) {
-  const pkg = readConsumerPackageJson(consumerRoot)?.json ?? {};
-  const names = ["dependencies", "devDependencies"].flatMap((field) =>
-    isPlainObject(pkg[field]) ? Object.keys(pkg[field]) : [],
-  );
-  return [...new Set(names)].flatMap((name) => {
-    const directory = resolveDirectInstalledPackageDir(consumerRoot, name);
+/** Every package that one `package.json` declares and that is linked beside it. */
+function linkedPackages(root, names) {
+  return names.flatMap((name) => {
+    const directory = resolveDirectInstalledPackageDir(root, name);
     return directory === null ? [] : [{ name, directory }];
   });
+}
+
+/** The workspaces of the project and every package it or they declare, each once. */
+function declaredPackages(consumerRoot) {
+  const workspaces = listWorkspaces(consumerRoot);
+  const own = dependencyNamesOf(readConsumerPackageJson(consumerRoot)?.json);
+  const found = [
+    ...workspaces.map(({ name, directory }) => ({ name, directory })),
+    ...linkedPackages(consumerRoot, own),
+    ...workspaces.flatMap(({ directory, dependencyNames }) =>
+      linkedPackages(directory, dependencyNames),
+    ),
+  ];
+  const names = found.map(({ name }) => name);
+  return found.filter(({ name }, index) => names.indexOf(name) === index);
 }
 
 /** Read one document with its inspector: the value, or the reasons it cannot be used. */

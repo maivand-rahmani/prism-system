@@ -41,6 +41,7 @@ import {
   ICON_ENTRYPOINT,
   iconNameFromExportName,
 } from "./constants.mjs";
+import { globToRegExp } from "./glob.mjs";
 import { detectManifestContract } from "./manifest.mjs";
 import {
   CONSUMER_DIRECTORY,
@@ -52,6 +53,9 @@ import {
   resolveInstalledDesignSystem,
   verifyConsumerDesignSystem,
 } from "./consumer.mjs";
+import { listWorkspaces, workspaceOfFile } from "./workspaces.mjs";
+
+export { globToRegExp };
 
 /**
  * TypeScript is a declared runtime dependency, but it is heavy and only the
@@ -358,39 +362,6 @@ function toPosix(path) {
   return path.split(sep).join("/");
 }
 
-/** Convert a root-relative glob to an anchored RegExp. */
-export function globToRegExp(glob) {
-  let pattern = "";
-  for (let index = 0; index < glob.length; index += 1) {
-    const char = glob[index];
-    if (char === "*") {
-      if (glob[index + 1] === "*") {
-        // `**/` matches zero or more path segments; a trailing `**` matches all.
-        if (glob[index + 2] === "/") {
-          pattern += "(?:.*/)?";
-          index += 2;
-        } else {
-          pattern += ".*";
-          index += 1;
-        }
-      } else {
-        pattern += "[^/]*";
-      }
-      continue;
-    }
-    if (char === "?") {
-      pattern += "[^/]";
-      continue;
-    }
-    if ("\\^$+.()|{}[]".includes(char)) {
-      pattern += `\\${char}`;
-      continue;
-    }
-    pattern += char;
-  }
-  return new RegExp(`^${pattern}$`);
-}
-
 /** Normalize a config `rules` block; missing rules are treated as disallowed. */
 export function normalizeRules(rules) {
   const source = isPlainObject(rules) ? rules : {};
@@ -571,13 +542,17 @@ export function loadUsageContext({ cwd, ignore, strict } = {}) {
     ignoreGlobs,
     manifest: installed.manifest,
     ...own,
+    workspaces: listWorkspaces(consumerRoot),
     companion:
       companion === null
         ? null
-        : packageUsageContext({
+        : {
             packageName: companion.packageName,
-            manifest: companion.installed.manifest,
-          }),
+            ...packageUsageContext({
+              packageName: companion.packageName,
+              manifest: companion.installed.manifest,
+            }),
+          },
   };
 }
 
@@ -627,10 +602,19 @@ export function isNativeSource({ fileName, text }) {
   );
 }
 
+/** Whether the workspace of a file uses the native package and not the web one. */
+function isInNativeWorkspace(context, fileName) {
+  const workspace = workspaceOfFile(context.workspaces, fileName);
+  const declares = (name) => workspace?.dependencyNames.includes(name) === true;
+  const names = [context.packageName, context.companion.packageName];
+  return names.every((name) => declares(name) === (packagePlatform(name) === "native"));
+}
+
 /** The package context a file is checked against. Only a project with both packages has a choice. */
 function contextForFile(context, file) {
   if (context.companion === null) return context;
-  const platform = isNativeSource(file) ? "native" : "web";
+  const isNative = isNativeSource(file) || isInNativeWorkspace(context, file.fileName);
+  const platform = isNative ? "native" : "web";
   return context.platform === platform ? context : context.companion;
 }
 
@@ -885,7 +869,9 @@ export function checkSourceText({
   };
 
   const checkIconExportDeclaration = (node) => {
-    if (!iconCheckingEnabled || !ts.isStringLiteral(node.moduleSpecifier)) return;
+    // `export { X };` names no module.
+    if (!iconCheckingEnabled || node.moduleSpecifier === undefined) return;
+    if (!ts.isStringLiteral(node.moduleSpecifier)) return;
     if (node.moduleSpecifier.text !== iconImportPath) return;
     if (!hasIconCatalog) {
       reportMissingIconCatalog(node.moduleSpecifier.getStart(sourceFile));

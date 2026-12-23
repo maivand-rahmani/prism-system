@@ -1,4 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
+import { contrastRatio, parseColor } from "@prism-system/contract/tokens/color";
 import { screen, userEvent } from "@testing-library/react-native";
 import { Linking, Platform, Text as NativeText } from "react-native";
 
@@ -113,18 +114,19 @@ test("right-to-left text drops tracking and starts at the mirrored edge", async 
   });
 });
 
-test("Android gets room for the tails of a tight heading, and the layout stays", async () => {
+test("a tight heading on Android gets a line that holds its letters, in the same space", async () => {
+  const heading = <Heading level={1}>Evening entry</Heading>;
+  const { lineHeight: tight = 0 } = styleOf((await renderPrism(heading)).getByRole("header"));
   const os = jest.replaceProperty(Platform, "OS", "android");
-  await renderPrism(<Heading level={1}>Evening entry</Heading>);
   const {
     fontSize = 0,
     lineHeight = 0,
-    paddingBottom,
+    marginTop,
     marginBottom,
-  } = styleOf(screen.getByRole("header"));
-  expect(lineHeight + 2 * Number(paddingBottom)).toBeGreaterThanOrEqual(fontSize * 1.5);
-  expect(marginBottom).toBe(-Number(paddingBottom));
+  } = styleOf((await renderPrism(heading)).getByRole("header"));
   os.restore();
+  expect(lineHeight).toBeGreaterThanOrEqual(fontSize * 1.36);
+  expect(lineHeight + Number(marginTop) + Number(marginBottom)).toBe(tight);
 });
 
 test("a link uses the application's router, or opens the address", async () => {
@@ -145,11 +147,29 @@ test("a link uses the application's router, or opens the address", async () => {
   expect(open).toHaveBeenCalledWith("https://example.com");
 });
 
-test("badge text stays readable on every status fill", async () => {
+const read = (color: unknown) => parseColor(String(color))!;
+const BADGES = ["default", "secondary", "info", "success", "warning", "danger"] as const;
+
+test.each(["light", "dark"] as const)("every filled badge is readable in %s", async (scheme) => {
   await renderPrism(
-    <Badge variant="warning" dot>
-      Due soon
-    </Badge>,
+    <>
+      {BADGES.map((variant) => (
+        <Badge key={variant} variant={variant} testID={variant}>
+          {`Text ${variant}`}
+        </Badge>
+      ))}
+    </>,
+    { scheme },
   );
-  expect(styleOf(screen.getByText("Due soon")).color).toBe(tokens.themes.light.color.text.primary);
+  for (const variant of BADGES) {
+    const { color } = styleOf(screen.getByText(`Text ${variant}`));
+    const { backgroundColor } = styleOf(screen.getByTestId(variant));
+    expect({
+      variant,
+      readable: contrastRatio(read(color), read(backgroundColor)) >= 4.5,
+    }).toEqual({
+      variant,
+      readable: true,
+    });
+  }
 });

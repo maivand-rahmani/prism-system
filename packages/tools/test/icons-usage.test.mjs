@@ -110,6 +110,18 @@ function createConsumer(t, { iconExports = null, strict = true, files = {} } = {
   return { root, manifest };
 }
 
+test("an export that names no module is ordinary code", () => {
+  const text = `const Row = () => null;
+type Size = "sm";
+export { Row };
+export { Row as Line };
+export type { Size };
+export {};
+`;
+  assert.deepEqual(checkText(text), []);
+  assert.deepEqual(checkText(text, { icons: iconCatalog({ declared: false }) }), []);
+});
+
 /* -------------------------------------------------------------------------- */
 /* Named imports                                                              */
 /* -------------------------------------------------------------------------- */

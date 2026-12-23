@@ -9,6 +9,10 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
+    "@prism-system/quality#typecheck": {
+      "dependsOn": ["^build", "@prism-system/showcase#typecheck"],
+      "outputs": []
+    },
     "lint": {
       "outputs": []
     },

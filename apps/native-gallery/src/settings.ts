@@ -12,11 +12,11 @@ export interface GallerySettings {
 
 /** Families are registered under the names that the token source lists. */
 export const FONTS: NonNullable<PrismProviderProps["fonts"]> = {
-  Manrope: {
-    400: "Manrope_400Regular",
-    500: "Manrope_500Medium",
-    600: "Manrope_600SemiBold",
-    700: "Manrope_700Bold",
+  Onest: {
+    400: "Onest_400Regular",
+    500: "Onest_500Medium",
+    600: "Onest_600SemiBold",
+    700: "Onest_700Bold",
   },
   Literata: {
     400: "Literata_400Regular",

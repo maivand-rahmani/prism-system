@@ -80,6 +80,7 @@ import {
   manifestPlatform,
 } from "./manifest.mjs";
 import { ERROR_CODES, codedError, errorCodeOf } from "./outcome.mjs";
+import { dependencyNamesOf, listWorkspaces } from "./workspaces.mjs";
 
 /**
  * Optional project-local extension directory, relative to the consumer root.
@@ -564,22 +565,28 @@ export function primaryPackages(names) {
   );
 }
 
-/** The other platform's package of the same system, when the project declares it. */
+/** The other platform's package of the same system, when the project or a workspace declares it. */
 export function declaredCompanionPackage({ consumerRoot, packageName }) {
   const companion = counterpartPackageName(packageName);
-  return declaredDependencyNames(consumerRoot).includes(companion) ? companion : null;
+  return declaringRoot(consumerRoot, companion) === null ? null : companion;
 }
 
 /** Declared dependency names of a consumer, or none when package.json cannot be read. */
 function declaredDependencyNames(consumerRoot) {
   try {
-    const pkg = readConsumerPackageJson(consumerRoot).json;
-    return ["dependencies", "devDependencies"].flatMap((field) =>
-      isPlainObject(pkg[field]) ? Object.keys(pkg[field]) : [],
-    );
+    return dependencyNamesOf(readConsumerPackageJson(consumerRoot).json);
   } catch {
     return [];
   }
+}
+
+/** The project root or the workspace of it that declares a package, or `null`. */
+function declaringRoot(consumerRoot, packageName) {
+  if (declaredDependencyNames(consumerRoot).includes(packageName)) return consumerRoot;
+  const workspace = listWorkspaces(consumerRoot).find(({ dependencyNames }) =>
+    dependencyNames.includes(packageName),
+  );
+  return workspace?.directory ?? null;
 }
 
 /**
@@ -599,6 +606,16 @@ export function resolveCompanionPackage({ consumerRoot, packageName }) {
   } catch (error) {
     return { packageName: companion, error: error.message };
   }
+}
+
+/**
+ * The one design system that the workspaces of a monorepo use, or none. Apps with
+ * different systems are separate projects, so the root then has no system.
+ */
+export function singleWorkspaceSystem(consumerRoot) {
+  const names = listWorkspaces(consumerRoot).flatMap(({ dependencyNames }) => dependencyNames);
+  const systems = primaryPackages([...new Set(names)].filter(isSupportedPackageName));
+  return systems.length === 1 ? systems : [];
 }
 
 /**
@@ -640,11 +657,8 @@ export function discoverConsumerPackage({
   }
   const pkg = readConsumerPackageJson(consumerRoot).json;
 
-  const dependencies = {
-    ...(isPlainObject(pkg.dependencies) ? pkg.dependencies : {}),
-    ...(isPlainObject(pkg.devDependencies) ? pkg.devDependencies : {}),
-  };
-  const candidates = primaryPackages(Object.keys(dependencies).filter(isSupportedPackageName));
+  const own = primaryPackages(dependencyNamesOf(pkg).filter(isSupportedPackageName));
+  const candidates = own.length > 0 ? own : singleWorkspaceSystem(consumerRoot);
   if (candidates.length === 0) {
     throw codedError(
       ERROR_CODES.noDesignSystem,
@@ -725,6 +739,13 @@ function resolveInstalledPackageLocation(consumerRoot, packageName) {
       packageDir: directPackageDir,
       manifestPath: resolveRealPath(join(directPackageDir, MANIFEST_EXPORT_TARGET)),
     };
+  }
+
+  // A monorepo installs a package for the workspace that declares it, and links it
+  // at the root only when it is hoisted there.
+  const owner = declaringRoot(consumerRoot, packageName);
+  if (owner !== null && owner !== consumerRoot) {
+    return resolveInstalledPackageLocation(owner, packageName);
   }
 
   const requireFromConsumer = createRequire(join(consumerRoot, "package.json"));

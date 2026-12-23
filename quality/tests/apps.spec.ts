@@ -72,6 +72,23 @@ test.describe("Showcase", () => {
       );
     });
 
+    if (system.product.length > 0) {
+      test(`${system.id}: every product component has a live example`, async ({ page }) => {
+        test.slow();
+        await page.goto(`${SHOWCASE}/showcase/${system.id}`);
+        await page
+          .getByRole("tab", { name: /^Additional/ })
+          .first()
+          .click();
+        for (const name of system.product) {
+          await page.locator(`#extension-${system.id}-${name}`).getByRole("button").first().click();
+          const preview = page.getByRole("region", { name: `${name} preview`, exact: true });
+          await expect(preview.locator(`[class*="${system.uiClass}"]`).first()).toBeAttached();
+          await expect(preview.locator(".extension-status-copy")).toHaveCount(0);
+        }
+      });
+    }
+
     for (const width of [320, 1280]) {
       test(`${system.id}: no sideways scroll at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

@@ -33,7 +33,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testMatch: /(behavior|accessibility|adaptation)\.spec\.ts/,
+      testMatch: /(behavior|accessibility|adaptation|product)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
@@ -48,12 +48,12 @@ export default defineConfig({
     },
     {
       name: "firefox",
-      testMatch: /(behavior|adaptation)\.spec\.ts/,
+      testMatch: /(behavior|adaptation|product)\.spec\.ts/,
       use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "webkit",
-      testMatch: /(behavior|adaptation)\.spec\.ts/,
+      testMatch: /(behavior|adaptation|product)\.spec\.ts/,
       use: { ...devices["Desktop Safari"] },
     },
     {

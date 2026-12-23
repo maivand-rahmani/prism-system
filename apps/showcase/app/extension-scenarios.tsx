@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { InteractiveWorkflowMapProps } from "@prism-system/ui-system-b/custom/interactive-workflow-map";
 import type { KeyboardSceneProps } from "@prism-system/ui-system-b/custom/keyboard-scene";
 import type { ExtensionModule } from "./extension-loaders";
+import { productScenarios, type Product } from "./product-scenarios";
 import { getRegisteredSystem } from "./registry";
 
 export type ExtensionScenarioContext = {
@@ -127,9 +128,19 @@ const workflowMapAdapter = createExtensionScenarioAdapter<InteractiveWorkflowMap
   (Extension) => <WorkflowMapShowcase Extension={Extension} />,
 );
 
+const productAdapters = Object.fromEntries(
+  Object.entries(productScenarios).map(([name, Scene]): [string, ExtensionScenarioAdapter] => [
+    extensionScenarioKey("system-plr", name),
+    (module, { systemId }) => (
+      <Scene product={module as Product} ui={getRegisteredSystem(systemId).components} />
+    ),
+  ]),
+);
+
 /** Explicit, app-owned scenarios use each extension's real public props. */
 export const extensionScenarioAdapters: Readonly<Record<string, ExtensionScenarioAdapter>> =
   Object.freeze({
     "system-b/KeyboardScene": keyboardSceneAdapter,
     "system-b/InteractiveWorkflowMap": workflowMapAdapter,
+    ...productAdapters,
   });

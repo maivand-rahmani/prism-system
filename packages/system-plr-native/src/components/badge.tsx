@@ -6,7 +6,7 @@ import {
 } from "@prism-system/native-core";
 import { View } from "react-native";
 
-import { tint } from "../internal/color.js";
+import { statusLook, tint } from "../internal/color.js";
 import { SlottedText } from "../internal/slotted-text.js";
 import { typeStyle } from "../internal/typography.js";
 
@@ -14,30 +14,20 @@ export type BadgeProps = NativeBadgeProps;
 
 type Variant = NonNullable<BadgeProps["variant"]>;
 
-/** Text keeps the main ink on a tinted status fill, where the status color alone is too light. */
-function lookOf(variant: Variant, { colors }: NativeTheme) {
-  const { border, status, surface, text } = colors;
+function lookOf(
+  variant: Variant,
+  theme: NativeTheme,
+): { ink: string; fill?: string; border?: string } {
+  const { accent, border, surface, text } = theme.colors;
   switch (variant) {
-    case "secondary":
-      return { fill: surface.raised, border: border.strong, ink: text.secondary, mark: text.muted };
-    case "outline":
-      return { fill: undefined, border: border.strong, ink: text.primary, mark: text.primary };
     case "default":
-      return {
-        fill: surface.sunken,
-        border: border.default,
-        ink: text.secondary,
-        mark: text.secondary,
-      };
-    default: {
-      const color = status[variant];
-      return {
-        fill: tint(color, 0.14, surface.raised),
-        border: tint(color, 0.5, surface.raised),
-        ink: text.primary,
-        mark: color,
-      };
-    }
+      return { fill: surface.sunken, ink: text.secondary };
+    case "secondary":
+      return { fill: accent?.slateSoft ?? surface.sunken, ink: text.secondary };
+    case "outline":
+      return { ink: text.secondary, border: tint(border.strong, 0.42, border.default) };
+    default:
+      return statusLook(theme, variant);
   }
 }
 
@@ -67,9 +57,9 @@ export function Badge({
             minHeight: size === "sm" ? 24 : 28,
             paddingHorizontal: tokens.spacing.scale[size === "sm" ? 2 : 3],
             paddingVertical: 2,
-            borderRadius: tokens.radius.sm,
+            borderRadius: tokens.radius.full,
             borderWidth: 1,
-            borderColor: look.border,
+            borderColor: look.border ?? "transparent",
             backgroundColor: look.fill,
           },
           style,
@@ -82,13 +72,13 @@ export function Badge({
               width: 7,
               height: 7,
               borderRadius: tokens.radius.full,
-              backgroundColor: look.mark,
+              backgroundColor: look.ink,
             }}
           />
         ) : null}
         <SlottedText
           style={[
-            typeStyle(theme, { size: "xs", weight: "semibold", color: look.ink }),
+            typeStyle(theme, { size: "xs", weight: "medium", color: look.ink }),
             { flexShrink: 1 },
           ]}
         >

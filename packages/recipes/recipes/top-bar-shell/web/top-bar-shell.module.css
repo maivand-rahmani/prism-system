@@ -48,7 +48,8 @@
   width: 100%;
 }
 
-.tabContent {
+/* Stronger than a system that lines up an icon and a label inside its button. */
+.tab .tabContent {
   display: grid;
   gap: var(--prism-spacing-scale-1);
   justify-items: center;

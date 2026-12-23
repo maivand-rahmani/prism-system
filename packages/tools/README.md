@@ -449,6 +449,12 @@ listed as available only when the package declares it, with the environments in 
 verified, and a name with no native form is marked as such. `--platform web|native` selects
 the package when a project installs both; `icons`, `tokens`, and `recipes` accept it too.
 
+**Monorepos.** Point `--cwd` at the root. The packages listed in `pnpm-workspace.yaml` or in
+`workspaces` count as parts of the project, so the web app can declare the web package and the
+mobile app the native one. `check` compares the two, `check-usage` judges the files of an app
+by the package that app declares, and every catalog reads both. Apps with different design
+systems are separate projects: run the command in each app's folder.
+
 ### `prism-ds components create <Name> --cwd <consumer-root> --summary "<sentence>"`
 
 Offline. Adds a component that the design system does not have and this project needs. It

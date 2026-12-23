@@ -13,7 +13,7 @@
   "dependencies": {
     "@expo-google-fonts/caveat": "0.4.2",
     "@expo-google-fonts/literata": "0.4.3",
-    "@expo-google-fonts/manrope": "0.4.3",
+    "@expo-google-fonts/onest": "0.4.2",
     "@prism-examples/habit-kit": "workspace:*",
     "@prism-system/contract": "workspace:*",
     "@prism-system/native-core": "workspace:*",

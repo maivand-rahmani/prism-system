@@ -9,7 +9,7 @@
  * test. Each
  * system gets its own page, so one system's CSS can never hide another's bug.
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -27,8 +27,9 @@ const QUALITY = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = join(QUALITY, ".harness");
 const require = createRequire(import.meta.url);
 
-function entrySource(system) {
+function entrySource(system, manifest) {
   const name = system.packageName;
+  const hasProduct = Boolean(manifest.entrypoints?.["./product"]);
   return [
     'import { REQUIRED_COMPONENTS } from "@prism-system/ui-core";',
     `import { DesignSystem, ${system.tokensExport} as tokens } from ${JSON.stringify(name)};`,
@@ -36,8 +37,11 @@ function entrySource(system) {
     `import ${JSON.stringify(`${name}/styles.css`)};`,
     `import ${JSON.stringify(join(QUALITY, "harness", "harness.css"))};`,
     `import { mountHarness } from ${JSON.stringify(join(QUALITY, "harness", "main.tsx"))};`,
+    hasProduct
+      ? `import * as product from ${JSON.stringify(`${name}/product`)};`
+      : "const product = undefined;",
     `const uiClass = ${JSON.stringify(system.uiClass)};`,
-    "mountHarness({ ...DesignSystem, uiClass, tokens, manifest }, REQUIRED_COMPONENTS);",
+    "mountHarness({ ...DesignSystem, uiClass, tokens, manifest }, REQUIRED_COMPONENTS, product);",
   ].join("\n");
 }
 
@@ -83,8 +87,10 @@ export async function buildHarness() {
     const packages = packWorkspace(runDirectory);
     for (const system of registeredSystems()) {
       const outdir = join(OUTPUT, system.id);
+      const { dir } = packages.get(system.packageName);
+      const manifest = JSON.parse(readFileSync(join(dir, "design-system.json"), "utf8"));
       await esbuild.build({
-        stdin: { contents: entrySource(system), resolveDir: runDirectory, loader: "tsx" },
+        stdin: { contents: entrySource(system, manifest), resolveDir: runDirectory, loader: "tsx" },
         bundle: true,
         outdir,
         entryNames: "app",
@@ -103,7 +109,7 @@ export async function buildHarness() {
         logLevel: "warning",
       });
       await esbuild.build({
-        entryPoints: { system: join(packages.get(system.packageName).dir, "dist", "index.css") },
+        entryPoints: { system: join(dir, "dist", "index.css") },
         bundle: true,
         outdir,
         assetNames: "[name]-[hash]",

@@ -39,6 +39,7 @@ import {
   connectDesignSystem,
   isSupportedPackageName,
   primaryPackages,
+  singleWorkspaceSystem,
   normalizeRequestedPackage,
   readConsumerConfig,
   resolveConsumerPath,
@@ -368,6 +369,7 @@ export function collectRecoveryReport({
       }
     }
   }
+  if (declared.length === 0) declared.push(...singleWorkspaceSystem(consumerRoot));
   const candidates = primaryPackages(declared).sort();
   let selected = null;
   if (explicit !== undefined && explicit !== null && String(explicit).trim() !== "") {

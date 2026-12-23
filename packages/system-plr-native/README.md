@@ -36,7 +36,7 @@ export function App() {
 - **Icons.** The fifty shared names live in `@prism-system/ui-system-plr-native/icons`. Only
   that entry needs `react-native-svg` and `lucide-react-native`; install both to use it. An
   icon takes the ink of the control around it and grows with the text size.
-- **Fonts.** Load Manrope, Literata, and Caveat in the application and pass them as `fonts`
+- **Fonts.** Load Onest, Literata, and Caveat in the application and pass them as `fonts`
   to `PrismProvider`. A family that is not registered falls back to a platform font.
 - **Style.** `style` accepts placement only (margins, flex, size, position). Color, type,
   radius, and padding come from tokens.

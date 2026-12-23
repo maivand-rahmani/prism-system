@@ -10,6 +10,7 @@ import {
 } from "@prism-system/native-core";
 import { Pressable, Text, View } from "react-native";
 
+import { tint, withAlpha } from "../internal/color.js";
 import { focusRing } from "../internal/layout.js";
 import { typeStyle } from "../internal/typography.js";
 import { useFocus } from "../internal/use-focus.js";
@@ -27,13 +28,13 @@ const useStyles = createStyles(({ colors, tokens, direction }) => ({
     gap: tokens.spacing.scale[4],
     borderWidth: 1,
     borderRadius: tokens.radius.lg,
-    borderColor: colors.border.default,
+    borderColor: withAlpha(colors.border.default, 0.72),
     backgroundColor: colors.surface.raised,
   },
   default: { boxShadow: tokens.shadow.sm },
   interactive: { boxShadow: tokens.shadow.sm },
-  muted: { backgroundColor: colors.surface.sunken },
-  outline: { backgroundColor: "transparent", borderColor: colors.border.strong },
+  muted: { backgroundColor: colors.surface.sunken, borderColor: "transparent" },
+  outline: { borderColor: tint(colors.border.strong, 0.34, colors.border.default) },
   elevated: { borderColor: "transparent", boxShadow: tokens.shadow.md },
   pressed: { backgroundColor: colors.surface.sunken, boxShadow: undefined },
   header: { gap: tokens.spacing.scale[1] },
@@ -43,7 +44,7 @@ const useStyles = createStyles(({ colors, tokens, direction }) => ({
     alignItems: "center",
     justifyContent: "flex-end",
     gap: tokens.spacing.scale[2],
-    paddingTop: tokens.spacing.scale[3],
+    paddingTop: tokens.spacing.scale[4],
     borderTopWidth: 1,
     borderTopColor: colors.border.default,
   },

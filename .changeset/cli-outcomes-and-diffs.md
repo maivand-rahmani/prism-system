@@ -20,6 +20,10 @@ Predictable results for people, CI, and agents.
   `--platform web|native` chooses one when both are installed, which now counts as one
   system; `check` compares the pair, and `check-usage` reports literal colors, type sizes,
   radii, and shadows in native source instead of web style rules.
+- **Monorepos:** the packages of a pnpm, npm, or Yarn workspace count as parts of the project.
+  The root finds a native package that only the mobile app declares, and `check-usage` judges
+  each app by the package it uses.
+- `check-usage` no longer fails on `export { X };`, an export that names no module.
 - `recipes`, and a Recipes tab in the TUI, list the recipes of `@prism-system/recipes` and
   the project's own ones from its `recipes.json`, with what each one needs and whether the
   installed system has it.
