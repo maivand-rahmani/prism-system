@@ -1,6 +1,6 @@
 import { expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
-import { Linking, Text as NativeText } from "react-native";
+import { Linking, Platform, Text as NativeText } from "react-native";
 
 import { Badge, Button, Card, Heading, Link, Text } from "../src/index";
 import { renderPrism, styleOf, tokens } from "./render";
@@ -104,13 +104,27 @@ test("handwriting uses its token family once the application registers it", asyn
   expect(styleOf(screen.getByText("Dear diary")).fontFamily).toBe("Caveat_500Medium");
 });
 
-test("right-to-left text drops tracking and aligns to the right", async () => {
+test("right-to-left text drops tracking and starts at the mirrored edge", async () => {
   await renderPrism(<Heading level={1}>امروز</Heading>, { direction: "rtl" });
   expect(styleOf(screen.getByRole("header"))).toMatchObject({
     letterSpacing: 0,
-    textAlign: "right",
+    textAlign: "start",
     writingDirection: "rtl",
   });
+});
+
+test("Android gets room for the tails of a tight heading, and the layout stays", async () => {
+  const os = jest.replaceProperty(Platform, "OS", "android");
+  await renderPrism(<Heading level={1}>Evening entry</Heading>);
+  const {
+    fontSize = 0,
+    lineHeight = 0,
+    paddingBottom,
+    marginBottom,
+  } = styleOf(screen.getByRole("header"));
+  expect(lineHeight + 2 * Number(paddingBottom)).toBeGreaterThanOrEqual(fontSize * 1.5);
+  expect(marginBottom).toBe(-Number(paddingBottom));
+  os.restore();
 });
 
 test("a link uses the application's router, or opens the address", async () => {

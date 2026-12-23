@@ -74,6 +74,17 @@ export function ScreenFrame({ title, onBack, children }: ScreenFrameProps) {
           </ToastContext.Provider>
         </ScrollView>
       </KeyboardAvoidingView>
+      {/* Scrolled content must not run under the clock. */}
+      <View
+        style={{
+          position: "absolute",
+          top: 0,
+          start: 0,
+          end: 0,
+          height: top,
+          backgroundColor: colors.surface.canvas,
+        }}
+      />
       {viewport}
     </View>
   );

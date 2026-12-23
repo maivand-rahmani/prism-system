@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 4313;
 /** Baselines exist for Chromium only; the other engines check behavior. */
 const testIgnore = "recipes-visual.spec.ts";
+/** One test scans four views with axe, which Firefox does about three times slower. */
+const timeout = 90_000;
 
 export default defineConfig({
   testDir: "./tests",
@@ -28,8 +30,8 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", testIgnore, use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", testIgnore, use: { ...devices["Desktop Safari"] } },
+    { name: "firefox", testIgnore, timeout, use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testIgnore, timeout, use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
     command: `pnpm --filter @prism-system/showcase exec next start --hostname 127.0.0.1 --port ${PORT}`,

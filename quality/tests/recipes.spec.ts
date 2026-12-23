@@ -87,15 +87,17 @@ test.describe("Showcase section", () => {
     await expect(page.getByText("System B has no React Native package yet.")).toBeVisible();
   });
 
-  test("the section itself has no axe violation and no sideways scroll", async ({ page }) => {
-    for (const system of systems) {
-      for (const path of ["/recipes", "/recipes/settings"]) {
+  for (const system of systems) {
+    for (const path of ["/recipes", "/recipes/settings"]) {
+      test(`${path} with ${system.id} has no axe violation and no sideways scroll`, async ({
+        page,
+      }) => {
         for (const width of [320, 1280]) {
           await page.setViewportSize({ width, height: 900 });
           await page.goto(`${path}?system=${system.id}`);
           await expect(page.locator(`[data-system="${system.id}"]`)).toBeVisible();
           const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
-          expect.soft(scroll, `${system.id} ${path} ${width}px`).toBeLessThanOrEqual(width);
+          expect.soft(scroll, `${width}px`).toBeLessThanOrEqual(width);
           const { violations } = await new AxeBuilder({ page })
             .withTags(TAGS)
             .exclude("iframe")
@@ -103,9 +105,9 @@ test.describe("Showcase section", () => {
           const found = violations.flatMap(({ id, nodes }) =>
             nodes.map((node) => `${id} ${node.target.join(" ")}: ${node.any[0]?.message ?? ""}`),
           );
-          expect.soft(found, `${system.id} ${path} ${width}px`).toEqual([]);
+          expect.soft(found, `${width}px`).toEqual([]);
         }
-      }
+      });
     }
-  });
+  }
 });

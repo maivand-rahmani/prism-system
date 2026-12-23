@@ -312,7 +312,7 @@ function Frame({
   React.useEffect(
     () =>
       listen<FromPreview>(
-        () => frame.current?.contentWindow ?? null,
+        (sender) => sender !== null && sender === frame.current?.contentWindow,
         "prism-preview",
         (message) => {
           // Every load of the frame starts over, so each "ready" is answered.

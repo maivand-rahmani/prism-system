@@ -4,7 +4,7 @@ import { AccessibilityInfo, Text } from "react-native";
 
 import { Button, Dialog, Tabs, Toast } from "../src/index";
 import { drag } from "./drag";
-import { renderPrism, styleOf } from "./render";
+import { renderPrism, styleOf, tokens } from "./render";
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -49,6 +49,12 @@ test("a dialog opens from its trigger, closes from its control, and unmounts", a
   await settle();
   expect(screen.queryByRole("header")).toBeNull();
   expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+});
+
+test("a trigger drawn by the application keeps its own look", async () => {
+  await renderPrism(<DeleteDialog />);
+  const { backgroundColor } = styleOf(screen.getByRole("button", { name: "Delete day" }));
+  expect(backgroundColor).toBe(tokens.themes.light.color.status.danger);
 });
 
 test("hardware back closes a dialog that ignores outside presses", async () => {

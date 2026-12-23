@@ -49,6 +49,7 @@ const [DialogProvider, useDialog] = createRequiredContext<DialogContextValue>(
 const useStyles = createStyles(({ tokens }) => ({
   scroll: { flexGrow: 0, flexShrink: 1 },
   content: { padding: tokens.spacing.semantic.inset },
+  underHandle: { paddingTop: 0 },
   header: { gap: tokens.spacing.scale[1], marginBottom: tokens.spacing.scale[4] },
   footer: {
     flexDirection: "row",
@@ -82,9 +83,13 @@ function DialogRoot({ children, ...disclosure }: DialogProps) {
   );
 }
 
-/** Adds the press handler to the single child, or draws a system button around the text. */
+/**
+ * Adds the press handler to the single child, or draws a system button around the
+ * text. A child keeps its own look, so `variant` applies only to the drawn button.
+ */
 function PressPart({
   asChild,
+  variant,
   onPart,
   children,
   onPress,
@@ -96,7 +101,7 @@ function PressPart({
   };
   if (!asChild) {
     return (
-      <Button {...props} onPress={press}>
+      <Button variant={variant} {...props} onPress={press}>
         {children}
       </Button>
     );
@@ -107,6 +112,7 @@ function PressPart({
   }
   return cloneElement(child, {
     ...props,
+    ...(variant && !child.props.variant && { variant }),
     onPress: (event) => {
       child.props.onPress?.(event);
       press(event);
@@ -118,7 +124,7 @@ function DialogTrigger(props: DialogTriggerProps) {
   const { isOpen, setOpen, setTrigger } = useDialog();
   return (
     <PressPart
-      variant="outline"
+      {...(!props.asChild && { variant: "outline" })}
       {...props}
       ref={setTrigger}
       accessibilityState={{ expanded: isOpen }}
@@ -129,7 +135,13 @@ function DialogTrigger(props: DialogTriggerProps) {
 
 function DialogClose(props: DialogCloseProps) {
   const { setOpen } = useDialog();
-  return <PressPart variant="secondary" {...props} onPart={() => setOpen(false)} />;
+  return (
+    <PressPart
+      {...(!props.asChild && { variant: "secondary" })}
+      {...props}
+      onPart={() => setOpen(false)}
+    />
+  );
 }
 
 function DialogContent({
@@ -151,7 +163,7 @@ function DialogContent({
     >
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, presentation === "sheet" && styles.underHandle]}
         keyboardShouldPersistTaps="handled"
       >
         <View {...props} style={style}>

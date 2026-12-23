@@ -11,7 +11,7 @@ const app = (name: string, port: number) => ({
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /(apps|studio|studio-failures|studio-probe)\.spec\.ts/,
+  testMatch: /(apps|studio|studio-failures)\.spec\.ts/,
   outputDir: "./report/results-apps",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
