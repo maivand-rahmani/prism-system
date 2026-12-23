@@ -25,12 +25,6 @@ on:
     - cron: "41 3 * * 1"
   workflow_dispatch:
 
-concurrency:
-  group: native-${{ github.ref }}
-  # A device run is longer than the pause between pushes, so it is let finish;
-  # GitHub keeps only the newest waiting run.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 permissions:
   contents: read
 
@@ -70,6 +64,11 @@ jobs:
     name: ${{ matrix.name }}
     if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.runner }}
+    # A device run is longer than the pause between pushes, so it is let finish;
+    # GitHub keeps only the newest waiting job of each platform.
+    concurrency:
+      group: native-${{ matrix.platform }}-${{ github.ref }}
+      cancel-in-progress: false
     timeout-minutes: 60
     strategy:
       fail-fast: false
