@@ -7,7 +7,7 @@
   "accessibility": [
     "Every field has a visible label, and its hint and error are read together with it.",
     "After a failed check, focus moves to the first field with an error.",
-    "A server error and the confirmation are announced and receive focus."
+    "A server error and the confirmation are announced, and on the web they receive focus."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": [], "native": ["types", "render"] }
 }

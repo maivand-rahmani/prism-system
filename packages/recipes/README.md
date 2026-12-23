@@ -32,6 +32,13 @@ color, font, radius, or shadow.
 - **Actions** are callbacks. Those that save return a promise, and a rejected one keeps the input.
 - **Text** is one `labels` object with English defaults, so translations replace it whole.
 
+### React Native
+
+`contact-form`, `settings`, and `record-list` also exist for React Native. Ask for them with
+`platform: "native"` and a native system package. The data, actions, and labels are the same.
+Your screen owns safe areas and the keyboard. These sources pass types and tests on React
+Native's JavaScript; nobody has run them on a simulator or a phone yet.
+
 ## Compatibility
 
 The index lists the exact components, icons, project components, and packages each source uses.

@@ -9,3 +9,5 @@ in a generated `recipes.json` with the exact components and icons it uses, and r
 any design system that has them.
 
 A recipe in the index may list every file to copy in `files`.
+
+`contact-form`, `settings`, and `record-list` also have a React Native source.

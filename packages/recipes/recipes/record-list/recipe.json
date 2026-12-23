@@ -7,7 +7,7 @@
   "accessibility": [
     "The number of results is announced after each search or filter.",
     "Every action menu is named after its record.",
-    "Undo stays on the screen until it is used or closed, and focus returns to the list."
+    "Undo stays on the screen until it is used or closed, and on the web focus returns to the list."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": [], "native": ["types", "render"] }
 }

@@ -121,7 +121,7 @@
       "accessibility": [
         "Every field has a visible label, and its hint and error are read together with it.",
         "After a failed check, focus moves to the first field with an error.",
-        "A server error and the confirmation are announced and receive focus."
+        "A server error and the confirmation are announced, and on the web they receive focus."
       ],
       "platforms": {
         "web": {
@@ -142,6 +142,24 @@
           "icons": [],
           "dependencies": [],
           "verified": []
+        },
+        "native": {
+          "source": "./recipes/contact-form/native/contact-form.tsx",
+          "export": "ContactForm",
+          "components": [
+            "Button",
+            "Input",
+            "Textarea",
+            "Card",
+            "RadioGroup",
+            "Heading",
+            "Stack",
+            "FormField",
+            "Alert"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": ["types", "render"]
         }
       }
     },
@@ -303,7 +321,7 @@
       "states": ["default", "loading", "error", "success"],
       "supports": { "darkTheme": true, "rtl": true, "responsive": true },
       "accessibility": [
-        "Each section is a region named by its heading, and the section links lead to it.",
+        "Each section is named by its heading, and on the web the section links lead to it.",
         "The save bar announces unsaved changes, a failed save, and a finished one.",
         "Discarding asks first, and the safe answer is first in the dialog."
       ],
@@ -336,6 +354,30 @@
           "icons": [],
           "dependencies": [],
           "verified": []
+        },
+        "native": {
+          "source": "./recipes/settings/native/settings.tsx",
+          "export": "Settings",
+          "components": [
+            "Button",
+            "Input",
+            "Card",
+            "RadioGroup",
+            "Switch",
+            "Select",
+            "Dialog",
+            "Heading",
+            "Text",
+            "Container",
+            "Stack",
+            "FormField",
+            "Cluster",
+            "Alert",
+            "Skeleton"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": ["types", "render"]
         }
       }
     },
@@ -349,7 +391,7 @@
       "accessibility": [
         "The number of results is announced after each search or filter.",
         "Every action menu is named after its record.",
-        "Undo stays on the screen until it is used or closed, and focus returns to the list."
+        "Undo stays on the screen until it is used or closed, and on the web focus returns to the list."
       ],
       "platforms": {
         "web": {
@@ -381,6 +423,32 @@
           "icons": [],
           "dependencies": [],
           "verified": []
+        },
+        "native": {
+          "source": "./recipes/record-list/native/record-list.tsx",
+          "export": "RecordList",
+          "components": [
+            "Button",
+            "Input",
+            "Card",
+            "Badge",
+            "Select",
+            "Dialog",
+            "Heading",
+            "Text",
+            "Link",
+            "Container",
+            "Stack",
+            "FormField",
+            "Cluster",
+            "Alert",
+            "Skeleton",
+            "Toast",
+            "EmptyState"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": ["types", "render"]
         }
       }
     },

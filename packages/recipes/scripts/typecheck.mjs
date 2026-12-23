@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Typecheck every recipe and example against every registered system that has
+ * Typecheck every recipe and example against every web and native system that has
  * the parts it needs:
  *
  *   node packages/recipes/scripts/typecheck.mjs <root>
@@ -8,7 +8,7 @@
  * The placeholder import resolves to one system at a time, exactly as it does
  * after the source is copied. Requires built system packages.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -22,14 +22,18 @@ const REPO = resolve(PACKAGE, "..", "..");
 const root = resolve(process.argv[2] ?? ".");
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
-const systems = readJson(join(REPO, "config", "design-systems.json")).designSystems.map(
-  ({ id, packageName, packagePath }) => ({
-    id,
-    packageName,
-    directory: join(REPO, packagePath),
-    manifest: readJson(join(REPO, packagePath, "design-system.json")),
-  }),
-);
+/** Every package of the repository that ships a manifest: the web systems and the native ones. */
+const systems = readdirSync(join(REPO, "packages")).flatMap((name) => {
+  const directory = join(REPO, "packages", name);
+  const path = join(directory, "design-system.json");
+  if (!existsSync(path)) return [];
+  const manifest = readJson(path);
+  return [{ name, directory, manifest, platform: manifest.platform ?? "web" }];
+});
+const PLATFORM_OPTIONS = {
+  web: { types: ["react"] },
+  native: { types: [], lib: ["ES2022"], customConditions: ["react-native"] },
+};
 const { recipes } = createCatalog({
   manifests: systems.map(({ manifest }) => manifest),
   kits: readKits(root),
@@ -42,9 +46,11 @@ const { config } = ts.readConfigFile(join(REPO, "tsconfig.base.json"), (path) =>
 let failures = 0;
 for (const system of systems) {
   const ready = recipes.filter(({ compatibility }) =>
-    compatibility.some((entry) => entry.package === system.packageName && entry.status === "ready"),
+    compatibility.some(
+      (entry) => entry.package === system.manifest.package && entry.status === "ready",
+    ),
   );
-  const files = ready.map(({ id }) => join(root, "recipes", id, "web", "example.tsx"));
+  const files = ready.map(({ id }) => join(root, "recipes", id, system.platform, "example.tsx"));
   const { options } = ts.convertCompilerOptionsFromJson(
     {
       ...config.compilerOptions,
@@ -53,7 +59,7 @@ for (const system of systems) {
       declaration: false,
       declarationMap: false,
       noEmit: true,
-      types: ["react"],
+      ...PLATFORM_OPTIONS[system.platform],
       typeRoots: [join(PACKAGE, "node_modules", "@types")],
       paths: {
         [SYSTEM]: [join(system.directory, "dist", "index.d.ts")],
@@ -75,7 +81,7 @@ for (const system of systems) {
   }
   failures += diagnostics.length;
   process.stdout.write(
-    `${system.id}: ${ready.length} recipes, ${diagnostics.length} type errors\n`,
+    `${system.name}: ${ready.length} recipes, ${diagnostics.length} type errors\n`,
   );
 }
 process.exitCode = failures === 0 ? 0 : 1;

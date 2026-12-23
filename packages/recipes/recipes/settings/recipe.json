@@ -5,9 +5,9 @@
   "states": ["default", "loading", "error", "success"],
   "supports": { "darkTheme": true, "rtl": true, "responsive": true },
   "accessibility": [
-    "Each section is a region named by its heading, and the section links lead to it.",
+    "Each section is named by its heading, and on the web the section links lead to it.",
     "The save bar announces unsaved changes, a failed save, and a finished one.",
     "Discarding asks first, and the safe answer is first in the dialog."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": [], "native": ["types", "render"] }
 }

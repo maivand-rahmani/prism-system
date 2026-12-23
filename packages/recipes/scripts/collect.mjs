@@ -24,8 +24,11 @@ import { inspectRecipeCss } from "./css-rules.mjs";
 
 export const SYSTEM = "prism:system";
 export const SYSTEM_ICONS = `${SYSTEM}/icons`;
-/** Packages every implementation may import without declaring them. */
-const IMPLICIT = { web: ["react"], native: ["react", "react-native"] };
+/** Packages that come with the platform and any system on it, so no recipe lists them. */
+const IMPLICIT = {
+  web: ["react"],
+  native: ["react", "react-native", "@prism-system/native-core"],
+};
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const byLengthDescending = [...COMPONENT_NAMES].sort((a, b) => b.length - a.length);
