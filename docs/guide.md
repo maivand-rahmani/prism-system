@@ -537,7 +537,7 @@ Tailwind по-прежнему работает. Повторный `prism-ds se
 он не меняет файл, если импорты уже стоят правильно.
 
 Готовые примеры контентной страницы, доступной формы и страницы с данными — в
-[рецептах потребителя](v4/recipes.md).
+[рецептах экранов](v4/recipes.md).
 
 ## 9. Стилизация: продукт vs дизайн-система
 
@@ -739,7 +739,7 @@ workflow публикации           # защищённое окружени�
 - Гайд для агента по изменению: [`../skills/modify-design-system/SKILL.md`](../skills/modify-design-system/SKILL.md)
 - Гайд для агента по смене системы: [`../skills/switch-design-system/SKILL.md`](../skills/switch-design-system/SKILL.md)
 - Текущая спецификация: [v4/README.md](v4/README.md)
-- Рецепты потребителя: [v4/recipes.md](v4/recipes.md)
+- Рецепты экранов: [v4/recipes.md](v4/recipes.md)
 - Критерии качества: [v4/quality.md](v4/quality.md)
 - Архив истории: [`archive/README.md`](archive/README.md)
 - Пакеты: [`../packages/core/README.md`](../packages/core/README.md),

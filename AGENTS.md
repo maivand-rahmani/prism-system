@@ -28,6 +28,7 @@ design-systems/
 │   ├── system-b/          # @prism-system/ui-system-b — test design system
 │   ├── system-plr/        # @prism-system/ui-system-plr — Plan Like Rahmani, web
 │   ├── system-plr-native/ # @prism-system/ui-system-plr-native — the same system, React Native
+│   ├── recipes/           # @prism-system/recipes — tested screens to copy, with a generated index
 │   └── tools/             # @prism-system/tools — published consumer tooling (prism-ds)
 ├── examples/habit-kit/    # a project-owned component kit, web and React Native (private)
 ├── quality/               # browser, visual, and packed-artifact checks (private)
@@ -71,6 +72,9 @@ design-systems/
 - A `@prism-system/ui-system-*-native` package implements the same system in React Native.
   It owns no token source: `pnpm ds:manifest <web-id> --write` converts the web package's
   `tokens.source.json`. It consumes `native-core` and `contract` only, never a web package.
+- `@prism-system/recipes` holds **screens to copy**, not components: source that imports the
+  design system as `prism:system`, live examples, and an index derived from the imports. It
+  depends on `contract` only. Read `packages/recipes/AGENTS.md` before changing a recipe.
 - `@prism-system/tools` is the **published tooling** (the `prism-ds` executable), not a
   UI package. It is independent of `@prism-system/ui-core` and every design system and
   imports no repository source at runtime. Its `search`/`info` commands are explicit
@@ -335,6 +339,7 @@ pnpm quality:components             # Chromium behavior, a11y, layout, touch
 pnpm quality:visual                 # visual regression against baselines
 pnpm quality:apps                   # built Showcase and Reference App
 pnpm quality:engines                # Firefox, WebKit, emulated iPhone
+pnpm quality:recipes                # every recipe live: states, widths, themes, RTL, a11y
 pnpm quality:next                   # packed packages in a clean Next.js app
 pnpm ds:connect --cwd <consumer-root>     # configure a consumer repository (wrapper)
 pnpm ds:check-usage --cwd <consumer-root> # strict usage validation (wrapper)

@@ -44,6 +44,7 @@ design-systems/
 │   ├── core/              # @prism-system/ui-core — общий «фундамент» без стилей
 │   ├── system-a/          # @prism-system/ui-system-a — дизайн-система A
 │   ├── system-b/          # @prism-system/ui-system-b — дизайн-система B
+│   ├── recipes/           # @prism-system/recipes — готовые экраны для копирования
 │   └── tools/             # @prism-system/tools — инструмент потребителя (prism-ds)
 ├── templates/design-system/   # шаблон для новых дизайн-систем
 ├── fixtures/consumer-product/ # пример продукта-потребителя
@@ -300,7 +301,7 @@ npx prism-ds recover --cwd . --action <id> --dry-run
 - **Подробный гайд для человека:** [`docs/guide.md`](docs/guide.md)
 - **Правила для coding-агентов:** [`AGENTS.md`](AGENTS.md)
 - **Текущая спецификация:** [`docs/v4/README.md`](docs/v4/README.md)
-- **Рецепты потребителя:** [`docs/v4/recipes.md`](docs/v4/recipes.md)
+- **Рецепты экранов:** [`docs/v4/recipes.md`](docs/v4/recipes.md)
 - **Критерии качества и проверки CI:** [`docs/v4/quality.md`](docs/v4/quality.md)
 - **Пакеты:** [`packages/core/README.md`](packages/core/README.md),
   [`packages/system-a/README.md`](packages/system-a/README.md),

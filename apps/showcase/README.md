@@ -9,6 +9,9 @@ system.
   one (for example `/showcase/system-a`) and is the live catalog route referenced by the
   shared consumer documentation. `/showcase/<id>/icons` opens the same system with the
   Icons tab active.
+- **Recipes:** `/recipes` lists the screens from `@prism-system/recipes` and from example kits;
+  `/recipes/<id>` shows one live in any system, state, width, and language, with its code and
+  exact requirements. When a system lacks a part, the page names it instead of guessing.
 - **Foundations:** rendered from the active package's exported tokens
   (`<package>/tokens`), not from app-hardcoded values.
 - **Components:** every specimen is resolved from the active package's public API. The
