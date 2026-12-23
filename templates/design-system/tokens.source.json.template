@@ -7,7 +7,7 @@
         "text": {
           "primary": "#20262b",
           "secondary": "#47535d",
-          "muted": "#687681",
+          "muted": "#5c6a74",
           "inverse": "#ffffff"
         },
         "surface": {
