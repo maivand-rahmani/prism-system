@@ -145,11 +145,19 @@ const RUN = {
     await (await named("Glad")).tap();
     await gone("How was the day?");
 
+    // The toast leaves after five seconds, and a picture on a slow Mac can take that long.
     await (await revealId("save")).tap();
-    await named("Day saved");
-    await shot("day-saved");
     await (await named("Undo")).tap();
     await gone("The day is saved");
+
+    await (await revealId("mood")).tap();
+    await (await settled(() => driver.byText("Glad"), "the list of moods did not stop")).tap();
+    await gone("How was the day?");
+    await (await revealId("save")).tap();
+    await named("Day saved");
+    const seen = Date.now();
+    await shot("day-saved");
+    process.stdout.write(`The picture of the toast took ${Date.now() - seen} ms\n`);
   },
 
   async "a slider follows the finger and lets the page scroll"() {
