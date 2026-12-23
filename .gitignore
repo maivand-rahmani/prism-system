@@ -28,6 +28,9 @@ quality/report/
 .env.*
 !.env.example
 
+# Server state of ops/prism
+.state/
+
 # Logs
 *.log
 npm-debug.log*

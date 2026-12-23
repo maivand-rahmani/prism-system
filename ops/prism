@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# ops/prism — run Prism System on your own server with one command.
+#
+#   ops/prism start [--build]     build what is missing, check it, start it
+#   ops/prism domain              the connected domain and how it answers
+#   ops/prism domain set HOST     connect (or change) the domain, with HTTPS
+#   ops/prism domain add HOST     one more address that redirects to the domain
+#   ops/prism domain remove HOST  forget that extra address
+#   ops/prism proxy               ready-made lines for a proxy you already run
+#   ops/prism update              get the newest version; a failed one is undone
+#   ops/prism rollback            back to the version that ran before this one
+#   ops/prism status              version, services, addresses, disk, memory
+#   ops/prism logs [-f] [SERVICE] showcase, reference-app, caddy
+#   ops/prism doctor              find out what is wrong and how to fix it
+#   ops/prism restart [SERVICE]
+#   ops/prism stop                stop everything; settings and certificates stay
+#   ops/prism set KEY [VALUE]     change one setting
+#   ops/prism config              show the settings
+#
+# Settings: .env in the repository root. State: .state/ in the checkout, or
+# ../state when the checkout folder is called "app". See ops/README.md.
+set -euo pipefail
+
+OPS_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/common.sh
+. "$OPS_DIR/lib/common.sh"
+# shellcheck source=lib/settings.sh
+. "$OPS_DIR/lib/settings.sh"
+# shellcheck source=lib/proxy.sh
+. "$OPS_DIR/lib/proxy.sh"
+# shellcheck source=lib/release.sh
+. "$OPS_DIR/lib/release.sh"
+# shellcheck source=lib/report.sh
+. "$OPS_DIR/lib/report.sh"
+
+usage() { sed -n '2,/^set -euo/p' "$OPS_DIR/prism" | sed -n 's/^# \{0,1\}//p'; }
+
+# One function, read completely before it runs: `update` replaces this file.
+main() {
+  local cmd="${1:-help}"
+  shift || true
+  case "$cmd" in
+    help | -h | --help) usage ;;
+    config) cmd_config ;;
+    set) cmd_set "$@" ;;
+    start | update | rollback)
+      require_tools
+      take_lock
+      "cmd_$cmd" "$@"
+      ;;
+    domain | proxy | status | logs | restart | stop | doctor)
+      [[ "$cmd" == doctor ]] || require_tools
+      [[ "$cmd" == doctor || -f "$ENV_FILE" ]] || die 'not set up yet; run: ops/prism start'
+      load_settings
+      "cmd_$cmd" "$@"
+      ;;
+    *)
+      printf 'prism: unknown command: %s\n\n' "$cmd" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"
+exit

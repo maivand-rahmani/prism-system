@@ -1,0 +1,13 @@
+# PRISM_PROXY_NETWORK: a proxy that runs in another project's container reaches
+# Showcase as prism-showcase:3000 on that project's network.
+services:
+  showcase:
+    networks:
+      default: {}
+      proxy:
+        aliases: [prism-showcase]
+
+networks:
+  proxy:
+    external: true
+    name: ${PRISM_PROXY_NETWORK}

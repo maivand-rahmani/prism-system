@@ -35,6 +35,7 @@ design-systems/
 ├── fixtures/consumer-product/ # static example of a product repository
 ├── skills/                # agent-agnostic lifecycle instructions
 ├── scripts/               # deterministic maintainer commands (ds:*)
+├── ops/                   # self-hosting: ops/prism, server image, compose (ops/README.md)
 ├── config/                # registered design systems
 ├── schemas/               # manifest, config, and token schemas
 └── docs/

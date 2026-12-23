@@ -49,6 +49,7 @@ design-systems/
 ├── fixtures/consumer-product/ # пример продукта-потребителя
 ├── skills/                # инструкции для coding-агентов (create/modify/use/switch)
 ├── scripts/               # детерминированные команды (ds:*)
+├── ops/                   # запуск на своём сервере (ops/prism)
 ├── config/                # реестр дизайн-систем
 ├── schemas/               # JSON-схемы манифестов и конфигов
 └── docs/
@@ -70,6 +71,12 @@ pnpm build
 pnpm typecheck
 pnpm lint
 ```
+
+## Свой сервер
+
+Витрину можно держать на своём сервере с любым доменом: `ops/prism start` в клоне
+репозитория собирает и запускает её в Docker. От клона до домена и HTTPS:
+[ops/README.md](ops/README.md).
 
 ## Контракт
 

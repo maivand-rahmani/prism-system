@@ -1,0 +1,7 @@
+# PRISM_PROXY_NETWORK for the Reference App: prism-reference-app:3000 there.
+services:
+  reference-app:
+    networks:
+      default: {}
+      proxy:
+        aliases: [prism-reference-app]
