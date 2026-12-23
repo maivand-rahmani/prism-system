@@ -1,0 +1,37 @@
+.page {
+  padding-block: var(--prism-spacing-semantic-section);
+}
+
+.header {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-semantic-stack);
+  justify-content: space-between;
+}
+
+.period {
+  display: grid;
+  gap: var(--prism-spacing-scale-1);
+  min-width: 12rem;
+}
+
+.metrics {
+  display: grid;
+  gap: var(--prism-spacing-semantic-stack);
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+}
+
+.panels {
+  align-items: start;
+  display: grid;
+  gap: var(--prism-spacing-semantic-stack);
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}
+
+.share {
+  align-items: baseline;
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}

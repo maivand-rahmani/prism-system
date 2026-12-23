@@ -1,0 +1,24 @@
+.page {
+  padding-block: var(--prism-spacing-semantic-section);
+}
+
+.header,
+.record {
+  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-3);
+  justify-content: space-between;
+}
+
+.filters {
+  align-items: end;
+  display: grid;
+  gap: var(--prism-spacing-semantic-stack);
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+
+.filter {
+  display: grid;
+  gap: var(--prism-spacing-scale-1);
+}

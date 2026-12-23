@@ -1,0 +1,61 @@
+.skip {
+  inset-block-start: var(--prism-spacing-scale-2);
+  inset-inline-start: var(--prism-spacing-scale-2);
+  position: absolute;
+  z-index: var(--prism-layers-overlay);
+}
+
+.skip:not(:focus-within) {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  width: 1px;
+}
+
+.topBar {
+  align-items: center;
+  display: flex;
+  gap: var(--prism-spacing-scale-3);
+  justify-content: space-between;
+  padding: var(--prism-spacing-scale-3) var(--prism-spacing-semantic-inset);
+}
+
+.frame {
+  padding: var(--prism-spacing-semantic-inset);
+}
+
+.side {
+  display: none;
+}
+
+.navigation {
+  display: grid;
+  gap: var(--prism-spacing-semantic-stack);
+}
+
+.group {
+  display: grid;
+  gap: var(--prism-spacing-scale-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.main {
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .topBar {
+    display: none;
+  }
+
+  .side {
+    display: block;
+  }
+}

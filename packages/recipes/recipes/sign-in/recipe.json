@@ -1,0 +1,13 @@
+{
+  "title": "Sign-in",
+  "summary": "A two-column sign-in page: a short promise beside provider buttons and an email form. On a phone the columns stack.",
+  "category": "auth",
+  "states": ["default", "loading", "error"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "Provider buttons, email, and password have full names, and browsers can fill both fields.",
+    "While one way in is opening, the others are disabled and the pressed one is marked busy.",
+    "A failed attempt is announced, keeps the email, and moves focus to the message."
+  ],
+  "verified": { "web": [] }
+}

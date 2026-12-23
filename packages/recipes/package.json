@@ -1,0 +1,72 @@
+{
+  "name": "@prism-system/recipes",
+  "version": "0.0.0",
+  "description": "Tested interface templates built from the Prism component contract: copyable source, a generated compatibility index, and live previews with any design system.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maivand-rahmani/prism-system"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./live": {
+      "types": "./dist/live.d.ts",
+      "default": "./dist/live.js"
+    },
+    "./live.css": "./dist/live.css",
+    "./recipes.json": "./dist/recipes.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "recipes",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build.mjs .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && node scripts/typecheck.mjs .",
+    "lint": "eslint .",
+    "clean": "rimraf dist .turbo"
+  },
+  "dependencies": {
+    "@prism-system/contract": "workspace:*"
+  },
+  "peerDependencies": {
+    "@types/react": ">=18.0.0",
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@prism-system/ui-system-a": "workspace:*",
+    "@prism-system/ui-system-b": "workspace:*",
+    "@prism-system/ui-system-plr": "workspace:*",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.27.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

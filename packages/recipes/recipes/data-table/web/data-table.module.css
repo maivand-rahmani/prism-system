@@ -1,0 +1,33 @@
+.page {
+  padding-block: var(--prism-spacing-semantic-section);
+}
+
+.toolbar {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-semantic-stack);
+  justify-content: space-between;
+}
+
+.search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  min-width: 40rem;
+}
+
+.check {
+  width: 3.5rem;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

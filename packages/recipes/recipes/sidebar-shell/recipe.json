@@ -1,0 +1,13 @@
+{
+  "title": "Sidebar shell",
+  "summary": "A workspace frame: grouped links beside the page on a wide screen, the same links in a dialog on a phone.",
+  "category": "layout",
+  "states": ["default"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "The first stop is a link that skips the navigation.",
+    "The current page is marked with aria-current, not only with color.",
+    "On a phone the links open in a dialog that traps focus, closes on Escape, and returns focus."
+  ],
+  "verified": { "web": [] }
+}

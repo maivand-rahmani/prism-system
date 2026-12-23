@@ -1,0 +1,12 @@
+{
+  "title": "Password reset request",
+  "summary": "One field, one button, and an answer that does not reveal whether the address has an account.",
+  "category": "auth",
+  "states": ["default", "error", "success"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "The email field has a visible label, a hint, and an error that is read with it.",
+    "The answer replaces the form and receives focus, so it is read once."
+  ],
+  "verified": { "web": [] }
+}

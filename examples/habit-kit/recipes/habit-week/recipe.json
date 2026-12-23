@@ -1,0 +1,12 @@
+{
+  "title": "Habits of the week",
+  "summary": "Every habit with its week and its share of kept days. Built on this project's own WeekStreak component.",
+  "category": "dashboard",
+  "states": ["default", "loading", "empty", "error"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "Every habit is a region named by its heading, and each day is a button that says its status.",
+    "A day that was not saved returns to its old status and the page says so."
+  ],
+  "verified": { "web": [] }
+}

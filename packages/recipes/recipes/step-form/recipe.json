@@ -1,0 +1,13 @@
+{
+  "title": "Form in steps",
+  "summary": "A longer form split into three steps with a check on each, a review before sending, and a way back to any answer.",
+  "category": "form",
+  "states": ["default", "error", "success"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "The list of steps marks the current one with aria-current and says which are done.",
+    "Every new step moves focus to its heading, and a failed check moves it to the first wrong field.",
+    "Answers stay when the person goes back."
+  ],
+  "verified": { "web": [] }
+}

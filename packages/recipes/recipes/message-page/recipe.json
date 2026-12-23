@@ -1,0 +1,12 @@
+{
+  "title": "Message page",
+  "summary": "A whole page for one message: not found, a failure with a retry, or a confirmed email.",
+  "category": "information",
+  "states": ["default", "error", "success"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "The title is the h1 and receives focus when the page replaces failed content.",
+    "The reference for support is plain text that can be selected and read."
+  ],
+  "verified": { "web": [] }
+}

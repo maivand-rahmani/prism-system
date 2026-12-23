@@ -2,7 +2,7 @@
   "name": "@prism-examples/habit-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "A project-owned component kit: one additional component for web and React Native, declared in prism.components.json.",
+  "description": "A project-owned component kit: one additional component for web and React Native, and one recipe built on it.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -17,10 +17,17 @@
       "react-native": "./src/*.native.tsx",
       "default": "./src/*.tsx"
     },
-    "./prism.components.json": "./prism.components.json"
+    "./prism.components.json": "./prism.components.json",
+    "./recipes": {
+      "types": "./dist/generated.d.ts",
+      "default": "./dist/generated.js"
+    },
+    "./recipes.css": "./dist/live.css",
+    "./recipes.json": "./dist/recipes.json"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.native.json --noEmit",
+    "build": "node ../../packages/recipes/scripts/build.mjs .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.native.json --noEmit && node ../../packages/recipes/scripts/typecheck.mjs .",
     "lint": "eslint ."
   },
   "dependencies": {
@@ -41,6 +48,7 @@
   },
   "devDependencies": {
     "@prism-system/native-core": "workspace:*",
+    "@prism-system/recipes": "workspace:*",
     "@prism-system/ui-system-plr-native": "workspace:*",
     "@types/react": "19.3.0",
     "esbuild": "0.27.7",

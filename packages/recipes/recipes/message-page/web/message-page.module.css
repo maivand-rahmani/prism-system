@@ -1,0 +1,6 @@
+.page {
+  align-content: center;
+  display: grid;
+  min-height: 100dvh;
+  padding: var(--prism-spacing-semantic-inset);
+}

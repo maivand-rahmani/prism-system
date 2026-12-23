@@ -1,0 +1,13 @@
+{
+  "title": "Data table",
+  "summary": "A sortable table with search, selection, a confirmed bulk delete, and pages that live in the address.",
+  "category": "table",
+  "states": ["default", "loading", "empty", "error"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "Sorting buttons live in the header cells, and aria-sort names the current order.",
+    "On a narrow screen the table scrolls in its own named region that the keyboard can reach.",
+    "Every checkbox is named after its row, and the number of chosen rows is announced."
+  ],
+  "verified": { "web": [] }
+}
