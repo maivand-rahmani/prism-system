@@ -11,6 +11,14 @@ const nextConfig = {
     // @prism-system:transpile:end
     "@prism-examples/habit-kit",
   ],
+  webpack(config) {
+    // The generated starter is package source, which names its own modules `.js`.
+    config.resolve.extensionAlias = {
+      ...config.resolve.extensionAlias,
+      ".js": [".ts", ".tsx", ".js"],
+    };
+    return config;
+  },
 };
 
 export default nextConfig;

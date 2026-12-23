@@ -1,0 +1,902 @@
+/* Studio owns placement and its own instruments: swatches, plots, and tracks.
+   Controls, text, and surfaces come from System A and are never restyled. */
+.studio {
+  --studio-line: 1px solid var(--prism-color-border-default);
+  --studio-pad: var(--prism-spacing-scale-3);
+
+  background: var(--prism-color-surface-canvas);
+  color: var(--prism-color-text-primary);
+  display: grid;
+  font-family: var(--prism-typography-family-sans);
+  font-size: 0.8125rem;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+.studio-hidden {
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.studio-top {
+  align-items: center;
+  border-block-end: var(--studio-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2) var(--prism-spacing-scale-3);
+  padding: 0.375rem max(var(--studio-pad), env(safe-area-inset-right)) 0.375rem
+    max(var(--studio-pad), env(safe-area-inset-left));
+}
+
+.studio-gap {
+  flex: 1;
+}
+
+.studio-actions,
+.studio-details-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-1);
+}
+
+.studio-pane-switch {
+  display: none;
+}
+
+.studio-body {
+  display: grid;
+  grid-row: 3;
+  grid-template-columns: 11rem minmax(21rem, 25rem) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.studio-body > * {
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Rail ------------------------------------------------------------------- */
+
+.studio-rail {
+  border-inline-end: var(--studio-line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--prism-spacing-scale-4);
+  overflow-y: auto;
+  padding: var(--studio-pad) var(--prism-spacing-scale-2);
+}
+
+.studio-rail > * {
+  min-width: 0;
+}
+
+.studio-rail ul,
+.studio-rows,
+.studio-findings,
+.studio-changes,
+.studio-contrast {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.studio-rail ul + ul {
+  border-block-start: var(--studio-line);
+  padding-block-start: var(--prism-spacing-scale-3);
+}
+
+.studio-rail li > button {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--prism-radius-sm);
+  color: var(--prism-color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--prism-spacing-scale-2);
+  justify-content: space-between;
+  min-height: 1.875rem;
+  padding: 0 var(--prism-spacing-scale-2);
+  text-align: start;
+  width: 100%;
+}
+
+.studio-rail li > button:hover {
+  background: var(--prism-color-surface-sunken);
+}
+
+.studio-rail li > button[aria-current] {
+  background: var(--prism-color-surface-sunken);
+  color: var(--prism-color-text-primary);
+  font-weight: 600;
+}
+
+.studio
+  :is(
+    .studio-rail li > button,
+    .studio-cell,
+    .studio-changes li > button:first-child
+  ):focus-visible,
+.studio :is(pre, .studio-pick input):focus-visible,
+.studio-dialog :is(pre, .studio-pick input):focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+  outline-offset: 1px;
+}
+
+.studio-count {
+  font-family: var(--prism-typography-family-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.studio-count[data-tone="warning"] {
+  color: var(--prism-color-status-warning);
+}
+
+.studio-count[data-tone="error"] {
+  color: var(--prism-color-status-danger);
+}
+
+/* Editor ----------------------------------------------------------------- */
+
+.studio-editor {
+  align-content: start;
+  border-inline-end: var(--studio-line);
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  overflow-y: auto;
+  padding: var(--studio-pad);
+  scrollbar-gutter: stable;
+}
+
+.studio-editor > * {
+  min-width: 0;
+}
+
+.studio-editor > h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  outline: none;
+}
+
+.studio-group {
+  display: grid;
+  justify-items: start;
+}
+
+.studio-group > * {
+  width: 100%;
+}
+
+.studio-group > button {
+  justify-self: start;
+  margin-block-start: var(--prism-spacing-scale-2);
+  width: auto;
+}
+
+.studio-group-head,
+.studio-row-line {
+  align-items: center;
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  grid-template-columns: minmax(5.5rem, 1fr) minmax(0, 7.75rem) minmax(0, 7.75rem);
+}
+
+.studio-group-head {
+  color: var(--prism-color-text-muted);
+  font-size: 0.75rem;
+  padding-block: var(--prism-spacing-scale-3) var(--prism-spacing-scale-1);
+}
+
+.studio-group-head h3 {
+  font-size: inherit;
+  font-weight: 500;
+  margin: 0;
+}
+
+.studio-columns {
+  display: contents;
+}
+
+.studio-columns > span {
+  padding-inline-start: 0.25rem;
+}
+
+.studio-row {
+  border-block-start: var(--studio-line);
+}
+
+.studio-row:last-child {
+  border-block-end: var(--studio-line);
+}
+
+.studio-row-line {
+  min-height: 2.25rem;
+}
+
+.studio-row:not(:has(.studio-cell)) > .studio-row-line {
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 8.5rem) 5.5rem auto;
+}
+
+.studio-row[data-token^="typography.family"] > .studio-row-line,
+.studio-row[data-token^="shadow"] > .studio-row-line,
+.studio-row[data-token^="motion.easing"] > .studio-row-line {
+  grid-template-columns: minmax(4.5rem, 0.6fr) minmax(0, 1.4fr) auto auto;
+}
+
+.studio-row-name {
+  overflow-wrap: anywhere;
+}
+
+.studio-dot {
+  background: var(--prism-color-status-info);
+  border-radius: 50%;
+  display: inline-block;
+  height: 0.375rem;
+  margin-inline-start: 0.375rem;
+  vertical-align: middle;
+  width: 0.375rem;
+}
+
+.studio-row-message {
+  color: var(--prism-color-status-warning);
+  font-size: 0.75rem;
+  margin: 0;
+  padding-block-end: var(--prism-spacing-scale-2);
+}
+
+.studio-row-message[data-severity="error"] {
+  color: var(--prism-color-status-danger);
+}
+
+.studio-linked,
+.studio-number,
+.studio-cell-value,
+.studio output,
+.studio-change-values {
+  font-family: var(--prism-typography-family-mono);
+  font-size: 0.6875rem;
+}
+
+.studio-linked,
+.studio-cell-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-cell {
+  align-items: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--prism-radius-sm);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  min-width: 0;
+  padding: 0 0.25rem;
+  text-align: start;
+}
+
+.studio-cell:hover {
+  background: var(--prism-color-surface-sunken);
+}
+
+.studio-cell[aria-expanded="true"] {
+  background: var(--prism-color-surface-raised);
+  border-color: var(--prism-color-border-strong);
+}
+
+/* The checker behind a swatch shows how much of a translucent color is left. */
+.studio-swatch {
+  background: conic-gradient(#fff 25%, #c9c9c9 0 50%, #fff 0 75%, #c9c9c9 0) 0 0 / 8px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 4px;
+  display: inline-flex;
+  flex: none;
+  height: 1.125rem;
+  overflow: hidden;
+  vertical-align: middle;
+  width: 1.125rem;
+}
+
+.studio-swatch > span {
+  flex: 1;
+}
+
+.studio-flag {
+  border: 0.3125rem solid transparent;
+  border-block-end-color: var(--prism-color-status-warning);
+  border-block-start-width: 0;
+  flex: none;
+  height: 0;
+  margin-inline-start: auto;
+  width: 0;
+}
+
+.studio-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* Specimens -------------------------------------------------------------- */
+
+.studio-specimen {
+  align-items: center;
+  color: var(--prism-color-text-secondary);
+  display: flex;
+  gap: 0.375rem;
+  justify-content: space-between;
+  max-height: 2.25rem;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.studio-row:is([data-token^="shadow"], [data-token^="typography.family"]) .studio-specimen {
+  overflow: visible;
+  padding-inline: 0.5rem;
+}
+
+.studio-bar {
+  background: var(--prism-color-text-secondary);
+  height: 0.5rem;
+}
+
+.studio-corner {
+  border: 2px solid var(--prism-color-text-secondary);
+  border-block-end: 0;
+  border-inline-end: 0;
+  height: 1.5rem;
+  width: 3rem;
+}
+
+.studio-lift {
+  background: var(--prism-color-surface-raised);
+  border-radius: 4px;
+  height: 1.25rem;
+  width: 2rem;
+}
+
+/* Details ---------------------------------------------------------------- */
+
+.studio-details {
+  background: var(--prism-color-surface-raised);
+  border: var(--studio-line);
+  border-radius: var(--prism-radius-md);
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  margin-block-end: var(--prism-spacing-scale-3);
+  padding: var(--studio-pad);
+}
+
+.studio-details > * {
+  min-width: 0;
+}
+
+.studio-details p,
+.studio-tool p,
+.studio-editor > p {
+  margin: 0;
+}
+
+.studio-details-title {
+  font-weight: 600;
+}
+
+.studio-hint {
+  color: var(--prism-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.studio-color-editor,
+.studio-layers,
+.studio-easing {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.studio-value {
+  align-items: center;
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.studio-pick {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.studio-pick input {
+  background: none;
+  border: 1px solid var(--prism-color-border-strong);
+  border-radius: var(--prism-radius-sm);
+  cursor: pointer;
+  height: 1.875rem;
+  padding: 2px;
+  width: 3rem;
+}
+
+.studio-channels {
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.studio-channel {
+  align-items: center;
+  column-gap: var(--prism-spacing-scale-2);
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 3.25rem;
+}
+
+.studio-channel > output {
+  text-align: end;
+}
+
+/* The gradient sits right above its slider and lines up with the thumb. */
+.studio-track {
+  border-radius: 999px;
+  grid-column: 2;
+  grid-row: 1;
+  height: 0.375rem;
+}
+
+.studio-channel:has(.studio-track) {
+  grid-template-rows: auto auto;
+}
+
+.studio-channel:has(.studio-track) > :is(:first-child, output) {
+  grid-row: 1 / span 2;
+}
+
+.studio-channel:has(.studio-track) > :nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.studio-contrast {
+  border-block-start: var(--studio-line);
+  display: grid;
+  gap: 0.375rem;
+  padding-block-start: var(--prism-spacing-scale-3);
+}
+
+.studio-contrast li {
+  align-items: center;
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.studio-contrast li[data-passes="false"] > :last-child {
+  color: var(--prism-color-status-danger);
+}
+
+.studio-sample {
+  border: var(--studio-line);
+  border-radius: 4px;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-align: center;
+  width: 2rem;
+}
+
+.studio-reach summary {
+  cursor: pointer;
+}
+
+.studio-follow {
+  align-items: center;
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.studio-reach {
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  margin: 0;
+}
+
+.studio-reach > div {
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+}
+
+.studio-reach dt {
+  color: var(--prism-color-text-muted);
+}
+
+.studio-reach dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio-layer {
+  border: 0;
+  border-block-end: var(--studio-line);
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  min-width: 0;
+  padding: 0 0 var(--prism-spacing-scale-3);
+}
+
+.studio-layer legend {
+  font-weight: 500;
+  padding: 0 0 var(--prism-spacing-scale-1);
+}
+
+.studio-layer > label:not(.studio-pick),
+.studio-points > label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.studio-layer > .studio-pick {
+  grid-column: 1 / span 2;
+}
+
+.studio-layer > .studio-channel {
+  grid-column: 1 / -1;
+}
+
+.studio-layer > button,
+.studio-layers > button,
+.studio-easing > button {
+  justify-self: start;
+}
+
+.studio-points {
+  align-items: end;
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.studio-tool .studio-points {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.studio-easing svg {
+  background: var(--prism-color-surface-sunken);
+  border-radius: var(--prism-radius-sm);
+  height: 9rem;
+  width: 100%;
+}
+
+.studio-easing path {
+  fill: none;
+  stroke: var(--prism-color-border-strong);
+  stroke-width: 0.75;
+}
+
+.studio-easing .studio-curve {
+  stroke: var(--prism-color-text-primary);
+  stroke-width: 2;
+}
+
+.studio-run {
+  background: var(--prism-color-surface-sunken);
+  border-radius: 999px;
+  overflow: hidden;
+  padding: 0.25rem;
+}
+
+.studio-run > span {
+  background: var(--prism-color-action-primary);
+  border-radius: 50%;
+  display: block;
+  height: 0.75rem;
+  position: relative;
+  width: 0.75rem;
+}
+
+/* Studio plays the curve only on request, so it runs with reduced motion too. */
+.studio-run > span[data-run="true"] {
+  animation: studio-run 1s both;
+}
+
+@keyframes studio-run {
+  from {
+    inset-inline-start: 0;
+  }
+  to {
+    inset-inline-start: calc(100% - 0.75rem);
+  }
+}
+
+.studio-tool {
+  border-block-end: var(--studio-line);
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  padding-block-end: var(--prism-spacing-scale-3);
+}
+
+.studio-optional {
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  justify-items: start;
+}
+
+/* Review ----------------------------------------------------------------- */
+
+.studio-findings > li,
+.studio-changes > li {
+  border-block-start: var(--studio-line);
+  padding-block: var(--prism-spacing-scale-3);
+}
+
+.studio-finding {
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.studio-finding p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio-finding-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.studio-changes > li {
+  align-items: center;
+  display: grid;
+  gap: 0.25rem var(--prism-spacing-scale-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.studio-changes li > button:first-child {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--prism-color-border-strong);
+  text-underline-offset: 3px;
+}
+
+.studio-change-values {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  grid-column: 1;
+  overflow-wrap: anywhere;
+}
+
+.studio-changes li > button:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* Preview ---------------------------------------------------------------- */
+
+.studio-preview {
+  background: var(--prism-color-surface-sunken);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.studio-preview-bar {
+  align-items: center;
+  background: var(--prism-color-surface-canvas);
+  border-block-end: var(--studio-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2);
+  padding: 0.375rem var(--studio-pad);
+}
+
+.studio-frames {
+  display: grid;
+  gap: var(--studio-pad);
+  min-height: 0;
+  padding: var(--studio-pad);
+}
+
+.studio-frames[data-split="true"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.studio-frame {
+  display: grid;
+  gap: 0.375rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.studio-frame figcaption {
+  color: var(--prism-color-text-secondary);
+  display: flex;
+  gap: var(--prism-spacing-scale-3);
+  justify-content: space-between;
+}
+
+.studio-frame-box {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio-frame iframe {
+  background: var(--prism-color-surface-canvas);
+  border: 0;
+  display: block;
+  margin-inline: auto;
+  outline: 1px solid var(--prism-color-border-default);
+  outline-offset: -1px;
+  transform-origin: 0 0;
+}
+
+.studio-status {
+  border-block-start: var(--studio-line);
+  color: var(--prism-color-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  gap: 0.125rem var(--prism-spacing-scale-4);
+  grid-row: 4;
+  padding: 0.375rem max(var(--studio-pad), env(safe-area-inset-right))
+    max(0.375rem, env(safe-area-inset-bottom)) max(var(--studio-pad), env(safe-area-inset-left));
+}
+
+.studio-status > :last-child {
+  margin-inline-start: auto;
+}
+
+/* Dialogs ---------------------------------------------------------------- */
+
+.studio-dialog-body {
+  display: grid;
+  gap: var(--prism-spacing-scale-4);
+  padding-block: var(--prism-spacing-scale-4);
+}
+
+.studio-dialog-body > * {
+  min-width: 0;
+}
+
+.studio-code {
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.studio-code-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.studio-code pre {
+  background: var(--prism-color-surface-sunken);
+  border-radius: var(--prism-radius-sm);
+  direction: ltr;
+  font-family: var(--prism-typography-family-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  margin: 0;
+  max-height: 16rem;
+  overflow: auto;
+  padding: var(--prism-spacing-scale-3);
+  text-align: start;
+}
+
+/* Narrower windows -------------------------------------------------------- */
+
+@media (max-width: 75rem) {
+  .studio-body {
+    grid-template-columns: minmax(20rem, 23rem) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .studio-rail {
+    align-items: center;
+    border-block-end: var(--studio-line);
+    border-inline-end: 0;
+    flex-direction: row;
+    gap: var(--prism-spacing-scale-3);
+    grid-column: 1 / -1;
+    overflow-x: auto;
+    padding-block: var(--prism-spacing-scale-2);
+  }
+
+  .studio-rail > :first-child {
+    flex: none;
+    width: 11rem;
+  }
+
+  .studio-rail ul {
+    display: flex;
+    flex: none;
+  }
+
+  .studio-rail ul + ul {
+    border-block-start: 0;
+    border-inline-start: var(--studio-line);
+    padding-block-start: 0;
+    padding-inline-start: var(--prism-spacing-scale-3);
+  }
+
+  .studio-rail li > button {
+    white-space: nowrap;
+  }
+}
+
+/* One pane at a time: a half-width editor and preview would both be useless. */
+@media (max-width: 52rem) {
+  .studio-pane-switch {
+    border-block-end: var(--studio-line);
+    display: block;
+    grid-row: 2;
+    padding: var(--prism-spacing-scale-2) var(--studio-pad);
+  }
+
+  .studio-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studio-editor {
+    border-inline-end: 0;
+  }
+
+  .studio[data-pane="edit"] .studio-preview,
+  .studio[data-pane="preview"] :is(.studio-rail, .studio-editor) {
+    display: none;
+  }
+
+  .studio[data-pane="preview"] .studio-body {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .studio-frames[data-split="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .studio-status > :nth-child(2) {
+    display: none;
+  }
+}
+
+/* Fingers need room that a mouse does not. */
+@media (pointer: coarse) {
+  .studio-rail li > button,
+  .studio-cell,
+  .studio-pick input {
+    min-height: 2.75rem;
+  }
+}

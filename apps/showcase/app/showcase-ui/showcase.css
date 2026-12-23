@@ -1231,3 +1231,57 @@ body {
     display: none;
   }
 }
+
+/* Site navigation, shared by the catalog and Studio headers. It reads the
+   neutral token names, so it follows whichever system surrounds it. */
+.app-nav,
+.app-nav ul {
+  align-items: center;
+  display: flex;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.app-nav ul {
+  gap: var(--prism-spacing-scale-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav a {
+  align-items: center;
+  border-radius: var(--prism-radius-sm);
+  color: var(--prism-color-text-secondary);
+  display: inline-flex;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  min-height: 2rem;
+  padding-inline: var(--prism-spacing-scale-2);
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  color: var(--prism-color-text-primary);
+}
+
+.app-nav a[aria-current] {
+  color: var(--prism-color-text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+
+.app-nav a:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+}
+
+.app-nav .brand-mark {
+  background: var(--prism-color-action-primary);
+  color: var(--prism-color-action-primary-text);
+}
+
+@media (pointer: coarse) {
+  .app-nav a {
+    min-height: 2.75rem;
+  }
+}
