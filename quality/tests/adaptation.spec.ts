@@ -47,7 +47,7 @@ for (const system of systems) {
       }
     }
 
-    test("reduced motion leaves nothing moving but a slowed busy sign", async ({ page }) => {
+    test("reduced motion leaves nothing moving", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       const root = await openHarness(page, system, null);
       await page.waitForTimeout(300);
@@ -58,12 +58,6 @@ for (const system of systems) {
             .filter((animation) => animation.playState === "running")
             // Systems shorten a transition to 0.01ms so that its end event still fires.
             .filter((animation) => Number(animation.effect?.getComputedTiming().duration) > 1)
-            // A system may keep the sign that a control is busy, turning slowly, instead of stopping it.
-            .filter((animation) => {
-              const target = (animation.effect as KeyframeEffect | null)?.target;
-              const slow = Number(animation.effect?.getComputedTiming().duration) >= 2000;
-              return !(slow && target?.closest('[aria-busy="true"]'));
-            })
             .map((animation) => {
               const target = (animation.effect as KeyframeEffect | null)?.target;
               const name = (animation as CSSAnimation).animationName ?? "transition";
