@@ -68,7 +68,7 @@ jobs:
     # A device run is longer than the pause between pushes, so it is let finish;
     # GitHub keeps only the newest waiting job of each platform.
     concurrency:
-      group: native-${{ matrix.platform }}-${{ github.ref }}
+      group: native-${{ matrix.runner }}-${{ github.ref }}
       cancel-in-progress: false
     timeout-minutes: 60
     strategy:
@@ -81,6 +81,10 @@ jobs:
           - platform: ios
             name: iOS Simulator
             runner: macos-latest
+          # Arm machines are often all taken; the Intel ones have a queue of their own.
+          - platform: ios
+            name: iOS Simulator (Intel)
+            runner: macos-26-intel
     env:
       APPIUM_HOME: ${{ github.workspace }}/quality/native
     steps:
@@ -174,7 +178,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: native-${{ matrix.platform }}
+          name: native-${{ matrix.platform }}-${{ matrix.runner }}
           path: |
             quality/report/native-${{ matrix.platform }}
             quality/native/appium.log

@@ -88,7 +88,7 @@ const BUILDS = {
         ...["-workspace", workspace, "-scheme", scheme],
         ...["-configuration", "Release", "-sdk", "iphonesimulator"],
         ...["-destination", "generic/platform=iOS Simulator", "-derivedDataPath", "build"],
-        ...["ARCHS=arm64", "CODE_SIGNING_ALLOWED=NO", "-quiet"],
+        ...[`ARCHS=${process.arch === "arm64" ? "arm64" : "x86_64"}`, "CODE_SIGNING_ALLOWED=NO", "-quiet"],
       ],
       ios,
     );
