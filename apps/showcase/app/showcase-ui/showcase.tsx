@@ -36,7 +36,7 @@ export function Showcase({
   const [themeReady, setThemeReady] = React.useState(false);
   const [variantName, setVariantName] = React.useState<ComponentName | null>(null);
   const system = getRegisteredSystem(systemId);
-  const { Badge, Button, Select } = system.components;
+  const { Badge, Button, Link, Select } = system.components;
   const Tabs = withParts(system.components.Tabs, "List", "Trigger", "Content");
   const darkAvailable = hasDarkTheme(system);
   const iconCount = system.manifest.publicApi["./icons"]?.length ?? 0;
@@ -81,6 +81,7 @@ export function Showcase({
           </span>
         </div>
         <div className="showcase-actions">
+          <Link href={`/recipes?system=${system.id}`}>Recipes</Link>
           <div className="system-picker-label">
             <span id="active-system-label">Active system</span>
             <Select value={system.id} onValueChange={setSystemId}>
