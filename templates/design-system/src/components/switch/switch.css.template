@@ -9,3 +9,5 @@
 :where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-switch-sm[data-state="checked"] .{{SYSTEM_CLASS}}-switch-thumb { transform: translateX(16px); }
 /* The form value lives in a hidden input as wide as the control; it must not widen an RTL page. */
 :where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-switch + input { height: 1px !important; transform: none !important; width: 1px !important; }
+:where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-switch[data-state="checked"]:dir(rtl) .{{SYSTEM_CLASS}}-switch-thumb { transform: translateX(-18px); }
+:where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-switch-sm[data-state="checked"]:dir(rtl) .{{SYSTEM_CLASS}}-switch-thumb { transform: translateX(-16px); }

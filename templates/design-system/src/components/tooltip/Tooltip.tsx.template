@@ -34,7 +34,13 @@ export const TooltipTrigger = React.forwardRef<HTMLButtonElement, CoreTooltipTri
     return (
       <TooltipTriggerPrimitive
         ref={ref}
-        className={cn(ui, "{{SYSTEM_CLASS}}-tooltip-trigger", className)}
+        className={cn(
+          ui,
+          "{{SYSTEM_CLASS}}-tooltip-trigger",
+          // A trigger rendered as another component keeps that component's look.
+          !props.asChild && "{{SYSTEM_CLASS}}-tooltip-trigger-text",
+          className,
+        )}
         {...props}
       />
     );
