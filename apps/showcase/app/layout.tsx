@@ -7,7 +7,7 @@ import "@prism-system/ui-system-plr/styles.css";
 // @prism-system:styles:end
 import "./fonts.css";
 import "./showcase.css";
-import { THEME_BOOT_SCRIPT, THEME_COLORS } from "./theme";
+import { THEME_BOOT_SCRIPT } from "./theme";
 
 export const metadata: Metadata = {
   title: "Maivand design systems · Showcase",
@@ -20,10 +20,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
-  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
