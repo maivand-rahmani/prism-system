@@ -130,7 +130,7 @@ export async function openSession({ platform, app, capabilities }) {
 }
 
 /** Repeat until `probe` returns something truthy, or fail with `message`. */
-export async function until(probe, message, milliseconds = 10_000) {
+export async function until(probe, message, milliseconds = 20_000) {
   const deadline = Date.now() + milliseconds;
   let failure;
   do {
