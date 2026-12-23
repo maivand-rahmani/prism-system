@@ -1,0 +1,38 @@
+/* Test-page layout only. The page must not restyle package components. */
+@font-face {
+  font-family: "Instrument Sans";
+  font-weight: 400 700;
+  src: url("../../apps/showcase/public/fonts/instrument-sans-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-weight: 300 600;
+  src: url("../../apps/showcase/public/fonts/newsreader-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  src: url("../../apps/showcase/public/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  src: url("../../apps/showcase/public/fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+}
+html,
+body {
+  margin: 0;
+}
+.quality-page {
+  box-sizing: border-box;
+  max-width: 960px;
+  min-height: 100vh;
+  padding: 16px;
+}
+.quality-component {
+  padding-block: 16px;
+}
+.quality-scenario {
+  max-width: 560px;
+  padding: 8px;
+}

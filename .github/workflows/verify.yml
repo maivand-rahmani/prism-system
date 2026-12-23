@@ -46,6 +46,10 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # Boundaries, CSS containment, and size of the packed packages. No browser.
+      - name: Check packed boundaries, CSS containment and size
+        run: pnpm quality:artifacts
+
       - name: Lint
         run: pnpm lint
 

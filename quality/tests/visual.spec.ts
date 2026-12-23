@@ -1,0 +1,45 @@
+import policy from "../visual.config.json" with { type: "json" };
+import { expect, openHarness, systems, test } from "./harness";
+
+/**
+ * Visual regression per component: light and dark on a wide page, light on a
+ * phone width. Baselines are recorded only by the pinned container described in
+ * docs/v4/quality.md, because fonts rasterize differently elsewhere.
+ *
+ * A system without a gate still renders and attaches its screenshots, so its
+ * changes stay reviewable without blocking a redesign in progress.
+ */
+const gates = policy as Record<string, { gate: boolean; reason?: string }>;
+const SHOTS = [
+  { name: "light", theme: "light", width: 1024 },
+  { name: "dark", theme: "dark", width: 1024 },
+  { name: "phone", theme: "light", width: 390 },
+] as const;
+
+test("every registered system has a visual policy", () => {
+  expect(Object.keys(gates).sort()).toEqual(systems.map((system) => system.id).sort());
+  for (const [id, entry] of Object.entries(gates)) {
+    expect(entry.gate || Boolean(entry.reason), `${id} needs a reason`).toBe(true);
+  }
+});
+
+for (const system of systems) {
+  test.describe(system.id, () => {
+    for (const component of system.components) {
+      for (const shot of SHOTS) {
+        test(`${component} ${shot.name}`, async ({ page }, testInfo) => {
+          await page.setViewportSize({ width: shot.width, height: 900 });
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          const root = await openHarness(page, system, component, { theme: shot.theme });
+          const name = `${system.id}/${component}-${shot.name}.png`;
+          if (gates[system.id]?.gate) {
+            await expect(root).toHaveScreenshot(name.split("/"));
+          } else {
+            const body = await root.screenshot({ animations: "disabled" });
+            await testInfo.attach(name, { body, contentType: "image/png" });
+          }
+        });
+      }
+    }
+  });
+}

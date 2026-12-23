@@ -1,0 +1,85 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, systems, test } from "./harness";
+
+/** The built Showcase and Reference App, as a visitor gets them. */
+const SHOWCASE = "http://127.0.0.1:4311";
+const REFERENCE = "http://127.0.0.1:4312";
+
+test.describe("Showcase", () => {
+  for (const system of systems) {
+    test(`${system.id}: every section opens without errors`, async ({ page }) => {
+      await page.goto(`${SHOWCASE}/showcase/${system.id}`);
+      await expect(page.locator("main.showcase-shell")).toHaveAttribute("data-system", system.id);
+      for (const [tab, heading] of [
+        ["Required", "Required components"],
+        ["Additional", "Additional capabilities"],
+        ["Icons", null],
+        ["Foundations", null],
+      ] as const) {
+        await page
+          .getByRole("tab", { name: new RegExp(`^${tab}`) })
+          .first()
+          .click();
+        const panel = page.locator(".showcase-panel").first();
+        await expect(panel).not.toBeEmpty();
+        if (heading) await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+      }
+    });
+
+    test(`${system.id}: the variants dialog opens and closes`, async ({ page }) => {
+      await page.goto(`${SHOWCASE}/showcase/${system.id}`);
+      const open = page.getByRole("button", { name: "Open all Button variants" });
+      await open.click();
+      const dialog = page.getByRole("dialog", { name: "Button variants" });
+      await expect(dialog.getByRole("button", { name: /primary · md/ })).toBeVisible();
+      await dialog.getByRole("button", { name: "Done" }).click();
+      await expect(dialog).toHaveCount(0);
+    });
+
+    for (const width of [320, 1280]) {
+      test(`${system.id}: no sideways scroll at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(`${SHOWCASE}/showcase/${system.id}`);
+        const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+        expect(scroll).toBeLessThanOrEqual(width);
+      });
+    }
+  }
+
+  test("the saved theme applies before hydration and survives a reload", async ({ page }) => {
+    await page.goto(`${SHOWCASE}/showcase/system-a`);
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await page.reload({ waitUntil: "commit" });
+    await expect(page.locator("html")).toHaveAttribute("data-prism-theme", "dark");
+    await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+  });
+
+  test("an unknown system is a 404", async ({ request }) => {
+    expect((await request.get(`${SHOWCASE}/showcase/nope`)).status()).toBe(404);
+  });
+});
+
+test.describe("Reference App", () => {
+  test("switches systems without a reload or an error", async ({ page }) => {
+    await page.goto(REFERENCE);
+    for (const system of systems) {
+      await page.getByRole("combobox", { name: "Design system selector" }).click();
+      await page.getByRole("option", { name: system.name }).click();
+      await expect(page.locator(`.${system.uiClass}`).first()).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Good morning");
+    }
+  });
+
+  for (const width of [320, 1280]) {
+    test(`has no serious axe violation or sideways scroll at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(REFERENCE);
+      const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scroll).toBeLessThanOrEqual(width);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze();
+      expect(violations.map(({ id, nodes }) => `${id} × ${nodes.length}`)).toEqual([]);
+    });
+  }
+});

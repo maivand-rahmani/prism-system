@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+      # Long-lived integration branch; remove this line when it is merged.
+      - feat/prism-universal-platform
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -16,3 +18,10 @@ permissions:
 jobs:
   verify:
     uses: ./.github/workflows/verify.yml
+
+  # Runs beside the fast gate, so a browser failure never delays its result.
+  # Release and publish reuse verify.yml only; they never wait for a browser.
+  browser:
+    uses: ./.github/workflows/quality.yml
+    with:
+      scope: pull-request

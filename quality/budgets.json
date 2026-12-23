@@ -1,0 +1,20 @@
+{
+  "system-a": {
+    "js-all": 89856,
+    "js-button": 87552,
+    "js-tokens": 1280,
+    "css": 22272
+  },
+  "system-b": {
+    "js-all": 68608,
+    "js-button": 66816,
+    "js-tokens": 1024,
+    "css": 7424
+  },
+  "system-plr": {
+    "js-all": 86784,
+    "js-button": 84480,
+    "js-tokens": 1280,
+    "css": 25600
+  }
+}

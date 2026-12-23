@@ -15,6 +15,7 @@ const directories = [
   "packages/system-b",
   "packages/system-plr",
   "packages/tools/test",
+  "quality/lib",
 ];
 const files = directories.flatMap((directory) =>
   readdirSync(join(root, directory), { withFileTypes: true })

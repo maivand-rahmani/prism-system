@@ -25,6 +25,7 @@ design-systems/
 │   ├── system-a/          # @prism-system/ui-system-a — test design system
 │   ├── system-b/          # @prism-system/ui-system-b — test design system
 │   └── tools/             # @prism-system/tools — published consumer tooling (prism-ds)
+├── quality/               # browser, visual, and packed-artifact checks (private)
 ├── templates/design-system/   # current package template used by `pnpm ds:create`
 ├── fixtures/consumer-product/ # static example of a product repository
 ├── skills/                # agent-agnostic lifecycle instructions
@@ -296,6 +297,12 @@ pnpm ds:release <id> --approved     # prepare a release (never versions/publishe
 pnpm ds:check-tools                 # packed tooling and manifest check
 pnpm ds:check-docs                  # active documentation and local-link check
 pnpm ds:check-all                   # full acceptance gate (packed artifacts)
+pnpm quality:artifacts              # packed boundaries, CSS containment, size
+pnpm quality:components             # Chromium behavior, a11y, layout, touch
+pnpm quality:visual                 # visual regression against baselines
+pnpm quality:apps                   # built Showcase and Reference App
+pnpm quality:engines                # Firefox, WebKit, emulated iPhone
+pnpm quality:next                   # packed packages in a clean Next.js app
 pnpm ds:connect --cwd <consumer-root>     # configure a consumer repository (wrapper)
 pnpm ds:check-usage --cwd <consumer-root> # strict usage validation (wrapper)
 ```
@@ -360,5 +367,6 @@ canonical `skills/references/*.md` files. Edit the canonical reference and run
 by the skills regression (`scripts/check-skills.test.mjs`).
 
 Quality criteria and coverage limits: `docs/v4/quality.md`. CI, release, and publish
-verification jobs share `.github/workflows/verify.yml`; the full acceptance gate is the
+verification jobs share `.github/workflows/verify.yml`, which never starts a browser;
+browser checks live in `.github/workflows/quality.yml`; the full acceptance gate is the
 packed-artifact check run by `ds:check-all`.

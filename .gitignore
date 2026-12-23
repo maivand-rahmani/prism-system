@@ -20,6 +20,8 @@ coverage
 *.lcov
 .playwright-mcp
 qa-*.png
+quality/.harness/
+quality/report/
 
 # Environment
 .env

@@ -1,0 +1,31 @@
+{
+  "name": "@prism-system/quality",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser, visual, and packed-artifact checks for the Prism design systems.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint harness lib scripts tests playwright.config.ts playwright.apps.config.ts",
+    "artifacts": "node scripts/check-artifacts.mjs",
+    "components": "playwright test --project=chromium --project=phone",
+    "engines": "playwright test --project=firefox --project=webkit --project=iphone",
+    "visual": "playwright test --project=visual",
+    "apps": "playwright test --config=playwright.apps.config.ts",
+    "next-consumer": "node scripts/check-next-consumer.mjs"
+  },
+  "dependencies": {
+    "@prism-system/ui-core": "workspace:*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.18.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.27.7",
+    "typescript": "5.9.3"
+  }
+}
