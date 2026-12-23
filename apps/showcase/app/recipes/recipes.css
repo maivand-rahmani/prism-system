@@ -24,6 +24,7 @@
 .recipe-page > section {
   display: grid;
   gap: var(--prism-spacing-scale-3);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .recipe-grid {

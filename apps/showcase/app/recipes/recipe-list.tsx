@@ -63,7 +63,7 @@ function RecipeCard({
   recipe: (typeof recipes)[number];
 }) {
   const Card = withParts(system.components.Card, "Header", "Title", "Description", "Content");
-  const { Badge, Link } = system.components;
+  const { Badge, Link, Text } = system.components;
   const missing = missingParts(recipe, system);
   return (
     <Card>
@@ -78,11 +78,12 @@ function RecipeCard({
           {missing.length === 0 ? (
             <Badge variant="success">Works with {system.name}</Badge>
           ) : (
-            <Badge variant="warning">Needs {missing.join(", ")}</Badge>
+            <Badge variant="warning">Not in {system.name}</Badge>
           )}
           {recipe.platforms.native && <Badge variant="outline">React Native</Badge>}
           {recipeOwner(recipe.id) && <Badge variant="outline">Project recipe</Badge>}
         </div>
+        {missing.length > 0 && <Text>Needs {missing.join(", ")}</Text>}
       </Card.Content>
     </Card>
   );
