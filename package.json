@@ -36,6 +36,7 @@
     "quality:visual": "pnpm --filter @prism-system/quality visual",
     "quality:apps": "pnpm --filter @prism-system/quality apps",
     "quality:next": "pnpm --filter @prism-system/quality next-consumer",
+    "quality:expo": "pnpm --filter @prism-system/quality expo-consumer",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "version-packages-and-sync": "pnpm version-packages && pnpm ds:sync-versions",

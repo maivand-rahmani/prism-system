@@ -4,7 +4,7 @@ name: Browser quality
 #   pull-request  Chromium behavior, accessibility, layout, and touch; visual
 #                 regression; the built Showcase and Reference App.
 #   full          The above plus Firefox, WebKit, the emulated iPhone, a clean
-#                 Next.js consumer, and the React 18/19 extension matrix.
+#                 Next.js consumer, a clean Expo bundle, and the React 18/19 extension matrix.
 
 on:
   workflow_call:
@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","engines","next","extensions"]' || '["components","visual","apps"]') }}
+        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","engines","next","expo","extensions"]' || '["components","visual","apps"]') }}
     env:
       HOME: /root
       NEXT_TELEMETRY_DISABLED: "1"

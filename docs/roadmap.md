@@ -43,9 +43,9 @@
 
 | Поток | Статус | Доказательство | Открыто |
 | --- | --- | --- | --- |
-| Общая основа | готово | `pnpm test`, типы, lint, `pnpm quality:artifacts`, `pnpm ds:check-all` | Metro на упакованных пакетах |
-| Компоненты проектов | готово для веба, native проверен типами | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Команда для потребителей в `prism-ds`; запуск на устройстве |
-| React Native | основа готова, компонентов ноль | `packages/native-core`, `packages/system-plr-native`, типы | Все 31 компонент базового набора и галерея |
+| Общая основа | готово | `pnpm test`, типы, lint, `pnpm ds:check-all`; упакованные пакеты: `pnpm quality:artifacts`, `quality:next`, `quality:expo` (Expo SDK 58, сборка Metro для iOS и Android) | |
+| Компоненты проектов | готово для веба, native проверен типами и сборкой Metro | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Команда для потребителей в `prism-ds`; запуск на устройстве |
+| React Native | основа готова, компонентов ноль | `packages/native-core`, `packages/system-plr-native`, `pnpm quality:expo` | Все 31 компонент базового набора и галерея |
 | CLI и TUI | в работе | `packages/tools` | Читать `@prism-system/contract`, нативный манифест и `prism.components.json` |
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Первый запуск браузерных наборов |
 | Studio | не начато | | |
@@ -69,7 +69,8 @@
 
 ## Не проверено
 
-- iOS и Android: ни симулятор, ни устройство. Нативный код проверен только типами.
+- iOS и Android: ни симулятор, ни устройство. Нативный код проверен типами и
+  сборкой Metro, на экране его ещё никто не видел.
 - Браузер: в среде разработки нет Chromium, поэтому Showcase проверен сборкой и серверной
   разметкой. Браузерные наборы запускаются в CI.
 - Программы чтения с экрана.
