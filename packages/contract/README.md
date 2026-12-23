@@ -5,13 +5,14 @@ Studio, the CLI, MCP, and the generators must agree on, and nothing that draws.
 
 It has no runtime dependency and imports neither the DOM, CSS, Radix, nor React Native.
 
-| Entry                            | Contents                                                                                     |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| `@prism-system/contract`         | Component and icon vocabulary, platform expectations, shared semantic props                  |
-| `@prism-system/contract/tokens`  | Validation, resolution, diff, contrast, and web and native rendering of `tokens.source.json` |
-| `@prism-system/contract/catalog` | Native manifest and recipe index validation, and `createCatalog`                             |
-| `@prism-system/contract/kit`     | Additional components of a project: validation, source check, and scaffold                   |
-| `@prism-system/contract/react`   | Controlled-state and disclosure hooks that work on every platform                            |
+| Entry                                 | Contents                                                                                     |
+| ------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `@prism-system/contract`              | Component and icon vocabulary, platform expectations, shared semantic props                  |
+| `@prism-system/contract/tokens`       | Validation, resolution, diff, contrast, and web and native rendering of `tokens.source.json` |
+| `@prism-system/contract/tokens/color` | Color parsing, compositing, and contrast without the rest of the engine                      |
+| `@prism-system/contract/catalog`      | Native manifest and recipe index validation, and `createCatalog`                             |
+| `@prism-system/contract/kit`          | Additional components of a project: validation, source check, and scaffold                   |
+| `@prism-system/contract/react`        | Controlled-state and disclosure hooks that work on every platform                            |
 
 ## Components and platforms
 

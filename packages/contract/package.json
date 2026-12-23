@@ -21,6 +21,10 @@
       "types": "./dist/tokens/index.d.ts",
       "default": "./dist/tokens/index.js"
     },
+    "./tokens/color": {
+      "types": "./dist/tokens/color.d.ts",
+      "default": "./dist/tokens/color.js"
+    },
     "./catalog": {
       "types": "./dist/catalog/index.d.ts",
       "default": "./dist/catalog/index.js"
