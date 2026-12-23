@@ -1,0 +1,46 @@
+{
+  "name": "@prism-system/mcp",
+  "version": "0.0.0",
+  "description": "MCP server for Prism design systems: lets a coding agent read the components, tokens, icons, recipes, and diagnostics that a project really has installed. Read-only by default.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maivand-rahmani/prism-system"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "prism-mcp": "./bin/prism-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "node --test",
+    "clean": "rimraf .turbo"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "@prism-system/contract": "workspace:*",
+    "@prism-system/tools": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

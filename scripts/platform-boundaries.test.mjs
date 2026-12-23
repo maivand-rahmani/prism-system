@@ -45,7 +45,7 @@ const byName = new Map(packages.map((entry) => [entry.pkg.name, entry]));
 
 function platformOf({ pkg }) {
   if (pkg.name === "@prism-system/contract") return "neutral";
-  if (pkg.name === "@prism-system/tools") return "tooling";
+  if (["@prism-system/tools", "@prism-system/mcp"].includes(pkg.name)) return "tooling";
   if (pkg.name === "@prism-system/native-core" || pkg.prismSystem?.platform === "native") {
     return "native";
   }
