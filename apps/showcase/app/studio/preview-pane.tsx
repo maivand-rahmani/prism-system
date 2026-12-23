@@ -245,7 +245,7 @@ export function PreviewPane({
               options: [
                 ["en", "English"],
                 ["ru", "Русский"],
-                ["fa", "فارسی, right to left"],
+                ["fa", "فارسی"],
               ],
             },
           ]}

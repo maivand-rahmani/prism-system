@@ -134,7 +134,7 @@ function Today(props: ScreenProps) {
   const Progress = runtimeComponent(system, "Progress");
   const TableRoot = runtimeComponent(system, "Table");
   const metrics = [
-    [copy.done, "7", copy.doneHint],
+    [copy.done, copy.doneValue, copy.doneHint],
     [copy.focus, copy.focusValue, copy.focusHint],
     [copy.streak, copy.streakValue, copy.streakHint],
   ] as const;

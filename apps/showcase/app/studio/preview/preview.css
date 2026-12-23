@@ -65,7 +65,7 @@ html:has(.preview-root) {
 .preview-columns {
   display: grid;
   gap: var(--prism-spacing-scale-4);
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
 }
 
 .preview-progress {
