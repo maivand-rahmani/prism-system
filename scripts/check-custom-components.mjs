@@ -67,6 +67,7 @@ import { strict as nodeAssert } from "node:assert";
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -1398,6 +1399,12 @@ async function runHarnessInternal(options) {
         );
       }
       assert(packFailures.length === 0, packFailures.join("; "));
+      // The packed tools read their shared names from the packed contract.
+      cpSync(
+        packed.contract.packageDir,
+        join(runDirectory, "extract", "node_modules", "@prism-system", "contract"),
+        { recursive: true },
+      );
     });
 
     // The packed tools artifact must be the workspace package, never a stale
