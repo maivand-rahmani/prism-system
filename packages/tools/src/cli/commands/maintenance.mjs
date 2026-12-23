@@ -5,7 +5,14 @@
  * the registry, package-manager, diagnosis, or repair machinery.
  */
 
-import { parseOptions } from "../args.mjs";
+import { commandLine } from "../../outcome.mjs";
+import {
+  failUsage,
+  finish,
+  finishError,
+  managerOutputOptions,
+  readArguments,
+} from "../command.mjs";
 import { CLI_NAME, recoverHelpText, selfUpdateHelpText } from "../help.mjs";
 
 function reportSelfUpdateCheck(result) {
@@ -19,7 +26,6 @@ function reportSelfUpdateCheck(result) {
     process.stdout.write(`  ${result.error}\n`);
     process.stdout.write(`\n${result.advice}\n`);
     process.stdout.write("\nRead-only check: nothing was written or spawned.\n");
-    process.exitCode = 1;
     return;
   }
   const installation = result.installation ?? {};
@@ -39,9 +45,8 @@ function reportSelfUpdateCheck(result) {
 
 function reportSelfUpdateFailure(result) {
   const plan = result.plan ?? null;
-  // `manager`/`verify` failures happen after the fixed command was started; the
-  // others fail before any spawn.
-  const started = result.boundary === "manager" || result.boundary === "verify";
+  // The backend marks `partial` only after the fixed command was started.
+  const started = result.partial === true;
   const label =
     result.boundary === "consent"
       ? "Self-update requires explicit confirmation"
@@ -57,17 +62,11 @@ function reportSelfUpdateFailure(result) {
       `\n  planned command: ${[plan.command.manager, ...plan.command.args].join(" ")}\n`,
     );
   }
-  if (result.boundary === "consent") {
-    process.stdout.write(
-      "\nRe-run with --yes to execute it, or --dry-run to preview it without spawning.\n",
-    );
-  }
   process.stdout.write(
     started
       ? "\nThe package-manager command was started; no rollback was attempted.\n"
       : "\nNothing was spawned or written.\n",
   );
-  process.exitCode = 1;
 }
 
 function reportSelfUpdateResult(result, packageName) {
@@ -105,72 +104,69 @@ function reportSelfUpdateResult(result, packageName) {
 }
 
 export async function runSelfUpdateCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 0,
-      booleans: ["check", "global", "dry-run", "yes", "json"],
-      values: ["cwd", "manager", "registry"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(selfUpdateHelpText());
-    return;
-  }
+  const input = readArguments("self-update", argv, selfUpdateHelpText);
+  if (input === null) return;
+  const { options, json } = input;
   // `--check` is read-only. Mutation consent flags are contradictory here, so
   // fail closed before any detection, registry read, or spawn.
-  if (parsed.options.check && (parsed.options.dryRun || parsed.options.yes)) {
-    process.stderr.write("--check is read-only and cannot be combined with --dry-run or --yes.\n");
-    process.exitCode = 1;
+  if (options.check && (options.dryRun || options.yes)) {
+    failUsage(
+      "self-update",
+      "--check is read-only and cannot be combined with --dry-run or --yes.",
+      input,
+    );
     return;
   }
   // The backend is loaded lazily so help and flag validation never pull the
   // package-manager or registry machinery into the eager CLI graph.
   const { CLI_PACKAGE_NAME, checkCliUpdate, selfUpdate } = await import("../../self-update.mjs");
+  const target = {
+    cwd: options.cwd,
+    global: options.global,
+    manager: options.manager,
+    registryUrl: options.registry,
+  };
   try {
-    if (parsed.options.check) {
-      const result = await checkCliUpdate({
-        cwd: parsed.options.cwd,
-        global: parsed.options.global,
-        manager: parsed.options.manager,
-        registryUrl: parsed.options.registry,
+    if (options.check) {
+      const result = await checkCliUpdate(target);
+      finish("self-update", input, result, {
+        message: result.error ?? null,
+        ...(result.ok && result.available
+          ? {
+              nextSteps: [
+                {
+                  label: "Preview the update",
+                  command: commandLine(
+                    ...input.argv.map((arg) => arg.replace(/^--check$/, "--dry-run")),
+                  ),
+                },
+              ],
+            }
+          : {}),
+        report: () => reportSelfUpdateCheck(result),
       });
-      if (parsed.options.json) {
-        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-        if (!result.ok) process.exitCode = 1;
-        return;
-      }
-      reportSelfUpdateCheck(result);
       return;
     }
     const result = await selfUpdate({
-      cwd: parsed.options.cwd,
-      global: parsed.options.global,
-      manager: parsed.options.manager,
-      registryUrl: parsed.options.registry,
-      dryRun: parsed.options.dryRun,
-      confirmed: parsed.options.yes,
+      ...target,
+      dryRun: options.dryRun,
+      confirmed: options.yes,
+      ...(await managerOutputOptions(json)),
     });
-    if (parsed.options.json) {
-      process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-      if (!result.ok) process.exitCode = 1;
-      return;
-    }
-    if (!result.ok) {
-      reportSelfUpdateFailure(result);
-      return;
-    }
-    reportSelfUpdateResult(result, CLI_PACKAGE_NAME);
+    // Planning and running share boundary names, so `partial` decides here.
+    const failedBeforeSpawn = !result.ok && result.boundary !== "consent" && !result.partial;
+    finish("self-update", input, result, {
+      ...(failedBeforeSpawn && result.errorCode === undefined ? { code: "failed" } : {}),
+      message: result.ok ? null : (result.failures[0] ?? result.plan?.failures?.[0] ?? null),
+      report: () =>
+        result.ok
+          ? reportSelfUpdateResult(result, CLI_PACKAGE_NAME)
+          : reportSelfUpdateFailure(result),
+    });
   } catch (error) {
     // Both backends report expected failures structurally; this is a last-resort
     // guard so an unexpected error can never throw a stack trace or imply success.
-    process.stdout.write(`Self-update failed\n\n  ${error.message}\n`);
-    process.stdout.write("\nNo self-update was reported as completed.\n");
-    process.exitCode = 1;
+    finishError("self-update", input, "Self-update failed", error);
   }
 }
 
@@ -203,7 +199,6 @@ function reportRecoveryReport(report, suggestions) {
       );
     }
   }
-  if (!report.ok) process.exitCode = 1;
 }
 
 function reportRecoveryActionFailure(preview, suggestions) {
@@ -217,7 +212,6 @@ function reportRecoveryActionFailure(preview, suggestions) {
     writeRecoverySuggestions(suggestions);
   }
   process.stdout.write("\nNothing was written.\n");
-  process.exitCode = 1;
 }
 
 function reportRecoveryPreview(preview, { consentRequired }) {
@@ -238,11 +232,6 @@ function reportRecoveryPreview(preview, { consentRequired }) {
     process.stdout.write(
       `\nRecovery action "${preview.actionId}" requires --yes; nothing was written.\n`,
     );
-    process.stdout.write(
-      `  next: ${CLI_NAME} recover --cwd ${preview.plan?.consumerRoot ?? "<consumer-root>"} ` +
-        `--action ${preview.actionId} --yes\n`,
-    );
-    process.exitCode = 1;
     return;
   }
   process.stdout.write("\nDry run: nothing was written.\n");
@@ -276,52 +265,49 @@ function reportRecoveryExecution(result) {
   }
 }
 
+/** The first rule `recover` arguments break, or `null` when they are consistent. */
+function recoverArgumentFailure({ options, positionals }) {
+  const [positional] = positionals;
+  if (positional !== undefined && options.package !== undefined && positional !== options.package) {
+    return "Pass the package either positionally or with --package, not both.";
+  }
+  if (options.action !== undefined && options.action.trim() === "") {
+    return "recover --action requires a non-empty action id.";
+  }
+  if (options.action === undefined && (options.yes || options.dryRun)) {
+    return "recover --yes and --dry-run require --action <id>.";
+  }
+  return null;
+}
+
+/** The executable repairs of a report as next steps, previewed first. */
+function repairSteps(suggestions, cwd) {
+  return suggestions
+    .filter((item) => item.executable)
+    .map((item) => ({
+      label: `Preview the repair: ${item.label}`,
+      command: commandLine(
+        "recover",
+        "--cwd",
+        cwd,
+        ...(item.cssPath ? ["--css", item.cssPath] : []),
+        "--action",
+        item.id,
+        "--dry-run",
+      ),
+    }));
+}
+
 export async function runRecoverCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["dry-run", "yes", "json"],
-      values: ["cwd", "css", "entry", "action", "package"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
+  const input = readArguments("recover", argv, recoverHelpText);
+  if (input === null) return;
+  const argumentFailure = recoverArgumentFailure(input);
+  if (argumentFailure !== null) {
+    failUsage("recover", argumentFailure, input);
     return;
   }
-  if (parsed.options.help) {
-    process.stdout.write(recoverHelpText());
-    return;
-  }
-  const cwd = parsed.options.cwd;
-  if (cwd === undefined || String(cwd).trim() === "") {
-    process.stderr.write("recover requires an explicit --cwd <consumer-root>.\n");
-    process.exitCode = 1;
-    return;
-  }
-  const positional = parsed.positionals[0];
-  if (
-    positional !== undefined &&
-    parsed.options.package !== undefined &&
-    positional !== parsed.options.package
-  ) {
-    process.stderr.write("Pass the package either positionally or with --package, not both.\n");
-    process.exitCode = 1;
-    return;
-  }
-  const packageName = parsed.options.package ?? positional;
-  const actionId = parsed.options.action;
-  const hasAction = actionId !== undefined && String(actionId).trim() !== "";
-  if (actionId !== undefined && !hasAction) {
-    process.stderr.write("recover --action requires a non-empty action id.\n");
-    process.exitCode = 1;
-    return;
-  }
-  if (!hasAction && (parsed.options.yes || parsed.options.dryRun)) {
-    process.stderr.write("recover --yes and --dry-run require --action <id>.\n");
-    process.exitCode = 1;
-    return;
-  }
+  const { options, positionals } = input;
+  const { cwd, action: actionId } = options;
 
   // Lazily loaded so the read-only help/flag paths never pull in the diagnosis
   // and repair backends.
@@ -331,57 +317,54 @@ export async function runRecoverCommand(argv) {
     executeRecoveryAction,
     previewRecoveryAction,
   } = await import("../../recovery.mjs");
-  const context = { packageName, css: parsed.options.css, entry: parsed.options.entry };
-  const json = parsed.options.json;
+  const context = {
+    packageName: options.package ?? positionals[0],
+    css: options.css,
+    entry: options.entry,
+  };
 
-  if (!hasAction) {
+  if (actionId === undefined) {
     const report = collectRecoveryReport({ cwd, ...context });
     const suggestions = buildRecoverySuggestions(report, context);
-    if (json) {
-      process.stdout.write(`${JSON.stringify({ ...report, suggestions }, null, 2)}\n`);
-      if (!report.ok) process.exitCode = 1;
-      return;
-    }
-    reportRecoveryReport(report, suggestions);
-    return;
-  }
-
-  if (parsed.options.dryRun) {
-    const preview = previewRecoveryAction({ cwd, actionId, ...context });
-    if (json) {
-      process.stdout.write(`${JSON.stringify({ mode: "dry-run", ...preview }, null, 2)}\n`);
-      if (!preview.ok) process.exitCode = 1;
-      return;
-    }
-    if (!preview.ok) {
-      reportRecoveryActionFailure(preview, buildRecoverySuggestions(preview.report, context));
-      return;
-    }
-    reportRecoveryPreview(preview, { consentRequired: false });
+    const repairs = repairSteps(suggestions, cwd);
+    finish(
+      "recover",
+      input,
+      { ...report, suggestions },
+      {
+        message: report.ok ? null : report.summary,
+        ...(repairs.length > 0 ? { nextSteps: repairs } : {}),
+        report: () => reportRecoveryReport(report, suggestions),
+      },
+    );
     return;
   }
 
   const preview = previewRecoveryAction({ cwd, actionId, ...context });
   if (!preview.ok) {
     const suggestions = buildRecoverySuggestions(preview.report, context);
-    if (json) {
-      process.stdout.write(
-        `${JSON.stringify({ mode: "preview", ...preview, suggestions }, null, 2)}\n`,
-      );
-      process.exitCode = 1;
-      return;
-    }
-    reportRecoveryActionFailure(preview, suggestions);
+    finish(
+      "recover",
+      input,
+      { mode: options.dryRun ? "dry-run" : "preview", ...preview, suggestions },
+      {
+        nextSteps: repairSteps(suggestions, cwd),
+        report: () => reportRecoveryActionFailure(preview, suggestions),
+      },
+    );
     return;
   }
-
-  if (!parsed.options.yes) {
-    if (json) {
-      process.stdout.write(`${JSON.stringify({ mode: "preview", ...preview }, null, 2)}\n`);
-      process.exitCode = 1;
-      return;
-    }
-    reportRecoveryPreview(preview, { consentRequired: true });
+  if (options.dryRun || !options.yes) {
+    const consentRequired = !options.dryRun;
+    finish(
+      "recover",
+      input,
+      { mode: consentRequired ? "preview" : "dry-run", ...preview },
+      {
+        ...(consentRequired ? { code: "confirmation-required" } : {}),
+        report: () => reportRecoveryPreview(preview, { consentRequired }),
+      },
+    );
     return;
   }
 
@@ -398,11 +381,13 @@ export async function runRecoverCommand(argv) {
   // Exit 0 only when the action completed and the targeted state actually
   // repaired; a completed command that leaves the targeted issue is a failure.
   const passed = result.actionCompleted === true && result.repaired === true;
-  if (json) {
-    process.stdout.write(`${JSON.stringify({ mode: "execute", ...result }, null, 2)}\n`);
-    if (!passed) process.exitCode = 1;
-    return;
-  }
-  reportRecoveryExecution(result);
-  if (!passed) process.exitCode = 1;
+  finish(
+    "recover",
+    input,
+    { mode: "execute", ...result },
+    {
+      code: passed ? "ok" : result.actionCompleted === true ? "partial" : "failed",
+      report: () => reportRecoveryExecution(result),
+    },
+  );
 }

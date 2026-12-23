@@ -9,6 +9,23 @@ import { isInputView } from "./input-screens.mjs";
 import { buildFooterActions, renderFooter } from "./footer.mjs";
 import { InlineTaskActions } from "../components/InlineTaskActions.mjs";
 
+const TAB_SEPARATOR_WIDTH = 3;
+
+/**
+ * Tab names that fit without being cut: Runeframe gives every tab the same share
+ * of the row. The number is the tab's key; `?` lists it when there is no room.
+ */
+function fittingTabs(columns) {
+  const separators = TAB_SEPARATOR_WIDTH * (SYSTEM_TABS.length - 1);
+  const width = Math.floor((columns - separators) / SYSTEM_TABS.length);
+  const fits = (labels) => labels.every((label) => label.length <= width);
+  const numbered = SYSTEM_TABS.map(({ label }, index) => `${index + 1} ${label}`);
+  const names = SYSTEM_TABS.map(({ label }) => label);
+  const short = SYSTEM_TABS.map((tab, index) => `${index + 1} ${tab.short}`.slice(0, width));
+  const labels = [numbered, names].find(fits) ?? short;
+  return SYSTEM_TABS.map(({ id }, index) => ({ id, label: labels[index] }));
+}
+
 export function renderShell(props) {
   const {
     columns,
@@ -34,8 +51,11 @@ export function renderShell(props) {
     selectedExtensionName,
     tokenGroup,
     selectedIconName,
+    selectedRecipeKey,
+    recipeQuery,
     checkKind,
     catalogLoaded,
+    componentQuery,
     tokenQuery,
     iconQuery,
   } = props;
@@ -50,7 +70,6 @@ export function renderShell(props) {
             operation.status === "neutral" ? "Neutral" : operation.status,
             "status",
           ),
-          h(Text, { key: "gap" }, " "),
           h(Text, { key: "label", bold: true }, operation.label),
           operation.detail &&
             h(Text, { key: "detail", dimColor: true, wrap: "wrap" }, `  ${operation.detail}`),
@@ -98,11 +117,17 @@ export function renderShell(props) {
     compactLabel: action.label,
   }));
   const checksPage = view === "main" && activeTab === "checks" && project?.status === "connected";
-  const shortTerminal = rows < 18;
-  const checksActionLocation = checksActionPlacement(rows, checksPage);
+  const shortTerminal = rows < (compact ? 22 : 18);
+  const checksActionLocation = checksActionPlacement(shortTerminal, checksPage);
   const checksActionsInTabs = checksActionLocation === "tabs";
   const checksActionsInMain = checksActionLocation === "main";
-  const checkActionKeys = new Set(["run-check", "run-doctor", "run-usage", "check-css"]);
+  const checkActionKeys = new Set([
+    "find-repair",
+    "run-check",
+    "run-doctor",
+    "run-usage",
+    "check-css",
+  ]);
   inlineActionGeometry?.setChrome(geometryRefs);
   const content = renderScreen({
     ...props,
@@ -126,6 +151,8 @@ export function renderShell(props) {
     openManage: props.openManage,
     setView: props.setView,
     detailReturnView: props.detailReturnView,
+    recoveryReturnView: props.recoveryReturnView,
+    helpReturnView: props.helpReturnView,
     skillDialogOpen: props.skillDialogOpen,
   });
 
@@ -153,13 +180,7 @@ export function renderShell(props) {
         }),
         h(Tabs, {
           key: "tab-control",
-          tabs:
-            columns < 48
-              ? SYSTEM_TABS.map((tab, index) => ({
-                  ...tab,
-                  label: `${index + 1} ${["Sys", "Comp", "Tok", "Check", "Icons"][index]}`,
-                }))
-              : SYSTEM_TABS.map((tab, index) => ({ ...tab, label: `${index + 1} ${tab.label}` })),
+          tabs: fittingTabs(Math.min(columns, process.stdout.columns ?? 80)),
           activeTabId: activeTab,
           onChange: selectTab,
           scope: "list",
@@ -204,8 +225,11 @@ export function renderShell(props) {
     selectedExtensionName ?? "",
     tokenGroup ?? "",
     selectedIconName ?? "",
+    selectedRecipeKey ?? "",
+    recipeQuery,
     checkKind ?? "",
     catalogLoaded,
+    componentQuery ?? "",
     tokenQuery,
     iconQuery,
     operation?.status ?? "",
@@ -299,7 +323,7 @@ export function renderShell(props) {
   );
 }
 
-export function checksActionPlacement(rows, checksPage) {
+export function checksActionPlacement(shortTerminal, checksPage) {
   if (!checksPage) return null;
-  return rows < 18 ? "main" : "tabs";
+  return shortTerminal ? "main" : "tabs";
 }

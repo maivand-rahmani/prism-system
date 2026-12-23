@@ -38,6 +38,8 @@ import {
   LEGACY_CONSUMER_CONFIG_FILENAME,
   connectDesignSystem,
   isSupportedPackageName,
+  primaryPackages,
+  singleWorkspaceSystem,
   normalizeRequestedPackage,
   readConsumerConfig,
   resolveConsumerPath,
@@ -92,6 +94,15 @@ function addState(states, id, status, detail, extra = {}) {
   states.push({ id, status, detail, ...extra });
 }
 
+/** A check that never ran is `not_checked`, not a second report of its cause. */
+function addCheckState(states, id, check) {
+  if (check.status === CHECK_STATUS.NOT_APPLICABLE) return;
+  if (check.status === CHECK_STATUS.PASSED) addState(states, id, "ok", check.detail);
+  else if (check.status === CHECK_STATUS.NOT_CHECKED) {
+    addState(states, id, "not_checked", check.detail);
+  } else addState(states, id, "issue", check.detail, { severity: "blocker", kind: id });
+}
+
 function makeDiagnosis() {
   return {
     config: {
@@ -141,6 +152,7 @@ function finalizeReport({ consumerRoot, states, diagnosis, doctor, check }) {
   const summary =
     `prism-ds recover: ${issues.length} issue(s) at ${consumerRoot ?? "unknown root"}` +
     (remaining.length > 0 ? ` — ${remaining.join(", ")}.` : " — healthy.");
+  const errorCode = doctor?.errorCode ?? check?.errorCode ?? null;
   return {
     ok: issues.length === 0,
     generated: "recovery-report",
@@ -152,6 +164,7 @@ function finalizeReport({ consumerRoot, states, diagnosis, doctor, check }) {
     doctor,
     check,
     summary,
+    ...(errorCode ? { errorCode } : {}),
   };
 }
 
@@ -346,17 +359,18 @@ export function collectRecoveryReport({
   }
 
   // Structured package selection (explicit option, config, or dependencies).
-  const candidates = [];
+  const declared = [];
   if (consumerPackageJson !== null) {
     for (const field of DEPENDENCY_FIELDS) {
       const dependencies = consumerPackageJson[field];
       if (!isPlainObject(dependencies)) continue;
       for (const name of Object.keys(dependencies)) {
-        if (isSupportedPackageName(name) && !candidates.includes(name)) candidates.push(name);
+        if (isSupportedPackageName(name) && !declared.includes(name)) declared.push(name);
       }
     }
-    candidates.sort();
   }
+  if (declared.length === 0) declared.push(...singleWorkspaceSystem(consumerRoot));
+  const candidates = primaryPackages(declared).sort();
   let selected = null;
   if (explicit !== undefined && explicit !== null && String(explicit).trim() !== "") {
     try {
@@ -590,26 +604,12 @@ export function collectRecoveryReport({
     const styles = findCheck(check, CHECK_IDS.stylesExport);
     if (styles) {
       diagnosis.stylesExport = { status: styles.status, detail: styles.detail };
-      addState(
-        states,
-        "styles-export",
-        styles.status === CHECK_STATUS.PASSED ? "ok" : "issue",
-        styles.detail,
-        styles.status === CHECK_STATUS.PASSED ? {} : { severity: "blocker", kind: "styles-export" },
-      );
+      addCheckState(states, "styles-export", styles);
     }
     const bridge = findCheck(check, CHECK_IDS.tailwindBridge);
     if (bridge) {
       diagnosis.tailwindBridge = { status: bridge.status, detail: bridge.detail };
-      addState(
-        states,
-        "tailwind-bridge",
-        bridge.status === CHECK_STATUS.PASSED ? "ok" : "issue",
-        bridge.detail,
-        bridge.status === CHECK_STATUS.PASSED
-          ? {}
-          : { severity: "blocker", kind: "tailwind-bridge" },
-      );
+      addCheckState(states, "tailwind-bridge", bridge);
     }
     const cssCheck = findCheck(check, CHECK_IDS.cssImports);
     if (cssCheck) {
@@ -686,6 +686,17 @@ export function collectRecoveryReport({
       addState(states, "components", ok ? "ok" : "issue", components.detail, {
         ...(ok ? {} : { severity: "blocker", kind: "components" }),
       });
+    }
+    for (const [id, label] of [
+      [CHECK_IDS.platforms, "platforms"],
+      [CHECK_IDS.projectComponents, "project-components"],
+    ]) {
+      const found = findCheck(check, id);
+      if (found) addCheckState(states, label, found);
+    }
+    const additional = findCheck(check, CHECK_IDS.projectComponents);
+    if (additional?.status === CHECK_STATUS.FAILED) {
+      diagnosis.projectComponents = { status: "issue", detail: additional.detail };
     }
   } else if (entry !== undefined && entry !== null && String(entry).trim() !== "" && installed) {
     // Fallback when the aggregated check is disabled: structured entry scan only.
@@ -851,7 +862,9 @@ export function buildRecoverySuggestions(report, context = {}) {
       }),
     );
   }
-  if (selection.status === "none" || selection.status === "invalid") {
+  // An unreadable package.json says nothing about what is installed.
+  const unreadable = config.status === "malformed" && selection.status === "none";
+  if (!unreadable && (selection.status === "none" || selection.status === "invalid")) {
     suggestions.push(
       suggestion({
         id: "install-design-system",
@@ -985,6 +998,18 @@ export function buildRecoverySuggestions(report, context = {}) {
     );
   }
 
+  if (diagnosis.projectComponents?.status === "issue") {
+    suggestions.push(
+      suggestion({
+        id: "project-components",
+        label: "Fix the components this project adds",
+        reason: diagnosis.projectComponents.detail,
+        args: ["components", "check", "--cwd", root],
+        kind: "manual",
+      }),
+    );
+  }
+
   if (diagnosis.usage?.status === "issue") {
     suggestions.push(
       suggestion({
@@ -1007,25 +1032,36 @@ export function buildRecoverySuggestions(report, context = {}) {
       }),
     );
   }
-  if (diagnosis.stylesExport?.status === "issue") {
+  const reinstall = [
+    "install",
+    diagnosis.installed?.packageName ?? selection.packageName ?? "<package>",
+    ...(diagnosis.installed?.version ? [diagnosis.installed.version] : []),
+    "--cwd",
+    root,
+  ];
+  if (diagnosis.stylesExport?.status === CHECK_STATUS.FAILED) {
     suggestions.push(
       suggestion({
         id: "styles-export",
-        label: "Review the stylesheet export",
+        label: "Reinstall the package: its stylesheet is missing",
         reason: diagnosis.stylesExport.detail,
-        args: ["check", "--cwd", root],
+        args: reinstall,
         kind: "manual",
+        risk: "medium",
+        requiresConfirmation: true,
       }),
     );
   }
-  if (diagnosis.tailwindBridge?.status === "issue") {
+  if (diagnosis.tailwindBridge?.status === CHECK_STATUS.FAILED) {
     suggestions.push(
       suggestion({
         id: "tailwind-bridge",
-        label: "Review the Tailwind bridge export",
+        label: "Reinstall the package: its Tailwind bridge is missing",
         reason: diagnosis.tailwindBridge.detail,
-        args: ["doctor", "--cwd", root],
+        args: reinstall,
         kind: "manual",
+        risk: "medium",
+        requiresConfirmation: true,
       }),
     );
   }

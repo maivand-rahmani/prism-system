@@ -14,8 +14,9 @@
  *      docs/examples are real packaged files, `publicApi` lists the extension,
  *      and the root/tokens artifacts never reference scene-only peers, custom
  *      entrypoint subpaths, or extension names;
- *   2. client/server boundary: root ESM/CJS artifacts open with a top-level
- *      `"use client"` directive while `./tokens` artifacts stay server-safe;
+ *   2. client/server boundary: the root CJS artifact opens with a top-level
+ *      `"use client"` directive, the root ESM one does too or lists modules
+ *      that do, while `./tokens` artifacts stay server-safe;
  *   3. isolated consumer rows (the two user-approved candidates):
  *      React 18.3.1 + Fiber 8.18.0 and React 19.3.0 + Fiber 9.8.1, both with
  *      Three 0.186.1 and matching `@types` majors. Each row installs only the
@@ -67,6 +68,7 @@ import { strict as nodeAssert } from "node:assert";
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -465,21 +467,62 @@ export function startsWithClientDirective(text) {
   return false;
 }
 
+/**
+ * True when an ES entry is a client module, or a list of exports that names
+ * only client modules and plain data. A list keeps the boundary at each
+ * component, so a Server Component ships only what it renders.
+ */
+export function hasClientBoundary(text, readModule) {
+  if (startsWithClientDirective(text)) return true;
+  const imported = moduleSpecifiers(text);
+  const isSafe = (specifier) => {
+    const module = specifier.startsWith(".") ? readModule(specifier) : null;
+    if (typeof module !== "string") return false;
+    return startsWithClientDirective(module) || moduleSpecifiers(module).length === 0;
+  };
+  return imported.length > 0 && imported.every(isSafe);
+}
+
+/** Reader for the packed files next to `file`. */
+export function siblingReader(file) {
+  return (specifier) => {
+    const path = resolve(dirname(file), specifier);
+    return existsSync(path) ? readFileSync(path, "utf8") : null;
+  };
+}
+
 function exportTargetPaths(target) {
   if (typeof target === "string") return [target];
   if (!isPlainObject(target)) return [];
-  return ["types", "import", "require"]
+  return ["types", "webpack", "import", "require"]
     .filter((field) => typeof target[field] === "string")
     .map((field) => target[field]);
 }
 
+/** The files an entrypoint publishes and every packed file they import. */
 function readContainedTexts(extractedDir, target, label, failures) {
   const texts = [];
-  for (const relativePath of exportTargetPaths(target)) {
-    const resolved = resolveContainedFilePath(extractedDir, relativePath, label, failures);
-    if (resolved) texts.push(readFileSync(resolved, "utf8"));
+  const pending = exportTargetPaths(target).flatMap(
+    (path) => resolveContainedFilePath(extractedDir, path, label, failures) ?? [],
+  );
+  const seen = new Set(pending);
+  for (const file of pending) {
+    const text = readFileSync(file, "utf8");
+    texts.push(text);
+    for (const specifier of moduleSpecifiers(text)) {
+      const imported = specifier.startsWith(".") ? resolve(dirname(file), specifier) : null;
+      if (!imported || seen.has(imported) || !existsSync(imported)) continue;
+      seen.add(imported);
+      pending.push(imported);
+    }
   }
   return texts;
+}
+
+/** True when the text names the entrypoint as a path, not as a word in a comment. */
+function mentionsEntrypointPath(text, entrypoint) {
+  const subpath = escapeRegExp(entrypoint.replace(/^\.\//, ""));
+  return new RegExp(`[/"'\`]${subpath}(?=[/"'\`.])`).test(text);
 }
 
 /**
@@ -586,6 +629,9 @@ export function collectPackedCustomFailures({ label, extractedDir, pkg, manifest
         }
       }
     }
+    const customEntrypoints = new Set(
+      Object.values(extensions).map((extension) => extension.entrypoint),
+    );
     for (const [entryLabel, texts] of [
       ["root", rootTexts],
       ["tokens", tokenTexts],
@@ -598,11 +644,10 @@ export function collectPackedCustomFailures({ label, extractedDir, pkg, manifest
             );
           }
         }
-        for (const extension of Object.values(extensions)) {
-          const subpath = extension.entrypoint.replace(/^\.\//, "");
-          if (text.includes(subpath)) {
-            push(`${entryLabel} artifact references custom entrypoint ${extension.entrypoint}`);
-          }
+      }
+      for (const entrypoint of customEntrypoints) {
+        if (texts.some((text) => mentionsEntrypointPath(text, entrypoint))) {
+          push(`${entryLabel} artifact references custom entrypoint ${entrypoint}`);
         }
       }
     }
@@ -615,12 +660,14 @@ export function collectPackedCustomFailures({ label, extractedDir, pkg, manifest
       }
     }
 
-    // Client/server boundary: root is a client entry, tokens stay server-safe.
+    // Client/server boundary: components are client modules, tokens stay server-safe.
     const rootImport = pkg.exports?.[ROOT_ENTRYPOINT]?.import;
     const rootRequire = pkg.exports?.[ROOT_ENTRYPOINT]?.require;
+    const rootWebpack = pkg.exports?.[ROOT_ENTRYPOINT]?.webpack;
     for (const [condition, relativePath] of [
       ["import", rootImport],
       ["require", rootRequire],
+      ["webpack", rootWebpack],
     ]) {
       if (typeof relativePath !== "string") continue;
       const resolved = resolveContainedFilePath(
@@ -630,8 +677,12 @@ export function collectPackedCustomFailures({ label, extractedDir, pkg, manifest
         failures,
       );
       if (resolved === null) continue;
-      if (!startsWithClientDirective(readFileSync(resolved, "utf8"))) {
+      const text = readFileSync(resolved, "utf8");
+      if (condition !== "import" && !startsWithClientDirective(text)) {
         push(`root ${condition} artifact must open with a top-level "use client" directive`);
+      }
+      if (condition === "import" && !hasClientBoundary(text, siblingReader(resolved))) {
+        push(`root import artifact must open with "use client" or list modules that do`);
       }
     }
     const tokensTarget = pkg.exports?.[TOKENS_ENTRYPOINT];
@@ -1367,8 +1418,18 @@ async function runHarnessInternal(options) {
         system,
       }));
 
-    const packed = { core: null, tools: null, systems: new Map() };
+    const packed = { contract: null, core: null, tools: null, systems: new Map() };
     record("pack and extract workspace artifacts", () => {
+      packed.contract = packAndExtract({
+        target: {
+          id: "contract",
+          label: "@prism-system/contract",
+          packageDir: join(root, "packages", "contract"),
+        },
+        runDirectory,
+        log,
+        failures: packFailures,
+      });
       packed.core = packAndExtract({
         target: { id: "core", label: "@prism-system/ui-core", packageDir: coreDir },
         runDirectory,
@@ -1388,6 +1449,12 @@ async function runHarnessInternal(options) {
         );
       }
       assert(packFailures.length === 0, packFailures.join("; "));
+      // The packed tools read their shared names from the packed contract.
+      cpSync(
+        packed.contract.packageDir,
+        join(runDirectory, "extract", "node_modules", "@prism-system", "contract"),
+        { recursive: true },
+      );
     });
 
     // The packed tools artifact must be the workspace package, never a stale
@@ -1427,7 +1494,7 @@ async function runHarnessInternal(options) {
 
     if (staticOnly) {
       skip("consumer matrix", "--static-only");
-    } else if (packed.core === null || packed.tools === null || packFailures.length > 0) {
+    } else if (packFailures.length > 0) {
       skip("consumer matrix", "packing the workspace artifacts did not succeed");
     } else {
       const tscPath = resolveWorkspaceTsc(root);
@@ -1491,6 +1558,7 @@ async function runHarnessInternal(options) {
                 "--no-fund",
                 "--no-save",
                 "--no-package-lock",
+                packed.contract.tarballPath,
                 packed.core.tarballPath,
                 extracted.tarballPath,
                 ...baseSpecs,
@@ -1758,6 +1826,7 @@ async function runHarnessInternal(options) {
                   "--no-fund",
                   "--no-save",
                   "--no-package-lock",
+                  packed.contract.tarballPath,
                   packed.core.tarballPath,
                   extracted.tarballPath,
                   ...baseSpecs,
@@ -1963,6 +2032,7 @@ async function runHarnessInternal(options) {
       if (
         systemExtensions.length === 0 ||
         staticOnly ||
+        packed.contract === null ||
         packed.core === null ||
         packed.tools === null
       )

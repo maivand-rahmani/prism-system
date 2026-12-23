@@ -3,10 +3,14 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 
+import { useComposedRefs } from "../hooks/useComposedRefs.js";
 import { cn } from "../utils/cn.js";
+import { useResolvedDirection, type DirectionAnchor } from "./direction.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
 export { SelectPrimitive };
+
+const SelectAnchorContext = React.createContext<DirectionAnchor | null>(null);
 
 /**
  * Unstyled adapters over `@radix-ui/react-select`.
@@ -16,11 +20,21 @@ export { SelectPrimitive };
  * contract's `size`/`invalid` semantics to `data-*`/`aria-invalid`, and adds
  * stable `data-slot` markers.
  *
- * `Select`, `SelectGroup`, and `SelectValue` are Radix components whose props
- * already match the contract (`SelectProps`, `SelectGroupProps`,
- * `SelectValueProps`).
+ * `SelectGroup` and `SelectValue` are Radix components whose props already match
+ * the contract. `Select` is Radix's root, following the direction of the page
+ * around its trigger unless `dir` is given; the list opens in a portal and
+ * carries that direction with it.
  */
-export const Select = SelectPrimitive.Root;
+export function Select({ dir, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  const { direction, attribute, setAnchor } = useResolvedDirection(dir);
+  const anchor = React.useMemo(() => ({ attribute, setAnchor }), [attribute, setAnchor]);
+  return (
+    <SelectAnchorContext.Provider value={anchor}>
+      <SelectPrimitive.Root dir={direction} {...props} />
+    </SelectAnchorContext.Provider>
+  );
+}
+Select.displayName = "Select";
 export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
 
@@ -41,9 +55,11 @@ export const SelectTrigger = React.forwardRef<
   { className, size = "md", invalid = false, placeholder: _placeholder, ...props },
   ref,
 ) {
+  const anchor = React.useContext(SelectAnchorContext);
   return (
     <SelectPrimitive.Trigger
-      ref={ref}
+      ref={useComposedRefs(ref, anchor?.setAnchor)}
+      {...(anchor && { dir: anchor.attribute })}
       data-slot="select-trigger"
       data-size={size}
       data-invalid={invalid || undefined}

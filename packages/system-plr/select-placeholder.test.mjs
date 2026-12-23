@@ -93,7 +93,7 @@ function loadSelect() {
   const originalRequire = loaded.require.bind(loaded);
   loaded.require = function requireSelectDependency(id) {
     if (id === "@prism-system/ui-core") return mockCore;
-    if (id === "../../direction/index.js") return { useDirection: (dir) => dir };
+    if (id === "../../direction/index.js") return { useOwnDirection: (dir) => dir };
     return originalRequire(id);
   };
   loaded._compile(outputText, filename);

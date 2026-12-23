@@ -19,7 +19,7 @@
     border-color var(--maivand-b-motion-duration-fast) var(--maivand-b-motion-easing-standard),
     box-shadow var(--maivand-b-motion-duration-fast) var(--maivand-b-motion-easing-standard),
     transform var(--maivand-b-motion-duration-fast) var(--maivand-b-motion-easing-standard);
-  text-align: left;
+  text-align: start;
 }
 :where(.maivand-b-ui) .maivand-b-radio-item:hover:not(:disabled):not([data-disabled]) {
   background: var(--maivand-b-color-surface-sunken);
@@ -54,4 +54,12 @@
   flex: 1;
   min-width: 0;
   line-height: 1.35;
+}
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-b-ui) .maivand-b-radio-item + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
 }

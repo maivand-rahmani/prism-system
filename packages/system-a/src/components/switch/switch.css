@@ -19,6 +19,10 @@
     box-shadow var(--maivand-a-transition-control);
   width: var(--maivand-a-switch-width);
 }
+/* The thumb travels toward the inline end, so the travel flips in RTL. */
+:where(.maivand-a-ui).maivand-a-switch:dir(rtl) {
+  --maivand-a-switch-direction: -1;
+}
 :where(.maivand-a-ui).maivand-a-switch:focus-visible {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
@@ -85,7 +89,9 @@
   width: var(--maivand-a-selection-size);
 }
 :where(.maivand-a-ui).maivand-a-switch[data-state="checked"] .maivand-a-switch-thumb {
-  transform: translateX(var(--maivand-a-switch-travel-md));
+  transform: translateX(
+    calc(var(--maivand-a-switch-direction) * var(--maivand-a-switch-travel-md))
+  );
 }
 :where(.maivand-a-ui).maivand-a-switch:disabled .maivand-a-switch-thumb,
 :where(.maivand-a-ui).maivand-a-switch[data-disabled] .maivand-a-switch-thumb {
@@ -101,7 +107,9 @@
   width: calc(var(--maivand-a-selection-size) - var(--maivand-a-spacing-scale-1));
 }
 :where(.maivand-a-ui).maivand-a-switch-sm[data-state="checked"] .maivand-a-switch-thumb {
-  transform: translateX(var(--maivand-a-switch-travel-sm));
+  transform: translateX(
+    calc(var(--maivand-a-switch-direction) * var(--maivand-a-switch-travel-sm))
+  );
 }
 :where(.maivand-a-ui).maivand-a-switch-lg {
   height: calc(var(--maivand-a-switch-height) + var(--maivand-a-spacing-scale-2));
@@ -112,7 +120,9 @@
   width: calc(var(--maivand-a-selection-size) + var(--maivand-a-spacing-scale-2));
 }
 :where(.maivand-a-ui).maivand-a-switch-lg[data-state="checked"] .maivand-a-switch-thumb {
-  transform: translateX(var(--maivand-a-switch-travel-lg));
+  transform: translateX(
+    calc(var(--maivand-a-switch-direction) * var(--maivand-a-switch-travel-lg))
+  );
 }
 
 /* Touch: the thumb settles on press. The scale is an individual property so it
@@ -132,9 +142,10 @@
     block-size: var(--maivand-a-switch-hit-size);
     content: "";
     inline-size: var(--maivand-a-switch-hit-size);
-    inset: 0;
-    margin: auto;
+    left: 50%;
     position: absolute;
+    top: 50%;
+    translate: -50% -50%;
   }
 }
 
@@ -143,4 +154,12 @@
   :where(.maivand-a-ui).maivand-a-switch-thumb {
     transition: none;
   }
+}
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-a-ui).maivand-a-switch + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
 }

@@ -164,8 +164,7 @@
     transform: none;
   }
   :where(.maivand-plr-ui) .maivand-plr-button-spinner {
-    animation-duration: 2400ms !important;
-    animation-iteration-count: infinite !important;
+    animation: none;
   }
 }
 @keyframes maivand-plr-button-spin {

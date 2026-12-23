@@ -1,0 +1,148 @@
+/* Placement only. Every surface, control, and text style belongs to the system. */
+.preview-root {
+  background: var(--prism-color-surface-canvas);
+  color: var(--prism-color-text-primary);
+  font-family: var(--prism-typography-family-sans);
+  min-height: 100vh;
+}
+
+html:has(.preview-root) {
+  scroll-behavior: auto;
+}
+
+.preview-page {
+  display: grid;
+  gap: var(--prism-spacing-scale-6);
+  margin-inline: auto;
+  max-width: 68rem;
+  padding: var(--prism-spacing-scale-6) var(--prism-spacing-scale-4);
+}
+
+.preview-page > *,
+.preview-stack > *,
+.preview-columns > * {
+  min-width: 0;
+}
+
+.preview-page--narrow {
+  max-width: 44rem;
+}
+
+.preview-page--center {
+  align-content: center;
+  max-width: 28rem;
+  min-height: 100vh;
+}
+
+.preview-stack {
+  display: grid;
+  gap: var(--prism-spacing-semantic-stack);
+}
+
+.preview-check {
+  align-items: center;
+  display: flex;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.preview-header,
+.preview-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-3);
+  justify-content: space-between;
+}
+
+.preview-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.preview-metrics,
+.preview-columns {
+  display: grid;
+  gap: var(--prism-spacing-scale-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+
+.preview-progress {
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+}
+
+.preview-table {
+  overflow-x: auto;
+}
+
+.preview-list {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  list-style: none;
+  margin: 0;
+  padding: var(--prism-spacing-scale-3) 0 0;
+}
+
+.preview-message {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.preview-message > * {
+  flex: none;
+}
+
+.preview-message > .preview-message-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.preview-skeleton {
+  height: 4rem;
+  width: 100%;
+}
+
+.preview-skeleton--title {
+  height: 2rem;
+  width: 40%;
+}
+
+.preview-skeleton--short {
+  width: 70%;
+}
+
+.preview-gallery {
+  align-items: start;
+  display: grid;
+  gap: var(--prism-spacing-scale-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  padding: var(--prism-spacing-scale-6) var(--prism-spacing-scale-4);
+}
+
+.preview-component {
+  display: grid;
+  gap: var(--prism-spacing-scale-4);
+  min-width: 0;
+}
+
+.preview-scenario {
+  display: grid;
+  gap: var(--prism-spacing-scale-1);
+}
+
+/* A preview owns inline fixed specimens, such as a toast viewport. */
+.preview-specimen {
+  min-width: 0;
+  transform: translateZ(0);
+}
+
+.preview-label {
+  color: var(--prism-color-text-muted);
+  font-family: var(--prism-typography-family-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  margin: 0;
+}

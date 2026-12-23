@@ -5,15 +5,21 @@
  * graph never pulls in the registry, package-manager, or skill machinery.
  */
 
-import { parseOptions } from "../args.mjs";
+import { commandLine } from "../../outcome.mjs";
+import {
+  dependencyStateNote,
+  failUsage,
+  finish,
+  managerOutputOptions,
+  readArguments,
+} from "../command.mjs";
 import { helpTextForUse, installHelpText, upgradeHelpText } from "../help.mjs";
 import { writePeerPlan } from "../output.mjs";
 
 function reportInstallFailure(result) {
   process.stdout.write(`Install failed (boundary: ${result.boundary ?? "unknown"})\n\n`);
   for (const failure of result.failures) process.stdout.write(`  ${failure}\n`);
-  process.stdout.write("\nNo consumer dependencies were changed if the registry step failed.\n");
-  process.exitCode = 1;
+  process.stdout.write(`\n${dependencyStateNote(result)}\n`);
 }
 
 function reportInstallDryRun(result) {
@@ -30,52 +36,7 @@ function reportInstallDryRun(result) {
   process.stdout.write("\nDry run: nothing was installed.\n");
 }
 
-export async function runInstallCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 2,
-      booleans: ["save-dev", "save-prod", "exact", "dry-run", "json"],
-      values: ["cwd", "registry"],
-      repeatable: ["with-entry", "peer"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(installHelpText());
-    return;
-  }
-  const target = parsed.positionals[0];
-  if (target === undefined) {
-    process.stderr.write("install requires a package or system id.\n");
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.saveDev && parsed.options.saveProd) {
-    process.stderr.write("--save-dev and --save-prod are mutually exclusive.\n");
-    process.exitCode = 1;
-    return;
-  }
-  const { installDesignSystem } = await import("../../catalog.mjs");
-  const result = await installDesignSystem({
-    cwd: parsed.options.cwd,
-    package: target,
-    version: parsed.positionals[1],
-    saveDev: parsed.options.saveDev,
-    exact: parsed.options.exact,
-    registry: parsed.options.registry,
-    dryRun: parsed.options.dryRun,
-    withEntry: parsed.options.withEntry,
-    peers: parsed.options.peer,
-  });
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
+function reportInstall(result) {
   if (!result.ok) {
     reportInstallFailure(result);
     return;
@@ -91,20 +52,60 @@ export async function runInstallCommand(argv) {
   process.stdout.write(`  verified: ${result.installedDir}\n`);
 }
 
+/** The shared argument rules of `install` and `use`; false when already answered. */
+function acceptsInstallTarget(name, { options, positionals, json }) {
+  if (positionals[0] === undefined) {
+    failUsage(name, `${name} requires a package or system id.`, { json });
+    return false;
+  }
+  if (options.saveDev && options.saveProd) {
+    failUsage(name, "--save-dev and --save-prod are mutually exclusive.", { json });
+    return false;
+  }
+  return true;
+}
+
+export async function runInstallCommand(argv) {
+  const input = readArguments("install", argv, installHelpText);
+  if (input === null || !acceptsInstallTarget("install", input)) return;
+  const { options, positionals, json } = input;
+  const { installDesignSystem } = await import("../../catalog.mjs");
+  const result = await installDesignSystem({
+    cwd: options.cwd,
+    package: positionals[0],
+    version: positionals[1],
+    saveDev: options.saveDev,
+    exact: options.exact,
+    registry: options.registry,
+    dryRun: options.dryRun,
+    withEntry: options.withEntry,
+    peers: options.peer,
+    ...(await managerOutputOptions(json)),
+  });
+  finish("install", input, result, {
+    ...(result.ok && !result.dryRun
+      ? {
+          nextSteps: [
+            {
+              label: "Connect it to this project",
+              command: commandLine("connect", "--cwd", options.cwd),
+            },
+          ],
+        }
+      : {}),
+    report: () => reportInstall(result),
+  });
+}
+
 function reportUseFailure(result) {
   process.stdout.write(`Use failed (boundary: ${result.boundary ?? "unknown"})\n\n`);
   for (const failure of result.failures) process.stdout.write(`  ${failure}\n`);
-  if (result.install?.ok) {
-    process.stdout.write(
-      "\nThe package was installed and verified, but connect/check-usage did not complete; " +
-        "no rollback was attempted.\n",
-    );
-  } else {
-    process.stdout.write(
-      "\nThe package was not installed; no consumer dependencies were changed.\n",
-    );
-  }
-  process.exitCode = 1;
+  process.stdout.write(
+    result.install?.ok
+      ? "\nThe package was installed and verified, but connect/check-usage did not complete; " +
+          "no rollback was attempted.\n"
+      : `\n${dependencyStateNote(result)}\n`,
+  );
 }
 
 function reportUseDryRun(result) {
@@ -145,68 +146,64 @@ function reportUseSkills(result) {
   if (setup.nextCommand) process.stdout.write(`    next: ${setup.nextCommand}\n`);
 }
 
+function reportUse(result) {
+  if (!result.ok) {
+    reportUseFailure(result);
+  } else if (result.dryRun) {
+    reportUseDryRun(result);
+  } else {
+    reportUseSuccess(result);
+  }
+  reportUseSkills(result);
+}
+
+function reportUseSuccess(result) {
+  process.stdout.write(
+    `Used ${result.install.package}@${result.install.version} with ${result.install.manager} in ${result.install.consumerRoot}.\n`,
+  );
+  process.stdout.write(`  registry: ${result.install.registry}\n`);
+  process.stdout.write(
+    result.connect.changed
+      ? "  connected: consumer contract written\n"
+      : "  connected: already up to date\n",
+  );
+  if (result.usage) process.stdout.write(`  usage: ${result.usage.summary}\n`);
+  if (result.tailwindSetup) {
+    process.stdout.write(
+      result.tailwindSetup.changed
+        ? "  tailwind: updated the Tailwind bridge imports\n"
+        : "  tailwind: imports already up to date\n",
+    );
+  }
+}
+
 export async function runUseCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 2,
-      booleans: [
-        "strict",
-        "save-dev",
-        "save-prod",
-        "exact",
-        "check-usage",
-        "tailwind",
-        "dry-run",
-        "json",
-        "no-skills",
-      ],
-      values: ["cwd", "registry", "css"],
-      repeatable: ["ignore", "with-entry", "peer", "skill-agent"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(helpTextForUse());
-    return;
-  }
-  const target = parsed.positionals[0];
-  if (target === undefined) {
-    process.stderr.write("use requires a package or system id.\n");
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.saveDev && parsed.options.saveProd) {
-    process.stderr.write("--save-dev and --save-prod are mutually exclusive.\n");
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.noSkills && parsed.options.skillAgent.length > 0) {
-    process.stderr.write("--no-skills cannot be combined with --skill-agent.\n");
-    process.exitCode = 1;
+  const input = readArguments("use", argv, helpTextForUse);
+  if (input === null || !acceptsInstallTarget("use", input)) return;
+  const { options, positionals, json } = input;
+  if (options.noSkills && options.skillAgent.length > 0) {
+    failUsage("use", "--no-skills cannot be combined with --skill-agent.", input);
     return;
   }
   const useOptions = {
-    cwd: parsed.options.cwd,
-    package: target,
-    version: parsed.positionals[1],
-    saveDev: parsed.options.saveDev,
-    exact: parsed.options.exact,
-    registry: parsed.options.registry,
-    strict: parsed.options.strict,
-    ignore: parsed.options.ignore,
-    checkUsage: parsed.options.checkUsage,
-    dryRun: parsed.options.dryRun,
-    tailwind: parsed.options.tailwind,
-    cssPath: parsed.options.css,
-    withEntry: parsed.options.withEntry,
-    peers: parsed.options.peer,
+    cwd: options.cwd,
+    package: positionals[0],
+    version: positionals[1],
+    saveDev: options.saveDev,
+    exact: options.exact,
+    registry: options.registry,
+    strict: options.strict,
+    ignore: options.ignore,
+    checkUsage: options.checkUsage,
+    dryRun: options.dryRun,
+    tailwind: options.tailwind,
+    cssPath: options.css,
+    withEntry: options.withEntry,
+    peers: options.peer,
+    ...(await managerOutputOptions(json)),
   };
   let result;
-  if (parsed.options.noSkills) {
+  if (options.noSkills) {
     // `--no-skills` is exactly the previous `use` behavior: the design-system
     // lifecycle only, with no skill resolver, read, or spawn.
     const { runUseDesignSystem } = await import("../../catalog.mjs");
@@ -219,45 +216,23 @@ export async function runUseCommand(argv) {
     result = await runUseWithSkills({
       ...useOptions,
       skills: true,
-      skillAgents: parsed.options.skillAgent,
-      confirmed: parsed.options.dryRun !== true,
+      skillAgents: options.skillAgent,
+      confirmed: options.dryRun !== true,
     });
   }
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
-  if (!result.ok) {
-    reportUseFailure(result);
-    reportUseSkills(result);
-    return;
-  }
-  if (result.dryRun) {
-    reportUseDryRun(result);
-    reportUseSkills(result);
-    return;
-  }
-  process.stdout.write(
-    `Used ${result.install.package}@${result.install.version} with ${result.install.manager} in ${result.install.consumerRoot}.\n`,
-  );
-  process.stdout.write(`  registry: ${result.install.registry}\n`);
-  process.stdout.write(
-    result.connect.changed
-      ? "  connected: consumer contract written\n"
-      : "  connected: already up to date\n",
-  );
-  if (result.usage) {
-    process.stdout.write(`  usage: ${result.usage.summary}\n`);
-  }
-  if (result.tailwindSetup) {
-    process.stdout.write(
-      result.tailwindSetup.changed
-        ? "  tailwind: updated the Tailwind bridge imports\n"
-        : "  tailwind: imports already up to date\n",
-    );
-  }
-  reportUseSkills(result);
+  finish("use", input, result, {
+    ...(result.ok && !result.dryRun
+      ? {
+          nextSteps: [
+            {
+              label: "Confirm the project is healthy",
+              command: commandLine("check", "--cwd", options.cwd),
+            },
+          ],
+        }
+      : {}),
+    report: () => reportUse(result),
+  });
 }
 
 function reportUpgradeFailure(result) {
@@ -267,8 +242,7 @@ function reportUpgradeFailure(result) {
     process.stdout.write("\n");
     for (const line of result.preview) process.stdout.write(`  ${line}\n`);
   }
-  process.stdout.write("\nA failed registry step changed no dependencies.\n");
-  process.exitCode = 1;
+  process.stdout.write(`\n${dependencyStateNote(result)}\n`);
 }
 
 function reportUpgradeDryRun(result) {
@@ -290,52 +264,7 @@ function reportUpgradeDryRun(result) {
   process.stdout.write("\nDry run: nothing was installed or written.\n");
 }
 
-export async function runUpgradeCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 2,
-      booleans: ["strict", "dry-run", "json"],
-      values: ["cwd", "registry"],
-      repeatable: ["with-entry", "peer"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(upgradeHelpText());
-    return;
-  }
-  const target = parsed.positionals[0];
-  const version = parsed.positionals[1];
-  if (target === undefined || target.trim() === "") {
-    process.stderr.write("upgrade requires a package or system id.\n");
-    process.exitCode = 1;
-    return;
-  }
-  if (version === undefined || version.trim() === "") {
-    process.stderr.write("upgrade requires an explicit exact <version>.\n");
-    process.exitCode = 1;
-    return;
-  }
-  const { upgradeDesignSystem } = await import("../../catalog.mjs");
-  const result = await upgradeDesignSystem({
-    cwd: parsed.options.cwd,
-    package: target,
-    version,
-    strict: parsed.options.strict,
-    registry: parsed.options.registry,
-    dryRun: parsed.options.dryRun,
-    withEntry: parsed.options.withEntry,
-    peers: parsed.options.peer,
-  });
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
+function reportUpgrade(result) {
   if (!result.ok) {
     reportUpgradeFailure(result);
     return;
@@ -354,4 +283,54 @@ export async function runUpgradeCommand(argv) {
       ? "  connected: consumer contract written\n"
       : "  connected: already up to date\n",
   );
+}
+
+export async function runUpgradeCommand(argv) {
+  const input = readArguments("upgrade", argv, upgradeHelpText);
+  if (input === null) return;
+  const { options, positionals, json } = input;
+  const [target = "", version = ""] = positionals;
+  if (target.trim() === "") {
+    failUsage("upgrade", "upgrade requires a package or system id.", input);
+    return;
+  }
+  if (version.trim() === "") {
+    failUsage("upgrade", "upgrade requires an explicit exact <version>.", input);
+    return;
+  }
+  const { upgradeDesignSystem } = await import("../../catalog.mjs");
+  const result = await upgradeDesignSystem({
+    cwd: options.cwd,
+    package: target,
+    version,
+    strict: options.strict,
+    registry: options.registry,
+    dryRun: options.dryRun,
+    withEntry: options.withEntry,
+    peers: options.peer,
+    ...(await managerOutputOptions(json)),
+  });
+  finish("upgrade", input, result, {
+    ...(result.ok && !result.dryRun
+      ? {
+          nextSteps: [
+            {
+              label: "Confirm the project is healthy",
+              command: commandLine("check", "--cwd", options.cwd),
+            },
+            {
+              label: "Return to the previous version if needed",
+              command: commandLine(
+                "upgrade",
+                result.package,
+                result.fromVersion,
+                "--cwd",
+                options.cwd,
+              ),
+            },
+          ],
+        }
+      : {}),
+    report: () => reportUpgrade(result),
+  });
 }

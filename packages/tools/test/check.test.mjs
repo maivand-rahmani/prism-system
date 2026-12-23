@@ -653,7 +653,7 @@ test("check --entry reports satisfied and missing extension prerequisites", (t) 
           entrypoint: "./keyboard-scene",
           description: "Scene",
           docs: "./docs/scene.md",
-          example: "<KeyboardScene />",
+          example: "./examples/keyboard-scene.tsx",
         },
       };
     },

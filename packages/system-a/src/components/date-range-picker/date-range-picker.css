@@ -42,7 +42,8 @@
   width: 100%;
 }
 
-:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input:focus-visible {
+/* `:focus`, because Safari does not match `:focus-visible` while a date segment has it. */
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input:focus {
   outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
   outline-offset: var(--maivand-a-focus-ring-offset);
 }
@@ -51,11 +52,11 @@
   border-color: var(--maivand-a-color-status-danger);
 }
 
-:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input-error:focus-visible {
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-date-range-input-error:focus {
   outline-color: var(--maivand-a-color-status-danger);
 }
 
-:where(.maivand-a-ui).maivand-a-date-range:has(.maivand-a-date-range-input:focus-visible)
+:where(.maivand-a-ui).maivand-a-date-range:has(.maivand-a-date-range-input:focus)
   > .maivand-a-label {
   color: var(--maivand-a-color-action-primary-hover);
 }

@@ -1,6 +1,8 @@
 :where(.maivand-a-ui).maivand-a-search-field {
   display: grid;
   gap: var(--maivand-a-field-gap);
+  /* An automatic column would keep the native input's width in a narrow parent. */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 :where(.maivand-a-ui) .maivand-a-search-field-label {

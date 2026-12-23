@@ -1,6 +1,7 @@
 import { Text, useWindowSize } from "ink";
 import { useState } from "react";
 import { Button, List, ModalDialog, MouseLayout, useKeyHandler } from "runeframe";
+import { commandLine } from "../../outcome.mjs";
 import { skillAgentIdsFor } from "../utils/constants.mjs";
 import { InlineTaskActions } from "../components/InlineTaskActions.mjs";
 import { displayValue, failuresOf, isRecord } from "../utils/format.mjs";
@@ -911,6 +912,13 @@ export function renderRecoveryHome(props) {
           ? "Enter to preview this repair. It will not run until you confirm its plan."
           : "Guidance only. No change will be run from this suggestion.",
       ),
+    selected &&
+      selected.executable !== true &&
+      Array.isArray(selected.command?.args) &&
+      keyValue("RUN IT YOURSELF", commandLine(...selected.command.args), {
+        compact,
+        key: "guidance-command",
+      }),
     selected && inlineActions(props, ["preview-recovery"]),
     paragraph(
       [

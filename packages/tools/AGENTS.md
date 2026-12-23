@@ -5,7 +5,7 @@ Package-local instructions. Read the repository root `AGENTS.md` first.
 ## Identity
 
 `@prism-system/tools` is the **published tooling** for `@prism-system` design systems. It
-ships the `prism-ds` executable with nineteen root commands:
+ships the `prism-ds` executable with twenty root commands:
 
 ```text
 search         npm Registry search for supported @prism-system/ui-* styles (network, read-only)
@@ -17,9 +17,10 @@ switch         move a consumer to another exact system release after a compatibi
 remove         remove the selected system and its attributable integration once no active references remain (mutates dependencies)
 connect        configure an already-installed style in a consumer (offline; writes only the consumer configuration and the root AGENTS.md managed section)
 config         show or move where a consumer stores its design-system configuration (offline; writes only the package.json field and/or .design-system/config.json)
-components     read the installed style's component catalog (offline, manifest-only)
+components     read the installed style's component catalog and the project's own components (offline); `create` adds a project component, `check` verifies them
 icons          read the installed style's icon catalog and public imports (offline, manifest-only)
 tokens         read the installed style's token catalog (offline, manifest-only)
+recipes        read the recipes of the project and its packages with their compatibility (offline)
 check          one offline read-only consumer health report (offline)
 setup-tailwind make one explicit consumer CSS file load the Tailwind v4 bridge (offline; edits that file only)
 check-usage    deterministic strict usage validation (offline; TypeScript AST + manifest)
@@ -29,12 +30,14 @@ self-update    check for or explicitly install a newer CLI release (network; ins
 recover        turn project-state diagnostics into applicable recovery actions (default offline read-only; --action mutates only with --yes)
 ```
 
-`skills` is one root command with `list`/`add`/`update`/`remove` subcommands; the
-subcommands are not separate root command names. A bare `prism-ds` invocation starts the
+`skills` is one root command with `list`/`add`/`update`/`remove` subcommands, and
+`components` has `create`/`check`; the subcommands are not separate root command names. A bare `prism-ds` invocation starts the
 inline TUI.
 
-It reads the current manifest shape (`schemaVersion: 5`, numeric `contractVersion: 4`)
-and rejects anything else. The package-owned source descriptor `design-system.source.json`
+It reads the current manifest shape of each platform (web `schemaVersion: 5`, native
+`schemaVersion: 1` with `platform: "native"`, numeric `contractVersion: 4` for both) and
+rejects anything else. Shared names, the native manifest, the joined catalog, and the
+component-kit rules come from `@prism-system/contract`; never copy a list of them here. The package-owned source descriptor `design-system.source.json`
 is `schemaVersion: 4`, is repository-only, and is never read from a consumer. The
 manifest's `entrypoints`/`extensions`/`effects` metadata drives the extension catalog
 and selected-entry peer planning; custom exports are never inferred from a name. It is
@@ -51,6 +54,10 @@ This package owns:
 - the strict usage checker (`check-usage`) and its rule catalog;
 - read-only diagnostics (`doctor`) and the aggregated offline health report (`check`);
 - the offline component catalog (`components`) and the token catalog (`tokens`);
+- the workspaces of a monorepo and what each of them declares (`src/workspaces.mjs`);
+- finding a project's packages, component kits, and recipe index and joining them through
+  the contract's catalog (`src/project-catalog.mjs`, `recipes`);
+- creating and checking the components a project adds (`src/project-components.mjs`);
 - the offline icon catalog (`icons`), derived only from the installed manifest's
   verified `publicApi["./icons"]` and entrypoint requirements;
 - the extension catalog and the selected-entry prerequisite scan/peer planning
@@ -68,7 +75,11 @@ This package owns:
 - the CLI self-update planner and installation-context detection (`self-update`);
 - the recovery planner (`recover`), which reuses the existing connect and Tailwind
   planners for explicitly selected actions;
-- the published `prism-ds` CLI and its argument handling.
+- the published `prism-ds` CLI and its argument handling;
+- the command catalog (`src/command-catalog.mjs`), the outcome codes, exit codes, and next
+  steps (`src/outcome.mjs`), file diffs (`src/text-diff.mjs`), catalog filters
+  (`src/catalog-query.mjs`), and the `createPrismOperations` facade
+  (`src/operations.mjs`) that every front end shares.
 
 This package must never:
 
@@ -81,14 +92,16 @@ This package must never:
   read-only TUI startup update check (`PRISM_DS_UPDATE_CHECK=0` disables it);
 - edit consumer files outside an explicit command's owned surface (`connect`/`config`'s
   consumer configuration field or file and root `AGENTS.md` managed section,
-  `setup-tailwind`'s explicitly named CSS file, `switch`'s reviewed literal
+  `setup-tailwind`'s explicitly named CSS file, `components create`'s new files and
+  `prism.components.json`, `switch`'s reviewed literal
   module/CSS substitutions, `remove`'s attributable integration cleanup);
 - replace or delete a skill installation without confirmed, verified managed content, or
   write skills outside the explicitly selected scope and agent;
 - execute installed skill instructions, install product dependencies for them, or invent
   skill popularity or usage statistics;
 - guess a package manager, registry target, CSS file, version, or self-update context;
-- copy component source or styling into a consumer;
+- copy a design system's component source or styling into a consumer (`components create`
+  writes the contract's neutral starter for a new component, never a system's code);
 - publish or version a package.
 
 The installed design-system package is resolved from the consumer's current direct
@@ -140,7 +153,10 @@ It is read only through its public `exports` (notably `./manifest`).
 - `setup-tailwind` stays offline and edits only the explicitly named `--css` file inside
   `--cwd`; it never installs or edits dependencies, and its `--dry-run`/read-only check
   never writes.
-- `components`/`tokens`/`check`/`check-usage`/`doctor` stay offline and never edit
+- `components create` stays offline, never overwrites a file, writes the document last, and
+  removes what it created when a write fails. It never edits dependencies: a missing
+  package is a warning.
+- `components`/`tokens`/`recipes`/`check`/`check-usage`/`doctor` stay offline and never edit
   dependencies. `check` never scans for or guesses a CSS file: its import-order check runs
   only with an explicit, read-only `--css`, and its entry prerequisite scan runs only with
   an explicit `--entry`; `install`/`use`/`upgrade`/`check`/`doctor` never scan a repository
@@ -180,6 +196,19 @@ It is read only through its public `exports` (notably `./manifest`).
 - Registry URLs are http(s), credential-free, redirect-rejected, timeout- and size-limited.
   Tarballs are read and parsed in memory only; SRI `dist.integrity` is verified when
   present, and manifest identity/version/contract/schema/shape fail closed.
+
+## Results and front ends
+
+- A command declares its arguments, network use, and writes in `COMMANDS`; parsing, help,
+  and `help --json` read that one entry.
+- With `--json`, stdout is exactly one JSON object carrying `outcome`. Never let a child
+  process inherit stdout there or in the TUI: use `CAPTURED_MANAGER_STDIO`.
+- Exit codes come only from `EXIT_CODES`: `0` ok, `1` failed, `2` usage, `3` confirmation
+  required, `4` registry unavailable, `5` partial. Throw `codedError(ERROR_CODES.…)` where
+  the cause is known instead of matching message text later.
+- Business logic lives in the backends and the operations facade. A front end adds
+  presentation and consent only, and applies a change only with the preview it showed.
+- `outcome`, `text-diff`, `suggest`, `catalog-query`, and `command-catalog` import nothing.
 
 ## Runtime dependencies
 

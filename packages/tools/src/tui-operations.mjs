@@ -26,9 +26,20 @@
  *   inspectSystem()         explicit read-only registry inspection (network
  *                           only when called).
  *   listComponents()        offline public-manifest catalog, including
- *                           extensions and their entrypoint requirements.
+ *                           extensions with their entrypoint requirements and
+ *                           the components the project adds itself.
  *   listIcons()             offline public-manifest icon catalog.
  *   listTokens()            offline public-manifest token catalog.
+ *   listRecipes()           offline catalog of the installed recipe packages.
+ *                           These four take `platform` when a project installs
+ *                           the web and the native package of one system.
+ *   readCatalog()           offline join of every installed package, project
+ *                           component, and recipe with their compatibility.
+ *   checkComponents()       offline check of the project's own components.
+ *   previewComponent()      the exact files a new project component would add;
+ *                           writes nothing.
+ *   createComponent()       writes the accepted preview, or nothing when the
+ *                           project no longer matches it.
  *   runCheck()              offline read-only consumer health report; an
  *                           explicit `entry` selects entry prerequisites.
  *   runDoctor()             offline read-only diagnostics; an explicit
@@ -87,6 +98,8 @@ import { getSkillCatalogEntry, listSkillCatalog } from "./skill-catalog.mjs";
 import { listInstalledSkills, SKILL_AGENT_IDS, SKILL_SCOPE_VALUES } from "./skill-inventory.mjs";
 import { planSkillOperation, executeSkillOperation } from "./skills.mjs";
 import { checkCliUpdate, selfUpdate } from "./self-update.mjs";
+import { describeOutcome, errorCodeOf } from "./outcome.mjs";
+import { CAPTURED_MANAGER_STDIO, detectPackageManager } from "./package-manager.mjs";
 import {
   buildRecoverySuggestions,
   collectRecoveryReport,
@@ -94,6 +107,8 @@ import {
   executeRecoveryAction as executeRecoveryBackend,
 } from "./recovery.mjs";
 import { setupTailwind } from "./tailwind-setup.mjs";
+import { listProjectRecipes, readProjectCatalog } from "./project-catalog.mjs";
+import { checkProjectComponents, createProjectComponent } from "./project-components.mjs";
 import { listDesignSystemTokens } from "./tokens.mjs";
 import { checkUsage } from "./usage.mjs";
 
@@ -129,6 +144,10 @@ const DEFAULT_OPERATIONS = Object.freeze({
   components: listDesignSystemComponents,
   icons: listDesignSystemIcons,
   tokens: listDesignSystemTokens,
+  recipes: listProjectRecipes,
+  catalog: readProjectCatalog,
+  componentCheck: checkProjectComponents,
+  componentCreate: createProjectComponent,
   check: checkDesignSystem,
   doctor: collectDoctorReport,
   usage: checkUsage,
@@ -180,15 +199,14 @@ function errorMessage(error) {
 
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-/**
- * TUI-only stdio for the CLI self-update manager. Ink owns the terminal, so the
- * npm/pnpm child must never inherit the screen or stdin. Output is captured with
- * Node's bounded spawn buffer and only a bounded tail is surfaced on failure.
- */
-const TUI_UPDATE_STDIO = Object.freeze(["ignore", "pipe", "pipe"]);
-
 function failure(boundary, error) {
-  return { ok: false, boundary, failures: [errorMessage(error)] };
+  const errorCode = errorCodeOf(error);
+  return {
+    ok: false,
+    boundary,
+    failures: [errorMessage(error)],
+    ...(errorCode === null ? {} : { errorCode }),
+  };
 }
 
 /** Reject unknown or non-function operation overrides at construction. */
@@ -242,6 +260,19 @@ function baseProjectState(cwd) {
     reason: null,
     failures: [],
   };
+}
+
+/**
+ * What an install would refuse in an empty project, known before the person
+ * browses the registry and picks a system. Read-only and offline.
+ */
+function setupReadiness(consumerRoot) {
+  try {
+    const { manager } = detectPackageManager({ consumerRoot });
+    return { ready: true, manager, blocker: null };
+  } catch (error) {
+    return { ready: false, manager: null, blocker: errorMessage(error) };
+  }
 }
 
 function failProjectState(state, error) {
@@ -630,6 +661,7 @@ function buildPreview(cwd, request, result) {
     dryRun: true,
     boundary: typeof result?.boundary === "string" ? result.boundary : null,
     failures: Array.isArray(result?.failures) ? [...result.failures] : [],
+    errorCode: typeof result?.errorCode === "string" ? result.errorCode : null,
     packageName: material.package ?? request.packageName,
     version: material.version ?? request.version,
     manager: material.manager,
@@ -768,6 +800,7 @@ export function createTuiOperations({
       if (config === null && isEmptyDiscoveryReason(reason)) {
         state.status = PROJECT_STATES.EMPTY;
         state.reason = `${reason} ${EMPTY_STATE_HINT}`;
+        state.setup = setupReadiness(consumerRoot);
         return state;
       }
       return failProjectState(state, reason);
@@ -823,27 +856,85 @@ export function createTuiOperations({
     }
   }
 
-  function listComponents({ name } = {}) {
+  function listComponents({ name, platform } = {}) {
     try {
-      return ops.components({ cwd: resolvedCwd, name });
+      return ops.components({ cwd: resolvedCwd, name, platform });
     } catch (error) {
       return failure("components", error);
     }
   }
 
-  function listIcons({ name } = {}) {
+  function listIcons({ name, platform } = {}) {
     try {
-      return ops.icons({ cwd: resolvedCwd, name });
+      return ops.icons({ cwd: resolvedCwd, name, platform });
     } catch (error) {
       return failure("icons", error);
     }
   }
 
-  function listTokens({ group } = {}) {
+  function listTokens({ group, platform } = {}) {
     try {
-      return ops.tokens({ cwd: resolvedCwd, group });
+      return ops.tokens({ cwd: resolvedCwd, group, platform });
     } catch (error) {
       return failure("tokens", error);
+    }
+  }
+
+  function listRecipes({ id, platform } = {}) {
+    try {
+      return ops.recipes({ cwd: resolvedCwd, id, platform });
+    } catch (error) {
+      return failure("recipes", error);
+    }
+  }
+
+  function readCatalog() {
+    try {
+      return { ok: true, ...ops.catalog({ cwd: resolvedCwd }) };
+    } catch (error) {
+      return failure("catalog", error);
+    }
+  }
+
+  function checkComponents() {
+    try {
+      return ops.componentCheck({ cwd: resolvedCwd });
+    } catch (error) {
+      return failure("components", error);
+    }
+  }
+
+  async function previewComponent(request = {}) {
+    const { name, summary, category, platforms, directory, importPath } = request;
+    const input = { name, summary, category, platforms, directory, importPath };
+    try {
+      const result = await ops.componentCreate({ ...input, cwd: resolvedCwd, dryRun: true });
+      return { ...result, plannedChanges: result.plan?.files ?? [], request: input };
+    } catch (error) {
+      return { ...failure("operation", error), dryRun: true, plan: null, plannedChanges: [] };
+    }
+  }
+
+  async function createComponent(acceptedPreview) {
+    if (acceptedPreview?.ok !== true || acceptedPreview.dryRun !== true) {
+      return {
+        ok: false,
+        changed: false,
+        boundary: "preview",
+        failures: [
+          "createComponent requires a successful preview returned by previewComponent; " +
+            "nothing was written.",
+        ],
+      };
+    }
+    try {
+      return await ops.componentCreate({
+        ...acceptedPreview.request,
+        cwd: resolvedCwd,
+        expectedPlan: acceptedPreview.plan,
+      });
+    } catch (error) {
+      return { ...failure("operation", error), changed: false };
     }
   }
 
@@ -1130,7 +1221,7 @@ export function createTuiOperations({
       spawnImpl,
       // Ink owns the terminal: never inherit the TUI's stdin/stdout for the
       // package-manager child. The CLI keeps its own default `inherit`.
-      stdio: [...TUI_UPDATE_STDIO],
+      stdio: [...CAPTURED_MANAGER_STDIO],
     };
   }
 
@@ -1451,6 +1542,8 @@ export function createTuiOperations({
   }
 
   function invokeMutation(request, dryRun, precondition = null, acceptedResult = null) {
+    // The caller owns the terminal or its own stdout, so npm/pnpm never inherits it.
+    const stdio = [...CAPTURED_MANAGER_STDIO];
     if (request.kind === "install") {
       return ops.install({
         cwd: resolvedCwd,
@@ -1463,6 +1556,7 @@ export function createTuiOperations({
         peers: [...request.peers],
         fetchImpl,
         spawnImpl,
+        stdio,
         dryRun,
       });
     }
@@ -1483,6 +1577,7 @@ export function createTuiOperations({
         peers: [...request.peers],
         fetchImpl,
         spawnImpl,
+        stdio,
         dryRun,
       };
       if (request.skills) {
@@ -1529,6 +1624,7 @@ export function createTuiOperations({
         ignore: [...request.ignore],
         fetchImpl,
         spawnImpl,
+        stdio,
         dryRun,
         confirmed: dryRun !== true,
         ...(acceptedResult !== null ? { expectedPlan: acceptedResult } : {}),
@@ -1540,6 +1636,7 @@ export function createTuiOperations({
         package: request.packageName,
         cssPath: request.cssPath ?? undefined,
         spawnImpl,
+        stdio,
         dryRun,
         confirmed: dryRun !== true,
         ...(acceptedResult !== null ? { expectedPlan: acceptedResult } : {}),
@@ -1555,6 +1652,7 @@ export function createTuiOperations({
       peers: [...request.peers],
       fetchImpl,
       spawnImpl,
+      stdio,
       ...(precondition !== null ? { expectedConnectPlan: precondition } : {}),
       dryRun,
     });
@@ -1688,12 +1786,19 @@ export function createTuiOperations({
   return {
     cwd: resolvedCwd,
     skillAgentIds: SKILL_AGENT_IDS,
+    /** Outcome code and next steps for any result this facade returned. */
+    describeOutcome: (command, result) => describeOutcome({ command, result, cwd: resolvedCwd }),
     getProjectState,
     searchSystems,
     inspectSystem,
     listComponents,
     listIcons,
     listTokens,
+    listRecipes,
+    readCatalog,
+    checkComponents,
+    previewComponent,
+    createComponent,
     runCheck,
     runDoctor,
     runUsageCheck,

@@ -5,8 +5,10 @@
  * pinned Skills CLI planner/executor lazily and run only with `--yes`.
  */
 
-import { parseOptions } from "../args.mjs";
-import { CLI_NAME, skillsHelpText } from "../help.mjs";
+import { commandLine } from "../../outcome.mjs";
+import { didYouMean } from "../../suggest.mjs";
+import { failUsage, finish, readArguments } from "../command.mjs";
+import { skillsHelpText } from "../help.mjs";
 
 function summarizeInstalledSkill(skill) {
   return {
@@ -66,31 +68,13 @@ function reportSkillsList(result) {
 }
 
 async function runSkillsListCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 0,
-      booleans: ["global", "json"],
-      values: ["cwd"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(skillsHelpText());
-    return;
-  }
-  if (parsed.options.cwd === undefined || String(parsed.options.cwd).trim() === "") {
-    process.stderr.write("skills list requires an explicit --cwd <consumer-root>.\n");
-    process.exitCode = 1;
-    return;
-  }
+  const input = readArguments("skills list", argv, skillsHelpText);
+  if (input === null) return;
+  const { options } = input;
   const { collectSkillCatalogFailures, listSkillCatalog } = await import("../../skill-catalog.mjs");
   const { listInstalledSkills } = await import("../../skill-inventory.mjs");
-  const scope = parsed.options.global ? "global" : "all";
-  const inventory = await listInstalledSkills({ cwd: parsed.options.cwd, scope });
+  const scope = options.global ? "global" : "all";
+  const inventory = await listInstalledSkills({ cwd: options.cwd, scope });
   const catalog = listSkillCatalog();
   const catalogFailures = collectSkillCatalogFailures();
   const installed = inventory.skills ?? [];
@@ -111,13 +95,7 @@ async function runSkillsListCommand(argv) {
     external,
     failures: [...catalogFailures, ...(inventory.failures ?? [])],
   };
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
-  reportSkillsList(result);
-  if (!result.ok) process.exitCode = 1;
+  finish("skills list", input, result, { report: () => reportSkillsList(result) });
 }
 
 function reportSkillsPlan(plan) {
@@ -155,122 +133,13 @@ function reportSkillsPlanFailure(action, plan, skillId, cwd, agents, minNodeVers
     remedy = "Review the failures and re-run when resolved.";
   }
   process.stdout.write(`\nRemedy: ${remedy}\nNothing was spawned or written.\n`);
-  process.exitCode = 1;
 }
 
-async function runSkillsMutationCommand(action, argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["global", "dry-run", "yes", "json"],
-      values: ["cwd"],
-      repeatable: ["agent"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(skillsHelpText());
-    return;
-  }
-  const skillId = parsed.positionals[0];
-  if (skillId === undefined || skillId.trim() === "") {
-    process.stderr.write(`skills ${action} requires a <catalog-id>.\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.cwd === undefined || String(parsed.options.cwd).trim() === "") {
-    process.stderr.write(`skills ${action} requires an explicit --cwd <consumer-root>.\n`);
-    process.exitCode = 1;
-    return;
-  }
-  const agents = parsed.options.agent;
-  if (agents.length === 0) {
-    process.stderr.write(`skills ${action} requires at least one --agent <id>.\n`);
-    process.exitCode = 1;
-    return;
-  }
-  const { MIN_SKILLS_NODE_VERSION, SKILL_AGENT_IDS, executeSkillOperation, planSkillOperation } =
-    await import("../../skills.mjs");
-  const invalid = [...new Set(agents.filter((agent) => !SKILL_AGENT_IDS.includes(agent)))];
-  if (invalid.length > 0) {
-    process.stderr.write(
-      `Unsupported skill agent(s): ${invalid.join(", ")}. Allowed agents: ` +
-        `${SKILL_AGENT_IDS.join(", ")}.\n`,
-    );
-    process.exitCode = 1;
-    return;
-  }
-  const scope = parsed.options.global ? "global" : "project";
-  const plan = await planSkillOperation({
-    action,
-    skillId,
-    cwd: parsed.options.cwd,
-    scope,
-    agents,
-  });
-  if (!plan.ok) {
-    if (parsed.options.json) {
-      process.stdout.write(`${JSON.stringify({ mode: "preview", ...plan }, null, 2)}\n`);
-      process.exitCode = 1;
-      return;
-    }
-    reportSkillsPlanFailure(
-      action,
-      plan,
-      skillId,
-      parsed.options.cwd,
-      agents,
-      MIN_SKILLS_NODE_VERSION,
-    );
-    return;
-  }
-  if (parsed.options.dryRun) {
-    if (parsed.options.json) {
-      process.stdout.write(`${JSON.stringify({ mode: "dry-run", ...plan }, null, 2)}\n`);
-      return;
-    }
-    reportSkillsPlan(plan);
-    process.stdout.write("\nDry run: nothing was spawned or written.\n");
-    return;
-  }
-  if (!parsed.options.yes) {
-    if (parsed.options.json) {
-      process.stdout.write(`${JSON.stringify({ mode: "preview", ...plan }, null, 2)}\n`);
-      process.exitCode = 1;
-      return;
-    }
-    reportSkillsPlan(plan);
-    process.stdout.write(
-      `\nSkills ${action} requires --yes; nothing was spawned or written.\n` +
-        `  next: prism-ds skills ${action} ${skillId} --cwd ${parsed.options.cwd}` +
-        `${agents.map((agent) => ` --agent ${agent}`).join("")} --yes\n`,
-    );
-    process.exitCode = 1;
-    return;
-  }
-  const result = await executeSkillOperation({
-    action,
-    skillId,
-    cwd: parsed.options.cwd,
-    scope,
-    agents,
-    plan,
-    confirmed: true,
-  });
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify({ mode: "execute", ...result }, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
+function reportSkillsResult(action, skillId, scope, result) {
   if (!result.ok) {
     process.stdout.write(`Skills ${action} failed for ${skillId}\n\n`);
     for (const failure of result.failures ?? []) process.stdout.write(`  ${failure}\n`);
     process.stdout.write("\nThe upstream CLI may have run; no automatic rollback was attempted.\n");
-    process.exitCode = 1;
     return;
   }
   process.stdout.write(
@@ -279,6 +148,90 @@ async function runSkillsMutationCommand(action, argv) {
       : `Skills ${action} verified no-op for ${skillId} (${scope} scope).\n`,
   );
   if (result.storePath) process.stdout.write(`  store: ${result.storePath}\n`);
+}
+
+async function runSkillsMutationCommand(action, argv) {
+  const name = `skills ${action}`;
+  const input = readArguments(name, argv, skillsHelpText);
+  if (input === null) return;
+  const { options, positionals } = input;
+  const [skillId = ""] = positionals;
+  if (skillId.trim() === "") {
+    failUsage(name, `${name} requires a <catalog-id>.`, input);
+    return;
+  }
+  const { agent: agents, cwd } = options;
+  if (agents.length === 0) {
+    failUsage(name, `${name} requires at least one --agent <id>.`, input);
+    return;
+  }
+  const { MIN_SKILLS_NODE_VERSION, SKILL_AGENT_IDS, executeSkillOperation, planSkillOperation } =
+    await import("../../skills.mjs");
+  const invalid = [...new Set(agents.filter((agent) => !SKILL_AGENT_IDS.includes(agent)))];
+  if (invalid.length > 0) {
+    failUsage(
+      name,
+      `Unsupported skill agent(s): ${invalid.join(", ")}. Allowed agents: ` +
+        `${SKILL_AGENT_IDS.join(", ")}.`,
+      input,
+    );
+    return;
+  }
+  const scope = options.global ? "global" : "project";
+  const plan = await planSkillOperation({ action, skillId, cwd, scope, agents });
+  if (!plan.ok) {
+    finish(
+      name,
+      input,
+      { mode: "preview", ...plan },
+      {
+        nextSteps: [
+          {
+            label: "See the catalog and what is installed",
+            command: commandLine("skills", "list", "--cwd", cwd),
+          },
+        ],
+        report: () =>
+          reportSkillsPlanFailure(action, plan, skillId, cwd, agents, MIN_SKILLS_NODE_VERSION),
+      },
+    );
+    return;
+  }
+  if (options.dryRun || !options.yes) {
+    const consentRequired = !options.dryRun;
+    finish(
+      name,
+      input,
+      { mode: consentRequired ? "preview" : "dry-run", ...plan },
+      {
+        ...(consentRequired ? { code: "confirmation-required" } : {}),
+        report: () => {
+          reportSkillsPlan(plan);
+          process.stdout.write(
+            consentRequired
+              ? `\nSkills ${action} requires --yes; nothing was spawned or written.\n`
+              : "\nDry run: nothing was spawned or written.\n",
+          );
+        },
+      },
+    );
+    return;
+  }
+  const result = await executeSkillOperation({
+    action,
+    skillId,
+    cwd,
+    scope,
+    agents,
+    plan,
+    confirmed: true,
+  });
+  finish(
+    name,
+    input,
+    { mode: "execute", ...result },
+    { report: () => reportSkillsResult(action, skillId, scope, result) },
+  );
 }
 
 export async function runSkillsCommand(argv) {
@@ -300,8 +253,10 @@ export async function runSkillsCommand(argv) {
     await runSkillsMutationCommand(subcommand, rest);
     return;
   }
-  process.stderr.write(
-    `Unknown skills subcommand: ${subcommand}. Run "${CLI_NAME} skills --help".\n`,
+  failUsage(
+    "skills",
+    `Unknown skills subcommand: ${subcommand}.` +
+      didYouMean(subcommand, ["list", "add", "update", "remove"]),
+    { json: rest.includes("--json") },
   );
-  process.exitCode = 1;
 }

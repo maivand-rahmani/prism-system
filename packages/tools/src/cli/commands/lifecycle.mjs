@@ -6,7 +6,14 @@
  * integration changes are applied.
  */
 
-import { parseOptions } from "../args.mjs";
+import { commandLine } from "../../outcome.mjs";
+import {
+  dependencyStateNote,
+  failUsage,
+  finish,
+  managerOutputOptions,
+  readArguments,
+} from "../command.mjs";
 import { removeHelpText, switchHelpText } from "../help.mjs";
 import { writePeerPlan } from "../output.mjs";
 
@@ -66,9 +73,7 @@ function reportLifecycleFailure(verb, result) {
   for (const failure of result.failures ?? []) process.stdout.write(`  ${failure}\n`);
   writeAutoSelectedEntries(result.autoSelectedEntries);
   writeCompatibility(result.compatibility);
-  if (result.note) process.stdout.write(`\n  ${result.note}\n`);
-  process.stdout.write("\nNo rollback was attempted.\n");
-  process.exitCode = 1;
+  process.stdout.write(`\n${result.note ?? dependencyStateNote(result)}\n`);
 }
 
 function reportSwitchOutcome(result) {
@@ -102,9 +107,7 @@ function reportSwitchOutcome(result) {
   if (result.dryRun) {
     process.stdout.write("\nDry run: nothing was installed, spawned, or written.\n");
   } else if (consent) {
-    process.stdout.write(
-      `\nSwitch requires --yes; nothing was changed. Re-run with --yes to apply this exact plan.\n`,
-    );
+    process.stdout.write("\nSwitch requires --yes; nothing was changed.\n");
   } else if (result.ok) {
     process.stdout.write(
       `\nSwitched to ${to?.package}@${to?.version}; the previous dependency was retained.\n`,
@@ -112,83 +115,71 @@ function reportSwitchOutcome(result) {
   }
 }
 
+/**
+ * Run one previewed lifecycle operation. Without `--yes` the backend returns the
+ * exact plan with `boundary: "confirmation-required"` and changes nothing; with
+ * it, the plan is previewed again first and applied as the execution
+ * precondition, so a stale plan is refused instead of applied.
+ */
+async function runPreviewed(options, operate, frozen = () => ({})) {
+  if (options.dryRun) return operate({ dryRun: true });
+  if (!options.yes) return operate({});
+  const preview = await operate({ dryRun: true });
+  if (!preview.ok) return preview;
+  return operate({ ...frozen(preview), confirmed: true, expectedPlan: preview });
+}
+
+const isPlanResult = (result) => result.ok || result.boundary === "confirmation-required";
+
 export async function runSwitchCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 2,
-      booleans: ["dry-run", "yes", "json"],
-      values: ["cwd", "registry", "css"],
-      repeatable: ["with-entry", "peer"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(switchHelpText());
-    return;
-  }
-  const target = parsed.positionals[0];
-  if (target === undefined || target.trim() === "") {
-    process.stderr.write("switch requires a target package or system id.\n");
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.cwd === undefined || String(parsed.options.cwd).trim() === "") {
-    process.stderr.write("switch requires an explicit --cwd <consumer-root>.\n");
-    process.exitCode = 1;
+  const input = readArguments("switch", argv, switchHelpText);
+  if (input === null) return;
+  const { options, positionals, json } = input;
+  const [target = "", version] = positionals;
+  if (target.trim() === "") {
+    failUsage("switch", "switch requires a target package or system id.", input);
     return;
   }
   const { switchDesignSystem } = await import("../../lifecycle.mjs");
   const base = {
-    cwd: parsed.options.cwd,
+    cwd: options.cwd,
     package: target,
-    version: parsed.positionals[1],
-    registry: parsed.options.registry,
-    cssPath: parsed.options.css,
-    withEntry: parsed.options.withEntry,
-    peers: parsed.options.peer,
+    version,
+    registry: options.registry,
+    cssPath: options.css,
+    withEntry: options.withEntry,
+    peers: options.peer,
+    ...(await managerOutputOptions(json)),
   };
-  let result;
-  if (parsed.options.dryRun) {
-    result = await switchDesignSystem({ ...base, dryRun: true });
-  } else if (!parsed.options.yes) {
-    // No consent: the backend returns the full exact plan with
-    // `boundary: "confirmation-required"`; nothing is spawned or written.
-    result = await switchDesignSystem(base);
-  } else {
-    // Preview first so the exact target version and the plan material are
-    // frozen, then apply that same plan as the execution precondition.
-    const preview = await switchDesignSystem({ ...base, dryRun: true });
-    if (!preview.ok) {
-      if (parsed.options.json) {
-        process.stdout.write(`${JSON.stringify(preview, null, 2)}\n`);
-        process.exitCode = 1;
-        return;
-      }
-      reportLifecycleFailure("Switch", preview);
-      return;
-    }
-    result = await switchDesignSystem({
-      ...base,
-      version: preview.to.version,
-      confirmed: true,
-      expectedPlan: preview,
-    });
-  }
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
-  if (!result.ok && result.boundary !== "confirmation-required") {
-    reportLifecycleFailure("Switch", result);
-    return;
-  }
-  reportSwitchOutcome(result);
-  if (!result.ok) process.exitCode = 1;
+  const result = await runPreviewed(
+    options,
+    (phase) => switchDesignSystem({ ...base, ...phase }),
+    (preview) => ({ version: preview.to.version }),
+  );
+  finish("switch", input, result, {
+    ...(result.ok && !result.dryRun
+      ? {
+          nextSteps: [
+            {
+              label: "Confirm the project is healthy",
+              command: commandLine("check", "--cwd", options.cwd),
+            },
+            {
+              label: "Preview returning to the previous system",
+              command: commandLine(
+                "switch",
+                result.from.package,
+                result.from.version,
+                "--cwd",
+                options.cwd,
+              ),
+            },
+          ],
+        }
+      : {}),
+    report: () =>
+      isPlanResult(result) ? reportSwitchOutcome(result) : reportLifecycleFailure("Switch", result),
+  });
 }
 
 function reportRemoveOutcome(result) {
@@ -224,69 +215,43 @@ function reportRemoveOutcome(result) {
   if (result.dryRun) {
     process.stdout.write("\nDry run: nothing was removed, spawned, or written.\n");
   } else if (consent) {
-    process.stdout.write(
-      "\nRemove requires --yes; nothing was changed. Re-run with --yes to apply this exact plan.\n",
-    );
+    process.stdout.write("\nRemove requires --yes; nothing was changed.\n");
   } else if (result.ok) {
     process.stdout.write(`\nRemoved ${result.package}; unrelated content was preserved.\n`);
   }
 }
 
 export async function runRemoveCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["dry-run", "yes", "json"],
-      values: ["cwd", "css"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(removeHelpText());
-    return;
-  }
-  if (parsed.options.cwd === undefined || String(parsed.options.cwd).trim() === "") {
-    process.stderr.write("remove requires an explicit --cwd <consumer-root>.\n");
-    process.exitCode = 1;
-    return;
-  }
+  const input = readArguments("remove", argv, removeHelpText);
+  if (input === null) return;
+  const { options, positionals, json } = input;
   const { removeDesignSystem } = await import("../../lifecycle.mjs");
   const base = {
-    cwd: parsed.options.cwd,
-    package: parsed.positionals[0],
-    cssPath: parsed.options.css,
+    cwd: options.cwd,
+    package: positionals[0],
+    cssPath: options.css,
+    ...(await managerOutputOptions(json)),
   };
-  let result;
-  if (parsed.options.dryRun) {
-    result = removeDesignSystem({ ...base, dryRun: true });
-  } else if (!parsed.options.yes) {
-    result = removeDesignSystem(base);
-  } else {
-    const preview = removeDesignSystem({ ...base, dryRun: true });
-    if (!preview.ok) {
-      if (parsed.options.json) {
-        process.stdout.write(`${JSON.stringify(preview, null, 2)}\n`);
-        process.exitCode = 1;
-        return;
-      }
-      reportLifecycleFailure("Remove", preview);
-      return;
-    }
-    result = removeDesignSystem({ ...base, confirmed: true, expectedPlan: preview });
-  }
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
-  if (!result.ok && result.boundary !== "confirmation-required") {
-    reportLifecycleFailure("Remove", result);
-    return;
-  }
-  reportRemoveOutcome(result);
-  if (!result.ok) process.exitCode = 1;
+  const result = await runPreviewed(options, (phase) => removeDesignSystem({ ...base, ...phase }));
+  finish("remove", input, result, {
+    ...(result.ok && !result.dryRun
+      ? {
+          nextSteps: [
+            {
+              label: "Preview installing it again",
+              command: commandLine(
+                "use",
+                result.package,
+                result.version,
+                "--cwd",
+                options.cwd,
+                "--dry-run",
+              ),
+            },
+          ],
+        }
+      : {}),
+    report: () =>
+      isPlanResult(result) ? reportRemoveOutcome(result) : reportLifecycleFailure("Remove", result),
+  });
 }

@@ -13,6 +13,7 @@ import type {
 } from "@prism-system/ui-core";
 
 const ToastDurationContext = React.createContext<number | null | undefined>(undefined);
+const ToastDismissContext = React.createContext<(() => void) | null>(null);
 
 const DEFAULT_TOAST_DURATION = 5000;
 
@@ -65,24 +66,28 @@ const ToastRoot = React.forwardRef<HTMLLIElement, ToastProps>(function ToastRoot
     };
   }, [open, paused, effectiveDuration, setOpen]);
 
+  const dismiss = React.useCallback(() => setOpen(false), [setOpen]);
+
   if (!open) return null;
 
   return (
-    <li
-      ref={ref}
-      role={role}
-      data-state="open"
-      className={cn("maivand-b-ui", "maivand-b-toast", className)}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
-      }}
-      {...props}
-    >
-      {children}
-    </li>
+    <ToastDismissContext.Provider value={dismiss}>
+      <li
+        ref={ref}
+        role={role}
+        data-state="open"
+        className={cn("maivand-b-ui", "maivand-b-toast", className)}
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+        }}
+        {...props}
+      >
+        {children}
+      </li>
+    </ToastDismissContext.Provider>
   );
 });
 ToastRoot.displayName = "Toast";
@@ -92,6 +97,8 @@ export const ToastViewport = React.forwardRef<HTMLOListElement, ToastViewportPro
     return (
       <ol
         ref={ref}
+        // Toasts are live regions, not list items, so the container is a region.
+        role="region"
         className={cn("maivand-b-ui", "maivand-b-toast-viewport", className)}
         {...props}
       />
@@ -133,16 +140,27 @@ export const ToastAction = React.forwardRef<HTMLButtonElement, ToastActionProps>
 );
 
 export const ToastClose = React.forwardRef<HTMLButtonElement, ToastCloseProps>(function ToastClose(
-  { className, asChild = false, children, ...props },
+  { className, asChild = false, children, onClick, ...props },
   ref,
 ) {
+  const dismiss = React.useContext(ToastDismissContext);
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event);
+    if (!event.defaultPrevented) dismiss?.();
+  };
   // `asChild` swaps in Slot; type the local render element from this
   // component's own props/ref instead of the Fiber-widened `React.ElementType`.
   const Comp = (asChild ? Slot : "button") as React.ElementType as React.ComponentType<
     React.ComponentPropsWithoutRef<"button"> & React.RefAttributes<HTMLButtonElement>
   >;
   return (
-    <Comp ref={ref} className={cn("maivand-b-toast-close", className)} {...props}>
+    <Comp
+      ref={ref}
+      {...(asChild ? {} : { type: "button" })}
+      className={cn("maivand-b-toast-close", className)}
+      {...props}
+      onClick={handleClick}
+    >
       {children}
     </Comp>
   );

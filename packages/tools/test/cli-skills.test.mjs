@@ -222,7 +222,7 @@ test("root help and the skills help cover the full subcommand surface", async ()
   assert.equal(root.exitCode, 0);
   assert.equal(root.stdout, helpText());
   assert.match(root.stdout, /skills list/);
-  assert.match(root.stdout, /skills add\|update\|remove/);
+  assert.match(root.stdout, /skills\s+List, add, update, or remove agent instructions/);
 
   for (const args of [
     ["skills", "--help"],
@@ -238,7 +238,7 @@ test("root help and the skills help cover the full subcommand surface", async ()
   assert.match(skillsHelpText(), /Node >= 22\.20/);
 
   const unknown = await runBin(["skills", "frobnicate"]);
-  assert.equal(unknown.exitCode, 1);
+  assert.equal(unknown.exitCode, 2);
   assert.match(unknown.stderr, /Unknown skills subcommand: frobnicate/);
 });
 
@@ -246,15 +246,15 @@ test("skills mutations validate arguments before any catalog or network work", a
   const root = makeTempDir(t, "prism-cli-skills-");
 
   const noCwd = await runBin(["skills", "list"]);
-  assert.equal(noCwd.exitCode, 1);
+  assert.equal(noCwd.exitCode, 2);
   assert.match(noCwd.stderr, /skills list requires an explicit --cwd/);
 
   const noId = await runBin(["skills", "add", "--cwd", root, "--agent", "cursor"]);
-  assert.equal(noId.exitCode, 1);
+  assert.equal(noId.exitCode, 2);
   assert.match(noId.stderr, /requires a <catalog-id>/);
 
   const noAgent = await runBin(["skills", "add", "use-design-system", "--cwd", root]);
-  assert.equal(noAgent.exitCode, 1);
+  assert.equal(noAgent.exitCode, 2);
   assert.match(noAgent.stderr, /requires at least one --agent/);
 
   const badAgent = await runBin([
@@ -266,7 +266,7 @@ test("skills mutations validate arguments before any catalog or network work", a
     "--agent",
     "not-an-agent",
   ]);
-  assert.equal(badAgent.exitCode, 1);
+  assert.equal(badAgent.exitCode, 2);
   assert.match(badAgent.stderr, /Unsupported skill agent/);
 
   const badId = await invokeSkills(
@@ -291,7 +291,7 @@ test("use --no-skills conflicts and an invalid --skill-agent fails closed before
     "--skill-agent",
     "cursor",
   ]);
-  assert.equal(conflict.exitCode, 1);
+  assert.equal(conflict.exitCode, 2);
   assert.match(conflict.stderr, /--no-skills cannot be combined with --skill-agent/);
 
   const invalid = await runBin([
@@ -447,11 +447,14 @@ test("skills add without --yes prints the frozen preview and writes nothing", as
   );
 
   assert.equal(result.thrown, null);
-  assert.equal(result.exitCode, 1);
+  assert.equal(result.exitCode, 3);
   assert.match(result.stdout, /Skills add: use-design-system/);
   assert.match(result.stdout, /revision: aaaaaaaaaa/);
   assert.match(result.stdout, /requires --yes; nothing was spawned or written/);
-  assert.match(result.stdout, /next: prism-ds skills add use-design-system/);
+  assert.match(
+    result.stdout,
+    /Next:\n {2}Apply this exact plan\n {4}prism-ds skills add use-design-system .* --yes/,
+  );
   assert.deepEqual(snapshot(cwd), before);
 });
 

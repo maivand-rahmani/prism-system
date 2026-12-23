@@ -72,7 +72,6 @@ body {
 }
 
 .showcase-header,
-.showcase-brand,
 .showcase-actions,
 .system-picker-label {
   align-items: center;
@@ -83,10 +82,6 @@ body {
   justify-content: space-between;
   min-height: 30px;
   gap: 18px;
-}
-
-.showcase-brand {
-  gap: 10px;
 }
 
 .brand-mark {
@@ -102,19 +97,6 @@ body {
   width: 28px;
 }
 
-.brand-name {
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-
-.brand-name i {
-  color: var(--showcase-ink-muted);
-  font-style: normal;
-  font-weight: 400;
-  margin-inline: 4px;
-}
-
 .showcase-actions {
   gap: 10px;
   justify-content: flex-end;
@@ -122,7 +104,7 @@ body {
 
 .system-picker-label {
   gap: 9px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -132,7 +114,7 @@ body {
 }
 
 .system-picker-label > div {
-  min-width: 144px;
+  min-width: 12.5rem;
 }
 
 .showcase-actions > button {
@@ -154,7 +136,7 @@ body {
 .system-version {
   color: var(--showcase-ink-muted);
   font-family: var(--showcase-mono);
-  font-size: 10px;
+  font-size: 12px;
   padding-inline: 8px;
 }
 
@@ -178,7 +160,7 @@ body {
   align-items: center;
   color: var(--showcase-ink-muted);
   display: inline-flex;
-  font-size: 10px;
+  font-size: 12px;
   gap: 7px;
   margin: 0 0 2px;
   white-space: nowrap;
@@ -256,7 +238,26 @@ body {
   line-height: 1.2;
   margin: 0;
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+
+.specimen-tile-heading a,
+.extension-entry-heading a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.specimen-tile-heading a:hover,
+.extension-entry-heading a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.specimen-tile-heading a:focus-visible,
+.extension-entry-heading a:focus-visible,
+.component-page-link a:focus-visible,
+.foundation-system-label a:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+  outline-offset: 2px;
 }
 
 .specimen-tile-heading > button {
@@ -312,7 +313,7 @@ body {
 
 .specimen-labeled-control {
   color: var(--showcase-ink-muted);
-  font-size: 11px;
+  font-size: 12px;
   gap: 4px;
 }
 
@@ -368,13 +369,13 @@ body {
 .specimen-meter span {
   color: var(--showcase-ink-muted);
   font-family: var(--showcase-mono);
-  font-size: 9px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .specimen-unavailable {
   color: var(--showcase-ink-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -409,7 +410,7 @@ body {
 
 .capability-heading > span {
   color: var(--showcase-ink-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .empty-capability-note {
@@ -438,7 +439,7 @@ body {
 
 .variant-gallery-item > span {
   color: var(--showcase-ink-muted);
-  font-size: 10px;
+  font-size: 12px;
   min-width: 60px;
   overflow-wrap: anywhere;
 }
@@ -454,7 +455,7 @@ body {
 
 .variant-default-example > p {
   color: var(--showcase-ink-muted);
-  font-size: 11px;
+  font-size: 12px;
   margin: 0 0 12px;
 }
 
@@ -465,7 +466,7 @@ body {
 .foundation-system-label {
   color: var(--showcase-ink-muted);
   font-family: var(--showcase-mono);
-  font-size: 10px;
+  font-size: 12px;
   margin-bottom: 2px;
 }
 
@@ -515,7 +516,7 @@ body {
 .foundation-swatch strong,
 .foundation-swatch small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -545,7 +546,7 @@ body {
 
 .foundation-type .type-family {
   color: var(--showcase-ink-muted);
-  font-size: 9px;
+  font-size: 12px;
   margin: 0 0 4px;
   overflow-wrap: anywhere;
 }
@@ -553,7 +554,7 @@ body {
 .foundation-type .type-mono {
   color: var(--showcase-ink-muted);
   font-family: var(--showcase-mono);
-  font-size: 9px;
+  font-size: 12px;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -574,7 +575,7 @@ body {
 .foundation-measures small {
   color: var(--showcase-ink-muted);
   font-family: var(--showcase-mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .foundation-measures i {
@@ -605,7 +606,7 @@ body {
 
 .foundation-shapes small {
   color: var(--showcase-ink-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .foundation-shadows {
@@ -651,7 +652,7 @@ body {
 .foundation-motion-values code,
 .foundation-containers span,
 .foundation-containers code {
-  font-size: 9px;
+  font-size: 12px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -693,11 +694,11 @@ body {
 
 .foundation-icon-sample > span {
   color: var(--showcase-ink-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .foundation-empty {
-  font-size: 11px;
+  font-size: 12px;
   margin: 0;
 }
 
@@ -749,7 +750,7 @@ body {
 
 .extension-status-copy {
   color: var(--showcase-ink-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
   margin: 0;
 }
@@ -771,7 +772,7 @@ body {
   color: inherit;
   display: inline-flex;
   flex: none;
-  font-size: 10px;
+  font-size: 12px;
   gap: 6px;
 }
 
@@ -843,9 +844,6 @@ body {
   .showcase-header {
     align-items: flex-start;
   }
-  .showcase-brand {
-    padding-top: 3px;
-  }
   .showcase-actions {
     align-items: flex-end;
   }
@@ -896,9 +894,6 @@ body {
 }
 
 @media (max-width: 410px) {
-  .brand-name {
-    font-size: 11px;
-  }
   .showcase-actions {
     gap: 5px;
   }
@@ -1042,7 +1037,7 @@ body {
 .icon-tile-import {
   color: var(--showcase-ink-muted);
   font-family: var(--showcase-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1091,16 +1086,6 @@ body {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .showcase-brand {
-    min-width: 0;
-    padding-top: 0;
-  }
-
-  .brand-name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
   .showcase-actions {
     align-items: center;
     flex-wrap: nowrap;
@@ -1137,7 +1122,7 @@ body {
   }
 
   .variant-gallery-item > span {
-    font-size: 11px;
+    font-size: 12px;
     min-width: 0;
   }
 
@@ -1156,7 +1141,7 @@ body {
 
   .extension-scenario-toggle,
   .extension-status-copy {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -1185,10 +1170,6 @@ body {
     flex: none;
   }
 
-  .brand-name {
-    font-size: 13px;
-  }
-
   .view-heading {
     gap: 10px;
   }
@@ -1215,11 +1196,11 @@ body {
   .foundation-motion-values code,
   .foundation-containers span,
   .foundation-containers code {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .foundation-shadows small {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -1229,5 +1210,191 @@ body {
      its real width. This is an app-specific phone cutoff, not a layout scale. */
   .extension-width-control {
     display: none;
+  }
+}
+
+/* Site navigation, shared by the catalog and Studio headers. It reads the
+   neutral token names, so it follows whichever system surrounds it. */
+.app-nav,
+.app-nav ul {
+  align-items: center;
+  display: flex;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.app-nav ul {
+  gap: var(--prism-spacing-scale-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav a {
+  align-items: center;
+  border-radius: var(--prism-radius-sm);
+  color: var(--prism-color-text-secondary);
+  display: inline-flex;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  min-height: 2rem;
+  padding-inline: var(--prism-spacing-scale-2);
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  color: var(--prism-color-text-primary);
+}
+
+.app-nav a[aria-current] {
+  color: var(--prism-color-text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+
+.app-nav a:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+}
+
+.app-nav .brand-mark {
+  background: var(--prism-color-action-primary);
+  color: var(--prism-color-action-primary-text);
+}
+
+@media (pointer: coarse) {
+  .app-nav a {
+    min-height: 2.75rem;
+  }
+}
+
+/* Component page ---------------------------------------------------------- */
+
+.showcase-search {
+  width: 12rem;
+}
+
+.component-page {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  max-width: 68rem;
+  padding-block: var(--prism-spacing-scale-4) var(--prism-spacing-scale-12);
+}
+
+.component-page > * {
+  min-width: 0;
+}
+
+.component-page p {
+  margin: 0;
+}
+
+.component-page-link a,
+.foundation-system-label a {
+  color: var(--prism-color-text-primary);
+  text-underline-offset: 3px;
+}
+
+.component-page-link {
+  font-size: 0.8125rem;
+}
+
+.component-page-title {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.component-page-section {
+  border-block-start: 1px solid var(--showcase-line);
+  display: grid;
+  font-size: 0.875rem;
+  gap: var(--prism-spacing-scale-3);
+  line-height: 1.5;
+  margin-block-start: var(--prism-spacing-scale-4);
+  padding-block-start: var(--prism-spacing-scale-4);
+}
+
+.component-page-section > * {
+  min-width: 0;
+}
+
+.component-page-section h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.component-page-section ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.component-page-examples {
+  display: grid;
+  gap: var(--prism-spacing-scale-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+.component-page-example {
+  align-content: start;
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  justify-items: start;
+  margin: 0;
+  min-width: 0;
+  /* An inline fixed specimen, such as a toast, stays inside its own box. */
+  transform: translateZ(0);
+}
+
+.component-page-example.is-main {
+  grid-column: 1 / -1;
+  justify-items: stretch;
+  max-width: 44rem;
+}
+
+.component-page-example figcaption {
+  color: var(--showcase-ink-muted);
+  font-size: 0.75rem;
+}
+
+.component-page-facts {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr);
+  margin: 0;
+}
+
+.component-page-facts dt {
+  color: var(--showcase-ink-muted);
+}
+
+.component-page-facts dd {
+  margin: 0;
+}
+
+.component-page-code {
+  background: var(--showcase-surface-soft);
+  border-radius: var(--showcase-radius-small);
+  font-family: var(--showcase-mono);
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--prism-spacing-scale-3);
+}
+
+.component-page-tokens {
+  font-family: var(--showcase-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .showcase-search {
+    flex: 1 1 100%;
+    width: auto;
+  }
+
+  .showcase-actions {
+    flex-wrap: wrap;
   }
 }

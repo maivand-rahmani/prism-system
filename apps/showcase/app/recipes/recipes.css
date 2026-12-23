@@ -1,0 +1,115 @@
+.recipe-shell {
+  padding-block: var(--prism-spacing-scale-3);
+}
+
+.recipe-badges,
+.recipe-toolbar,
+.recipe-file {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.recipe-page {
+  display: grid;
+  gap: var(--prism-spacing-semantic-stack);
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: auto;
+  max-width: 90rem;
+  padding-block: var(--prism-spacing-scale-6);
+}
+
+.recipe-page > section {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.recipe-grid {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recipe-preview,
+.recipe-code,
+.recipe-details {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.recipe-toolbar {
+  align-items: end;
+}
+
+.recipe-choice {
+  display: grid;
+  gap: var(--prism-spacing-scale-1);
+  min-width: 11rem;
+}
+
+.recipe-choice > span,
+.recipe-details dt {
+  color: var(--showcase-ink-muted);
+  font-size: 0.8125rem;
+}
+
+.recipe-frame {
+  border: 1px solid var(--showcase-line);
+  border-radius: var(--showcase-radius-small);
+  display: block;
+  height: max(32rem, 75vh);
+  margin-inline: auto;
+  max-width: 100%;
+}
+
+.recipe-file {
+  justify-content: space-between;
+}
+
+.recipe-status:empty {
+  display: none;
+}
+
+.recipe-code pre {
+  background: var(--showcase-surface-soft);
+  border: 1px solid var(--showcase-line);
+  border-radius: var(--showcase-radius-small);
+  font-family: var(--showcase-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  max-height: 70vh;
+  overflow: auto;
+  padding: var(--prism-spacing-scale-4);
+}
+
+.recipe-code pre:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+  outline-offset: 2px;
+}
+
+.recipe-details dl {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  margin: 0;
+}
+
+.recipe-details dd {
+  margin: 0;
+}
+
+.recipe-details li {
+  line-height: 1.6;
+}
+
+/* A block, unlike a whole page, stands in a column that a product would give it. */
+.recipe-stage:not(:has(main)) {
+  margin-inline: auto;
+  max-width: 44rem;
+  padding: var(--prism-spacing-semantic-inset);
+}

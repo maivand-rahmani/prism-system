@@ -10,16 +10,18 @@
 
 import { createHash } from "node:crypto";
 
+import { NATIVE_CORE_COMPONENTS } from "@prism-system/contract";
+
 import {
   COMPONENT_NAMES,
   CONTRACT_VERSION,
-  OPTIONAL_COMPONENTS,
   PACKAGE_SCOPE,
   REQUIRED_COMPONENTS,
 } from "./constants.mjs";
 import { buildExtensionCatalogEntries } from "./components.mjs";
-import { isSupportedPackageName, normalizeRequestedPackage } from "./consumer.mjs";
-import { validateDesignSystemManifest } from "./manifest.mjs";
+import { isSupportedPackageName, normalizeRequestedPackage, packagePlatform } from "./consumer.mjs";
+import { manifestPlatform, showcaseRoute, validateDesignSystemManifest } from "./manifest.mjs";
+import { ERROR_CODES, codedError, errorCodeOf } from "./outcome.mjs";
 import { assertExactSemver, compareSemverDesc, isExactSemver } from "./semver.mjs";
 import { extractTarballFile } from "./tarball.mjs";
 
@@ -176,14 +178,25 @@ export async function fetchLimited(url, options = {}) {
     });
   } catch (error) {
     if (error?.name === "AbortError") {
-      throw new Error(`Registry request timed out after ${timeoutMs}ms: ${target.href}.`);
+      throw codedError(
+        ERROR_CODES.registryUnreachable,
+        `Registry request timed out after ${timeoutMs}ms: ${target.href}.`,
+      );
     }
-    throw new Error(`Registry request failed for ${target.href}: ${error.message}`);
+    throw codedError(
+      ERROR_CODES.registryUnreachable,
+      `Registry request failed for ${target.href}: ${error.message}`,
+    );
   } finally {
     clearTimeout(timer);
   }
   if (!response.ok) {
-    throw new Error(`Registry responded ${response.status} for ${target.href}.`);
+    const message = `Registry responded ${response.status} for ${target.href}.`;
+    if (response.status === 404) throw codedError(ERROR_CODES.registryNotFound, message);
+    if (response.status >= 500 || response.status === 429) {
+      throw codedError(ERROR_CODES.registryUnreachable, message);
+    }
+    throw new Error(message);
   }
   const body = await readLimitedBody(response, maxBytes, target.href);
   return { body, response, url: target };
@@ -232,6 +245,7 @@ export function toCatalogEntry(object) {
   return {
     name: pkg.name,
     version: pkg.version,
+    platform: packagePlatform(pkg.name),
     description: typeof pkg.description === "string" ? pkg.description : "",
     keywords: Array.isArray(pkg.keywords)
       ? pkg.keywords.filter((keyword) => typeof keyword === "string")
@@ -268,6 +282,7 @@ export function toCatalogEntryFromPackument(packument) {
   return {
     name: packument.name,
     version,
+    platform: packagePlatform(packument.name),
     description,
     keywords: keywords.filter((keyword) => typeof keyword === "string"),
   };
@@ -520,7 +535,8 @@ export async function searchRegistry({
           maxBytes,
         });
       } catch (searchError) {
-        throw new Error(
+        throw codedError(
+          errorCodeOf(searchError),
           `Scope listing failed (${listingError.message}); fallback ranked search also failed ` +
             `(${searchError.message}).`,
         );
@@ -609,7 +625,7 @@ export function resolvePackumentVersion(packument, requestedVersion) {
   }
   const metadata = versions[version];
   if (!isPlainObject(metadata)) {
-    throw new Error(`Registry has no published version ${version}.`);
+    throw codedError(ERROR_CODES.registryNotFound, `Registry has no published version ${version}.`);
   }
   if (metadata.version !== version) {
     throw new Error(
@@ -763,10 +779,13 @@ export function buildInfoResult(info) {
   const tokens = isPlainObject(manifest.tokens) ? manifest.tokens : {};
   const entrypoints = isPlainObject(manifest.entrypoints) ? manifest.entrypoints : {};
   const extensions = buildExtensionCatalogEntries(manifest);
+  const platform = manifestPlatform(manifest);
+  const baseComponents = platform === "native" ? NATIVE_CORE_COMPONENTS : REQUIRED_COMPONENTS;
   return {
     package: info.package,
     version: info.version,
     name: manifest.name,
+    platform,
     contractVersion: CONTRACT_VERSION,
     design: {
       density: typeof design.density === "string" ? design.density : null,
@@ -783,8 +802,10 @@ export function buildInfoResult(info) {
     rules: manifest.rules,
     availableComponents: COMPONENT_NAMES.filter((name) => name in components),
     capabilities: {
-      required: [...REQUIRED_COMPONENTS],
-      optional: OPTIONAL_COMPONENTS.filter((name) => name in components),
+      required: [...baseComponents],
+      optional: COMPONENT_NAMES.filter(
+        (name) => name in components && !baseComponents.includes(name),
+      ),
     },
     tokens: {
       groups: isPlainObject(tokens.groups) ? tokens.groups : {},
@@ -792,7 +813,7 @@ export function buildInfoResult(info) {
     },
     docs: isPlainObject(manifest.docs) ? manifest.docs : {},
     showcase: {
-      route: `/showcase/${manifest.id}`,
+      route: showcaseRoute(manifest),
     },
     manifest,
   };

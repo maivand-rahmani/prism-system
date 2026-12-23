@@ -14,7 +14,8 @@ import {
   readConsumerConfig,
   resolveConsumerRoot,
 } from "../../consumer.mjs";
-import { parseOptions } from "../args.mjs";
+import { commandLine } from "../../outcome.mjs";
+import { failUsage, finish, finishError, readArguments } from "../command.mjs";
 import { CLI_NAME, configHelpText, connectHelpText } from "../help.mjs";
 
 function reportConnectFailure(result) {
@@ -26,7 +27,6 @@ function reportConnectFailure(result) {
   process.stdout.write(`${label}\n\n`);
   for (const failure of result.failures) process.stdout.write(`  ${failure}\n`);
   process.stdout.write("\nNothing was installed or published.\n");
-  process.exitCode = 1;
 }
 
 function reportMigrations(migrations, prefix) {
@@ -44,7 +44,6 @@ function reportConnectSuccess(result) {
         : `Consumer contract is up to date for ${label}.\n`,
     );
     reportMigrations(result.migrations, "  pending migration: ");
-    if (result.changed) process.exitCode = 1;
     return;
   }
   if (result.dryRun) {
@@ -72,34 +71,32 @@ function reportConnectSuccess(result) {
 }
 
 export function runConnectCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["strict", "check", "dry-run"],
-      values: ["cwd"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(connectHelpText());
-    return;
-  }
+  const input = readArguments("connect", argv, connectHelpText);
+  if (input === null) return;
+  const { options, positionals } = input;
   const result = connectDesignSystem({
-    cwd: parsed.options.cwd,
-    package: parsed.positionals[0],
-    strict: parsed.options.strict,
-    check: parsed.options.check,
-    dryRun: parsed.options.dryRun,
+    cwd: options.cwd,
+    package: positionals[0],
+    strict: options.strict,
+    check: options.check,
+    dryRun: options.dryRun,
   });
-  if (!result.ok) {
-    reportConnectFailure(result);
-    return;
-  }
-  reportConnectSuccess(result);
+  const outdated = result.ok && result.check && result.changed;
+  finish("connect", input, result, {
+    ...(outdated
+      ? {
+          code: "failed",
+          message: "The consumer contract is out of date.",
+          nextSteps: [
+            {
+              label: "Write the current contract",
+              command: commandLine("connect", "--cwd", options.cwd),
+            },
+          ],
+        }
+      : {}),
+    report: () => (result.ok ? reportConnectSuccess(result) : reportConnectFailure(result)),
+  });
 }
 
 /** Human-readable label for one configuration location. */
@@ -120,7 +117,7 @@ function reportConfigLocation(result) {
       "No design system configuration found. " +
         `Run "${CLI_NAME} config package-json --cwd <root>" or connect the consumer first.\n`,
     );
-    return false;
+    return;
   }
   const location = config.source === "extended-config" ? "design-system" : "package-json";
   process.stdout.write(
@@ -133,7 +130,6 @@ function reportConfigLocation(result) {
         `${CONSUMER_CONFIG_LABEL}.\n`,
     );
   }
-  return true;
 }
 
 /**
@@ -159,7 +155,6 @@ function reportConfigSuccess(result) {
         `Configuration is not stored in ${target} for ${label} ` +
           `(run "${CLI_NAME} config ${result.plan.location}").\n`,
       );
-      process.exitCode = 1;
     }
     reportMigrations(result.migrations, "  pending migration: ");
     return;
@@ -187,96 +182,89 @@ function reportConfigSuccess(result) {
   reportMigrations(result.migrations, "  migration: ");
 }
 
-export function runConfigCommand(argv) {
-  let parsed;
+/** `config` without a target: report the active location and write nothing. */
+function runConfigReport(input) {
+  const { options } = input;
+  if (options.check || options.dryRun) {
+    failUsage(
+      "config",
+      `\`${CLI_NAME} config\` needs a target location for --check or --dry-run: ` +
+        `"package-json" or "design-system".`,
+      input,
+    );
+    return;
+  }
+  let config;
   try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["check", "dry-run", "json"],
-      values: ["cwd"],
-    });
+    config = readConsumerConfig(resolveConsumerRoot({ cwd: options.cwd }));
   } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
+    finishError("config", input, "Configuration could not be read", error);
     return;
   }
-  if (parsed.options.help) {
-    process.stdout.write(configHelpText());
-    return;
-  }
+  const location = config?.source === "extended-config" ? "design-system" : "package-json";
+  finish(
+    "config",
+    input,
+    {
+      ok: config !== null,
+      mode: "report",
+      location: config === null ? null : location,
+      source: config?.source ?? null,
+      package: config?.package ?? null,
+      version: config?.version ?? null,
+      strict: config?.strict ?? null,
+      path: config?.path ?? null,
+    },
+    {
+      message: config === null ? "No design system configuration found." : undefined,
+      report: () => reportConfigLocation({ config }),
+    },
+  );
+}
 
-  const requested = parsed.positionals[0];
-  if (requested === undefined) {
-    if (parsed.options.check || parsed.options.dryRun) {
-      process.stderr.write(
-        `\`${CLI_NAME} config\` needs a target location for --check or --dry-run: ` +
-          `"package-json" or "design-system".\n`,
-      );
-      process.exitCode = 1;
-      return;
-    }
-    // Read-only report of the active location.
-    let config;
-    try {
-      config = readConsumerConfig(resolveConsumerRoot({ cwd: parsed.options.cwd }));
-    } catch (error) {
-      process.stderr.write(`${error.message}\n`);
-      process.exitCode = 1;
-      return;
-    }
-    const configLocation =
-      config === null || config.source !== "extended-config" ? "package-json" : "design-system";
-    if (parsed.options.json) {
-      // `--json` emits only machine-readable output.
-      process.stdout.write(
-        `${JSON.stringify(
-          {
-            ok: config !== null,
-            mode: "report",
-            location: config === null ? null : configLocation,
-            source: config?.source ?? null,
-            package: config?.package ?? null,
-            version: config?.version ?? null,
-            strict: config?.strict ?? null,
-            path: config?.path ?? null,
-          },
-          null,
-          2,
-        )}\n`,
-      );
-      if (config === null) process.exitCode = 1;
-      return;
-    }
-    const ok = reportConfigLocation({ config });
-    if (!ok) process.exitCode = 1;
+export function runConfigCommand(argv) {
+  const input = readArguments("config", argv, configHelpText);
+  if (input === null) return;
+  const { options, positionals } = input;
+  if (positionals[0] === undefined) {
+    runConfigReport(input);
     return;
   }
 
   let location;
   try {
-    location = normalizeConsumerLocation(requested);
+    location = normalizeConsumerLocation(positionals[0]);
   } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
+    failUsage("config", error.message, input);
     return;
   }
 
   const result = connectDesignSystem({
-    cwd: parsed.options.cwd,
+    cwd: options.cwd,
     location,
-    check: parsed.options.check,
-    dryRun: parsed.options.dryRun,
+    check: options.check,
+    dryRun: options.dryRun,
   });
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify({ mode: "move", ...result }, null, 2)}\n`);
-    const ok =
-      result.ok && (!result.check || currentConfigLocation(result.plan) === result.plan.location);
-    if (!ok) process.exitCode = 1;
-    return;
-  }
-  if (!result.ok) {
-    reportConnectFailure(result);
-    return;
-  }
-  reportConfigSuccess(result);
+  const pending =
+    result.ok && result.check && currentConfigLocation(result.plan) !== result.plan.location;
+  finish(
+    "config",
+    input,
+    { mode: "move", ...result },
+    {
+      ...(pending
+        ? {
+            code: "failed",
+            message: "The configuration is stored in the other location.",
+            nextSteps: [
+              {
+                label: "Move the configuration",
+                command: commandLine("config", location, "--cwd", options.cwd),
+              },
+            ],
+          }
+        : {}),
+      report: () => (result.ok ? reportConfigSuccess(result) : reportConnectFailure(result)),
+    },
+  );
 }

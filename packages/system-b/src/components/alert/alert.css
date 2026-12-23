@@ -6,13 +6,13 @@
   gap: 4px;
   padding: 12px 14px;
 }
-:where(.maivand-b-ui).maivand-b-alert-title {
+:where(.maivand-b-ui) .maivand-b-alert-title {
   font-size: var(--maivand-b-typography-size-md);
   font-weight: var(--maivand-b-typography-weight-semibold);
   line-height: var(--maivand-b-typography-line-height-tight);
   margin: 0;
 }
-:where(.maivand-b-ui).maivand-b-alert-description {
+:where(.maivand-b-ui) .maivand-b-alert-description {
   font-size: var(--maivand-b-typography-size-sm);
   line-height: var(--maivand-b-typography-line-height-normal);
   margin: 0;

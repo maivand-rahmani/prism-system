@@ -21,10 +21,10 @@ The package is built for React 18+ and depends on `@prism-system/ui-core` and
 
 ### Client boundary
 
-Both published formats of the package root are client entries: the ESM and CJS
-bundles open with a top-level `"use client"` directive. In Next.js App Router a
-Server Component may import and render the components — they arrive as named
-client references. A client reference exposes only the imported export, not
+Every component is a client module. Page code contains only the
+components that the page uses, also when a Server Component imports them, with Turbopack
+and with webpack; the CommonJS bundle is one client module. In Next.js App Router a Server Component
+may import and render the components — they arrive as named client references. A client reference exposes only the imported export, not
 static properties attached to it: a Server Component renders Card parts through
 the flat exports `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`,
 and `CardFooter`, never `Card.Header`. The compound statics stay available

@@ -4,8 +4,9 @@ Package-local instructions. Read the repository root `AGENTS.md` first.
 
 ## Identity
 
-`@prism-system/ui-core` is the **unstyled** technical foundation shared by every design
-system in this repository. It is not a design system and has no opinion about how
+`@prism-system/ui-core` is the **unstyled** web foundation shared by every web design
+system in this repository. What does not depend on the DOM (names, icon vocabulary, shared
+semantic props, the token engine) lives in `@prism-system/contract` and is re-exported here. It is not a design system and has no opinion about how
 anything looks.
 
 ## Ownership
@@ -40,7 +41,7 @@ If a change would give core a visual opinion, it belongs in a design system pack
 
 ## Dependency rules
 
-- Core imports only from `react`, the pinned `@radix-ui/react-*` primitives used by
+- Core imports only from `react`, `@prism-system/contract`, the pinned `@radix-ui/react-*` primitives used by
   the unstyled foundation adapters, and its own `src`.
 - Core must not import from `@prism-system/ui-system-*` or from `apps/*`.
 - Runtime code that touches the DOM or React hooks must be marked `"use client"`.

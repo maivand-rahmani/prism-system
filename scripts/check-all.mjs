@@ -7,16 +7,16 @@
  * `ds:check-tools` harness unchanged:
  *
  *   1. snapshot the repository version/config/manifest state (hashes);
- *   2. build `@prism-system/ui-core`, System A, and System B from source;
+ *   2. build the contract, `@prism-system/ui-core`, System A, and System B from source;
  *   3. validate both systems statically (`validateDesignSystem`, no commands);
  *   4. run the packed-tools check as a child process
  *      (`scripts/check-tools.mjs`) for the full packed `prism-ds` CLI lifecycle;
  *   5. generate a fresh package from the canonical template into TEMP only
  *      (`ds:create --output <temp> --no-register`), assert its full fifty-icon
  *      `./icons` catalog and manifest entrypoint, and build it;
- *   6. pack and inspect ui-core, System A, System B, the fresh generated
+ *   6. pack and inspect the contract, ui-core, System A, System B, the fresh generated
  *      package, and `@prism-system/tools`; verify the packed client boundary
- *      (root ESM/CJS entries open with `"use client"`, `./tokens` entries
+ *      (root entries are client modules or lists of them, `./tokens` entries
  *      never carry it) and every declared `./icons` catalog artifact;
  *   7. hydrate isolated TEMP consumers from the packed artifacts only and
  *      typecheck every public import: the 29 required exports, each
@@ -92,7 +92,12 @@ import {
   REQUIRED_COMPONENTS,
   collectRuntimeExportNames,
 } from "./design-system-manifest.mjs";
-import { collectPackedCustomFailures } from "./check-custom-components.mjs";
+import {
+  collectPackedCustomFailures,
+  hasClientBoundary,
+  siblingReader,
+  startsWithClientDirective,
+} from "./check-custom-components.mjs";
 import { assertPackedTuiModuleGraph } from "./check-tui-module-graph.mjs";
 
 const ROOT = repoRoot();
@@ -110,6 +115,7 @@ const LOG_PATH = join(TEMP, "check-all.log");
 const GENERATED_ID = "lifecycle-demo";
 const GENERATED_PACKAGE_NAME = `@prism-system/ui-${GENERATED_ID}`;
 const CORE_PACKAGE_NAME = "@prism-system/ui-core";
+const CONTRACT_PACKAGE_NAME = "@prism-system/contract";
 const TOOLS_PACKAGE_NAME = "@prism-system/tools";
 const TOOLS_PACKAGE_DIR = join(ROOT, "packages", "tools");
 
@@ -119,11 +125,13 @@ const SYSTEM_IDS = ["system-a", "system-b"];
 const ICONS_ENTRYPOINT = "./icons";
 const ICONS_EXPORT_TARGET = Object.freeze({
   types: "./dist/icons/index.d.ts",
+  webpack: "./dist/icons/client.mjs",
   import: "./dist/icons/index.mjs",
   require: "./dist/icons/index.js",
 });
 const ICONS_PACKED_ARTIFACTS = Object.freeze([
   "dist/icons/index.d.ts",
+  "dist/icons/client.mjs",
   "dist/icons/index.mjs",
   "dist/icons/index.js",
 ]);
@@ -406,36 +414,26 @@ export function assertCapabilityInventory(manifest, label) {
   }
 }
 
-/**
- * True when a bundle opens with a `"use client"` directive: the first
- * non-empty line (after an optional BOM) is exactly the directive.
- */
-export function startsWithClientDirective(text) {
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed === "") continue;
-    return /^["']use client["'];?$/.test(trimmed);
-  }
-  return false;
-}
+export { startsWithClientDirective };
 
 /**
- * Assert the packed client boundary: both package-root entries open with a
- * `"use client"` directive, and neither `./tokens` entry carries one — the
+ * Assert the packed client boundary: the CommonJS root opens with a
+ * `"use client"` directive, the ES root does too or only lists modules that do
+ * (`readModule` returns the text of one), and neither `./tokens` entry carries one — the
  * tokens subpath must stay server-safe.
  */
 export function assertClientEntryBoundary(contents, label) {
-  for (const [name, text] of [
-    ["root ESM", contents.rootEsm],
-    ["root CJS", contents.rootCjs],
-  ]) {
-    assert(typeof text === "string", `${label}: ${name} entry is missing`);
-    assert(
-      startsWithClientDirective(text),
-      `${label}: ${name} must open with a top-level "use client" directive`,
-    );
-  }
+  const { rootEsm, rootCjs, readModule = () => null } = contents;
+  assert(typeof rootEsm === "string", `${label}: root ESM entry is missing`);
+  assert(
+    hasClientBoundary(rootEsm, readModule),
+    `${label}: root ESM must open with "use client" or list modules that do`,
+  );
+  assert(typeof rootCjs === "string", `${label}: root CJS entry is missing`);
+  assert(
+    startsWithClientDirective(rootCjs),
+    `${label}: root CJS must open with a top-level "use client" directive`,
+  );
   for (const [name, text] of [
     ["tokens ESM", contents.tokensEsm],
     ["tokens CJS", contents.tokensCjs],
@@ -946,6 +944,26 @@ function stagePackedPackage(consumerRoot, packageName, packedDir) {
 const repoStateBefore = new Map();
 let runDirectoryReady = false;
 
+/** The unstyled packages every web consumer installs, packed and staged together. */
+const FOUNDATION_PACKAGES = [
+  { name: CONTRACT_PACKAGE_NAME, directory: "contract" },
+  { name: CORE_PACKAGE_NAME, directory: "core" },
+];
+
+/** Stage the packed foundation and link its registry dependencies from the workspace. */
+function stageFoundation(consumerRoot) {
+  for (const { name, directory } of FOUNDATION_PACKAGES) {
+    stagePackedPackage(consumerRoot, name, join(EXTRACT_DIR, directory, "package"));
+  }
+  for (const { directory } of FOUNDATION_PACKAGES) {
+    const packageJson = join(ROOT, "packages", directory, "package.json");
+    const packed = readJsonFile(join(EXTRACT_DIR, directory, "package", "package.json"));
+    for (const dependency of Object.keys(packed.dependencies ?? {})) {
+      stageInstalledDependency(consumerRoot, dependency, packageJson);
+    }
+  }
+}
+
 /** Packed targets, hydrated during the packing step. */
 const systemTargets = SYSTEM_IDS.map((id) => ({
   id,
@@ -1053,8 +1071,10 @@ async function main() {
     /* Step 2: build the packages the harness packs                           */
     /* ---------------------------------------------------------------------- */
 
-    runCheck("build @prism-system/ui-core, System A, and System B", () => {
+    runCheck("build the contract, ui-core, System A, and System B", () => {
       const build = runPnpm([
+        "--filter",
+        CONTRACT_PACKAGE_NAME,
         "--filter",
         CORE_PACKAGE_NAME,
         "--filter",
@@ -1066,7 +1086,7 @@ async function main() {
       ]);
       assert(build.status === 0, `pnpm build failed: ${output(build)}`);
       for (const target of [
-        join(ROOT, "packages", "core"),
+        ...FOUNDATION_PACKAGES.map(({ directory }) => join(ROOT, "packages", directory)),
         ...systemTargets.map((t) => t.packageDir),
       ]) {
         assert(
@@ -1234,40 +1254,42 @@ async function main() {
     /* Step 5: pack and inspect every artifact                                */
     /* ---------------------------------------------------------------------- */
 
-    runCheck("pack and inspect @prism-system/ui-core", () => {
-      const coreDir = join(ROOT, "packages", "core");
-      const tarball = packPackage(coreDir, "core");
-      const entries = tarballEntries(tarball);
-      for (const required of [
-        "package/package.json",
-        "package/README.md",
-        "package/AGENTS.md",
-        "package/LICENSE",
-        "package/dist/index.js",
-        "package/dist/index.d.ts",
-      ]) {
-        assert(entries.includes(required), `ui-core tarball is missing ${required}`);
-      }
-      for (const entry of entries) {
-        assert(entry.startsWith("package/"), `ui-core entry outside package/: ${entry}`);
-        const rel = entry.slice("package/".length);
-        assert(
-          !/(^|\/)(packages|apps|scripts|templates|TEMP|node_modules)\//.test(rel),
-          `source path leaked into the ui-core tarball: ${entry}`,
-        );
-      }
-      const extracted = extractTarball(tarball, join(EXTRACT_DIR, "core"), "ui-core");
-      const pkg = readJsonFile(join(extracted, "package.json"));
-      const sourcePkg = readJsonFile(join(coreDir, "package.json"));
-      assert(pkg.name === CORE_PACKAGE_NAME, "packed ui-core identity mismatch");
-      assert(pkg.version === sourcePkg.version, "packed ui-core version mismatch");
-      for (const [name, range] of Object.entries(pkg.dependencies ?? {})) {
-        assert(
-          !String(range).startsWith("workspace:"),
-          `packed ui-core dependency ${name} still uses the workspace protocol`,
-        );
-      }
-    });
+    for (const { name, directory } of FOUNDATION_PACKAGES) {
+      runCheck(`pack and inspect ${name}`, () => {
+        const packageDir = join(ROOT, "packages", directory);
+        const tarball = packPackage(packageDir, directory);
+        const entries = tarballEntries(tarball);
+        for (const required of [
+          "package/package.json",
+          "package/README.md",
+          "package/AGENTS.md",
+          "package/LICENSE",
+          "package/dist/index.js",
+          "package/dist/index.d.ts",
+        ]) {
+          assert(entries.includes(required), `${name} tarball is missing ${required}`);
+        }
+        for (const entry of entries) {
+          assert(entry.startsWith("package/"), `${name} entry outside package/: ${entry}`);
+          const rel = entry.slice("package/".length);
+          assert(
+            !/(^|\/)(packages|apps|scripts|templates|TEMP|node_modules)\//.test(rel),
+            `source path leaked into the ${name} tarball: ${entry}`,
+          );
+        }
+        const extracted = extractTarball(tarball, join(EXTRACT_DIR, directory), name);
+        const pkg = readJsonFile(join(extracted, "package.json"));
+        const sourcePkg = readJsonFile(join(packageDir, "package.json"));
+        assert(pkg.name === name, `packed ${name} identity mismatch`);
+        assert(pkg.version === sourcePkg.version, `packed ${name} version mismatch`);
+        for (const [dependency, range] of Object.entries(pkg.dependencies ?? {})) {
+          assert(
+            !String(range).startsWith("workspace:"),
+            `packed ${name} dependency ${dependency} still uses the workspace protocol`,
+          );
+        }
+      });
+    }
 
     runCheck("pack, inspect, and extract the systems and the fresh generated package", () => {
       for (const target of [...systemTargets, generatedTarget]) {
@@ -1348,11 +1370,12 @@ async function main() {
           );
         }
 
-        // The packed root entries are client bundles; `./tokens` stays
+        // The packed components are client modules; `./tokens` stays
         // server-safe in both formats.
         assertClientEntryBoundary(
           {
             rootEsm: readFileSync(join(extracted, "dist", "index.mjs"), "utf8"),
+            readModule: siblingReader(join(extracted, "dist", "index.mjs")),
             rootCjs: readFileSync(join(extracted, "dist", "index.js"), "utf8"),
             tokensEsm: readFileSync(join(extracted, "dist", "tokens", "index.mjs"), "utf8"),
             tokensCjs: readFileSync(join(extracted, "dist", "tokens", "index.js"), "utf8"),
@@ -1491,15 +1514,8 @@ async function main() {
           writeFile(dir, `src/${target.id}-usage-${index}.tsx`, example[1]);
         }
       }
-      const coreDir = join(EXTRACT_DIR, "core", "package");
-      stagePackedPackage(dir, CORE_PACKAGE_NAME, coreDir);
-
-      // Runtime dependencies come from the already-installed workspace.
-      const corePackageJson = join(ROOT, "packages", "core", "package.json");
-      const corePkg = readJsonFile(join(coreDir, "package.json"));
-      for (const name of Object.keys(corePkg.dependencies ?? {})) {
-        stageInstalledDependency(dir, name, corePackageJson);
-      }
+      // Registry dependencies come from the already-installed workspace.
+      stageFoundation(dir);
       const systemPackageJson = join(ROOT, "packages", "system-a", "package.json");
       for (const name of ["react", "react-dom", "@types/react", "@types/react-dom"]) {
         stageInstalledDependency(dir, name, systemPackageJson);
@@ -1539,12 +1555,7 @@ async function main() {
       for (const target of [...systemTargets, generatedTarget]) {
         stagePackedPackage(dir, target.packageName, target.extractedPackageDir);
       }
-      stagePackedPackage(dir, CORE_PACKAGE_NAME, join(EXTRACT_DIR, "core", "package"));
-      const corePackageJson = join(ROOT, "packages", "core", "package.json");
-      const corePkg = readJsonFile(join(EXTRACT_DIR, "core", "package", "package.json"));
-      for (const name of Object.keys(corePkg.dependencies ?? {})) {
-        stageInstalledDependency(dir, name, corePackageJson);
-      }
+      stageFoundation(dir);
       const systemPackageJson = join(ROOT, "packages", "system-a", "package.json");
       for (const name of ["react", "react-dom"]) {
         stageInstalledDependency(dir, name, systemPackageJson);

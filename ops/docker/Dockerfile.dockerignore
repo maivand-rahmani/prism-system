@@ -1,0 +1,18 @@
+# Keep history, settings, server state and build output out of the build.
+.git
+**/.env
+**/.env.*
+.state
+TEMP
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/coverage
+**/*.log
+quality/report
+quality/.harness
+# A change to the server scripts alone does not rebuild the apps.
+ops/*
+!ops/docker
+.github

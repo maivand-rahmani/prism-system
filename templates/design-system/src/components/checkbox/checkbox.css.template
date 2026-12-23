@@ -79,3 +79,5 @@
   font-size: var(--{{SYSTEM_CLASS}}-typography-size-xs);
   line-height: var(--{{SYSTEM_CLASS}}-typography-line-height-normal);
 }
+/* The form value lives in a hidden input as wide as the control; it must not widen an RTL page. */
+:where(.{{SYSTEM_CLASS}}-ui) .{{SYSTEM_CLASS}}-checkbox-control + input { height: 1px !important; transform: none !important; width: 1px !important; }

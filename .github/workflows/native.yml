@@ -1,0 +1,200 @@
+name: Native quality
+
+# Behavior tests run for every change of the native packages. The simulator and
+# the emulator take much longer, so they run after a push to the integration
+# branch or main, once a week, and by hand.
+
+on:
+  pull_request:
+    paths: &native
+      - .github/workflows/native.yml
+      - apps/native-gallery/**
+      - examples/habit-kit/**
+      - packages/contract/**
+      - packages/native-core/**
+      - packages/recipes/**
+      - packages/system-plr-native/**
+      - quality/lib/**
+      - quality/native/**
+  push:
+    branches:
+      - main
+      # Long-lived integration branch; remove this line when it is merged.
+      - feat/prism-universal-platform
+    paths: *native
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  behavior:
+    name: Behavior tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          version: 10.34.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build --filter "@prism-system/ui-system-plr-native"
+
+      - name: Run the components on React Native's JavaScript
+        run: pnpm quality:native
+
+  device:
+    name: ${{ matrix.name }}
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ matrix.runner }}
+    # A device run is longer than the pause between pushes, so it is let finish;
+    # GitHub keeps only the newest waiting job of each platform.
+    concurrency:
+      group: native-${{ matrix.runner }}-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            name: Android Emulator
+            runner: ubuntu-latest
+          - platform: ios
+            name: iOS Simulator
+            runner: macos-latest
+          # Arm machines are often all taken; the Intel ones have a queue of their own.
+          - platform: ios
+            name: iOS Simulator (Intel)
+            runner: macos-26-intel
+    env:
+      APPIUM_HOME: ${{ github.workspace }}/quality/native
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          version: 10.34.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the device driver
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: quality/native
+
+      # Building the agent takes a small Mac longer than the first request may last.
+      - name: Get the driver's prebuilt agent for iOS
+        if: matrix.platform == 'ios'
+        run: node node_modules/appium-xcuitest-driver/scripts/download-wda.mjs --kind=sim --platform=iOS --outdir=agent
+        working-directory: quality/native
+
+      - name: Build packages
+        run: pnpm build --filter "./packages/*"
+
+      - name: Create the Android device
+        if: matrix.platform == 'android'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          # The two tools look for devices in different folders unless told where.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-36;google_apis;x86_64"
+          "$tools/sdkmanager" --install "emulator" "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name prism --package "$image" --device pixel_7
+          # The default data partition does not fit next to the Gradle build.
+          echo "disk.dataPartition.size=2G" >> "$ANDROID_AVD_HOME/prism.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x prism
+
+      - name: Build the application from packed packages
+        id: build
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
+          node quality/native/build.mjs ${{ matrix.platform }}
+
+      - name: Start the Android Emulator
+        if: matrix.platform == 'android'
+        run: |
+          df -h / | tail -1
+          nohup "$ANDROID_HOME/emulator/emulator" -avd prism -no-window -no-audio -no-boot-anim \
+            -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          if ! timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
+            tail -40 emulator.log
+            exit 1
+          fi
+          # A slow machine makes the system itself "not respond", and that dialog covers
+          # the gallery. A crash of the gallery still fails every check after it.
+          adb shell settings put global hide_error_dialogs 1
+          timeout 90 adb shell 'while [ "$(cut -d. -f1 /proc/loadavg)" -gt 4 ]; do sleep 3; done' || true
+
+      - name: Boot the iOS Simulator
+        if: matrix.platform == 'ios'
+        run: |
+          xcodebuild -version
+          udid=$(xcrun simctl list devices available --json | node -e '
+            const { devices } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const phones = Object.entries(devices)
+              .filter(([runtime]) => runtime.includes("iOS"))
+              .flatMap(([, list]) => list)
+              .filter(({ name }) => /^iPhone \d+/.test(name));
+            console.log(phones.at(-1).udid);
+          ')
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid"
+
+      - name: Drive the gallery
+        run: |
+          npx --no-install appium --log-level info --log appium.log > appium-start.log 2>&1 &
+          if ! curl -fs --retry 300 --retry-delay 1 --retry-connrefused http://127.0.0.1:4723/status; then
+            tail -40 appium-start.log
+            exit 1
+          fi
+          node e2e.mjs ${{ matrix.platform }} "${{ steps.build.outputs.app }}"
+        working-directory: quality/native
+
+      - name: Print small copies of the screenshots
+        if: ${{ !cancelled() }}
+        run: node quality/native/print-shots.mjs ${{ matrix.platform }}
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.platform }}-${{ matrix.runner }}
+          path: |
+            quality/report/native-${{ matrix.platform }}
+            quality/native/appium.log
+            emulator.log
+          if-no-files-found: ignore
+          retention-days: 14

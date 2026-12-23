@@ -14,6 +14,10 @@
     box-shadow var(--maivand-b-motion-duration-fast) var(--maivand-b-motion-easing-standard);
   width: 46px;
 }
+/* The thumb travels toward the inline end, so the travel flips in RTL. */
+:where(.maivand-b-ui).maivand-b-switch:dir(rtl) {
+  --maivand-b-switch-direction: -1;
+}
 :where(.maivand-b-ui).maivand-b-switch:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--maivand-b-color-border-focus) 45%, transparent);
   outline-offset: 2px;
@@ -46,7 +50,7 @@
 }
 :where(.maivand-b-ui).maivand-b-switch[data-state="checked"] .maivand-b-switch-thumb {
   background: var(--maivand-b-color-action-primary-text);
-  transform: translateX(20px);
+  transform: translateX(calc(var(--maivand-b-switch-direction, 1) * 20px));
 }
 :where(.maivand-b-ui).maivand-b-switch-sm {
   height: 22px;
@@ -57,7 +61,7 @@
   width: 14px;
 }
 :where(.maivand-b-ui).maivand-b-switch-sm[data-state="checked"] .maivand-b-switch-thumb {
-  transform: translateX(16px);
+  transform: translateX(calc(var(--maivand-b-switch-direction, 1) * 16px));
 }
 :where(.maivand-b-ui).maivand-b-switch-lg {
   height: 30px;
@@ -68,5 +72,13 @@
   width: 22px;
 }
 :where(.maivand-b-ui).maivand-b-switch-lg[data-state="checked"] .maivand-b-switch-thumb {
-  transform: translateX(24px);
+  transform: translateX(calc(var(--maivand-b-switch-direction, 1) * 24px));
+}
+
+/* Inside a form the value lives in a hidden input. Radix makes it as wide as the control and
+   shifts it left, which widens a right-to-left page. */
+:where(.maivand-b-ui).maivand-b-switch + input {
+  height: 1px !important;
+  transform: none !important;
+  width: 1px !important;
 }

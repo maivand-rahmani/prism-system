@@ -18,6 +18,12 @@
  *   - icon imports from the reserved `./icons` entrypoint that are missing,
  *     unknown, non-canonical, or not statically verifiable.
  *
+ * React Native source has no class names or CSS, and a dynamic `style` that reads
+ * the theme is its normal form. There the checker reports literal colors,
+ * typography, radius, and shadows instead, in `style` props and
+ * `StyleSheet.create`. A project that installs the web and the native package of
+ * one system has every file checked against the package of its own platform.
+ *
  * Strict-mode findings are errors (non-zero exit); non-strict findings are
  * warnings (zero exit). A clean run exits zero.
  *
@@ -35,15 +41,21 @@ import {
   ICON_ENTRYPOINT,
   iconNameFromExportName,
 } from "./constants.mjs";
+import { globToRegExp } from "./glob.mjs";
 import { detectManifestContract } from "./manifest.mjs";
 import {
   CONSUMER_DIRECTORY,
   discoverConsumerPackage,
   normalizeIgnoreGlobs,
+  packagePlatform,
+  resolveCompanionPackage,
   resolveConsumerRoot,
   resolveInstalledDesignSystem,
   verifyConsumerDesignSystem,
 } from "./consumer.mjs";
+import { listWorkspaces, workspaceOfFile } from "./workspaces.mjs";
+
+export { globToRegExp };
 
 /**
  * TypeScript is a declared runtime dependency, but it is heavy and only the
@@ -89,6 +101,7 @@ const SKIP_DIRECTORIES = Object.freeze(
     "out",
     "coverage",
     ".turbo",
+    ".expo",
     CONSUMER_DIRECTORY,
   ]),
 );
@@ -349,39 +362,6 @@ function toPosix(path) {
   return path.split(sep).join("/");
 }
 
-/** Convert a root-relative glob to an anchored RegExp. */
-export function globToRegExp(glob) {
-  let pattern = "";
-  for (let index = 0; index < glob.length; index += 1) {
-    const char = glob[index];
-    if (char === "*") {
-      if (glob[index + 1] === "*") {
-        // `**/` matches zero or more path segments; a trailing `**` matches all.
-        if (glob[index + 2] === "/") {
-          pattern += "(?:.*/)?";
-          index += 2;
-        } else {
-          pattern += ".*";
-          index += 1;
-        }
-      } else {
-        pattern += "[^/]*";
-      }
-      continue;
-    }
-    if (char === "?") {
-      pattern += "[^/]";
-      continue;
-    }
-    if ("\\^$+.()|{}[]".includes(char)) {
-      pattern += `\\${char}`;
-      continue;
-    }
-    pattern += char;
-  }
-  return new RegExp(`^${pattern}$`);
-}
-
 /** Normalize a config `rules` block; missing rules are treated as disallowed. */
 export function normalizeRules(rules) {
   const source = isPlainObject(rules) ? rules : {};
@@ -544,9 +524,46 @@ export function loadUsageContext({ cwd, ignore, strict } = {}) {
   const configIgnore = discovered.config ? discovered.config.ignore : [];
   const cliIgnore = normalizeIgnoreGlobs(consumerRoot, ignore, "cli");
   const ignoreGlobs = [...new Set([...configIgnore, ...cliIgnore])];
-  const manifest = installed.manifest;
-  const manifestPackage =
-    typeof manifest?.package === "string" ? manifest.package : discovered.packageName;
+  const own = packageUsageContext({
+    packageName: discovered.packageName,
+    manifest: installed.manifest,
+  });
+  const companion = resolveCompanionPackage({
+    consumerRoot,
+    packageName: discovered.packageName,
+  });
+  if (companion?.error !== undefined) throw new Error(companion.error);
+  return {
+    consumerRoot,
+    packageName: discovered.packageName,
+    version,
+    strict: effectiveStrict,
+    rules: rulesOf(installed.manifest, companion?.installed.manifest),
+    ignoreGlobs,
+    manifest: installed.manifest,
+    ...own,
+    workspaces: listWorkspaces(consumerRoot),
+    companion:
+      companion === null
+        ? null
+        : {
+            packageName: companion.packageName,
+            ...packageUsageContext({
+              packageName: companion.packageName,
+              manifest: companion.installed.manifest,
+            }),
+          },
+  };
+}
+
+/** Strict rules are declared by a web manifest; the native package of a system shares them. */
+function rulesOf(...manifests) {
+  return normalizeRules(manifests.find((manifest) => isPlainObject(manifest?.rules))?.rules);
+}
+
+/** What the checker compares source with: the names and icons one package really ships. */
+function packageUsageContext({ packageName, manifest }) {
+  const manifestPackage = typeof manifest?.package === "string" ? manifest.package : packageName;
   // Icons are available only through the reserved `./icons` entrypoint. The
   // generated `publicApi["./icons"]` list is the sole availability evidence: a
   // system without the entrypoint ships no icons, and the core vocabulary is
@@ -566,19 +583,39 @@ export function loadUsageContext({ cwd, ignore, strict } = {}) {
     declaredIconExports.map((name) => iconNameFromExportName(name)).filter((name) => name !== null),
   );
   return {
-    consumerRoot,
-    packageName: discovered.packageName,
-    version,
-    strict: effectiveStrict,
-    rules: normalizeRules(installed.manifest?.rules),
-    ignoreGlobs,
-    manifest: installed.manifest,
-    componentNames: componentNamesForManifest(installed.manifest),
+    platform: packagePlatform(packageName),
+    componentNames: componentNamesForManifest(manifest),
     iconImportPath: `${manifestPackage}/icons`,
     iconEntrypoint,
     iconExports,
     iconNames,
   };
+}
+
+/** Whether a source file is React Native code, by its Metro suffix or its imports. */
+export function isNativeSource({ fileName, text }) {
+  return (
+    /\.(?:native|ios|android)\.tsx?$/i.test(fileName) ||
+    /\bfrom\s*["'](?:react-native|@prism-system\/(?:native-core|ui-[a-z0-9-]+-native))["'/]/.test(
+      text,
+    )
+  );
+}
+
+/** Whether the workspace of a file uses the native package and not the web one. */
+function isInNativeWorkspace(context, fileName) {
+  const workspace = workspaceOfFile(context.workspaces, fileName);
+  const declares = (name) => workspace?.dependencyNames.includes(name) === true;
+  const names = [context.packageName, context.companion.packageName];
+  return names.every((name) => declares(name) === (packagePlatform(name) === "native"));
+}
+
+/** The package context a file is checked against. Only a project with both packages has a choice. */
+function contextForFile(context, file) {
+  if (context.companion === null) return context;
+  const isNative = isNativeSource(file) || isInNativeWorkspace(context, file.fileName);
+  const platform = isNative ? "native" : "web";
+  return context.platform === platform ? context : context.companion;
 }
 
 /** Collect the sorted list of scannable TS/TSX files. */
@@ -619,6 +656,41 @@ export function collectSourceFiles({ consumerRoot, ignoreGlobs = [] } = {}) {
 /* -------------------------------------------------------------------------- */
 /* AST checking                                                               */
 /* -------------------------------------------------------------------------- */
+
+/** The rule that a literal design value breaks in React Native source. */
+const NATIVE_LITERAL_RULES = Object.freeze({
+  color: RULE_IDS.arbitraryColor,
+  radius: RULE_IDS.arbitraryRadius,
+  shadow: RULE_IDS.arbitraryShadow,
+  typography: RULE_IDS.visualStyleOverride,
+});
+
+const NATIVE_TYPOGRAPHY_PROPERTIES = Object.freeze(
+  new Set(["font-family", "font-size", "font-weight", "line-height", "letter-spacing"]),
+);
+
+/** The design category of a native style property, or `null` for layout and motion. */
+export function nativeStyleCategory(kebab) {
+  if (kebab === "elevation" || kebab.startsWith("shadow-") || kebab.endsWith("-shadow")) {
+    return "shadow";
+  }
+  if (kebab === "color" || kebab.endsWith("-color")) return "color";
+  if (kebab.startsWith("border-") && kebab.endsWith("-radius")) return "radius";
+  return NATIVE_TYPOGRAPHY_PROPERTIES.has(kebab) ? "typography" : null;
+}
+
+function isNativeCategoryAllowed(category, rules) {
+  return (
+    (category === "color" && rules.allowArbitraryColors) ||
+    (category === "radius" && rules.allowArbitraryRadius) ||
+    (category === "shadow" && rules.allowArbitraryShadows)
+  );
+}
+
+/** Values that remove a color, radius, or shadow instead of choosing one. */
+function isNeutralNativeValue(text) {
+  return ["0", "transparent", "inherit", "currentColor", "none"].includes(text);
+}
 
 function staticValueKind(node, tsModule) {
   if (tsModule.isStringLiteral(node) || tsModule.isNoSubstitutionTemplateLiteral(node)) {
@@ -665,6 +737,9 @@ function readPropertyName(name, tsModule) {
  * the installed system's real icon catalog (`publicApi["./icons"]`). Icon
  * checking runs only when `iconImportPath` is provided, so a standalone caller
  * without manifest context never guesses a catalog.
+ *
+ * `platform` selects the style rules: `"native"` source is checked for literal
+ * design values instead of CSS overrides.
  */
 export function checkSourceText({
   fileName,
@@ -676,6 +751,7 @@ export function checkSourceText({
   iconEntrypoint,
   iconExports,
   iconNames,
+  platform = "web",
 }) {
   const ts = getTypeScript();
   const canonical = componentNames === undefined ? CANONICAL_COMPONENTS : new Set(componentNames);
@@ -793,7 +869,9 @@ export function checkSourceText({
   };
 
   const checkIconExportDeclaration = (node) => {
-    if (!iconCheckingEnabled || !ts.isStringLiteral(node.moduleSpecifier)) return;
+    // `export { X };` names no module.
+    if (!iconCheckingEnabled || node.moduleSpecifier === undefined) return;
+    if (!ts.isStringLiteral(node.moduleSpecifier)) return;
     if (node.moduleSpecifier.text !== iconImportPath) return;
     if (!hasIconCatalog) {
       reportMissingIconCatalog(node.moduleSpecifier.getStart(sourceFile));
@@ -1114,6 +1192,82 @@ export function checkSourceText({
     });
   };
 
+  /** Literals an expression can evaluate to directly, such as both arms of a condition. */
+  const literalValues = (expression) => {
+    if (ts.isParenthesizedExpression(expression)) return literalValues(expression.expression);
+    if (ts.isConditionalExpression(expression)) {
+      return [...literalValues(expression.whenTrue), ...literalValues(expression.whenFalse)];
+    }
+    if (ts.isBinaryExpression(expression)) {
+      const { kind } = expression.operatorToken;
+      if (kind === ts.SyntaxKind.AmpersandAmpersandToken) return literalValues(expression.right);
+      const isChoice =
+        kind === ts.SyntaxKind.QuestionQuestionToken || kind === ts.SyntaxKind.BarBarToken;
+      // Arithmetic on a token, such as `tokens.radius.lg - 2`, is not a literal value.
+      return isChoice
+        ? [...literalValues(expression.left), ...literalValues(expression.right)]
+        : [];
+    }
+    const value = staticValueKind(expression, ts);
+    return value.kind === "static" ? [{ node: expression, text: value.text }] : [];
+  };
+
+  const reportNativeLiteral = ({ category, name, value }) => {
+    report({
+      pos: value.node.getStart(sourceFile),
+      ruleId: NATIVE_LITERAL_RULES[category],
+      message:
+        `Literal ${category} value "${name}: ${value.text}" bypasses the design system's visual ` +
+        "language. Read it from usePrismTheme().",
+      token: `${name}: ${value.text}`,
+    });
+  };
+
+  const checkNativeStyleProperty = (property) => {
+    const nameInfo = readPropertyName(property.name, ts);
+    if (!nameInfo.static) return;
+    const category = nativeStyleCategory(toKebab(nameInfo.name));
+    if (category === null || isNativeCategoryAllowed(category, rules)) return;
+    for (const value of literalValues(property.initializer)) {
+      if (!isNeutralNativeValue(value.text)) {
+        reportNativeLiteral({ category, name: nameInfo.name, value });
+      }
+    }
+  };
+
+  /** Every object inside a native style expression: arrays, conditions, and callbacks included. */
+  const checkNativeStyleExpression = (node) => {
+    if (ts.isObjectLiteralExpression(node)) {
+      for (const property of node.properties) {
+        if (ts.isPropertyAssignment(property)) checkNativeStyleProperty(property);
+      }
+    }
+    ts.forEachChild(node, checkNativeStyleExpression);
+  };
+
+  const checkNativeAttribute = (attribute) => {
+    const name = attribute.name.text;
+    const { initializer } = attribute;
+    if (!initializer) return;
+    if (/style$/i.test(name)) {
+      checkNativeStyleExpression(initializer);
+      return;
+    }
+    if (!/color$/i.test(name) || rules.allowArbitraryColors) return;
+    const expression = ts.isJsxExpression(initializer) ? initializer.expression : initializer;
+    if (!expression) return;
+    for (const value of literalValues(expression)) {
+      // A component of the system may take a named color such as `color="muted"`.
+      if (looksLikeColorValue(value.text)) reportNativeLiteral({ category: "color", name, value });
+    }
+  };
+
+  const isStyleSheetCreate = (node) =>
+    ts.isCallExpression(node) &&
+    ts.isPropertyAccessExpression(node.expression) &&
+    node.expression.name.text === "create" &&
+    node.expression.expression.getText(sourceFile) === "StyleSheet";
+
   const checkPrimitiveDuplication = (node) => {
     if (rules.allowPrimitiveDuplication) return;
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
@@ -1176,9 +1330,14 @@ export function checkSourceText({
             collectClassFragments(initializer.expression);
           }
         }
+      } else if (platform === "native") {
+        checkNativeAttribute(node);
       } else if (attributeName === "style") {
         checkStyleAttribute(node);
       }
+    }
+    if (platform === "native" && isStyleSheetCreate(node)) {
+      node.arguments.forEach(checkNativeStyleExpression);
     }
     checkPrimitiveDuplication(node);
     if (ts.isImportDeclaration(node)) checkIconImportDeclaration(node);
@@ -1213,16 +1372,18 @@ export function checkUsage({ cwd, ignore, strict } = {}) {
   for (const file of files) {
     const text = readFileSync(file, "utf8");
     const relFile = toPosix(relative(context.consumerRoot, file));
+    const target = contextForFile(context, { fileName: relFile, text });
     const fileFindings = checkSourceText({
       fileName: relFile,
       text,
       rules: context.rules,
       strict: context.strict,
-      componentNames: context.componentNames,
-      iconImportPath: context.iconImportPath,
-      iconEntrypoint: context.iconEntrypoint,
-      iconExports: context.iconExports,
-      iconNames: context.iconNames,
+      platform: target.platform,
+      componentNames: target.componentNames,
+      iconImportPath: target.iconImportPath,
+      iconEntrypoint: target.iconEntrypoint,
+      iconExports: target.iconExports,
+      iconNames: target.iconNames,
     });
     findings.push(...fileFindings);
   }
@@ -1266,6 +1427,7 @@ export function helpText() {
     "  --ignore <glob>       Additional root-relative ignore glob (repeatable).",
     "  --strict              Force strict mode (overrides consumer config).",
     "  --no-strict           Force non-strict mode (overrides consumer config).",
+    "  --json                Emit one JSON object with every finding and the outcome.",
     "  -h, --help            Show this help.",
     "",
     "Strict-mode findings exit non-zero; non-strict findings are warnings and exit",

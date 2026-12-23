@@ -1,0 +1,13 @@
+{
+  "title": "Statistics overview",
+  "summary": "A dashboard for one period: key numbers with their change, where the time went, and the latest events.",
+  "category": "dashboard",
+  "states": ["default", "loading", "empty", "error"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "Each number is read with its label, and a change says better or worse in words.",
+    "Changing the period keeps the old numbers and announces that new ones are loading.",
+    "Events are an ordered list with machine-readable dates."
+  ],
+  "verified": { "web": ["types", "render", "a11y"] }
+}

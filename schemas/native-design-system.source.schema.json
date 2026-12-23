@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/maivand-rahmani/prism-system/schemas/native-design-system.source.schema.json",
+  "title": "Prism native design-system source descriptor",
+  "description": "Repository-only input of a React Native design-system package. The package owns no tokens; they are converted from the web package's tokens.source.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "platform", "contractVersion", "name", "entrypoints", "components"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "platform": {
+      "const": "native"
+    },
+    "contractVersion": {
+      "const": 4
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entrypoints": {
+      "type": "object",
+      "required": ["."],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "requires"],
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^\\./.+"
+          },
+          "requires": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Package names declared in package.json."
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      },
+      "description": "Only components that really work. Names come from the shared vocabulary in @prism-system/contract, whose validator is authoritative."
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entrypoint", "names"],
+      "properties": {
+        "entrypoint": {
+          "const": "./icons"
+        },
+        "names": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Za-z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiVersion", "entrypoint", "description", "docs", "example"],
+        "properties": {
+          "apiVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "entrypoint": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "docs": {
+            "type": "string",
+            "pattern": "^\\./.+"
+          },
+          "example": {
+            "type": "string",
+            "pattern": "^\\./.+"
+          },
+          "effects": {
+            "$ref": "#/$defs/effects"
+          }
+        }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "readme": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "agents": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "components": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "usage": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "foundations": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variants", "sizes", "members", "verified"],
+      "properties": {
+        "variants": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sizes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "members": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Static compound parts, e.g. Header."
+        },
+        "verified": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "types",
+              "render",
+              "ios-simulator",
+              "android-emulator",
+              "ios-device",
+              "android-device"
+            ]
+          },
+          "description": "Environments in which the component really ran. Empty means unverified."
+        },
+        "differences": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Differences from the contract's native expectation that are specific to this system.",
+          "minItems": 1
+        },
+        "effects": {
+          "$ref": "#/$defs/effects"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "docs": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        },
+        "example": {
+          "type": "string",
+          "pattern": "^\\./.+"
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["features", "rendering", "reducedMotion"],
+      "properties": {
+        "features": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["depth", "motion", "3d"]
+          }
+        },
+        "rendering": {
+          "enum": ["view", "canvas"]
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "fallback": {
+          "enum": ["static", "none"]
+        }
+      }
+    }
+  }
+}

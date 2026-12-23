@@ -523,6 +523,7 @@ test("the released schema-5 reader accepts the generated PLR icon manifest", () 
   assert.equal("icons" in manifest, false);
   assert.deepEqual(manifest.exports["./icons"], {
     types: "./dist/icons/index.d.ts",
+    webpack: "./dist/icons/client.mjs",
     import: "./dist/icons/index.mjs",
     require: "./dist/icons/index.js",
   });

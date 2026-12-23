@@ -1,0 +1,13 @@
+{
+  "title": "List of records",
+  "summary": "Cards with search, a status filter, actions on each one, and undo after archiving.",
+  "category": "list",
+  "states": ["default", "loading", "empty", "error"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "The number of results is announced after each search or filter.",
+    "Every action menu is named after its record.",
+    "Undo stays on the screen until it is used or closed, and on the web focus returns to the list."
+  ],
+  "verified": { "web": ["types", "render", "a11y"], "native": ["types", "render"] }
+}

@@ -3,7 +3,9 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 
+import { useComposedRefs } from "../hooks/useComposedRefs.js";
 import { cn } from "../utils/cn.js";
+import { directedChild, useResolvedDirection } from "./direction.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
 export { TabsPrimitive };
@@ -15,9 +17,21 @@ export { TabsPrimitive };
  * roving tabindex, and arrow-key navigation. Core only merges `className` and
  * adds stable `data-slot` markers. The root is Radix's `Root`, whose props
  * already match the `TabsProps` contract (`value`, `defaultValue`,
- * `onValueChange`, `orientation`, `activationMode`, `dir`).
+ * `onValueChange`, `orientation`, `activationMode`, `dir`); it follows the
+ * page's direction unless `dir` is given.
  */
-export const Tabs = TabsPrimitive.Root;
+export const Tabs = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>
+>(function Tabs({ dir, asChild, children, ...props }, ref) {
+  const { direction, attribute, setAnchor } = useResolvedDirection(dir);
+  return (
+    <TabsPrimitive.Root ref={useComposedRefs(ref, setAnchor)} dir={direction} asChild {...props}>
+      {directedChild(children, asChild, attribute)}
+    </TabsPrimitive.Root>
+  );
+});
+Tabs.displayName = "Tabs";
 
 export const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,

@@ -15,7 +15,7 @@
   background-color: transparent;
   border: var(--maivand-a-border-width) solid transparent;
   border-radius: calc(var(--maivand-a-surface-radius) - var(--maivand-a-toggle-group-padding));
-  color: var(--maivand-a-color-text-muted);
+  color: var(--maivand-a-color-text-secondary);
   cursor: pointer;
   display: inline-flex;
   font-size: var(--maivand-a-typography-size-sm);

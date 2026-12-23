@@ -1,19 +1,15 @@
+import type { TextareaSharedProps } from "@prism-system/contract";
 import type { ComponentPropsWithoutRef } from "react";
 import type { Size } from "../types/common.js";
 
 export type TextareaSize = Size;
 
-export interface TextareaOwnProps {
-  /** Control size. Does not map to the native textarea `size` attribute. */
-  size?: TextareaSize;
-  /** Marks the field as invalid and sets `aria-invalid`. */
-  invalid?: boolean;
-  /**
-   * Requests automatic height growth with content. Implementations may ignore
-   * this when they cannot resize without measuring; the prop is behavioral only.
-   */
-  autoResize?: boolean;
-}
+/**
+ * `size` is the control size, not the native attribute, and `invalid` sets
+ * `aria-invalid`. Implementations may ignore `autoResize` when they cannot
+ * resize without measuring.
+ */
+export type TextareaOwnProps = TextareaSharedProps;
 
 /**
  * Textarea is a single, multiline text control.

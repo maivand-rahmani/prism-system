@@ -19,7 +19,7 @@
   background: transparent;
   border: 0;
   border-radius: var(--maivand-plr-radius-sm);
-  color: var(--maivand-plr-color-text-muted);
+  color: var(--maivand-plr-color-text-secondary);
   cursor: pointer;
   flex: 0 0 auto;
   font-size: var(--maivand-plr-typography-size-sm);

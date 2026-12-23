@@ -139,8 +139,8 @@ it. An external coding agent consuming this package must:
    Import ordinary CSS from `@prism-system/ui-system-a/styles.css`; Tailwind v4
    products may additionally load `@prism-system/ui-system-a/tailwind.css`. Never
    import package internals or paths that are not part of the `exports` map.
-   The published root is a client entry (both formats open with `"use client"`): a
-   Next.js App Router Server Component may import and render its components as
+   Every
+   component is a client module: a Next.js App Router Server Component may import and render its components as
    client references. A client reference exposes only the imported export, not
    static properties, so a Server Component imports the flat Card parts
    (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`)

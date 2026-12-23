@@ -27,26 +27,28 @@
  * and components keep the canonical contract order.
  */
 
+import { platformExpectation } from "@prism-system/contract";
+
 import {
+  CAPABILITY_CATEGORIES,
   CAPABILITY_CATEGORY_KEYS,
   COMPONENT_NAMES,
   CONTRACT_VERSION,
-  MANIFEST_SCHEMA_VERSION,
-  OPTIONAL_COMPONENTS,
-  REQUIRED_COMPONENTS,
 } from "./constants.mjs";
-import {
-  discoverConsumerPackage,
-  resolveConsumerRoot,
-  resolveInstalledDesignSystem,
-  verifyConsumerDesignSystem,
-} from "./consumer.mjs";
+import { readInstalledSystem } from "./consumer.mjs";
 import {
   collectCapabilitiesFailures,
   collectEntrypointsFailures,
   collectExtensionsFailures,
+  collectManifestFailures,
   detectManifestContract,
+  expectedSchemaVersion,
+  manifestPlatform,
+  showcaseRoute,
 } from "./manifest.mjs";
+import { ERROR_CODES, codedError } from "./outcome.mjs";
+import { listProjectComponents, readProjectCatalog } from "./project-catalog.mjs";
+import { didYouMean } from "./suggest.mjs";
 
 /** Optional per-component metadata fields passed through when declared. */
 const OPTIONAL_METADATA_FIELDS = Object.freeze(["description", "docs", "example"]);
@@ -66,19 +68,69 @@ function requireNonEmptyString(value, label) {
   return value.trim();
 }
 
-/** The known canonical component names, in contract order. */
-function knownComponentNames() {
-  return COMPONENT_NAMES;
+/**
+ * What the contract expects of one name on the manifest's platform. `required`
+ * is the base set of the platform (the 29 web names, or the native core), and a
+ * name that has no native form is neither required nor optional there.
+ */
+function expectationOf(componentName, platform) {
+  const expectation = platformExpectation(componentName);
+  if (platform === "web") {
+    return { required: expectation.web === "required", optional: expectation.web === "optional" };
+  }
+  const { level, parity, note } = expectation.native;
+  return {
+    required: level === "core",
+    optional: level === "optional",
+    parity,
+    ...(note === undefined ? {} : { note }),
+  };
 }
 
-/** The required component names, in canonical order. */
-function requiredComponentNames() {
-  return REQUIRED_COMPONENTS;
+/** The capability groups of a manifest. A native manifest does not repeat them. */
+function capabilityGroups(manifest, catalog) {
+  if (manifestPlatform(manifest) === "web") return manifest.capabilities.categories;
+  const namesWith = (names, field) =>
+    names.filter((name) => catalog.find((entry) => entry.name === name)[field]);
+  return Object.fromEntries(
+    CAPABILITY_CATEGORY_KEYS.map((key) => {
+      const { required, optional } = CAPABILITY_CATEGORIES[key];
+      const names = COMPONENT_NAMES.filter((name) => [...required, ...optional].includes(name));
+      return [
+        key,
+        { required: namesWith(names, "required"), optional: namesWith(names, "optional") },
+      ];
+    }),
+  );
 }
 
-/** The optional component names, in canonical order. */
-function optionalComponentNames() {
-  return OPTIONAL_COMPONENTS;
+/** Reject a manifest whose catalog fields would make the answer wrong. */
+function assertCatalogFields(manifest) {
+  if (manifestPlatform(manifest) === "native") {
+    const failures = collectManifestFailures(manifest);
+    if (failures.length > 0) {
+      throw new Error(`Invalid native design-system manifest: ${failures.join(" ")}`);
+    }
+    return;
+  }
+  const groups = [
+    ["capabilities", collectCapabilitiesFailures(manifest.capabilities)],
+    ["entrypoints", collectEntrypointsFailures(manifest.entrypoints)],
+    [
+      "extensions",
+      hasOwn(manifest, "extensions")
+        ? collectExtensionsFailures(manifest.extensions, {
+            entrypoints: manifest.entrypoints,
+            publicApi: manifest.publicApi,
+          })
+        : [],
+    ],
+  ];
+  for (const [field, failures] of groups) {
+    if (failures.length > 0) {
+      throw new Error(`Invalid design-system manifest ${field}: ${failures.join(" ")}`);
+    }
+  }
 }
 
 /**
@@ -138,7 +190,11 @@ export function buildExtensionCatalogEntries(manifest) {
   });
 }
 
-/** Resolve a requested name against canonical components, then extensions. */
+/**
+ * Resolve a requested name against canonical components, then the components the
+ * system and the project add. A unique match that differs only in letter case is
+ * accepted.
+ */
 function selectRequestedEntry({ requested, names, catalog, extensions }) {
   const entryName = requireNonEmptyString(requested, "component name");
   const component = catalog.find((entry) => entry.name === entryName);
@@ -146,8 +202,15 @@ function selectRequestedEntry({ requested, names, catalog, extensions }) {
   const extension = extensions.find((entry) => entry.name === entryName);
   if (extension !== undefined) return extension;
   const known = [...names, ...extensions.map((entry) => entry.name)];
-  throw new Error(
-    `Unknown component ${JSON.stringify(entryName)}; known components are: ${known.join(", ")}.`,
+  const sameLetters = known.filter((name) => name.toLowerCase() === entryName.toLowerCase());
+  if (sameLetters.length === 1) {
+    return [...catalog, ...extensions].find((entry) => entry.name === sameLetters[0]);
+  }
+  const suggestion = didYouMean(entryName, known);
+  throw codedError(
+    ERROR_CODES.unknownName,
+    `Unknown component ${JSON.stringify(entryName)}` +
+      (suggestion === "" ? `; known components are: ${known.join(", ")}.` : `.${suggestion}`),
   );
 }
 
@@ -158,9 +221,11 @@ function selectRequestedEntry({ requested, names, catalog, extensions }) {
  * from {@link listDesignSystemComponents} so the catalog rules can be exercised
  * against manifest data without any consumer or filesystem access.
  *
- * @param {{ manifest: object, name?: string }} [options]
+ * @param {{ manifest: object, name?: string, projectComponents?: object[] }} [options]
+ *   `projectComponents` are only searched for `name`; they are not part of the system.
  * @returns {{
  *   contractVersion: 4,
+ *   platform: "web" | "native",
  *   id: string,
  *   name: string,
  *   showcase: { route: string },
@@ -177,42 +242,27 @@ function selectRequestedEntry({ requested, names, catalog, extensions }) {
  *   requested: object | null,
  * }}
  */
-export function buildComponentCatalog({ manifest, name } = {}) {
+export function buildComponentCatalog({ manifest, name, projectComponents = [] } = {}) {
   if (!isPlainObject(manifest)) {
     throw new Error("A design-system manifest object is required.");
   }
   if (detectManifestContract(manifest) === null) {
     throw new Error(
-      `Unsupported design-system manifest; expected schemaVersion ${MANIFEST_SCHEMA_VERSION} ` +
+      `Unsupported design-system manifest; expected schemaVersion ${expectedSchemaVersion(manifest)} ` +
         `and contractVersion ${CONTRACT_VERSION}.`,
     );
   }
-  const capabilityFailures = collectCapabilitiesFailures(manifest.capabilities);
-  if (capabilityFailures.length > 0) {
-    throw new Error(`Invalid design-system manifest capabilities: ${capabilityFailures.join(" ")}`);
-  }
-  const entrypointFailures = collectEntrypointsFailures(manifest.entrypoints);
-  if (entrypointFailures.length > 0) {
-    throw new Error(`Invalid design-system manifest entrypoints: ${entrypointFailures.join(" ")}`);
-  }
-  if (hasOwn(manifest, "extensions")) {
-    const extensionFailures = collectExtensionsFailures(manifest.extensions, {
-      entrypoints: manifest.entrypoints,
-      publicApi: manifest.publicApi,
-    });
-    if (extensionFailures.length > 0) {
-      throw new Error(`Invalid design-system manifest extensions: ${extensionFailures.join(" ")}`);
-    }
-  }
+  assertCatalogFields(manifest);
 
+  const platform = manifestPlatform(manifest);
   const components = isPlainObject(manifest.components) ? manifest.components : {};
-  const names = knownComponentNames();
-  const required = requiredComponentNames();
-  const optional = optionalComponentNames();
+  const names = COMPONENT_NAMES;
 
-  for (const componentName of required) {
-    if (!hasOwn(components, componentName)) {
-      throw new Error(`Manifest is missing required component "${componentName}".`);
+  if (platform === "web") {
+    for (const componentName of names) {
+      if (expectationOf(componentName, "web").required && !hasOwn(components, componentName)) {
+        throw new Error(`Manifest is missing required component "${componentName}".`);
+      }
     }
   }
 
@@ -220,12 +270,10 @@ export function buildComponentCatalog({ manifest, name } = {}) {
     ? manifest.entrypoints["."].requirements.map((requirement) => ({ ...requirement }))
     : [];
   const catalog = names.map((componentName) => {
-    const isRequired = required.includes(componentName);
     const declared = hasOwn(components, componentName);
     const entry = {
       name: componentName,
-      required: isRequired,
-      optional: !isRequired,
+      ...expectationOf(componentName, platform),
       available: declared,
       entrypoint: ".",
       importPath: manifest.package,
@@ -247,6 +295,10 @@ export function buildComponentCatalog({ manifest, name } = {}) {
       if (typeof api[field] === "string") entry[field] = api[field];
     }
     entry.effects = normalizeCatalogEffects(api.effects);
+    if (platform === "native") {
+      entry.verified = [...api.verified];
+      entry.differences = [...(api.differences ?? [])];
+    }
     return entry;
   });
 
@@ -258,8 +310,9 @@ export function buildComponentCatalog({ manifest, name } = {}) {
   // component map (the single source of availability) declares it. The
   // `required`/`optional` arrays stay exactly as the manifest declared them.
   const categories = {};
+  const groups = capabilityGroups(manifest, catalog);
   for (const key of CAPABILITY_CATEGORY_KEYS) {
-    const category = manifest.capabilities.categories[key];
+    const category = groups[key];
     const declaredNames = [...category.required, ...category.optional];
     categories[key] = {
       required: [...category.required],
@@ -272,16 +325,22 @@ export function buildComponentCatalog({ manifest, name } = {}) {
   const requested =
     name === undefined
       ? null
-      : selectRequestedEntry({ requested: name, names, catalog, extensions });
+      : selectRequestedEntry({
+          requested: name,
+          names,
+          catalog,
+          extensions: [...extensions, ...projectComponents],
+        });
 
   return {
     contractVersion: CONTRACT_VERSION,
+    platform,
     id: manifest.id,
     name: manifest.name,
-    showcase: { route: `/showcase/${manifest.id}` },
+    showcase: { route: showcaseRoute(manifest) },
     counts: {
-      required: required.length,
-      optional: optional.length,
+      required: catalog.filter((entry) => entry.required).length,
+      optional: catalog.filter((entry) => entry.optional).length,
       available: available.length,
       unavailable: unavailable.length,
       extensions: extensions.length,
@@ -304,42 +363,45 @@ export function buildComponentCatalog({ manifest, name } = {}) {
  * export with exact version/identity invariants before reading the catalog. It
  * never writes, installs, executes package code, or accesses the network.
  *
- * @param {{ cwd?: string, name?: string }} [options] `cwd` is the required
+ * @param {{ cwd?: string, name?: string, platform?: "web" | "native" }} [options] `cwd` is the required
  *   consumer root (it never falls back to a repository root); `name` optionally
  *   selects a single known component, including an unavailable optional.
  * @returns {{
  *   ok: true,
  *   package: string,
  *   contractVersion: 4,
+ *   platform: "web" | "native",
  *   version: string,
  *   id: string,
  *   name: string,
  *   showcase: { route: string },
  *   counts: object,
  *   components: object[],
+ *   project: { components: object[], problems: string[] },
  *   available: string[],
  *   unavailable: string[],
  *   capabilities: { categories: object },
  *   requested: object | null,
  * }}
  */
-export function listDesignSystemComponents({ cwd, name } = {}) {
-  const consumerRoot = resolveConsumerRoot({ cwd });
-  const discovered = discoverConsumerPackage({ consumerRoot });
-  const installed = resolveInstalledDesignSystem({
-    consumerRoot,
-    packageName: discovered.packageName,
+export function listDesignSystemComponents({ cwd, name, platform } = {}) {
+  const {
+    packageName,
+    version,
+    manifest,
+    platform: catalogPlatform,
+  } = readInstalledSystem({ cwd, platform });
+  const project = readProjectCatalog({ cwd });
+  const projectComponents = listProjectComponents(project, {
+    packageName,
+    platform: catalogPlatform,
   });
-  const { version } = verifyConsumerDesignSystem({
-    packageName: discovered.packageName,
-    expectedVersion: discovered.expectedVersion,
-    installed,
-  });
-  const catalog = buildComponentCatalog({ manifest: installed.manifest, name });
+  const catalog = buildComponentCatalog({ manifest, name, projectComponents });
   return {
     ok: true,
-    package: discovered.packageName,
+    package: packageName,
     contractVersion: catalog.contractVersion,
+    platform: catalog.platform,
     version,
     id: catalog.id,
     name: catalog.name,
@@ -347,6 +409,7 @@ export function listDesignSystemComponents({ cwd, name } = {}) {
     counts: catalog.counts,
     components: catalog.components,
     extensions: catalog.extensions,
+    project: { components: projectComponents, problems: project.problems },
     available: catalog.available,
     unavailable: catalog.unavailable,
     capabilities: catalog.capabilities,

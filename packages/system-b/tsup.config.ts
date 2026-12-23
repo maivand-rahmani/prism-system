@@ -1,13 +1,64 @@
-import { defineConfig } from "tsup";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { defineConfig, type Options } from "tsup";
+
+type PluginBuild = Parameters<NonNullable<Options["esbuildPlugins"]>[number]["setup"]>[0];
+type Plugin = NonNullable<Options["plugins"]>[number];
+
+/** One ES module per component, so an application ships only the ones it imports. */
+const componentEntries = Object.fromEntries(
+  readdirSync("src/components", { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => [`components/${name}`, `src/components/${name}/index.ts`]),
+);
+
+/** The stylesheet is built once, with the CommonJS bundle; the modules leave it out. */
+const withoutStyles = {
+  name: "without-styles",
+  setup(build: PluginBuild) {
+    build.onResolve({ filter: /\.css$/ }, () => ({ path: "styles", namespace: "without-styles" }));
+    build.onLoad({ filter: /.*/, namespace: "without-styles" }, () => ({ contents: "" }));
+  },
+};
+
+/** The root re-exports the server-safe token module instead of carrying a copy. */
+const sharedTokens = {
+  name: "shared-tokens",
+  setup(build: PluginBuild) {
+    build.onResolve({ filter: /^\.\/tokens\/index\.js$/ }, () => ({
+      path: "./tokens/index.mjs",
+      external: true,
+    }));
+  },
+};
+
+/** Entries that only list exports; every other module of the ES build is a client module. */
+const exportLists = ["dist/index.mjs"];
 
 /**
- * The package root is a client entry. Components create contexts at module
- * evaluation and use React hooks, so the published bundle must open with a
- * top-level `"use client"` directive for Next.js App Router: a React Server
- * Component may then import and render the components as client references.
- * The `banner` option is authoritative — esbuild drops directives when bundling
- * and its entry-directive preservation may change, so the directive is emitted
- * explicitly for both ESM and CJS.
+ * Next.js finds the client code of a page in two ways. Turbopack follows a list of exports to
+ * the modules in use, but ships a whole entry that opens with `"use client"`. webpack ships
+ * every module that a list names, but only the used exports of a client entry. So each list
+ * has a `client` twin, and package.json offers it under the `webpack` condition.
+ */
+const clientModules: Plugin = {
+  name: "client-modules",
+  renderChunk(code, { path }) {
+    if (exportLists.some((list) => path.replaceAll("\\", "/").endsWith(list))) return undefined;
+    return { code: `"use client";\n${code}` };
+  },
+  buildEnd() {
+    for (const list of exportLists) {
+      const twin = list.replace("index.mjs", "client.mjs");
+      writeFileSync(twin, `"use client";\n${readFileSync(list, "utf8")}`);
+    }
+  },
+};
+
+/**
+ * Components create contexts at module evaluation and use React hooks, so they are client
+ * modules: a React Server Component imports and renders them as client references. The
+ * CommonJS bundle is one file and opens with `"use client"` as a whole; the ES build marks
+ * each module. Both are written explicitly, because esbuild drops directives when bundling.
  *
  * `./tokens` is plain generated data and must stay server-safe, so it builds
  * separately, without the banner. `dist/` is cleaned once by the build script:
@@ -17,10 +68,26 @@ import { defineConfig } from "tsup";
 export default defineConfig([
   {
     entry: { index: "src/index.ts" },
-    format: ["esm", "cjs"],
+    format: ["cjs"],
     dts: true,
     clean: false,
     banner: { js: '"use client";' },
+  },
+  {
+    entry: {
+      index: "src/index.ts",
+      "design-system": "src/design-system.ts",
+      ...componentEntries,
+    },
+    format: ["esm"],
+    splitting: true,
+    dts: false,
+    clean: false,
+    plugins: [clientModules],
+    esbuildPlugins: [withoutStyles, sharedTokens],
+    esbuildOptions(options) {
+      options.chunkNames = "chunks/[name]-[hash]";
+    },
   },
   {
     entry: { "tokens/index": "src/tokens/index.ts" },

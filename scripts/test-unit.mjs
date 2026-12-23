@@ -8,13 +8,20 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const directories = [
+  "apps/showcase/test",
+  "examples/habit-kit/test",
   "scripts",
+  "packages/contract/test",
+  "packages/mcp/test",
+  "packages/recipes/test",
   "packages/core/src/design-system",
   "packages/core/src/primitives",
+  "packages/native-core/test",
   "packages/system-a",
   "packages/system-b",
   "packages/system-plr",
   "packages/tools/test",
+  "quality/lib",
 ];
 const files = directories.flatMap((directory) =>
   readdirSync(join(root, directory), { withFileTypes: true })

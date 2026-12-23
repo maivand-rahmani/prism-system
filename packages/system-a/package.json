@@ -25,6 +25,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "webpack": "./dist/client.mjs",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
@@ -37,6 +38,7 @@
     },
     "./icons": {
       "types": "./dist/icons/index.d.ts",
+      "webpack": "./dist/icons/client.mjs",
       "import": "./dist/icons/index.mjs",
       "require": "./dist/icons/index.js"
     },
@@ -63,7 +65,9 @@
     "react-dom": ">=18"
   },
   "dependencies": {
+    "@prism-system/contract": "workspace:*",
     "@prism-system/ui-core": "workspace:*",
+    "@radix-ui/react-dropdown-menu": "2.2.1",
     "lucide-react": "1.70.0"
   },
   "devDependencies": {

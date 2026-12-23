@@ -1,0 +1,14 @@
+.page {
+  align-content: center;
+  align-items: center;
+  display: grid;
+  gap: var(--prism-spacing-semantic-section);
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  min-height: 100dvh;
+  padding-block: var(--prism-spacing-scale-6);
+}
+
+.providers {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+}

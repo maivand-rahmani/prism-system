@@ -1,6 +1,7 @@
 node_modules
 dist
 .next
+.generated
 .turbo
 coverage
 TEMP
@@ -12,6 +13,8 @@ packages/*/src/tokens/index.ts
 pnpm-lock.yaml
 .playwright-mcp
 qa-*.png
+quality/.harness
+quality/report
 
 # Architecture docs are owned by the docs lane and are not formatted here.
 docs

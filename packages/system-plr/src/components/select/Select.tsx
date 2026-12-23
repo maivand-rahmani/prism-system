@@ -20,7 +20,7 @@ import {
   type SelectTriggerProps as CoreSelectTriggerProps,
   type SelectValueProps as CoreSelectValueProps,
 } from "@prism-system/ui-core";
-import { useDirection, type TextDirection } from "../../direction/index.js";
+import { useOwnDirection, type TextDirection } from "../../direction/index.js";
 
 export interface SelectProps extends CoreSelectProps {
   label?: React.ReactNode;
@@ -52,7 +52,7 @@ const SelectRoot = function Select({
   dir,
   ...props
 }: SelectProps) {
-  const direction = useDirection(dir);
+  const direction = useOwnDirection(dir);
   const generatedId = React.useId();
   const id = providedId || `maivand-plr-select-${generatedId.replace(/:/g, "")}`;
   const messageId = `${id}-message`;

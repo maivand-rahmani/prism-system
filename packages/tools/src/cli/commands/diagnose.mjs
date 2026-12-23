@@ -6,7 +6,8 @@
  */
 
 import { collectDoctorReport, doctorHelpText } from "../../doctor.mjs";
-import { parseOptions } from "../args.mjs";
+import { commandLine } from "../../outcome.mjs";
+import { failUsage, finish, finishError, readArguments } from "../command.mjs";
 import { CLI_NAME } from "../help.mjs";
 
 function reportUsage(result) {
@@ -20,92 +21,67 @@ function reportUsage(result) {
     process.stdout.write("\n");
   }
   process.stdout.write(`${result.summary}\n`);
-  if (result.ok) {
-    process.stdout.write("Usage check passed.\n");
-  } else {
-    process.stdout.write("Usage check failed.\n");
-    process.exitCode = 1;
-  }
+  process.stdout.write(result.ok ? "Usage check passed.\n" : "Usage check failed.\n");
 }
 
 export async function runCheckUsageCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 0,
-      booleans: ["strict"],
-      values: ["cwd"],
-      repeatable: ["ignore"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    const { helpText: usageHelp } = await import("../../usage.mjs");
-    process.stdout.write(usageHelp());
-    return;
-  }
-  const { checkUsage } = await import("../../usage.mjs");
+  // The checker owns its help text and stays lazy with the TypeScript it needs.
+  const backend = () => import("../../usage.mjs");
+  const wantsHelp = argv.includes("--help") || argv.includes("-h");
+  const help = wantsHelp ? (await backend()).helpText : null;
+  const input = readArguments("check-usage", argv, () => help());
+  if (input === null) return;
+  const { options } = input;
   let result;
   try {
-    result = checkUsage({
-      cwd: parsed.options.cwd,
-      ignore: parsed.options.ignore,
-      strict: parsed.options.strict,
-    });
+    const { checkUsage } = await backend();
+    result = checkUsage({ cwd: options.cwd, ignore: options.ignore, strict: options.strict });
   } catch (error) {
-    process.stdout.write(`Usage check failed\n\n  ${error.message}\n`);
-    process.exitCode = 1;
+    finishError("check-usage", input, "Usage check failed", error);
     return;
   }
-  reportUsage(result);
+  finish("check-usage", input, result, {
+    message: result.ok ? null : result.summary,
+    nextSteps: result.ok
+      ? []
+      : [
+          {
+            label: "Use a component or token from the installed system instead",
+            command: commandLine("components", "--cwd", options.cwd),
+          },
+        ],
+    report: () => reportUsage(result),
+  });
 }
 
-export function runDoctorCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["check", "dry-run"],
-      values: ["cwd", "entry"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(doctorHelpText());
-    return;
-  }
-  if (parsed.options.check || parsed.options.dryRun) {
-    process.stderr.write("doctor is read-only and accepts neither --check nor --dry-run.\n");
-    process.exitCode = 1;
-    return;
-  }
-  const report = collectDoctorReport({
-    cwd: parsed.options.cwd,
-    package: parsed.positionals[0],
-    entry: parsed.options.entry,
-  });
+function reportDoctor(report) {
   process.stdout.write(`${CLI_NAME} doctor\n`);
   if (report.consumerRoot) process.stdout.write(`Consumer root: ${report.consumerRoot}\n`);
   process.stdout.write("\n");
   for (const check of report.checks) {
     process.stdout.write(`${check.ok ? "[ok]" : "[FAIL]"} ${check.label}: ${check.detail}\n`);
   }
-  process.stdout.write("\n");
-  if (report.ok) {
-    process.stdout.write("Doctor passed.\n");
-  } else {
-    const count = report.checks.filter((check) => !check.ok).length;
-    process.stdout.write(`Doctor found ${count} problem(s).\n`);
-    const root = report.consumerRoot ?? parsed.options.cwd ?? "<consumer-root>";
-    process.stdout.write(
-      `\nRun "${CLI_NAME} recover --cwd ${root}" for applicable recovery suggestions.\n`,
-    );
-    process.exitCode = 1;
+  const problems = report.checks.filter((check) => !check.ok).length;
+  process.stdout.write(
+    report.ok ? "\nDoctor passed.\n" : `\nDoctor found ${problems} problem(s).\n`,
+  );
+}
+
+export function runDoctorCommand(argv) {
+  const input = readArguments("doctor", argv, doctorHelpText);
+  if (input === null) return;
+  const { options, positionals } = input;
+  if (options.check || options.dryRun) {
+    failUsage("doctor", "doctor is read-only and accepts neither --check nor --dry-run.", input);
+    return;
   }
+  const report = collectDoctorReport({
+    cwd: options.cwd,
+    package: positionals[0],
+    entry: options.entry,
+  });
+  finish("doctor", input, report, {
+    message: report.checks.find((check) => !check.ok)?.detail ?? null,
+    report: () => reportDoctor(report),
+  });
 }

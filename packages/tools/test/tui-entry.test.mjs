@@ -755,7 +755,7 @@ test("argument invocations keep the existing CLI path (--help and unknown comman
   assert.equal(help.stderr, "");
 
   const unknown = await captureCli(["frobnicate"]);
-  assert.equal(unknown.exitCode, 1);
+  assert.equal(unknown.exitCode, 2);
   assert.match(unknown.stderr, /Unknown command: frobnicate/);
 });
 

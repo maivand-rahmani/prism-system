@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "lib": ["ES2022"],
+    "types": [],
+    "resolveJsonModule": true,
+    "customConditions": ["react-native"],
+    "paths": { "prism:system": ["./node_modules/@prism-system/ui-system-plr-native"] }
+  },
+  "include": ["test/**/*.ts", "test/**/*.tsx"]
+}

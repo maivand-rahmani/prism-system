@@ -1,3 +1,8 @@
+/* Zero specificity: it replaces only the browser's grey button face, which the
+   root text color is unreadable on. An `asChild` Button keeps its own surface. */
+:where(.maivand-b-ui.maivand-b-tooltip-trigger) {
+  background: transparent;
+}
 :where(.maivand-b-ui).maivand-b-tooltip-trigger:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--maivand-b-color-border-focus) 45%, transparent);
   outline-offset: 2px;

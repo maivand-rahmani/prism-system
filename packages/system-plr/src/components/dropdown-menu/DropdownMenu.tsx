@@ -35,11 +35,11 @@ import {
   type DropdownMenuSubTriggerProps as CoreDropdownMenuSubTriggerProps,
   type DropdownMenuTriggerProps as CoreDropdownMenuTriggerProps,
 } from "@prism-system/ui-core";
-import { useDirection } from "../../direction/index.js";
+import { useOwnDirection } from "../../direction/index.js";
 
 export type DropdownMenuProps = CoreDropdownMenuProps;
 function DropdownMenuRoot({ dir, ...props }: DropdownMenuProps) {
-  const direction = useDirection(dir);
+  const direction = useOwnDirection(dir);
   return <DropdownMenuPrimitive dir={direction} {...props} />;
 }
 export const DropdownMenuTrigger = React.forwardRef<

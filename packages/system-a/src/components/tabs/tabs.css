@@ -88,6 +88,11 @@
     var(--maivand-a-motion-easing-standard);
   outline: 0;
 }
+/* A panel without focusable content is a tab stop itself and must show it. */
+:where(.maivand-a-ui) .maivand-a-tabs-content:focus-visible {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
 :where(.maivand-a-ui) .maivand-a-tabs-content[hidden] {
   display: none;
 }
@@ -120,6 +125,16 @@
     /* The scrollport clips at the padding edge, so the 2px rule sits in the
        list's bottom padding and its lower edge meets the hairline. */
     bottom: calc(-1 * var(--maivand-a-spacing-scale-1));
+  }
+}
+/* A short label keeps its width; only its hit area grows to the touch target. */
+@media (pointer: coarse) {
+  :where(.maivand-a-ui) .maivand-a-tabs-trigger::before {
+    content: "";
+    inset-block: 0;
+    /* Grow into the gap after the label: the rail clips anything before it. */
+    inset-inline: 0 min(0px, calc(100% - var(--maivand-a-touch-target)));
+    position: absolute;
   }
 }
 @keyframes maivand-a-fade-in {

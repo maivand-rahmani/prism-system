@@ -1,0 +1,13 @@
+{
+  "title": "Edit conflict",
+  "summary": "Two versions of one record after a 409 answer: choose field by field, then save the result.",
+  "category": "form",
+  "states": ["default", "loading", "error", "success"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "Each field is a group of two answers, and every answer says whose version it is.",
+    "The person's own version is chosen first, so nothing is lost by pressing Save.",
+    "Loading, a failed load, and the result are announced."
+  ],
+  "verified": { "web": ["types", "render", "a11y"] }
+}

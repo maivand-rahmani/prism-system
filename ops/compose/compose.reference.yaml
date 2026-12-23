@@ -1,0 +1,25 @@
+# The Reference App on its own address (PRISM_REFERENCE_DOMAIN).
+services:
+  reference-app:
+    image: prism-reference-app:${PRISM_IMAGE_TAG:?set by ops/prism}
+    build:
+      context: ../..
+      dockerfile: ops/docker/Dockerfile
+      args:
+        APP: reference-app
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${PRISM_REFERENCE_PORT}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /srv/prism/apps/reference-app/.next/cache:uid=1000,gid=1000
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

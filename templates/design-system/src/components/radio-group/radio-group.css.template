@@ -5,15 +5,27 @@
 }
 :where(.{{SYSTEM_CLASS}}-ui) .{{SYSTEM_CLASS}}-radio-item {
   align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--{{SYSTEM_CLASS}}-radius-sm);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: var(--{{SYSTEM_CLASS}}-spacing-scale-2);
+  min-height: 19px;
+  padding: 0;
+  position: relative;
+}
+/* The ring is drawn beside the label, so an item works with and without one. */
+:where(.{{SYSTEM_CLASS}}-ui) .{{SYSTEM_CLASS}}-radio-item::before {
   background: var(--{{SYSTEM_CLASS}}-color-surface-raised);
   border: 1px solid var(--{{SYSTEM_CLASS}}-color-border-strong);
   border-radius: 50%;
-  cursor: pointer;
-  display: flex;
+  box-sizing: border-box;
+  content: "";
+  flex: none;
   height: 19px;
-  justify-content: center;
-  padding: 0;
-  position: relative;
   width: 19px;
 }
 :where(.{{SYSTEM_CLASS}}-ui)
@@ -27,7 +39,7 @@
   outline-offset: 2px;
 }
 :where(.{{SYSTEM_CLASS}}-ui)
-  .{{SYSTEM_CLASS}}-radio-item[data-state="checked"] {
+  .{{SYSTEM_CLASS}}-radio-item[data-state="checked"]::before {
   border-color: var(--{{SYSTEM_CLASS}}-color-action-primary);
 }
 :where(.{{SYSTEM_CLASS}}-ui)
@@ -39,5 +51,10 @@
   background: var(--{{SYSTEM_CLASS}}-color-action-primary);
   border-radius: 50%;
   height: 9px;
+  inset-block-start: calc(50% - 4.5px);
+  inset-inline-start: 5px;
+  position: absolute;
   width: 9px;
 }
+/* The form value lives in a hidden input as wide as the control; it must not widen an RTL page. */
+:where(.{{SYSTEM_CLASS}}-ui) .{{SYSTEM_CLASS}}-radio-item + input { height: 1px !important; transform: none !important; width: 1px !important; }

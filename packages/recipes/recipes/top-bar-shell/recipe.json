@@ -1,0 +1,13 @@
+{
+  "title": "Top bar and tab bar",
+  "summary": "Product navigation with icons: a top bar on a wide screen, a tab bar with a More menu under the thumb on a phone.",
+  "category": "navigation",
+  "states": ["default"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "Only one of the two bars exists for assistive technology at a time.",
+    "Every tab has a visible label, and the current one carries aria-current.",
+    "Pages that do not fit the tab bar open from a menu that works from the keyboard."
+  ],
+  "verified": { "web": ["types", "render", "a11y"] }
+}

@@ -1,6 +1,5 @@
 import { Text } from "ink";
 import { List, MouseLayout } from "runeframe";
-import { projectBanner } from "../components/project-banner.mjs";
 import { InlineTaskActions } from "../components/InlineTaskActions.mjs";
 import { systemInfoRows } from "../utils/format.mjs";
 import { Heading, h, keyValue, line, paragraph, statusBadge } from "../primitives.mjs";
@@ -16,6 +15,31 @@ function taskActions(props, title, keys) {
     onFocusChange: props.setFocusedFooterAction,
     busy: props.operation?.status === "loading",
   });
+}
+
+const FIRST_STEPS = [
+  "1  Browse the catalog and inspect a system.",
+  "2  Use & connect it: you review the exact plan before anything changes.",
+  "3  Run the checks, then build with the listed components.",
+];
+
+/** First steps for a new project, with any install blocker named up front. */
+function setupLines(setup) {
+  return paragraph(
+    [
+      ...FIRST_STEPS.map((text, index) => h(Text, { key: `step-${index}`, wrap: "wrap" }, text)),
+      setup.ready
+        ? h(Text, { key: "manager", dimColor: true }, `Ready to install with ${setup.manager}.`)
+        : line(
+            [
+              statusBadge("warning", "Fix before installing", "status"),
+              h(Text, { key: "blocker", wrap: "wrap" }, setup.blocker),
+            ],
+            { key: "blocker", flexWrap: "wrap" },
+          ),
+    ],
+    { key: "setup", marginTop: 1 },
+  );
 }
 
 export function renderEmptyHome(props) {
@@ -47,7 +71,7 @@ export function renderEmptyHome(props) {
         { key: "detail", wrap: "wrap" },
         projectError ?? "Inspect the consumer path and configuration.",
       ),
-      taskActions(props, "project", ["retry-project"]),
+      taskActions(props, "project", ["retry-project", "diagnose-project"]),
     ]);
   }
   if (!catalogLoaded) {
@@ -58,7 +82,10 @@ export function renderEmptyHome(props) {
         { key: "copy", wrap: "wrap" },
         "The supported catalog loads only on request. Inspect each published manifest before an install or use preview.",
       ),
-      project?.reason && h(Text, { key: "reason", dimColor: true, wrap: "wrap" }, project.reason),
+      project?.setup ? setupLines(project.setup) : null,
+      !project?.setup &&
+        project?.reason &&
+        h(Text, { key: "reason", dimColor: true, wrap: "wrap" }, project.reason),
       taskActions(actionProps, "catalog", ["browse-catalog", "browse-again", "search-catalog"]),
     ]);
   }
@@ -254,7 +281,7 @@ export function renderConnectedSystem(props) {
   const { project, services, compact } = props;
   return paragraph([
     h(Heading, { key: "title" }, "Connected design system"),
-    h(MouseLayout, { key: "project-banner" }, projectBanner(project, services.cwd, compact)),
+
     h(MouseLayout, { key: "facts", marginTop: 1, flexDirection: "column" }, [
       keyValue("PACKAGE", project?.packageName, { compact, key: "package" }),
       keyValue("EXACT VERSION", project?.version, { compact, key: "version" }),

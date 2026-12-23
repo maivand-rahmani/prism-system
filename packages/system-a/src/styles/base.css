@@ -1,7 +1,10 @@
 /* Base scope. Every component root carries the package UI class, so the shared
    reset, typography, and native-control treatment live here rather than in any
    single component file. */
+/* The root needs its own box model: a portaled Dialog is a root, and without a
+   product-wide reset its padding would push it past a phone's edge. */
 :where(.maivand-a-ui) {
+  box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--maivand-a-color-text-primary);

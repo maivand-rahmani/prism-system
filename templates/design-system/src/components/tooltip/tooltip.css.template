@@ -1,3 +1,14 @@
+:where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-tooltip-trigger-text {
+  background: none;
+  border: 0;
+  border-radius: var(--{{SYSTEM_CLASS}}-radius-sm);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: var(--{{SYSTEM_CLASS}}-spacing-scale-1) var(--{{SYSTEM_CLASS}}-spacing-scale-2);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
 :where(
     .{{SYSTEM_CLASS}}-ui
   ).{{SYSTEM_CLASS}}-tooltip-trigger:focus-visible {

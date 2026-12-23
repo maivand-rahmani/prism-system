@@ -1,0 +1,13 @@
+{
+  "title": "Settings",
+  "summary": "Sections with their own navigation and one save bar that appears only while something is changed.",
+  "category": "settings",
+  "states": ["default", "loading", "error", "success"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "Each section is named by its heading, and on the web the section links lead to it.",
+    "The save bar announces unsaved changes, a failed save, and a finished one.",
+    "Discarding asks first, and the safe answer is first in the dialog."
+  ],
+  "verified": { "web": ["types", "render", "a11y"], "native": ["types", "render"] }
+}

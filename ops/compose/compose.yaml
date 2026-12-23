@@ -1,0 +1,34 @@
+# Prism on a server: the base layer. Never run this file by hand; ops/prism
+# picks the layers that fit the settings and exports every value used below.
+#
+#   compose.yaml            Showcase, on a loopback port
+#   compose.reference.yaml  Reference App (PRISM_REFERENCE_DOMAIN is set)
+#   compose.caddy.yaml      the HTTPS proxy (PRISM_PROXY=caddy)
+#   compose.network.yaml    also join another project's Docker network
+#                           (PRISM_PROXY_NETWORK), for a proxy in a container
+name: prism
+
+services:
+  showcase:
+    image: prism-showcase:${PRISM_IMAGE_TAG:?set by ops/prism}
+    build:
+      context: ../..
+      dockerfile: ops/docker/Dockerfile
+      args:
+        APP: showcase
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:${PRISM_PORT}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /srv/prism/apps/showcase/.next/cache:uid=1000,gid=1000
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

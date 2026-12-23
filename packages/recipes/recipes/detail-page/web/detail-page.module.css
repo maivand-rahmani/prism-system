@@ -1,0 +1,18 @@
+.page {
+  padding-block: var(--prism-spacing-semantic-section);
+}
+
+.header {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-semantic-stack);
+  justify-content: space-between;
+}
+
+.columns {
+  align-items: flex-start;
+  display: grid;
+  gap: var(--prism-spacing-semantic-stack);
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+}

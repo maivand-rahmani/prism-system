@@ -131,7 +131,7 @@
   min-width: var(--maivand-a-control-height-md);
   padding: 0;
 }
-:where(.maivand-a-ui).maivand-a-button-spinner {
+:where(.maivand-a-ui) .maivand-a-button-spinner {
   animation: maivand-a-spin var(--maivand-a-motion-duration-spin) linear infinite;
   border: var(--maivand-a-border-width-strong) solid currentColor;
   border-right-color: transparent;
@@ -148,8 +148,10 @@
 /* On a narrow screen a long label wraps and balances instead of forcing the
    action wider than the column; footer actions can then flex. */
 @media (max-width: 40rem) {
-  :where(.maivand-a-ui).maivand-a-button {
+  :where(.maivand-a-ui).maivand-a-button:not(.maivand-a-button-icon) {
     min-width: 0;
+  }
+  :where(.maivand-a-ui).maivand-a-button {
     text-wrap: balance;
     white-space: normal;
   }
@@ -159,7 +161,7 @@
   :where(.maivand-a-ui).maivand-a-button:active:not(:disabled) {
     transform: none;
   }
-  :where(.maivand-a-ui).maivand-a-button-spinner {
+  :where(.maivand-a-ui) .maivand-a-button-spinner {
     animation: none;
   }
 }

@@ -481,7 +481,7 @@ test("multiple exports sharing one entrypoint select that entry once", (t) => {
     entrypoint: "./custom/shared",
     description: "Second export on the shared entrypoint",
     docs: "./docs/beta.md",
-    example: "<Beta />",
+    example: "./examples/beta.tsx",
   };
   manifest.publicApi["./custom/shared"] = ["Alpha", "Beta"];
   const root = createRoot(t);

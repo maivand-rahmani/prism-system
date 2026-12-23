@@ -30,10 +30,25 @@ import {
   readJsonFile,
 } from "./constants.mjs";
 import { planEntryAndPeers, verifyPeerInstallations } from "./entry-scan.mjs";
-import { buildInstallCommand, detectPackageManager, spawnInstall } from "./package-manager.mjs";
+import { manifestPlatform } from "./manifest.mjs";
+import { errorCodeOf } from "./outcome.mjs";
+import {
+  buildInstallCommand,
+  describeManagerFailure,
+  detectPackageManager,
+  spawnInstall,
+} from "./package-manager.mjs";
 import { fetchDesignSystemInfo, searchRegistry } from "./registry.mjs";
 import { assertExactSemver } from "./semver.mjs";
 import { mergeBridgeImports, setupTailwind } from "./tailwind-setup.mjs";
+
+/** A failure before anything was planned, keeping the coded reason of the error. */
+const failedAt = (boundary, error) => ({
+  ok: false,
+  boundary,
+  failures: [error.message],
+  errorCode: errorCodeOf(error),
+});
 
 /** Installed package whose major version gates the Tailwind v4 bridge. */
 const TAILWIND_PACKAGE = "tailwindcss";
@@ -170,6 +185,12 @@ function verifyInstalledTailwindV4({ consumerRoot }) {
  * }}
  */
 function planUseTailwind({ consumerRoot, packageName, cssPath, manifest, version }) {
+  if (manifestPlatform(manifest) === "native") {
+    throw new Error(
+      `--tailwind does not apply to "${packageName}@${version}": a React Native package has no ` +
+        "stylesheet. Repeat the command without --tailwind and --css.",
+    );
+  }
   if (
     manifest?.contractVersion !== CONTRACT_VERSION ||
     manifest?.schemaVersion !== MANIFEST_SCHEMA_VERSION
@@ -605,14 +626,14 @@ export async function installDesignSystem({
   try {
     consumerRoot = resolveConsumerRoot({ cwd });
   } catch (error) {
-    return { ok: false, boundary: "consumer-root", failures: [error.message] };
+    return failedAt("consumer-root", error);
   }
 
   let info;
   try {
     info = await fetchDesignSystemInfo({ package: target, version, registry, fetchImpl });
   } catch (error) {
-    return { ok: false, boundary: "registry", failures: [error.message] };
+    return failedAt("registry", error);
   }
 
   let entryPlan;
@@ -734,7 +755,7 @@ export async function installDesignSystem({
     return {
       ok: false,
       boundary: "manager",
-      failures: [`${detection.manager} exited with code ${result.status ?? "unknown"}.`],
+      failures: describeManagerFailure(detection.manager, result),
       info,
       manager: detection.manager,
       command,
@@ -887,6 +908,7 @@ export async function runUseDesignSystem({
       ok: false,
       boundary: install.boundary ?? "install",
       failures: install.failures,
+      errorCode: install.errorCode ?? null,
       install,
     };
   }
@@ -1048,7 +1070,7 @@ export async function upgradeDesignSystem({
   try {
     consumerRoot = resolveConsumerRoot({ cwd });
   } catch (error) {
-    return { ok: false, boundary: "consumer-root", failures: [error.message], dryRun };
+    return { ...failedAt("consumer-root", error), dryRun };
   }
 
   let info;
@@ -1060,7 +1082,7 @@ export async function upgradeDesignSystem({
       fetchImpl,
     });
   } catch (error) {
-    return { ok: false, boundary: "registry", failures: [error.message], dryRun };
+    return { ...failedAt("registry", error), dryRun };
   }
 
   let installed;
@@ -1072,6 +1094,7 @@ export async function upgradeDesignSystem({
       ok: false,
       boundary: "installed",
       failures: [`Installed package verification failed: ${error.message}`],
+      errorCode: errorCodeOf(error),
       info,
       toVersion: info.version,
     };
@@ -1227,7 +1250,7 @@ export async function upgradeDesignSystem({
     return {
       ok: false,
       boundary: "manager",
-      failures: [`${detection.manager} exited with code ${result.status ?? "unknown"}.`],
+      failures: describeManagerFailure(detection.manager, result),
       ...base,
     };
   }

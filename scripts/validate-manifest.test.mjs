@@ -96,7 +96,7 @@ test("a shipped manifest with the source schemaVersion fails closed", () => {
   assert.equal(manifest.schemaVersion, 5);
   assert.throws(
     () => parseManifest({ ...manifest, schemaVersion: 4 }),
-    /^Error: design-system\.json has schemaVersion 4; expected 5\.$/,
+    /^Error: design-system\.json is invalid: Unsupported manifest metadata \(schemaVersion 4, .*expected \(schemaVersion 5,/,
   );
 });
 
@@ -280,37 +280,31 @@ test("a generated manifest with a wrong capability inventory fails closed", () =
 
   const missingCapabilities = base();
   delete missingCapabilities.capabilities;
-  assert.throws(
-    () => parseManifest(missingCapabilities),
-    /^Error: design-system\.json "capabilities" must be an object\.$/,
-  );
+  assert.throws(() => parseManifest(missingCapabilities), /capabilities must be an object\./);
 
   const unknownField = base();
   unknownField.capabilities.extra = true;
-  assert.throws(
-    () => parseManifest(unknownField),
-    /^Error: design-system\.json "capabilities" has unknown field "extra"; allowed fields are categories\.$/,
-  );
+  assert.throws(() => parseManifest(unknownField), /capabilities\.extra is not allowed\./);
 
   const missingCategory = base();
   delete missingCategory.capabilities.categories.forms;
   assert.throws(
     () => parseManifest(missingCategory),
-    /must declare exactly the canonical capability categories\. Missing: forms\.$/,
+    /capabilities\.categories\.forms is required\./,
   );
 
   const unknownCategory = base();
   unknownCategory.capabilities.categories["data entry"] = { required: [], optional: [] };
   assert.throws(
     () => parseManifest(unknownCategory),
-    /must declare exactly the canonical capability categories\. Unknown: data entry\.$/,
+    /capabilities\.categories\.data entry is not allowed\./,
   );
 
   const missingClass = base();
   delete missingClass.capabilities.categories.forms.optional;
   assert.throws(
     () => parseManifest(missingClass),
-    /^Error: design-system\.json "capabilities" "categories"\["forms"\] is missing required field "optional"\.$/,
+    /capabilities\.categories\.forms\.optional is required\./,
   );
 
   const unknownName = base();
@@ -322,10 +316,7 @@ test("a generated manifest with a wrong capability inventory fails closed", () =
     "Slider",
     "Widget",
   ];
-  assert.throws(
-    () => parseManifest(unknownName),
-    /contains unknown component name\(s\): Widget\.$/,
-  );
+  assert.throws(() => parseManifest(unknownName), /contains unknown component "Widget"\./);
 
   const duplicate = base();
   duplicate.capabilities.categories.composition.required = [
@@ -336,13 +327,16 @@ test("a generated manifest with a wrong capability inventory fails closed", () =
     "Sidebar",
     "AspectRatio",
   ];
-  assert.throws(() => parseManifest(duplicate), /Duplicate value "Container"/);
+  assert.throws(
+    () => parseManifest(duplicate),
+    /composition\.required must be an array of unique non-empty strings\./,
+  );
 
   const wrongClass = base();
   wrongClass.capabilities.categories.composition.optional = ["Grid", "Button"];
   assert.throws(
     () => parseManifest(wrongClass),
-    /must list only optional components; wrong class: Button\.$/,
+    /must contain only optional components; "Button" is required\./,
   );
 
   const wrongOrder = base();
@@ -356,7 +350,7 @@ test("a generated manifest with a wrong capability inventory fails closed", () =
   ];
   assert.throws(
     () => parseManifest(wrongOrder),
-    /must be exactly \["Container","Stack","Center","Cluster","Sidebar","AspectRatio"\] in canonical order/,
+    /must be exactly \[Container, Stack, Center, Cluster, Sidebar, AspectRatio\]/,
   );
 });
 
@@ -456,7 +450,7 @@ test("a descriptor declaring every appended optional builds a valid manifest", (
 
   const unknownManifest = structuredClone(manifest);
   unknownManifest.components.Widget = { variants: [], sizes: [], members: [] };
-  assert.throws(() => parseManifest(unknownManifest), /Unknown: Widget\./);
+  assert.throws(() => parseManifest(unknownManifest), /components\.Widget is not allowed\./);
 });
 
 test("readSourceDescriptor reads the descriptor and its tokens.source.json", () => {
@@ -523,37 +517,28 @@ test("a manifest with missing, unknown, or malformed token names fails closed", 
 
   const absent = base();
   delete absent.tokens.names;
-  assert.throws(
-    () => parseManifest(absent),
-    /^Error: design-system\.json "tokens" "names" must be an object\.$/,
-  );
+  assert.throws(() => parseManifest(absent), /tokens\.names is required\./);
 
   const missing = base();
   delete missing.tokens.names.cssVariablePrefix;
-  assert.throws(
-    () => parseManifest(missing),
-    /^Error: design-system\.json "tokens" "names" is missing required field "cssVariablePrefix"\.$/,
-  );
+  assert.throws(() => parseManifest(missing), /tokens\.names\.cssVariablePrefix is required\./);
 
   const unknown = base();
   unknown.tokens.names.extra = "value";
-  assert.throws(
-    () => parseManifest(unknown),
-    /^Error: design-system\.json "tokens" "names" has unknown field "extra"; allowed fields are cssVariablePrefix, tailwindUtilityPrefix\.$/,
-  );
+  assert.throws(() => parseManifest(unknown), /tokens\.names\.extra is not allowed\./);
 
   const malformedCss = base();
   malformedCss.tokens.names.cssVariablePrefix = "Maivand Valid";
   assert.throws(
     () => parseManifest(malformedCss),
-    /^Error: design-system\.json "tokens" "names"\.cssVariablePrefix must be a safe lower-kebab namespace \(received "Maivand Valid"\)\.$/,
+    /tokens\.names\.cssVariablePrefix must be a safe lower-kebab/,
   );
 
   const malformedTailwind = base();
   malformedTailwind.tokens.names.tailwindUtilityPrefix = "9prism";
   assert.throws(
     () => parseManifest(malformedTailwind),
-    /^Error: design-system\.json "tokens" "names"\.tailwindUtilityPrefix must be a safe lower-kebab namespace \(received "9prism"\)\.$/,
+    /tokens\.names\.tailwindUtilityPrefix must be a safe lower-kebab/,
   );
 });
 
@@ -1098,36 +1083,58 @@ test("a manifest with a bad requirement kind or publicApi mismatch fails closed"
   badKind.entrypoints["./custom/reveal"].requirements[1].kind = "runtime";
   assert.throws(
     () => parseManifest(badKind),
-    /requirements\[1\]\.kind must be exactly "dependency" or "peer" \(received "runtime"\)\./,
+    /requirements\[1\]\.kind must be one of dependency, peer\./,
   );
 
   const missingEntrypoint = base();
   delete missingEntrypoint.entrypoints["./custom/reveal"];
   assert.throws(
     () => parseManifest(missingEntrypoint),
-    /"publicApi" must declare exactly the entrypoints\. Unknown: \.\/custom\/reveal\./,
+    /publicApi\["\.\/custom\/reveal"\] is not a declared entrypoint\./,
   );
 
   const missingPublicName = base();
   missingPublicName.publicApi["./custom/reveal"] = ["revealPresets"];
   assert.throws(
     () => parseManifest(missingPublicName),
-    /extension "Reveal" is not listed in "publicApi"/,
+    /must include the extension export "Reveal"\./,
   );
 
   const missingRequiredRoot = base();
   delete missingRequiredRoot.entrypoints["./tokens"];
   assert.throws(
     () => parseManifest(missingRequiredRoot),
-    /"entrypoints" is missing required entrypoint "\.\/tokens"\./,
+    /entrypoints\["\.\/tokens"\] is required\./,
   );
 
   const unknownExtensionEntrypoint = base();
   unknownExtensionEntrypoint.extensions.Reveal.entrypoint = "./not-declared";
   assert.throws(
     () => parseManifest(unknownExtensionEntrypoint),
-    /extension "Reveal" entrypoint "\.\/not-declared" is not declared in "entrypoints"\./,
+    /extensions\.Reveal\.entrypoint "\.\/not-declared" is not a declared entrypoint\./,
   );
+});
+
+test("the maintainer check refuses what a consumer would refuse to install", () => {
+  const base = () =>
+    structuredClone(buildManifest({ id: "valid-custom", packageDir: customFixture() }));
+  const missingExport = base();
+  delete missingExport.exports["./custom/reveal"];
+  assert.throws(
+    () => parseManifest(missingExport),
+    /exports\["\.\/custom\/reveal"\] is required for the declared entrypoint\./,
+  );
+
+  const undeclared = base();
+  undeclared.exports["./internal"] = "./dist/internal.js";
+  assert.throws(
+    () => parseManifest(undeclared),
+    /exports\["\.\/internal"\] is a public code export/,
+  );
+
+  const unknownRule = base();
+  unknownRule.rules.allowAnything = true;
+  assert.throws(() => parseManifest(unknownRule), /rules\.allowAnything is not allowed\./);
 });
 
 /* -------------------------------------------------------------------------- */

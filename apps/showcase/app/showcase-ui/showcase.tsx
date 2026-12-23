@@ -5,14 +5,15 @@ import { REQUIRED_COMPONENTS } from "@prism-system/ui-core";
 import { getRegisteredSystem, registeredSystems } from "../registry";
 import {
   AdditionalComponents,
+  ComponentSearch,
   RequiredComponents,
   VariantDialog,
   type ComponentName,
 } from "./catalog";
 import { Foundations } from "./foundations";
 import { IconCatalog } from "./icon-catalog";
-import { hasDarkTheme, shellThemeStyle, type ThemeMode, withParts } from "./system-theme";
-import { applyTheme, readThemeFromDocument } from "../theme";
+import { ShowcaseHeader, useShowcaseTheme } from "./header";
+import { shellThemeStyle, withParts } from "./system-theme";
 
 export type ShowcaseTab = "required" | "additional" | "icons" | "foundations";
 
@@ -32,13 +33,12 @@ export function Showcase({
 } = {}) {
   const [systemId, setSystemId] = React.useState(initialSystemId ?? registeredSystems[0]!.id);
   const [activeTab, setActiveTab] = React.useState<ShowcaseTab>(initialTab ?? "required");
-  const [mode, setMode] = React.useState<ThemeMode>("light");
-  const [themeReady, setThemeReady] = React.useState(false);
+  const [query, setQuery] = React.useState("");
   const [variantName, setVariantName] = React.useState<ComponentName | null>(null);
   const system = getRegisteredSystem(systemId);
-  const { Badge, Button, Select } = system.components;
+  const theme = useShowcaseTheme(system);
+  const { Badge, Input } = system.components;
   const Tabs = withParts(system.components.Tabs, "List", "Trigger", "Content");
-  const darkAvailable = hasDarkTheme(system);
   const iconCount = system.manifest.publicApi["./icons"]?.length ?? 0;
 
   React.useEffect(() => {
@@ -49,21 +49,7 @@ export function Showcase({
     if (initialTab) setActiveTab(initialTab);
   }, [initialTab]);
 
-  // The boot script already resolved the saved or OS theme before paint; mirror
-  // it into React without writing a preference the user never expressed.
-  React.useEffect(() => {
-    setMode(readThemeFromDocument());
-    setThemeReady(true);
-  }, []);
-
-  React.useEffect(() => {
-    if (!themeReady) return;
-    applyTheme(mode, { persist: false });
-  }, [mode, themeReady]);
-
-  React.useEffect(() => {
-    if (!darkAvailable && mode === "dark") setMode("light");
-  }, [darkAvailable, mode]);
+  const searching = query.trim() !== "";
 
   return (
     <main
@@ -71,52 +57,33 @@ export function Showcase({
       data-system={system.id}
       style={shellThemeStyle(system)}
     >
-      <header className="showcase-header">
-        <div className="showcase-brand">
-          <span className="brand-mark" aria-hidden="true">
-            M
-          </span>
-          <span className="brand-name">
-            Maivand <i>/</i> Showcase
-          </span>
+      <ShowcaseHeader
+        system={system}
+        onSystem={(id) => {
+          setSystemId(id);
+          // The address follows the choice, so a copied link opens the same system.
+          const suffix = activeTab === "icons" ? "/icons" : "";
+          window.history.replaceState(null, "", `/showcase/${id}${suffix}`);
+        }}
+        theme={theme}
+      >
+        <div className="showcase-search">
+          <Input
+            type="search"
+            aria-label="Find a component"
+            placeholder="Find a component"
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+          />
         </div>
-        <div className="showcase-actions">
-          <div className="system-picker-label">
-            <span id="active-system-label">Active system</span>
-            <Select value={system.id} onValueChange={setSystemId}>
-              <Select.Trigger aria-labelledby="active-system-label" size="lg">
-                <Select.Value>{system.name}</Select.Value>
-              </Select.Trigger>
-              <Select.Content>
-                {registeredSystems.map((item) => (
-                  <Select.Item key={item.id} value={item.id}>
-                    {item.name}
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select>
-          </div>
-          {darkAvailable && (
-            <Button
-              type="button"
-              className="showcase-theme-toggle"
-              variant="ghost"
-              size="lg"
-              aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              aria-pressed={mode === "dark"}
-              onClick={() => {
-                const next = mode === "dark" ? "light" : "dark";
-                setMode(next);
-                applyTheme(next);
-              }}
-            >
-              <span aria-hidden="true">{mode === "dark" ? "☼" : "◐"}</span>
-            </Button>
-          )}
-        </div>
-      </header>
+      </ShowcaseHeader>
 
-      <div className="showcase-tabs">
+      {searching && (
+        <div className="showcase-panel">
+          <ComponentSearch system={system} query={query} onOpenVariants={setVariantName} />
+        </div>
+      )}
+      <div className="showcase-tabs" hidden={searching}>
         <Tabs
           value={activeTab}
           onValueChange={(value: string) => setActiveTab(value as ShowcaseTab)}
@@ -164,7 +131,7 @@ export function Showcase({
           </Tabs.Content>
           <Tabs.Content value="foundations">
             <div className="showcase-panel">
-              {activeTab === "foundations" && <Foundations system={system} mode={mode} />}
+              {activeTab === "foundations" && <Foundations system={system} mode={theme.mode} />}
             </div>
           </Tabs.Content>
         </Tabs>

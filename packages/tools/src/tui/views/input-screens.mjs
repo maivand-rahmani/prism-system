@@ -1,14 +1,19 @@
 import { Text } from "ink";
 import { Fragment } from "react";
 import { EXACT_VERSION, skillAgentIdsFor } from "../utils/constants.mjs";
+import { filterPreviewText } from "../utils/catalog-view.mjs";
 import { Heading, TextInputCompat, h, paragraph } from "../primitives.mjs";
 import { InlineTaskActions } from "../components/InlineTaskActions.mjs";
 import { MouseLayout } from "runeframe";
 
 export const INPUT_VIEWS = Object.freeze([
   "search-input",
+  "component-search",
+  "component-name-input",
+  "component-summary-input",
   "token-search",
   "icon-search",
+  "recipe-search",
   "upgrade-input",
   "css-input",
   "use-agent-input",
@@ -32,8 +37,12 @@ export function renderInput(props) {
       actions: props.screenActions,
       keys: [
         "submit-search",
+        "apply-component-filter",
+        "name-component",
+        "preview-component",
         "apply-filter",
         "apply-icon-filter",
+        "apply-recipe-filter",
         "preview-upgrade",
         "check-css",
         "choose-use-agent",
@@ -57,12 +66,25 @@ function renderInputContent(props) {
     setSearchDraft,
     submitSearch,
     searchContext,
+    componentDraft,
+    setComponentDraft,
+    applyComponentFilter,
+    newComponentName,
+    setNewComponentName,
+    newComponentNameProblem,
+    submitComponentName,
+    newComponentSummary,
+    setNewComponentSummary,
+    submitComponentSummary,
     tokenDraft,
     setTokenDraft,
     applyTokenFilter,
     iconDraft,
     setIconDraft,
     applyIconFilter,
+    recipeDraft,
+    setRecipeDraft,
+    applyRecipeFilter,
     project,
     upgradeVersion,
     setUpgradeVersion,
@@ -101,13 +123,81 @@ function renderInputContent(props) {
       }),
     ]);
   }
+  const matchPreview = (draft) =>
+    h(Text, { key: "matches", wrap: "wrap" }, filterPreviewText(view, draft, props));
+  if (view === "component-search") {
+    return paragraph([
+      h(Heading, { key: "title" }, "Filter components"),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "Search required and optional components by name, variant, size, part, or category; nothing is fetched.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: componentDraft,
+        placeholder: "Dialog, destructive, forms",
+        onChange: setComponentDraft,
+        onSubmit: applyComponentFilter,
+        onCancel: () => setView("main"),
+        maxLength: 120,
+      }),
+      matchPreview(componentDraft),
+    ]);
+  }
+  if (view === "component-name-input") {
+    return paragraph([
+      h(Heading, { key: "title" }, "New component · 1 of 2 · name"),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "Name the component the way code will use it. Nothing is written until you confirm the files.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: newComponentName,
+        placeholder: "StreakBadge",
+        onChange: setNewComponentName,
+        onSubmit: submitComponentName,
+        onCancel: () => {
+          setNotice(null);
+          setView("main");
+        },
+        validate: newComponentNameProblem,
+        maxLength: 60,
+      }),
+    ]);
+  }
+  if (view === "component-summary-input") {
+    return paragraph([
+      h(Heading, { key: "title" }, `New component · 2 of 2 · what ${newComponentName} is for`),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "One sentence. People and coding agents read it to decide when to use the component.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: newComponentSummary,
+        placeholder: "Shows how many days in a row a habit was kept.",
+        onChange: setNewComponentSummary,
+        onSubmit: submitComponentSummary,
+        onCancel: () => {
+          setNotice(null);
+          setView("component-name-input");
+        },
+        validate: (value) => (value.trim() ? null : "Say in one sentence what it is for."),
+        maxLength: 200,
+      }),
+    ]);
+  }
   if (view === "token-search") {
     return paragraph([
       h(Heading, { key: "title" }, "Filter token names"),
       h(
         Text,
         { key: "copy", dimColor: true },
-        "Search the loaded public manifest names and mappings; no token values are fetched.",
+        "Search the loaded public manifest names and mappings in every group; no token values are fetched.",
       ),
       h(TextInputCompat, {
         key: "input",
@@ -118,6 +208,7 @@ function renderInputContent(props) {
         onCancel: () => setView("main"),
         maxLength: 120,
       }),
+      matchPreview(tokenDraft),
     ]);
   }
   if (view === "icon-search") {
@@ -137,6 +228,27 @@ function renderInputContent(props) {
         onCancel: () => setView("main"),
         maxLength: 120,
       }),
+      matchPreview(iconDraft),
+    ]);
+  }
+  if (view === "recipe-search") {
+    return paragraph([
+      h(Heading, { key: "title" }, "Filter recipes"),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "Search by name, purpose, category, state, or a component it uses; nothing is fetched.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: recipeDraft,
+        placeholder: "form, loading, Dialog",
+        onChange: setRecipeDraft,
+        onSubmit: applyRecipeFilter,
+        onCancel: () => setView("main"),
+        maxLength: 120,
+      }),
+      matchPreview(recipeDraft),
     ]);
   }
   if (view === "upgrade-input") {

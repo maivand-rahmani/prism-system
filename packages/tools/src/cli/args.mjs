@@ -9,9 +9,16 @@ function toCamelFlag(key) {
   return key.replace(/-([a-z])/g, (_, char) => char.toUpperCase());
 }
 
+function unknownOption(option) {
+  const error = new Error(`Unknown option: ${option}.`);
+  error.option = option;
+  return error;
+}
+
 /**
  * Parse shared CLI arguments with a per-command allowlist. Throws on unknown
- * options, missing values, boolean options given values, or extra positionals.
+ * options (`error.option` names it), missing values, boolean options given
+ * values, or extra positionals.
  */
 function parseOptions(
   argv,
@@ -25,6 +32,9 @@ function parseOptions(
     ignore: [],
     help: false,
     json: false,
+    diff: false,
+    available: false,
+    search: undefined,
     size: undefined,
     registry: undefined,
     saveDev: false,
@@ -51,6 +61,7 @@ function parseOptions(
       continue;
     }
     if (!arg.startsWith("--")) {
+      if (arg.startsWith("-") && arg !== "-") throw unknownOption(arg);
       positionals.push(arg);
       continue;
     }
@@ -86,7 +97,7 @@ function parseOptions(
       else options[toCamelFlag(key)] = value;
       continue;
     }
-    throw new Error(`Unknown option: --${key}`);
+    throw unknownOption(`--${key}`);
   }
 
   if (positionals.length > maxPositionals) {

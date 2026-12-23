@@ -12,8 +12,8 @@ export interface DirectionProviderProps {
 }
 
 /**
- * Tells components which way the page reads. Without it they follow the
- * document's `dir` attribute, which is only known in the browser; wrap a
+ * Tells components which way the page reads. Without it they follow the page
+ * around them, which is only known in the browser; wrap a
  * server-rendered right-to-left app in it so the first paint is already right.
  */
 export function DirectionProvider({ dir, children }: DirectionProviderProps) {
@@ -34,4 +34,14 @@ export function useDirection(dir?: TextDirection): TextDirection {
   const provided = React.useContext(DirectionContext);
   const documentDirection = React.useSyncExternalStore(subscribe, readDocument, readServer);
   return dir ?? provided ?? documentDirection;
+}
+
+/**
+ * The direction a product states: the component's own `dir`, then the provider.
+ * `undefined` leaves the choice to core, which follows the page around the
+ * component, including a `dir` set on a part of it.
+ */
+export function useOwnDirection(dir?: TextDirection): TextDirection | undefined {
+  const provided = React.useContext(DirectionContext);
+  return dir ?? provided;
 }

@@ -53,7 +53,7 @@
   border-color: var(--maivand-a-color-separator-strong);
   color: var(--maivand-a-color-text-secondary);
 }
-:where(.maivand-a-ui).maivand-a-badge-dot {
+:where(.maivand-a-ui) .maivand-a-badge-dot {
   background: currentColor;
   border-radius: var(--maivand-a-radius-full);
   height: var(--maivand-a-indicator-size);

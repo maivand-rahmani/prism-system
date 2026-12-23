@@ -2,34 +2,9 @@
 /**
  * `prism-ds` — the published tooling for `@prism-system` design systems.
  *
- * Commands:
- *
- *   prism-ds search [query...] [--registry <url>] [--size <1..250>] [--json]
- *   prism-ds info <package-or-id> [version] [--registry <url>] [--json]
- *   prism-ds install <package-or-id> [version] --cwd <root> [--save-dev|--save-prod]
- *     [--exact] [--registry <url>] [--dry-run] [--json]
- *   prism-ds use <package-or-id> [version] --cwd <root> [install options]
- *     [--strict|--no-strict] [--ignore <glob>...] [--check-usage]
- *     [--tailwind --css <file>] [--dry-run] [--json]
- *   prism-ds connect [package] --cwd <root> [--strict|--no-strict] [--check] [--dry-run]
- *   prism-ds check-usage --cwd <root> [--ignore <glob>] [--strict|--no-strict]
- *   prism-ds doctor [package] --cwd <root>
- *   prism-ds components [name] --cwd <root> [--json]
- *   prism-ds tokens [group] --cwd <root> [--json]
- *   prism-ds check --cwd <root> [--css <file>] [--json]
- *   prism-ds setup-tailwind --cwd <root> --css <file> [--dry-run] [--check] [--json]
- *   prism-ds upgrade <package-or-id> <exact-version> --cwd <root>
- *     [--dry-run] [--json] [--registry <url>] [--strict|--no-strict]
- *   prism-ds switch <target> [version] --cwd <root> [--registry <url>] [--css <file>]
- *     [--with-entry <value>] [--peer <name@version>] [--dry-run] [--yes] [--json]
- *   prism-ds remove [package] --cwd <root> [--css <file>] [--dry-run] [--yes] [--json]
- *   prism-ds skills list --cwd <root> [--global] [--json]
- *   prism-ds skills add|update|remove <catalog-id> --cwd <root> --agent <id>
- *     [--global] [--dry-run] [--yes] [--json]
- *   prism-ds self-update [--check] [--cwd <root>] [--global]
- *     [--manager npm|pnpm] [--registry <url>] [--dry-run] [--yes] [--json]
- *   prism-ds recover [package] --cwd <root> [--css <file>] [--entry <entry>]
- *     [--action <id>] [--dry-run] [--yes] [--json]
+ * The commands, their arguments, and what each may write are described once, in
+ * `./command-catalog.mjs`; `prism-ds help --json` prints that description. Exit
+ * codes and next steps come from `./outcome.mjs`.
  *
  * Bare `prism-ds` (no arguments) dynamically starts the inline interactive TUI
  * (`./tui.mjs`) in the current process; every argument invocation, including
@@ -38,8 +13,9 @@
  * Boundaries: `search`/`info` are explicit network, read-only. `install`/`use`/
  * `upgrade` are the only commands that mutate consumer dependencies (via a fixed
  * npm/pnpm command), and `upgrade` only when explicitly invoked.
- * `connect`/`check-usage`/`doctor`/`components`/`tokens`/`check`/`setup-tailwind`
- * are offline; `setup-tailwind` edits only its explicit `--css` file (never on
+ * `connect`/`check-usage`/`doctor`/`components`/`tokens`/`recipes`/`check`/
+ * `setup-tailwind` are offline; `components create` writes only new files and
+ * `prism.components.json`; `setup-tailwind` edits only its explicit `--css` file (never on
  * `--dry-run`/`--check`). No postinstall, no source copying, no publishing, and
  * no hidden package selection. TypeScript is lazy-loaded only for `check-usage`
  * and `check` (which invokes the usage checker).
@@ -62,7 +38,11 @@
  * previous `use` behavior.
  */
 
+import { failUsage } from "./cli/command.mjs";
 import { CLI_NAME, helpText, readPackageVersion } from "./cli/help.mjs";
+import { ROOT_COMMANDS, describeCommands } from "./command-catalog.mjs";
+import { EXIT_CODES } from "./outcome.mjs";
+import { didYouMean } from "./suggest.mjs";
 import { runConfigCommand, runConnectCommand } from "./cli/commands/configure.mjs";
 import { runCheckUsageCommand, runDoctorCommand } from "./cli/commands/diagnose.mjs";
 import { runInfoCommand, runSearchCommand } from "./cli/commands/registry.mjs";
@@ -74,6 +54,7 @@ import {
   runSetupTailwindCommand,
   runTokensCommand,
 } from "./cli/commands/inspect.mjs";
+import { runRecipesCommand } from "./cli/commands/project.mjs";
 import { runRemoveCommand, runSwitchCommand } from "./cli/commands/lifecycle.mjs";
 import { runSkillsCommand } from "./cli/commands/skills.mjs";
 import { runRecoverCommand, runSelfUpdateCommand } from "./cli/commands/maintenance.mjs";
@@ -95,6 +76,7 @@ export {
   iconsHelpText,
   infoHelpText,
   installHelpText,
+  recipesHelpText,
   recoverHelpText,
   removeHelpText,
   searchHelpText,
@@ -116,6 +98,7 @@ export {
   runIconsCommand,
   runInfoCommand,
   runInstallCommand,
+  runRecipesCommand,
   runRecoverCommand,
   runRemoveCommand,
   runSearchCommand,
@@ -132,6 +115,59 @@ export {
 /* dispatch                                                                   */
 /* -------------------------------------------------------------------------- */
 
+const RUNNERS = {
+  search: runSearchCommand,
+  info: runInfoCommand,
+  install: runInstallCommand,
+  use: runUseCommand,
+  connect: runConnectCommand,
+  config: runConfigCommand,
+  "check-usage": runCheckUsageCommand,
+  doctor: runDoctorCommand,
+  components: runComponentsCommand,
+  icons: runIconsCommand,
+  tokens: runTokensCommand,
+  recipes: runRecipesCommand,
+  check: runCheckCommand,
+  "setup-tailwind": runSetupTailwindCommand,
+  upgrade: runUpgradeCommand,
+  switch: runSwitchCommand,
+  remove: runRemoveCommand,
+  skills: runSkillsCommand,
+  "self-update": runSelfUpdateCommand,
+  recover: runRecoverCommand,
+};
+
+const isCommand = (name) => Object.hasOwn(RUNNERS, name);
+
+/** `--help`, `help`, `help <command>`, and the machine-readable `help --json`. */
+async function runHelpCommand(argv) {
+  if (argv.includes("--json")) {
+    const description = {
+      name: CLI_NAME,
+      version: readPackageVersion(),
+      exitCodes: EXIT_CODES,
+      commands: describeCommands(),
+    };
+    process.stdout.write(`${JSON.stringify(description, null, 2)}\n`);
+    return;
+  }
+  const [topic] = argv;
+  if (topic === undefined || topic.startsWith("-")) {
+    process.stdout.write(helpText());
+  } else if (isCommand(topic)) {
+    await RUNNERS[topic](["--help"]);
+  } else {
+    reportUnknownCommand(topic, []);
+  }
+}
+
+function reportUnknownCommand(command, argv) {
+  failUsage(null, `Unknown command: ${command}.${didYouMean(command, ROOT_COMMANDS)}`, {
+    json: argv.includes("--json"),
+  });
+}
+
 export async function runCli(argv) {
   if (argv.length === 0) {
     // Bare `prism-ds`: start the inline interactive TUI in this process. The
@@ -146,89 +182,12 @@ export async function runCli(argv) {
   }
   const [command, ...rest] = argv;
   if (command === "--help" || command === "-h" || command === "help") {
-    process.stdout.write(helpText());
-    return;
-  }
-  if (command === "--version" || command === "-v") {
+    await runHelpCommand(rest);
+  } else if (command === "--version" || command === "-v") {
     process.stdout.write(`${readPackageVersion()}\n`);
-    return;
+  } else if (isCommand(command)) {
+    await RUNNERS[command](rest);
+  } else {
+    reportUnknownCommand(command, rest);
   }
-  if (command === "search") {
-    await runSearchCommand(rest);
-    return;
-  }
-  if (command === "info") {
-    await runInfoCommand(rest);
-    return;
-  }
-  if (command === "install") {
-    await runInstallCommand(rest);
-    return;
-  }
-  if (command === "use") {
-    await runUseCommand(rest);
-    return;
-  }
-  if (command === "connect") {
-    runConnectCommand(rest);
-    return;
-  }
-  if (command === "config") {
-    runConfigCommand(rest);
-    return;
-  }
-  if (command === "check-usage") {
-    await runCheckUsageCommand(rest);
-    return;
-  }
-  if (command === "doctor") {
-    runDoctorCommand(rest);
-    return;
-  }
-  if (command === "components") {
-    await runComponentsCommand(rest);
-    return;
-  }
-  if (command === "icons") {
-    await runIconsCommand(rest);
-    return;
-  }
-  if (command === "tokens") {
-    await runTokensCommand(rest);
-    return;
-  }
-  if (command === "check") {
-    await runCheckCommand(rest);
-    return;
-  }
-  if (command === "setup-tailwind") {
-    await runSetupTailwindCommand(rest);
-    return;
-  }
-  if (command === "upgrade") {
-    await runUpgradeCommand(rest);
-    return;
-  }
-  if (command === "switch") {
-    await runSwitchCommand(rest);
-    return;
-  }
-  if (command === "remove") {
-    await runRemoveCommand(rest);
-    return;
-  }
-  if (command === "skills") {
-    await runSkillsCommand(rest);
-    return;
-  }
-  if (command === "self-update") {
-    await runSelfUpdateCommand(rest);
-    return;
-  }
-  if (command === "recover") {
-    await runRecoverCommand(rest);
-    return;
-  }
-  process.stderr.write(`Unknown command: ${command}. Run "${CLI_NAME} --help".\n`);
-  process.exitCode = 1;
 }

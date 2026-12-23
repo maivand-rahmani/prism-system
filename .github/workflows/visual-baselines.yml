@@ -1,0 +1,113 @@
+name: Visual baselines
+
+# Records the reference screenshots that do not exist yet and commits them to
+# the integration branch. It never replaces one: to accept a new look, delete
+# the outdated PNG and push.
+#
+# Only `save` can write, and it runs no project code: it commits the PNG files
+# of `record` and nothing else.
+
+on:
+  push:
+    branches:
+      # Long-lived integration branch; no other branch is ever written.
+      - feat/prism-universal-platform
+    paths:
+      - .github/workflows/visual-baselines.yml
+      - quality/visual.config.json
+      - quality/tests/*visual.spec.ts
+      - quality/tests/__screenshots__/**
+
+concurrency:
+  group: visual-baselines
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    name: Record missing screenshots
+    runs-on: ubuntu-latest
+    # The same image as quality.yml (checked by a unit test).
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    timeout-minutes: 20
+    env:
+      HOME: /root
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          version: 10.34.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build --filter "./packages/*"
+
+      - name: Build Showcase, which shows the recipes
+        run: pnpm build --filter "@prism-system/showcase"
+
+      # Playwright writes a missing screenshot and still fails its test.
+      - name: Record
+        run: pnpm quality:visual || true; pnpm quality:recipes-visual || true
+
+      # Two equal runs prove the screenshots are stable; a changed look fails here.
+      - name: Compare a second run with the recorded screenshots
+        run: pnpm quality:visual && pnpm quality:recipes-visual
+
+      - name: Hand over the screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-baselines
+          path: quality/tests/__screenshots__
+          if-no-files-found: error
+          retention-days: 3
+
+  save:
+    name: Commit them to the branch
+    needs: record
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: feat/prism-universal-platform
+
+      - name: Commit the new screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baselines=quality/tests/__screenshots__
+          gh run download "${{ github.run_id }}" --name visual-baselines --dir "$RUNNER_TEMP/new"
+          if find "$RUNNER_TEMP/new" -type f ! -name '*.png' | grep .; then exit 1; fi
+          mkdir -p "$baselines"
+          cp -Rn "$RUNNER_TEMP/new/." "$baselines/"
+          git add "$baselines"
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test(quality): record visual baselines"
+          for attempt in 1 2 3; do
+            git push origin HEAD:refs/heads/feat/prism-universal-platform && exit 0
+            git pull --rebase origin feat/prism-universal-platform
+          done
+          exit 1

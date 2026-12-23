@@ -125,7 +125,7 @@ export function buildTokenIndex(manifest) {
   for (const group of catalog.groups) {
     for (const token of group.tokens) {
       if (!byName.has(token.name)) byName.set(token.name, token);
-      byVariable.set(token.cssVariable, token);
+      if (token.cssVariable !== null) byVariable.set(token.cssVariable, token);
       const tailwind = token.tailwind;
       if (isPlainObject(tailwind)) {
         if (typeof tailwind.variable === "string") byVariable.set(tailwind.variable, token);

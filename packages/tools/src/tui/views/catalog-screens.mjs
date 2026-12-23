@@ -2,6 +2,13 @@ import { Text } from "ink";
 import { Button, List, MouseLayout } from "runeframe";
 import { CATEGORY_NAMES } from "../utils/constants.mjs";
 import { InlineTaskActions } from "../components/InlineTaskActions.mjs";
+import { compatibilityProblems } from "../../project-catalog.mjs";
+import {
+  componentEntries,
+  iconEntries,
+  isComponentAvailable,
+  tokenEntries,
+} from "../utils/catalog-view.mjs";
 import {
   componentMetadata,
   detailSummary,
@@ -13,11 +20,67 @@ import {
 } from "../utils/format.mjs";
 import { Heading, catalogDetail, h, line, paragraph, rule, statusBadge } from "../primitives.mjs";
 
+const PLATFORM_LABELS = { web: "Web", native: "React Native" };
+
+/** What a project component is, how to import it, and what keeps it from working. */
+function projectComponentDetails(component) {
+  const problems = compatibilityProblems(component);
+  const platforms = Object.keys(component.platforms).map(
+    (platform) => PLATFORM_LABELS[platform] ?? platform,
+  );
+  return paragraph(
+    [
+      rule("SELECTED COMPONENT", "project-detail-rule"),
+      h(Heading, { key: "project-name", compact: true }, component.name),
+      catalogDetail("PURPOSE", component.summary, "purpose"),
+      component.importPath !== null &&
+        catalogDetail(
+          "IMPORT",
+          `import { ${component.name} } from "${displayValue(component.importPath)}"`,
+          "import",
+        ),
+      catalogDetail("PLATFORMS", platforms.join(", "), "platforms"),
+      catalogDetail(
+        "WORKS WITH INSTALLED",
+        problems.length === 0 ? "yes" : problems.join(". "),
+        "compatibility",
+      ),
+      catalogDetail(
+        "DECLARED IN",
+        component.source === null ? "prism.components.json" : component.source,
+        "source",
+      ),
+    ],
+    { key: "project-details", marginTop: 1 },
+  );
+}
+
+/** Shown before a project has any component of its own. */
+function projectComponentsIntro(canCreate) {
+  return paragraph(
+    [
+      h(
+        Text,
+        { key: "none", wrap: "wrap" },
+        "This project adds no components of its own yet. Add one when the design system has no component for what the product needs.",
+      ),
+      h(
+        Text,
+        { key: "how", dimColor: true, wrap: "wrap" },
+        canCreate
+          ? "Press n: name it, say what it is for, and review the files before anything is written."
+          : "Create one with prism-ds components create <Name>.",
+      ),
+    ],
+    { key: "project-intro", marginTop: 1 },
+  );
+}
+
 export function renderComponents(props) {
   const {
     componentError,
     componentCatalog,
-    componentSection,
+    componentQuery = "",
     selectedExtensionName,
     selectedComponentName,
     rows,
@@ -52,27 +115,27 @@ export function renderComponents(props) {
   if (!componentCatalog)
     return h(Text, { dimColor: true }, "Reading the installed public manifest catalog…");
 
-  const allComponents = Array.isArray(componentCatalog.components)
-    ? componentCatalog.components
-    : [];
-  const availableNames = new Set(
-    Array.isArray(componentCatalog.available) ? componentCatalog.available : [],
-  );
-  const unavailableNames = new Set(
-    Array.isArray(componentCatalog.unavailable) ? componentCatalog.unavailable : [],
-  );
+  const filtering = componentQuery !== "";
+  // A filter searches the whole catalog, whichever section was open before it.
+  const componentSection = filtering ? "filter" : props.componentSection;
+  const available = (component) => isComponentAvailable(componentCatalog, component);
   const categories = isRecord(componentCatalog.capabilities?.categories)
     ? componentCatalog.capabilities.categories
     : {};
   const categoryEntries = Object.entries(categories).filter(([name]) => CATEGORY_NAMES.has(name));
   const extensions = Array.isArray(componentCatalog.extensions) ? componentCatalog.extensions : [];
-  const optionalOnly = componentSection === "optional";
-  const entries = allComponents.filter((component) =>
-    optionalOnly ? component.optional === true : component.required === true,
-  );
-  const sectionAvailableCount = entries.filter(
-    (component) => availableNames.has(component.name) && !unavailableNames.has(component.name),
-  ).length;
+  const entriesLabel = filtering
+    ? "matching"
+    : componentSection === "optional"
+      ? "optional"
+      : componentSection === "project"
+        ? "project"
+        : "required";
+  const entries = componentEntries(componentCatalog, {
+    section: componentSection,
+    query: componentQuery,
+  });
+  const sectionAvailableCount = entries.filter(available).length;
   const sectionUnavailableCount = entries.length - sectionAvailableCount;
   const selectedExtension =
     extensions.find((extension) => extension.name === selectedExtensionName) ??
@@ -85,17 +148,21 @@ export function renderComponents(props) {
       : (visibleEntries.find((component) => component.name === selectedComponentName) ??
         visibleEntries[0] ??
         null);
+  const projectProblems = Array.isArray(componentCatalog.project?.problems)
+    ? componentCatalog.project.problems
+    : [];
   const selectedComponentIndex = selectedComponent
     ? visibleEntries.findIndex((component) => component.name === selectedComponent.name)
     : -1;
   const componentItems = visibleEntries.map((component, index) => {
-    const available = availableNames.has(component.name) && !unavailableNames.has(component.name);
     return {
       id: `component-${component.name}-${index}`,
       label:
         componentSection === "extensions"
           ? `EXTENSION  ${component.name}`
-          : `${available ? "AVAILABLE" : "UNAVAILABLE"}  ${component.name}`,
+          : `${available(component) ? "AVAILABLE" : "UNAVAILABLE"}  ${component.name}${
+              filtering && component.kind === "project" ? " · added by this project" : ""
+            }`,
       description: "",
       component,
     };
@@ -107,10 +174,23 @@ export function renderComponents(props) {
       { key: "title" },
       componentSection === "extensions"
         ? "Declared system extensions"
-        : "Manifest component catalog",
+        : componentSection === "project"
+          ? "Components this project adds"
+          : "Manifest component catalog",
     ),
     actions(
-      ["required", "optional", "categories", "extensions", "reload-components", "refresh-project"],
+      [
+        "search-components",
+        "clear-filter",
+        "required",
+        "optional",
+        "categories",
+        "extensions",
+        "project-components",
+        "new-component",
+        "reload-components",
+        "refresh-project",
+      ],
       "component-actions",
     ),
     h(
@@ -120,22 +200,26 @@ export function renderComponents(props) {
         ? `${extensions.length} declared extension${extensions.length === 1 ? "" : "s"}`
         : componentSection === "categories"
           ? `${categoryEntries.length} capability categories`
-          : `${sectionAvailableCount} available · ${sectionUnavailableCount} unavailable · ${entries.length} ${optionalOnly ? "optional" : "required"} components`,
+          : componentSection === "project"
+            ? `${entries.length} component${entries.length === 1 ? "" : "s"} added by this project`
+            : `${sectionAvailableCount} available · ${sectionUnavailableCount} unavailable · ${entries.length} ${entriesLabel} components${filtering ? ` · filter: ${componentQuery}` : ""}`,
     ),
     componentSection !== "extensions" &&
       componentSection !== "categories" &&
+      entries.length > 0 &&
       h(Text, { key: "component-navigation-hint", dimColor: true }, "j/k select · ↑/↓ scroll"),
     componentSection !== "extensions" &&
       componentSection !== "categories" &&
-      entries.length > 12 &&
+      (entries.length > 12 || filtering) &&
       selectedComponent &&
+      selectedComponent.kind !== "project" &&
       paragraph(
         [
           line(
             [
               statusBadge(
-                availableNames.has(selectedComponent.name) ? "success" : "muted",
-                availableNames.has(selectedComponent.name) ? "Available" : "Unavailable",
+                available(selectedComponent) ? "success" : "muted",
+                available(selectedComponent) ? "Available" : "Unavailable",
                 "component-status",
               ),
               h(Heading, { key: "component-name", compact: true }, selectedComponent.name),
@@ -151,6 +235,14 @@ export function renderComponents(props) {
         ],
         { key: "component-details", marginTop: 1 },
       ),
+    componentSection === "project" &&
+      projectProblems.map((problem, index) =>
+        h(
+          Text,
+          { key: `project-problem-${index}`, color: "yellow", wrap: "wrap" },
+          `Fix first: ${problem}`,
+        ),
+      ),
     componentSection === "categories"
       ? categoryEntries.length === 0
         ? h(
@@ -162,20 +254,20 @@ export function renderComponents(props) {
             MouseLayout,
             { key: "category-list", flexDirection: "column", marginTop: 1 },
             categoryEntries.map(([name, category]) => {
-              const available = Array.isArray(category?.available) ? category.available : [];
-              const unavailable = Array.isArray(category?.unavailable) ? category.unavailable : [];
+              const shipped = Array.isArray(category?.available) ? category.available : [];
+              const missing = Array.isArray(category?.unavailable) ? category.unavailable : [];
               return paragraph(
                 [
                   h(Text, { key: "name", bold: true, color: "cyan" }, name),
                   h(
                     Text,
                     { key: "available", wrap: "wrap" },
-                    `Available: ${available.join(", ") || "none"}`,
+                    `Available: ${shipped.join(", ") || "none"}`,
                   ),
                   h(
                     Text,
                     { key: "unavailable", dimColor: true, wrap: "wrap" },
-                    `Unavailable: ${unavailable.join(", ") || "none"}`,
+                    `Unavailable: ${missing.join(", ") || "none"}`,
                   ),
                 ],
                 { key: `category-${name}`, marginBottom: 1 },
@@ -220,13 +312,18 @@ export function renderComponents(props) {
                 ? componentItems.length
                 : Math.max(2, Math.min(12, componentItems.length, rows - 11)),
           })
-        : h(
-            Text,
-            { key: "empty", dimColor: true },
-            componentSection === "extensions"
-              ? "This system does not publish any custom extensions."
-              : `No ${optionalOnly ? "optional" : "required"} catalog entries were returned.`,
-          ),
+        : componentSection === "project"
+          ? projectComponentsIntro(screenActions.some(({ key }) => key === "new-component"))
+          : h(
+              Text,
+              { key: "empty", dimColor: true },
+              componentSection === "extensions"
+                ? "This system does not publish any custom extensions."
+                : filtering
+                  ? "No components match this filter. Every word must occur; Esc clears it."
+                  : `No ${entriesLabel} catalog entries were returned.`,
+            ),
+    selectedComponent?.kind === "project" && projectComponentDetails(selectedComponent),
     componentSection === "extensions" &&
       selectedExtension &&
       paragraph(
@@ -265,7 +362,9 @@ export function renderComponents(props) {
         ? "Only declared extensions are shown. Details reflect this installed public manifest."
         : componentSection === "categories"
           ? "Category membership and availability reflect the installed manifest; categories are not exhaustive."
-          : `${componentItems.length} ${optionalOnly ? "optional" : "required"} entries · j/k select · ↑/↓ scroll · availability reflects this installed public manifest.`,
+          : componentSection === "project"
+            ? "Read from prism.components.json. The Checks tab verifies the document and the sources."
+            : `${componentItems.length} ${entriesLabel} entries · j/k select · ↑/↓ scroll · availability reflects this installed public manifest.`,
     ),
   ]);
 }
@@ -278,7 +377,7 @@ export function renderTokens(props) {
     tokenQuery,
     compact,
     rows,
-    setTokenGroup,
+    selectTokenGroup,
     screenActions,
     focusedFooterAction,
     setFocusedFooterAction,
@@ -312,41 +411,36 @@ export function renderTokens(props) {
   const groupNames = Array.isArray(tokenCatalog.groupNames) ? tokenCatalog.groupNames : [];
   const selected = groups.find((group) => group.group === tokenGroup) ?? groups[0];
   const selectedGroupName = selected?.group ?? groupNames[0] ?? null;
-  const allTokens = Array.isArray(selected?.tokens) ? selected.tokens : [];
-  const query = tokenQuery.trim().toLowerCase();
-  const visibleTokens = query
-    ? allTokens.filter((token) => {
-        const haystack = [
-          token.name,
-          token.path,
-          token.cssVariable,
-          token.tailwind?.variable,
-          token.tailwind?.utility,
-          token.tailwind?.variant,
-        ]
-          .filter((value) => typeof value === "string")
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(query);
-      })
-    : allTokens;
-  const tokenItems = visibleTokens.map((token, index) => {
+  const query = tokenQuery.trim();
+  const listed = tokenEntries(tokenCatalog, { group: selectedGroupName, query });
+  const tokenItems = listed.tokens.map((token, index) => {
     const tailwind = isRecord(token.tailwind)
       ? [token.tailwind.variable, token.tailwind.utility, token.tailwind.variant]
           .filter((value) => typeof value === "string" && value !== "")
           .join(" · ") || "No named Tailwind mapping"
       : "No named Tailwind mapping";
+    const access =
+      typeof token.native === "string"
+        ? `React Native: ${token.native}`
+        : `CSS: ${displayValue(token.cssVariable)} · Tailwind: ${tailwind}`;
     return {
       id: `token-${token.group}-${token.path}-${index}`,
-      label: token.name ?? token.path,
-      description: `Path: ${displayValue(token.path)} · CSS: ${displayValue(token.cssVariable)} · Tailwind: ${tailwind}`,
+      label: query ? `${token.group}  ${token.name ?? token.path}` : (token.name ?? token.path),
+      description: `Path: ${displayValue(token.path)} · ${access}`,
     };
   });
 
   return paragraph([
     h(Heading, { key: "title" }, "Semantic token names"),
     actions(
-      ["previous-group", "next-group", "search-tokens", "reload-tokens", "refresh-project"],
+      [
+        "previous-group",
+        "next-group",
+        "search-tokens",
+        "clear-filter",
+        "reload-tokens",
+        "refresh-project",
+      ],
       "token-actions",
     ),
     h(
@@ -365,13 +459,13 @@ export function renderTokens(props) {
             h(
               Button,
               {
-                variant: name === selectedGroupName ? "primary" : "ghost",
-                onActivate: () => setTokenGroup(name),
+                variant: !query && name === selectedGroupName ? "primary" : "ghost",
+                onActivate: () => selectTokenGroup(name),
               },
               h(
                 Text,
-                { bold: name === selectedGroupName },
-                `${name === selectedGroupName ? "› " : ""}${name}`,
+                { bold: !query && name === selectedGroupName },
+                `${!query && name === selectedGroupName ? "› " : ""}${name}`,
               ),
             ),
           ),
@@ -380,11 +474,11 @@ export function renderTokens(props) {
     h(
       Text,
       { key: "count", dimColor: true },
-      `${selected?.group ?? "No group"} · ${visibleTokens.length}/${allTokens.length} token names${query ? ` · filter: ${query}` : ""}`,
+      `${listed.label} · ${listed.tokens.length}/${listed.total} token names${query ? ` · filter: ${query}` : ""}`,
     ),
     tokenItems.length > 0
       ? h(List, {
-          key: `token-list-${selected?.group ?? "none"}`,
+          key: `token-list-${query ? "filter" : (selectedGroupName ?? "none")}`,
           items: tokenItems,
           maxVisible: Math.max(2, Math.min(10, rows - (compact ? 12 : 14))),
         })
@@ -392,7 +486,7 @@ export function renderTokens(props) {
           Text,
           { key: "empty", dimColor: true },
           query
-            ? "No token names match this filter."
+            ? "No token names match this filter. Every word must occur; Esc clears it."
             : "This returned group contains no token names.",
         ),
   ]);
@@ -439,16 +533,8 @@ export function renderIcons(props) {
   const icons = Array.isArray(iconCatalog.icons) ? iconCatalog.icons : [];
   const availableIcons = icons.filter((icon) => icon?.available === true);
   const unavailableCount = icons.length - availableIcons.length;
-  const query = iconQuery.trim().toLowerCase();
-  const visibleIcons = query
-    ? availableIcons.filter((icon) => {
-        const haystack = [icon.name, icon.exportName, icon.category, icon.importPath]
-          .filter((value) => typeof value === "string")
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(query);
-      })
-    : availableIcons;
+  const query = iconQuery.trim();
+  const visibleIcons = iconEntries(iconCatalog, { query });
   const selectedIcon =
     visibleIcons.find((icon) => icon.name === selectedIconName) ?? visibleIcons[0] ?? null;
   const iconItems = visibleIcons.map((icon) => ({
@@ -459,7 +545,7 @@ export function renderIcons(props) {
 
   return paragraph([
     h(Heading, { key: "title" }, "Icon catalog"),
-    actions(["search-icons", "reload-icons", "refresh-project"], "icon-actions"),
+    actions(["search-icons", "clear-filter", "reload-icons", "refresh-project"], "icon-actions"),
     h(
       Text,
       { key: "counts", dimColor: true },
@@ -506,7 +592,7 @@ export function renderIcons(props) {
             Text,
             { key: "empty", dimColor: true },
             query
-              ? "No icon names match this filter."
+              ? "No icon names match this filter. Every word must occur; Esc clears it."
               : "This system publishes no available icon names.",
           )),
     iconCatalog.supported &&
@@ -544,6 +630,22 @@ export function renderIcons(props) {
   ]);
 }
 
+const CHECK_SCOPES = [
+  [
+    "scope-check",
+    "Offline health report for config, manifest, exports, usage, and components. CSS imports are checked only for an explicit path; this screen never searches for or guesses a CSS file.",
+  ],
+  [
+    "scope-doctor",
+    "Read-only diagnostics for the target, discovery, installed package, public manifest, and configuration.",
+  ],
+  ["scope-usage", "Strict AST validation of consumer TS/TSX usage, not application tests."],
+  [
+    "scope-tailwind",
+    "Read-only Tailwind bridge plan for one CSS path you enter; nothing is written.",
+  ],
+];
+
 export function renderChecks(props) {
   const {
     checkKind,
@@ -558,40 +660,33 @@ export function renderChecks(props) {
     actionsInHeader,
   } = props;
   const kind = checkKind;
-  const summary = checkResult ? detailSummary(checkResult, kind) : [];
+  const headline = checkResult?.summary ?? `${kind} report`;
+  const summary = checkResult
+    ? detailSummary(checkResult, kind).filter((text) => text !== headline)
+    : [];
   const rowsForResult = checkResult ? resultRows(checkResult, kind) : [];
   return paragraph([
     h(Heading, { key: "title" }, "Read-only project checks"),
-    h(
-      Text,
-      { key: "scope-check", wrap: "wrap" },
-      "Offline health report for config, manifest, exports, usage, and components. CSS imports are checked only for an explicit path; this screen never searches for or guesses a CSS file.",
-    ),
-    h(
-      Text,
-      { key: "scope-doctor", wrap: "wrap" },
-      "Read-only diagnostics for the target, discovery, installed package, public manifest, and configuration.",
-    ),
-    h(
-      Text,
-      { key: "scope-usage", wrap: "wrap" },
-      "Strict AST validation of consumer TS/TSX usage, not application tests.",
-    ),
-    h(
-      Text,
-      { key: "scope-tailwind", wrap: "wrap" },
-      "Read-only Tailwind bridge plan for one CSS path you enter; nothing is written.",
-    ),
+    // What each check covers matters before a run; afterwards the report does.
+    ...(checkResult ? [] : CHECK_SCOPES).map(([key, text]) => h(Text, { key, wrap: "wrap" }, text)),
     !actionsInHeader &&
       h(InlineTaskActions, {
         key: "check-actions",
         actions: screenActions,
-        keys: ["run-check", "run-doctor", "run-usage", "check-css", "refresh-project"],
+        keys: [
+          "find-repair",
+          "run-check",
+          "run-doctor",
+          "run-usage",
+          "check-css",
+          "refresh-project",
+        ],
         focusedKey: focusedFooterAction,
         onFocusChange: setFocusedFooterAction,
         busy: operation?.status === "loading",
       }),
     checkError &&
+      !checkResult &&
       line(
         [
           statusBadge("error", "Report contains failures", "status"),
@@ -607,7 +702,7 @@ export function renderChecks(props) {
             checkResult.ok ? "Passed" : "Failed",
             "status",
           ),
-          h(Text, { key: "summary", wrap: "wrap" }, checkResult.summary ?? `${kind} report`),
+          h(Text, { key: "summary", wrap: "wrap" }, headline),
         ],
         { key: "check-summary" },
       ),

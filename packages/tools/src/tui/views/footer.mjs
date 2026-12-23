@@ -146,8 +146,23 @@ export function buildFooterActions(props) {
     setComponentError,
     setComponentCatalog,
     loadComponentCatalog,
-    setComponentSection,
+    openComponentSection,
     componentSection,
+    componentQuery,
+    setComponentDraft,
+    applyComponentFilter,
+    canCreateComponent,
+    openNewComponent,
+    newComponentName,
+    newComponentNameProblem,
+    submitComponentName,
+    newComponentSummary,
+    submitComponentSummary,
+    activeFilter,
+    clearFilter,
+    checkError,
+    checkCssPath,
+    catalogError,
     componentCatalog,
     setSelectedExtensionName,
     tokenError,
@@ -188,11 +203,17 @@ export function buildFooterActions(props) {
     operation,
     applyTokenFilter,
     applyIconFilter,
+    recipeCatalog,
+    recipeQuery,
+    setRecipeDraft,
+    readRecipes,
+    applyRecipeFilter,
     openInspection,
     openUpgradeInput,
     lifecycleCssPath,
     recoveryCssPath,
     recoveryEntry,
+    recoveryReturnView = "manage-home",
   } = props;
 
   const isDetailView = view === "details" || view === "detail-loading";
@@ -220,12 +241,46 @@ export function buildFooterActions(props) {
       addFooterAction("submit-search", "Enter", "Search catalog", () => submitSearch(), {
         variant: "primary",
       });
+    } else if (view === "component-search") {
+      addFooterAction(
+        "apply-component-filter",
+        "Enter",
+        "Apply filter",
+        () => applyComponentFilter(),
+        { variant: "primary" },
+      );
+    } else if (view === "component-name-input") {
+      addFooterAction(
+        "name-component",
+        "Enter",
+        "Next: what it is for",
+        () => submitComponentName(),
+        {
+          variant: "primary",
+          disabled: newComponentNameProblem(newComponentName) !== null,
+        },
+      );
+    } else if (view === "component-summary-input") {
+      addFooterAction(
+        "preview-component",
+        "Enter",
+        "Preview files",
+        () => void submitComponentSummary(),
+        {
+          variant: "primary",
+          disabled: !newComponentSummary.trim(),
+        },
+      );
     } else if (view === "token-search") {
       addFooterAction("apply-filter", "Enter", "Apply filter", () => applyTokenFilter(), {
         variant: "primary",
       });
     } else if (view === "icon-search") {
       addFooterAction("apply-icon-filter", "Enter", "Apply filter", () => applyIconFilter(), {
+        variant: "primary",
+      });
+    } else if (view === "recipe-search") {
+      addFooterAction("apply-recipe-filter", "Enter", "Apply filter", () => applyRecipeFilter(), {
         variant: "primary",
       });
     } else if (view === "upgrade-input") {
@@ -286,7 +341,9 @@ export function buildFooterActions(props) {
       );
     }
     addFooterAction("cancel-input", "Esc", "Cancel", () => {
-      if (view === "upgrade-input" || view === "css-input") setNotice(null);
+      if (["upgrade-input", "css-input"].includes(view) || view.startsWith("component-")) {
+        setNotice(null);
+      }
       if (view === "css-input" || view === "lifecycle-css-input") setCssDraft("");
       if (view === "use-agent-input") setView("details");
       else if (view === "skill-agent-input") setView("skills-home");
@@ -295,6 +352,7 @@ export function buildFooterActions(props) {
         setView("recovery-home");
       else if (view === "search-input")
         setView(searchContext === "switch" ? "switch-search" : "main");
+      else if (view === "component-summary-input") setView("component-name-input");
       else setView("main");
     });
   } else if (isDetailView) {
@@ -335,6 +393,9 @@ export function buildFooterActions(props) {
       addFooterAction("retry-project", "p", "Retry project check", readProjectState, {
         variant: "primary",
       });
+      addFooterAction("diagnose-project", "f", "Find a repair", () =>
+        openRecovery({ returnView: "main" }),
+      );
     } else if (project?.status === "installed") {
       addFooterAction("connect", "c", "Configure / connect", () => void beginMutation("connect"), {
         variant: "primary",
@@ -368,19 +429,30 @@ export function buildFooterActions(props) {
           );
           addFooterAction("refresh-project", "p", "Refresh state", readProjectState);
         } else {
-          addFooterAction("required", "r", "Required", () => setComponentSection("required"), {
-            active: componentSection === "required",
+          addFooterAction(
+            "search-components",
+            "/",
+            "Filter",
+            () => {
+              setComponentDraft(componentQuery);
+              setView("component-search");
+            },
+            { variant: "primary" },
+          );
+          if (activeFilter) addFooterAction("clear-filter", "Esc", "Clear filter", clearFilter);
+          addFooterAction("required", "r", "Required", () => openComponentSection("required"), {
+            active: !activeFilter && componentSection === "required",
           });
-          addFooterAction("optional", "o", "Optional", () => setComponentSection("optional"), {
-            active: componentSection === "optional",
+          addFooterAction("optional", "o", "Optional", () => openComponentSection("optional"), {
+            active: !activeFilter && componentSection === "optional",
           });
           addFooterAction(
             "categories",
             "g",
             "Categories",
-            () => setComponentSection("categories"),
+            () => openComponentSection("categories"),
             {
-              active: componentSection === "categories",
+              active: !activeFilter && componentSection === "categories",
             },
           );
           if ((componentCatalog?.extensions?.length ?? 0) > 0) {
@@ -389,13 +461,23 @@ export function buildFooterActions(props) {
               "x",
               "Extensions",
               () => {
-                setComponentSection("extensions");
+                openComponentSection("extensions");
                 setSelectedExtensionName(componentCatalog.extensions[0].name ?? null);
               },
               {
-                active: componentSection === "extensions",
+                active: !activeFilter && componentSection === "extensions",
               },
             );
+          }
+          addFooterAction(
+            "project-components",
+            "a",
+            "Added by project",
+            () => openComponentSection("project"),
+            { active: !activeFilter && componentSection === "project" },
+          );
+          if (canCreateComponent) {
+            addFooterAction("new-component", "n", "New component", openNewComponent);
           }
           addFooterAction("reload-components", "l", "Reload", () => {
             setComponentError(null);
@@ -438,6 +520,7 @@ export function buildFooterActions(props) {
             },
             { variant: "primary" },
           );
+          if (activeFilter) addFooterAction("clear-filter", "Esc", "Clear filter", clearFilter);
           addFooterAction("reload-tokens", "l", "Reload", () => {
             setTokenError(null);
             setTokenCatalog(null);
@@ -446,8 +529,17 @@ export function buildFooterActions(props) {
           addFooterAction("refresh-project", "p", "Refresh state", readProjectState);
         }
       } else if (activeTab === "checks") {
+        if (checkError) {
+          addFooterAction(
+            "find-repair",
+            "f",
+            "Find a repair",
+            () => openRecovery({ returnView: "main", cssPath: checkCssPath }),
+            { variant: "primary" },
+          );
+        }
         addFooterAction("run-check", "c", "Run check", () => void runCheckAction("check"), {
-          variant: "primary",
+          variant: checkError ? "default" : "primary",
         });
         addFooterAction("run-doctor", "d", "Run doctor", () => void runCheckAction("doctor"));
         addFooterAction("run-usage", "u", "Check usage", () => void runCheckAction("usage"));
@@ -455,6 +547,22 @@ export function buildFooterActions(props) {
           setCssDraft("");
           setView("css-input");
         });
+        addFooterAction("refresh-project", "p", "Refresh state", readProjectState);
+      } else if (activeTab === "recipes") {
+        if (recipeCatalog) {
+          addFooterAction(
+            "search-recipes",
+            "/",
+            "Filter",
+            () => {
+              setRecipeDraft(recipeQuery);
+              setView("recipe-search");
+            },
+            { variant: "primary" },
+          );
+        }
+        if (activeFilter) addFooterAction("clear-filter", "Esc", "Clear filter", clearFilter);
+        addFooterAction("reload-recipes", "l", "Reload", readRecipes);
         addFooterAction("refresh-project", "p", "Refresh state", readProjectState);
       } else if (activeTab === "icons") {
         if (iconError) {
@@ -481,6 +589,7 @@ export function buildFooterActions(props) {
             },
             { variant: "primary" },
           );
+          if (activeFilter) addFooterAction("clear-filter", "Esc", "Clear filter", clearFilter);
           addFooterAction("reload-icons", "l", "Reload", () => {
             setIconError(null);
             setIconCatalog(null);
@@ -520,7 +629,7 @@ export function buildFooterActions(props) {
         addFooterAction(
           "refresh-catalog",
           "r",
-          "Refresh",
+          catalogError ? "Try again" : "Refresh",
           () => void searchCatalog(searchQuery, { refresh: true }),
         );
       }
@@ -578,7 +687,7 @@ export function buildFooterActions(props) {
     addFooterAction(
       "refresh-switch-targets",
       "r",
-      "Refresh",
+      catalogError ? "Try again" : "Refresh",
       () => void searchCatalog(searchQuery, { refresh: true, context: "switch" }),
     );
     addFooterAction("switch-search-back", "Esc", "Back", () => setView("lifecycle-home"));
@@ -616,7 +725,7 @@ export function buildFooterActions(props) {
       () => selected && void beginRecoveryAction(selected),
       { disabled: !selected },
     );
-    addFooterAction("recovery-back", "Esc", "Back to Manage", () => setView("manage-home"));
+    addFooterAction("recovery-back", "Esc", "Back", () => setView(recoveryReturnView));
   }
 
   if (!projectLoading && view === "main") {
@@ -634,6 +743,8 @@ export function renderFooter(props) {
     openManage,
     setView,
     detailReturnView,
+    recoveryReturnView = "manage-home",
+    helpReturnView = "main",
     skillDialogOpen,
   } = props;
   const navActions = [];
@@ -650,6 +761,7 @@ export function renderFooter(props) {
       "self-update-home",
       "recovery-home",
       "switch-search",
+      "help",
     ].includes(view)
   ) {
     navActions.push({
@@ -661,7 +773,11 @@ export function renderFooter(props) {
             ? "main"
             : view === "switch-search"
               ? "lifecycle-home"
-              : "manage-home",
+              : view === "recovery-home"
+                ? recoveryReturnView
+                : view === "help"
+                  ? helpReturnView
+                  : "manage-home",
         ),
     });
   }
@@ -675,7 +791,7 @@ export function renderFooter(props) {
       h(
         Text,
         { key: "exit-hint", dimColor: true, wrap: "wrap" },
-        `${isInputView ? "Ctrl+C" : "↑/↓ scroll · q or Ctrl+C exit"} · navigation only`,
+        `${isInputView ? "Ctrl+C" : `↑/↓ scroll · ${view === "confirm" || props.columns < 48 ? "" : "? keys · "}q or Ctrl+C exit`} · navigation only`,
       ),
     ],
   );

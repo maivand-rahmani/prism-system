@@ -26,8 +26,14 @@
   System B дополнительно поставляет самостоятельные расширения вне общего контракта:
   `KeyboardScene` и `InteractiveWorkflowMap` в собственных публичных входах.
   Внешний вид A и B разный, а обязательная часть публичного API — взаимозаменяемая.
+- `@prism-system/ui-system-plr` — **система Plan Like Rahmani** для веба, а
+  `@prism-system/ui-system-plr-native` — та же система для React Native из того же источника
+  токенов.
+- `@prism-system/contract` — **общий словарь** веба, native, Studio, CLI и MCP: имена
+  компонентов и иконок, правила токенов и манифестов. Интерфейса в нём нет.
 - `apps/showcase` — **витрина**: живой каталог зарегистрированных систем,
-  Foundations и компонентов по маршруту `/showcase/<id>`.
+  Foundations и компонентов по маршруту `/showcase/<id>`, страница каждого компонента,
+  рецепты и Studio (`/studio`) — редактор токенов с живым просмотром.
 - `apps/reference-app` — **тестовая комната**. Один и тот же интерфейс собирается
   то на System A, то на System B, чтобы различия были видны честно.
 - Продукт — **покупатель**. Он устанавливает пакет и пользуется готовым внешним
@@ -38,17 +44,27 @@
 ```text
 design-systems/
 ├── apps/
-│   ├── showcase/          # витрина компонентов
-│   └── reference-app/     # тестовая сборка интерфейса
+│   ├── showcase/          # витрина компонентов, рецепты и Studio
+│   ├── reference-app/     # тестовая сборка интерфейса
+│   └── native-gallery/    # галерея компонентов React Native (Expo)
 ├── packages/
-│   ├── core/              # @prism-system/ui-core — общий «фундамент» без стилей
+│   ├── contract/          # @prism-system/contract — общий словарь и правила
+│   ├── core/              # @prism-system/ui-core — «фундамент» веба без стилей
+│   ├── native-core/       # @prism-system/native-core — «фундамент» React Native
 │   ├── system-a/          # @prism-system/ui-system-a — дизайн-система A
 │   ├── system-b/          # @prism-system/ui-system-b — дизайн-система B
-│   └── tools/             # @prism-system/tools — инструмент потребителя (prism-ds)
+│   ├── system-plr/        # @prism-system/ui-system-plr — Plan Like Rahmani, веб
+│   ├── system-plr-native/ # @prism-system/ui-system-plr-native — она же, React Native
+│   ├── recipes/           # @prism-system/recipes — готовые экраны для копирования
+│   ├── tools/             # @prism-system/tools — инструмент потребителя (prism-ds)
+│   └── mcp/               # @prism-system/mcp — MCP-сервер для coding-агентов
+├── examples/habit-kit/        # пример собственных компонентов проекта
+├── quality/                   # проверки в браузере и упакованных пакетов
 ├── templates/design-system/   # шаблон для новых дизайн-систем
 ├── fixtures/consumer-product/ # пример продукта-потребителя
 ├── skills/                # инструкции для coding-агентов (create/modify/use/switch)
 ├── scripts/               # детерминированные команды (ds:*)
+├── ops/                   # запуск на своём сервере (ops/prism)
 ├── config/                # реестр дизайн-систем
 ├── schemas/               # JSON-схемы манифестов и конфигов
 └── docs/
@@ -70,6 +86,12 @@ pnpm build
 pnpm typecheck
 pnpm lint
 ```
+
+## Свой сервер
+
+Витрину можно держать на своём сервере с любым доменом: `ops/prism start` в клоне
+репозитория собирает и запускает её в Docker. От клона до домена и HTTPS:
+[ops/README.md](ops/README.md).
 
 ## Контракт
 
@@ -153,6 +175,7 @@ System B иконок не объявляет. Подробности и точ�
 | `pnpm test`                            | Node-регрессии (запускать после сборки)                        |
 | `pnpm format`                          | Отформатировать репозиторий Prettier                           |
 | `pnpm ds:create <id>`                  | Создать новую дизайн-систему из шаблона                        |
+| `pnpm ds:create <id> --tokens <файл>`  | То же, но с токенами из экспорта Studio                        |
 | `pnpm ds:register <id>`                | Зарегистрировать систему и синхронизировать приложения         |
 | `pnpm ds:check <id>`                   | Проверить пакет дизайн-системы                                 |
 | `pnpm ds:manifest <id> [--write]`      | Проверить или пересобрать `design-system.json`                 |
@@ -293,7 +316,7 @@ npx prism-ds recover --cwd . --action <id> --dry-run
 - **Подробный гайд для человека:** [`docs/guide.md`](docs/guide.md)
 - **Правила для coding-агентов:** [`AGENTS.md`](AGENTS.md)
 - **Текущая спецификация:** [`docs/v4/README.md`](docs/v4/README.md)
-- **Рецепты потребителя:** [`docs/v4/recipes.md`](docs/v4/recipes.md)
+- **Рецепты экранов:** [`docs/v4/recipes.md`](docs/v4/recipes.md)
 - **Критерии качества и проверки CI:** [`docs/v4/quality.md`](docs/v4/quality.md)
 - **Пакеты:** [`packages/core/README.md`](packages/core/README.md),
   [`packages/system-a/README.md`](packages/system-a/README.md),

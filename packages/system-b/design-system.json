@@ -10,6 +10,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "webpack": "./dist/client.mjs",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },

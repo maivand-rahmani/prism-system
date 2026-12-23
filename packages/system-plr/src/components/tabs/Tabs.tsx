@@ -12,11 +12,11 @@ import {
   type TabsProps as CoreTabsProps,
   type TabsTriggerProps as CoreTabsTriggerProps,
 } from "@prism-system/ui-core";
-import { useDirection } from "../../direction/index.js";
+import { useOwnDirection } from "../../direction/index.js";
 
 export type TabsProps = CoreTabsProps;
 function TabsRoot({ className, orientation = "horizontal", dir, ...props }: TabsProps) {
-  const direction = useDirection(dir);
+  const direction = useOwnDirection(dir);
   return (
     <TabsPrimitive
       dir={direction}

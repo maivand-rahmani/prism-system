@@ -1,0 +1,260 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/native-design-system.source.schema.json",
+  "schemaVersion": 1,
+  "platform": "native",
+  "contractVersion": 4,
+  "name": "Plan Like Rahmani",
+  "entrypoints": {
+    ".": {
+      "source": "./src/index.ts",
+      "requires": ["react-native", "react-native-safe-area-context"]
+    },
+    "./icons": {
+      "source": "./src/icons/index.ts",
+      "requires": ["react-native", "react-native-svg", "lucide-react-native"]
+    }
+  },
+  "components": {
+    "Button": {
+      "variants": ["primary", "secondary", "outline", "ghost", "destructive", "link"],
+      "sizes": ["sm", "md", "lg", "icon"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Input": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Textarea": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Card": {
+      "variants": ["default", "muted", "outline", "elevated", "interactive"],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Badge": {
+      "variants": ["default", "secondary", "success", "warning", "danger", "info", "outline"],
+      "sizes": ["sm", "md"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Checkbox": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "RadioGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Switch": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Select": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": ["Trigger", "Value", "Content", "Group", "Label", "Item", "Separator"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Tabs": {
+      "variants": [],
+      "sizes": [],
+      "members": ["List", "Trigger", "Content"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Dialog": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Trigger", "Content", "Header", "Footer", "Title", "Description", "Close"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Separator": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Heading": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Text": {
+      "variants": ["body", "handwriting"],
+      "sizes": ["xs", "sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Link": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Container": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Stack": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "FormField": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Label", "Control", "Description", "Error"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Center": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Cluster": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "AspectRatio": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "NumberField": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Slider": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Section": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Alert": {
+      "variants": ["info", "success", "warning", "danger"],
+      "sizes": [],
+      "members": ["Title", "Description"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Progress": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Skeleton": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Toast": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Avatar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Image", "Fallback"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "EmptyState": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Title", "Description", "Action"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Spinner": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    }
+  },
+  "icons": {
+    "entrypoint": "./icons",
+    "names": [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "ChevronLeft",
+      "ChevronRight",
+      "ChevronUp",
+      "ChevronDown",
+      "Menu",
+      "Home",
+      "Plus",
+      "Minus",
+      "Close",
+      "Check",
+      "Search",
+      "Filter",
+      "Settings",
+      "Edit",
+      "Trash",
+      "Copy",
+      "Download",
+      "Upload",
+      "Share",
+      "Link",
+      "ExternalLink",
+      "File",
+      "Folder",
+      "Image",
+      "Calendar",
+      "Clock",
+      "Info",
+      "Help",
+      "Warning",
+      "Error",
+      "Success",
+      "Loading",
+      "Eye",
+      "EyeOff",
+      "Lock",
+      "Unlock",
+      "User",
+      "Users",
+      "Mail",
+      "Bell",
+      "Heart",
+      "Star",
+      "MoreHorizontal",
+      "MoreVertical",
+      "Refresh",
+      "LogOut"
+    ]
+  }
+}

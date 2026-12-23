@@ -91,10 +91,10 @@ test("inline-action clips exclude chrome and footer from scrollable content", ()
   assert.equal(intersectVerticalClip(chrome, null, null, null, "scroll"), null);
 });
 
-test("Tab only focuses measurable visible actions at 46x14 and 80x24", async (t) => {
+test("Tab only focuses measurable visible actions at 46x14 and 80x20", async (t) => {
   for (const [columns, rows] of [
     [46, 14],
-    [80, 24],
+    [80, 20],
   ]) {
     await t.test(`${columns}x${rows}`, async () => {
       const calls = [];

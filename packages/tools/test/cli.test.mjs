@@ -483,11 +483,11 @@ test("install and use help document the new dry-run, JSON, and Tailwind options"
 
 test("unknown commands and options fail closed", async () => {
   const unknown = await runBin(["frobnicate"]);
-  assert.equal(unknown.exitCode, 1);
+  assert.equal(unknown.exitCode, 2);
   assert.match(unknown.stderr, /Unknown command: frobnicate/);
 
   const badOption = await runBin(["components", "--bogus", "--cwd", repoRoot]);
-  assert.equal(badOption.exitCode, 1);
+  assert.equal(badOption.exitCode, 2);
   assert.match(badOption.stderr, /Unknown option: --bogus/);
 });
 
@@ -495,15 +495,15 @@ test("offline commands require --cwd and setup-tailwind requires --css", async (
   const { root } = createConsumer(t, { manifest: SYSTEM_A });
 
   const components = await runBin(["components"]);
-  assert.equal(components.exitCode, 1);
+  assert.equal(components.exitCode, 2);
   assert.match(`${components.stdout}${components.stderr}`, /requires an explicit --cwd/);
 
   const icons = await runBin(["icons"]);
-  assert.equal(icons.exitCode, 1);
+  assert.equal(icons.exitCode, 2);
   assert.match(`${icons.stdout}${icons.stderr}`, /requires an explicit --cwd/);
 
   const tokens = await runBin(["tokens"]);
-  assert.equal(tokens.exitCode, 1);
+  assert.equal(tokens.exitCode, 2);
   assert.match(`${tokens.stdout}${tokens.stderr}`, /requires an explicit --cwd/);
 
   const setup = await runBin(["setup-tailwind", "--cwd", root]);
@@ -520,11 +520,11 @@ test("offline commands require --cwd and setup-tailwind requires --css", async (
     "--css",
     "src/app.css",
   ]);
-  assert.equal(both.exitCode, 1);
+  assert.equal(both.exitCode, 2);
   assert.match(both.stderr, /--check and --dry-run are mutually exclusive/);
 
   const extra = await runBin(["components", "Button", "Input", "--cwd", root]);
-  assert.equal(extra.exitCode, 1);
+  assert.equal(extra.exitCode, 2);
   assert.match(extra.stderr, /at most 1 positional/);
 });
 
@@ -984,7 +984,7 @@ test("install --json surfaces a registry failure result and exits non-zero", asy
     "--json",
   ]);
 
-  assert.equal(result.exitCode, 1);
+  assert.equal(result.exitCode, 4);
   const report = JSON.parse(result.stdout);
   assert.equal(report.ok, false);
   assert.equal(report.boundary, "registry");
@@ -1107,11 +1107,11 @@ test("upgrade enforces paired positionals and an exact version", async (t) => {
   const { root } = createConsumer(t, { manifest: upgradeFrom, connected: true });
 
   const missingVersion = await runBin(["upgrade", "@prism-system/ui-system-a", "--cwd", root]);
-  assert.equal(missingVersion.exitCode, 1);
+  assert.equal(missingVersion.exitCode, 2);
   assert.match(missingVersion.stderr, /requires an explicit exact <version>/);
 
   const missingTarget = await runBin(["upgrade", "--cwd", root]);
-  assert.equal(missingTarget.exitCode, 1);
+  assert.equal(missingTarget.exitCode, 2);
   assert.match(missingTarget.stderr, /requires a package or system id/);
 
   for (const version of ["1.2", "latest", "^1.0.0"]) {
@@ -1123,7 +1123,7 @@ test("upgrade enforces paired positionals and an exact version", async (t) => {
       root,
       "--json",
     ]);
-    assert.equal(result.exitCode, 1, version);
+    assert.equal(result.exitCode, 2, version);
     const report = JSON.parse(result.stdout);
     assert.equal(report.ok, false);
     assert.equal(report.boundary, "arguments");
@@ -1137,7 +1137,7 @@ test("upgrade enforces paired positionals and an exact version", async (t) => {
     "--cwd",
     root,
   ]);
-  assert.equal(extra.exitCode, 1);
+  assert.equal(extra.exitCode, 2);
   assert.match(extra.stderr, /at most 2 positional/);
 });
 
@@ -1163,7 +1163,7 @@ test("upgrade fails closed on --save-dev/--save-prod/--exact as unknown options"
         "--cwd",
         root,
       ]);
-      assert.equal(result.exitCode, 1, flag);
+      assert.equal(result.exitCode, 2, flag);
       assert.match(result.stderr, new RegExp(`Unknown option: ${flag}`), flag);
 
       // In-process: argument parsing fails before any network attempt.
@@ -1174,7 +1174,7 @@ test("upgrade fails closed on --save-dev/--save-prod/--exact as unknown options"
         "--cwd",
         root,
       ]);
-      assert.equal(offline.exitCode, 1, flag);
+      assert.equal(offline.exitCode, 2, flag);
       assert.deepEqual(offline.networkAttempts, [], flag);
     }
   } finally {
@@ -1182,7 +1182,7 @@ test("upgrade fails closed on --save-dev/--save-prod/--exact as unknown options"
   }
 
   assert.deepEqual(
-    messages.map((message) => message.trim()),
+    messages.map((message) => message.split(".\n")[0]),
     flags.map((flag) => `Unknown option: ${flag}`),
     "each removed option is rejected as unknown",
   );
@@ -1235,7 +1235,7 @@ test("upgrade argument validation happens before any network", async (t) => {
     root,
     "--json",
   ]);
-  assert.equal(invalid.exitCode, 1);
+  assert.equal(invalid.exitCode, 2);
   assert.deepEqual(invalid.networkAttempts, [], "no registry request for an invalid version");
 });
 
@@ -1322,7 +1322,7 @@ test("config --json emits the machine-readable result", async (t) => {
 test("config rejects an unknown location and documents itself", async (t) => {
   const { root } = createConsumer(t, { manifest: SYSTEM_A, connected: true });
   const invalid = await runBin(["config", "sometimes", "--cwd", root]);
-  assert.equal(invalid.exitCode, 1);
+  assert.equal(invalid.exitCode, 2);
   assert.match(invalid.stderr, /Unsupported configuration location/);
 
   const help = await runBin(["config", "--help"]);
@@ -1331,6 +1331,6 @@ test("config rejects an unknown location and documents itself", async (t) => {
   assert.match(help.stdout, /package-json\s+Store the configuration in package\.json#designSystem/);
 
   const noTarget = await runBin(["config", "--cwd", root, "--check"]);
-  assert.equal(noTarget.exitCode, 1);
+  assert.equal(noTarget.exitCode, 2);
   assert.match(noTarget.stderr, /needs a target location/);
 });

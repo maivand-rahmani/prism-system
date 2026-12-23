@@ -1,0 +1,513 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/native-design-system.schema.json",
+  "schemaVersion": 1,
+  "generated": "prism-system/design-system-manifest",
+  "platform": "native",
+  "contractVersion": 4,
+  "id": "system-plr-native",
+  "system": "system-plr",
+  "name": "Plan Like Rahmani",
+  "package": "@prism-system/ui-system-plr-native",
+  "version": "0.0.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./manifest": "./design-system.json",
+    "./package.json": "./package.json"
+  },
+  "publicApi": {
+    ".": [
+      "Button",
+      "Input",
+      "Textarea",
+      "Card",
+      "Badge",
+      "Checkbox",
+      "RadioGroup",
+      "Switch",
+      "Select",
+      "Tabs",
+      "Dialog",
+      "Separator",
+      "Heading",
+      "Text",
+      "Link",
+      "Container",
+      "Stack",
+      "FormField",
+      "Center",
+      "Cluster",
+      "AspectRatio",
+      "NumberField",
+      "Slider",
+      "Section",
+      "Alert",
+      "Progress",
+      "Skeleton",
+      "Toast",
+      "Avatar",
+      "EmptyState",
+      "Spinner",
+      "DesignSystem",
+      "systemPlrNativeTokens"
+    ],
+    "./tokens": ["systemPlrNativeTokens"],
+    "./icons": [
+      "ArrowDownIcon",
+      "ArrowLeftIcon",
+      "ArrowRightIcon",
+      "ArrowUpIcon",
+      "BellIcon",
+      "CalendarIcon",
+      "CheckIcon",
+      "ChevronDownIcon",
+      "ChevronLeftIcon",
+      "ChevronRightIcon",
+      "ChevronUpIcon",
+      "ClockIcon",
+      "CloseIcon",
+      "CopyIcon",
+      "DownloadIcon",
+      "EditIcon",
+      "ErrorIcon",
+      "ExternalLinkIcon",
+      "EyeIcon",
+      "EyeOffIcon",
+      "FileIcon",
+      "FilterIcon",
+      "FolderIcon",
+      "HeartIcon",
+      "HelpIcon",
+      "HomeIcon",
+      "ImageIcon",
+      "InfoIcon",
+      "LinkIcon",
+      "LoadingIcon",
+      "LockIcon",
+      "LogOutIcon",
+      "MailIcon",
+      "MenuIcon",
+      "MinusIcon",
+      "MoreHorizontalIcon",
+      "MoreVerticalIcon",
+      "PlusIcon",
+      "RefreshIcon",
+      "SearchIcon",
+      "SettingsIcon",
+      "ShareIcon",
+      "StarIcon",
+      "SuccessIcon",
+      "TrashIcon",
+      "UnlockIcon",
+      "UploadIcon",
+      "UserIcon",
+      "UsersIcon",
+      "WarningIcon"
+    ]
+  },
+  "entrypoints": {
+    ".": {
+      "requirements": [
+        {
+          "name": "react-native",
+          "kind": "peer",
+          "range": ">=0.81.0",
+          "optional": false
+        },
+        {
+          "name": "react-native-safe-area-context",
+          "kind": "peer",
+          "range": ">=5.6.0",
+          "optional": false
+        }
+      ]
+    },
+    "./tokens": {
+      "requirements": []
+    },
+    "./icons": {
+      "requirements": [
+        {
+          "name": "react-native",
+          "kind": "peer",
+          "range": ">=0.81.0",
+          "optional": false
+        },
+        {
+          "name": "react-native-svg",
+          "kind": "peer",
+          "range": ">=15.12.0",
+          "optional": true
+        },
+        {
+          "name": "lucide-react-native",
+          "kind": "peer",
+          "range": "^1.70.0",
+          "optional": true
+        }
+      ]
+    }
+  },
+  "components": {
+    "Button": {
+      "variants": ["primary", "secondary", "outline", "ghost", "destructive", "link"],
+      "sizes": ["sm", "md", "lg", "icon"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Input": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Textarea": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Card": {
+      "variants": ["default", "muted", "outline", "elevated", "interactive"],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Badge": {
+      "variants": ["default", "secondary", "success", "warning", "danger", "info", "outline"],
+      "sizes": ["sm", "md"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Checkbox": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "RadioGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Switch": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Select": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": ["Trigger", "Value", "Content", "Group", "Label", "Item", "Separator"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Tabs": {
+      "variants": [],
+      "sizes": [],
+      "members": ["List", "Trigger", "Content"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Dialog": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Trigger", "Content", "Header", "Footer", "Title", "Description", "Close"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Separator": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Heading": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Text": {
+      "variants": ["body", "handwriting"],
+      "sizes": ["xs", "sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Link": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Container": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Stack": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "FormField": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Label", "Control", "Description", "Error"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Center": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Cluster": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "AspectRatio": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "NumberField": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Slider": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Section": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Alert": {
+      "variants": ["info", "success", "warning", "danger"],
+      "sizes": [],
+      "members": ["Title", "Description"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Progress": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Skeleton": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Toast": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Avatar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Image", "Fallback"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "EmptyState": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Title", "Description", "Action"],
+      "verified": ["types", "render", "android-emulator"]
+    },
+    "Spinner": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render", "android-emulator"]
+    }
+  },
+  "tokens": {
+    "groups": {
+      "themes": [
+        "light.color.text.primary",
+        "light.color.text.secondary",
+        "light.color.text.muted",
+        "light.color.text.inverse",
+        "light.color.surface.canvas",
+        "light.color.surface.raised",
+        "light.color.surface.sunken",
+        "light.color.surface.inverse",
+        "light.color.border.default",
+        "light.color.border.strong",
+        "light.color.border.focus",
+        "light.color.action.primary",
+        "light.color.action.primaryHover",
+        "light.color.action.primaryText",
+        "light.color.action.secondary",
+        "light.color.action.secondaryHover",
+        "light.color.action.secondaryText",
+        "light.color.status.info",
+        "light.color.status.success",
+        "light.color.status.warning",
+        "light.color.status.danger",
+        "light.color.accent.forest",
+        "light.color.accent.forestVivid",
+        "light.color.accent.forestSoft",
+        "light.color.accent.sky",
+        "light.color.accent.skyVivid",
+        "light.color.accent.skySoft",
+        "light.color.accent.clay",
+        "light.color.accent.clayVivid",
+        "light.color.accent.claySoft",
+        "light.color.accent.honey",
+        "light.color.accent.honeyVivid",
+        "light.color.accent.honeySoft",
+        "light.color.accent.plum",
+        "light.color.accent.plumVivid",
+        "light.color.accent.plumSoft",
+        "light.color.accent.teal",
+        "light.color.accent.tealVivid",
+        "light.color.accent.tealSoft",
+        "light.color.accent.rose",
+        "light.color.accent.roseVivid",
+        "light.color.accent.roseSoft",
+        "light.color.accent.slate",
+        "light.color.accent.slateVivid",
+        "light.color.accent.slateSoft",
+        "dark.color.text.primary",
+        "dark.color.text.secondary",
+        "dark.color.text.muted",
+        "dark.color.text.inverse",
+        "dark.color.surface.canvas",
+        "dark.color.surface.raised",
+        "dark.color.surface.sunken",
+        "dark.color.surface.inverse",
+        "dark.color.border.default",
+        "dark.color.border.strong",
+        "dark.color.border.focus",
+        "dark.color.action.primary",
+        "dark.color.action.primaryHover",
+        "dark.color.action.primaryText",
+        "dark.color.action.secondary",
+        "dark.color.action.secondaryHover",
+        "dark.color.action.secondaryText",
+        "dark.color.status.info",
+        "dark.color.status.success",
+        "dark.color.status.warning",
+        "dark.color.status.danger",
+        "dark.color.accent.forest",
+        "dark.color.accent.forestVivid",
+        "dark.color.accent.forestSoft",
+        "dark.color.accent.sky",
+        "dark.color.accent.skyVivid",
+        "dark.color.accent.skySoft",
+        "dark.color.accent.clay",
+        "dark.color.accent.clayVivid",
+        "dark.color.accent.claySoft",
+        "dark.color.accent.honey",
+        "dark.color.accent.honeyVivid",
+        "dark.color.accent.honeySoft",
+        "dark.color.accent.plum",
+        "dark.color.accent.plumVivid",
+        "dark.color.accent.plumSoft",
+        "dark.color.accent.teal",
+        "dark.color.accent.tealVivid",
+        "dark.color.accent.tealSoft",
+        "dark.color.accent.rose",
+        "dark.color.accent.roseVivid",
+        "dark.color.accent.roseSoft",
+        "dark.color.accent.slate",
+        "dark.color.accent.slateVivid",
+        "dark.color.accent.slateSoft"
+      ],
+      "typography": [
+        "family.sans",
+        "family.display",
+        "family.mono",
+        "family.handwriting",
+        "size.xs",
+        "size.sm",
+        "size.md",
+        "size.lg",
+        "size.xl",
+        "size.2xl",
+        "size.3xl",
+        "size.4xl",
+        "weight.light",
+        "weight.normal",
+        "weight.medium",
+        "weight.semibold",
+        "weight.bold",
+        "lineHeight.tight",
+        "lineHeight.normal",
+        "lineHeight.relaxed",
+        "letterSpacing.tight",
+        "letterSpacing.normal",
+        "letterSpacing.wide"
+      ],
+      "spacing": [
+        "scale.0",
+        "scale.1",
+        "scale.2",
+        "scale.3",
+        "scale.4",
+        "scale.6",
+        "scale.8",
+        "scale.12",
+        "scale.16",
+        "scale.24",
+        "semantic.inline",
+        "semantic.inset",
+        "semantic.stack",
+        "semantic.section"
+      ],
+      "containers": ["narrow", "content", "wide", "full"],
+      "breakpoints": ["sm", "md", "lg", "xl"],
+      "layers": ["base", "dropdown", "sticky", "overlay", "modal", "toast", "tooltip"],
+      "radius": ["none", "sm", "md", "lg", "full"],
+      "shadow": ["sm", "md", "lg", "focus"],
+      "motion": [
+        "duration.fast",
+        "duration.normal",
+        "duration.slow",
+        "duration.reduced",
+        "easing.standard",
+        "easing.entrance",
+        "easing.exit",
+        "easing.spring"
+      ]
+    },
+    "artifacts": {
+      "typescript": "./tokens"
+    },
+    "source": {
+      "package": "@prism-system/ui-system-plr",
+      "version": "0.5.0",
+      "fingerprint": "fnv1a64-e49c32e1f366378f"
+    }
+  },
+  "docs": {
+    "readme": "./README.md",
+    "agents": "./AGENTS.md"
+  }
+}

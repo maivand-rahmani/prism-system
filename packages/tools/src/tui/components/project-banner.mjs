@@ -1,5 +1,5 @@
 import { Text } from "ink";
-import { MouseLayout } from "runeframe";
+
 import { displayValue } from "../utils/format.mjs";
 import { h, line, statusBadge } from "../primitives.mjs";
 
@@ -8,7 +8,6 @@ export function projectBanner(state, cwd, compact) {
     return line(
       [
         statusBadge("success", "Connected", "status"),
-        h(MouseLayout, { key: "gap", width: 1 }),
         h(
           Text,
           { key: "package", bold: true, wrap: "wrap" },
@@ -28,7 +27,6 @@ export function projectBanner(state, cwd, compact) {
     return line(
       [
         statusBadge("warning", "Installed · not connected", "status"),
-        h(MouseLayout, { key: "gap", width: 1 }),
         h(
           Text,
           { key: "package", bold: true, wrap: "wrap" },

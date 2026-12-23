@@ -9,6 +9,7 @@ dist
 build
 out
 .next
+.generated/
 TEMP/
 *.tsbuildinfo
 
@@ -20,11 +21,16 @@ coverage
 *.lcov
 .playwright-mcp
 qa-*.png
+quality/.harness/
+quality/report/
 
 # Environment
 .env
 .env.*
 !.env.example
+
+# Server state of ops/prism
+.state/
 
 # Logs
 *.log

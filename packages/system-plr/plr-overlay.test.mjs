@@ -96,7 +96,10 @@ const mockCore = {
   AlertDialogPrimitive,
   PopoverPrimitive,
   ToggleGroupPrimitive,
+  ToggleGroupRoot: ToggleGroupPrimitive.Root,
   ToolbarPrimitive,
+  ToolbarRoot: ToolbarPrimitive.Root,
+  ToolbarToggleGroupRoot: ToolbarPrimitive.ToggleGroup,
   cn: (...inputs) => inputs.filter(Boolean).join(" "),
 };
 
@@ -118,7 +121,7 @@ function loadComponent(folder, file) {
   const originalRequire = loaded.require.bind(loaded);
   loaded.require = (id) => {
     if (id === "@prism-system/ui-core") return mockCore;
-    if (id === "../../direction/index.js") return { useDirection: (dir) => dir };
+    if (id === "../../direction/index.js") return { useOwnDirection: (dir) => dir };
     return originalRequire(id);
   };
   loaded._compile(outputText, filename);

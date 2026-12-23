@@ -1,5 +1,6 @@
 import { Text } from "ink";
 import { Fragment } from "react";
+import { relative } from "node:path";
 import { MouseLayout } from "runeframe";
 import {
   commandText,
@@ -36,6 +37,40 @@ function renderConfirmationContent(props) {
   if (!pending) return h(Text, { dimColor: true }, "No change is waiting for confirmation.");
   const { action, preview } = pending;
   const type = pending.type ?? "mutation";
+  if (type === "component") {
+    const { plan, warnings } = preview;
+    return paragraph([
+      h(Heading, { key: "title" }, `Confirm new component ${plan.name}`),
+      h(
+        Text,
+        { key: "warning", wrap: "wrap" },
+        "These files are added to your project and belong to it. Existing files are never overwritten.",
+      ),
+      rule("COMPONENT", "component-target-rule"),
+      keyValue("PURPOSE", plan.component.summary, { key: "purpose" }),
+      ...plan.platforms.map((platform) =>
+        keyValue(`IMPORT · ${platform.toUpperCase()}`, plan.component.platforms[platform].import, {
+          key: `import-${platform}`,
+        }),
+      ),
+      paragraph(
+        [
+          h(Text, { key: "files-title", color: "cyan", bold: true }, "Planned files"),
+          ...plan.files.map(({ path, before }) =>
+            h(
+              Text,
+              { key: path, wrap: "wrap" },
+              `• ${relative(plan.consumerRoot, path)} · ${before === null ? "new" : "update"}`,
+            ),
+          ),
+        ],
+        { key: "component-files" },
+      ),
+      ...warnings.map((warning, index) =>
+        h(Text, { key: `warning-${index}`, color: "yellow", wrap: "wrap" }, `Then: ${warning}`),
+      ),
+    ]);
+  }
   if (type === "skill") {
     const plan = isRecord(preview.result) ? preview.result : preview;
     const expected = isRecord(plan.expectedPlan) ? plan.expectedPlan : {};

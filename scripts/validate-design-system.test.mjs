@@ -961,6 +961,7 @@ function addIconCatalog({ pkgDir }, names = [...ICON_NAMES]) {
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
   pkg.exports["./icons"] = {
     types: "./dist/icons/index.d.ts",
+    webpack: "./dist/icons/client.mjs",
     import: "./dist/icons/index.mjs",
     require: "./dist/icons/index.js",
   };
@@ -1010,11 +1011,13 @@ function writeIconArtifacts(pkgDir, names) {
     "dist/icons/index.d.ts",
     `${exports.map((name) => `declare const ${name}: unknown;`).join("\n")}\nexport { ${exports.join(", ")} };\n`,
   );
-  writeFile(
-    pkgDir,
-    "dist/icons/index.mjs",
-    `${exports.map((name) => `const ${name} = () => null;`).join("\n")}\nexport { ${exports.join(", ")} };\n`,
-  );
+  for (const file of ["index.mjs", "client.mjs"]) {
+    writeFile(
+      pkgDir,
+      `dist/icons/${file}`,
+      `${exports.map((name) => `const ${name} = () => null;`).join("\n")}\nexport { ${exports.join(", ")} };\n`,
+    );
+  }
   writeFile(
     pkgDir,
     "dist/icons/index.js",
@@ -1152,7 +1155,7 @@ test("an incorrect ./icons export target is rejected", () => {
   assert.equal(result.ok, false);
   assert.match(
     failureText(result),
-    /package\.json exports\["\.\/icons"\] must be exactly \{"types":"\.\/dist\/icons\/index\.d\.ts","import":"\.\/dist\/icons\/index\.mjs","require":"\.\/dist\/icons\/index\.js"\}/,
+    /package\.json exports\["\.\/icons"\] must be exactly \{"types":"\.\/dist\/icons\/index\.d\.ts","webpack":"\.\/dist\/icons\/client\.mjs","import":"\.\/dist\/icons\/index\.mjs","require":"\.\/dist\/icons\/index\.js"\}/,
   );
 });
 

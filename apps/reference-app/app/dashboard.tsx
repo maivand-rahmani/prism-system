@@ -1069,7 +1069,7 @@ export function Dashboard() {
                       <Badge variant={metric.label === "Open requests" ? "warning" : "success"}>
                         {metric.change}
                       </Badge>
-                      <span>{metric.detail}</span>
+                      <span className="metric-note">{metric.detail}</span>
                     </div>
                   </Card.Content>
                 </Card>
@@ -1215,6 +1215,7 @@ export function Dashboard() {
                   id="activity"
                   role="table"
                   aria-label="Recent activity"
+                  tabIndex={0}
                 >
                   <div className="activity-head" role="row">
                     <span role="columnheader">Member</span>

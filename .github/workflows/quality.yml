@@ -1,0 +1,87 @@
+name: Browser quality
+
+# Two scopes share one definition:
+#   pull-request  Chromium behavior, accessibility, layout, and touch; visual
+#                 regression; the built Showcase and Reference App; every
+#                 recipe in every state.
+#   full          The above plus Firefox, WebKit, the emulated iPhone, a clean
+#                 Next.js consumer, a clean Expo bundle, the packed MCP server, and
+#                 the React 18/19 extension matrix.
+
+on:
+  workflow_call:
+    inputs:
+      scope:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Which set of checks to run
+        required: true
+        default: full
+        type: choice
+        options: [full, pull-request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    # The tag must equal the @playwright/test version (checked by a unit test).
+    # One image for everyone keeps font rasterization, and so baselines, stable.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","recipes","engines","apps-engines","recipes-engines","next","expo","mcp","extensions"]' || '["components","visual","apps","recipes"]') }}
+    env:
+      HOME: /root
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        with:
+          version: 10.34.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build --filter "./packages/*"
+
+      - name: Build apps
+        if: startsWith(matrix.check, 'apps') || startsWith(matrix.check, 'recipes')
+        run: pnpm build --filter "./apps/*"
+
+      - name: Run ${{ matrix.check }}
+        run: >-
+          ${{ matrix.check == 'extensions'
+          && 'node scripts/check-custom-components.mjs'
+          || format('pnpm quality:{0}', matrix.check) }}
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-${{ matrix.check }}
+          # A missing baseline is written next to the others, ready to review.
+          path: |
+            quality/report
+            quality/tests/__screenshots__
+          if-no-files-found: ignore
+          retention-days: 14

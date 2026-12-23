@@ -1,0 +1,12 @@
+{
+  "title": "Article",
+  "summary": "A reading page: category, title, lead, sections, and one call to action at the end.",
+  "category": "information",
+  "states": ["default"],
+  "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+  "accessibility": [
+    "The page has one h1, and every section is a region named by its own h2.",
+    "The publication date is a machine-readable time element."
+  ],
+  "verified": { "web": ["types", "render", "a11y"] }
+}

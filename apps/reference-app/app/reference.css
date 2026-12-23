@@ -37,6 +37,7 @@ body {
   --maivand-a-surface: var(--maivand-a-color-surface-raised);
   --maivand-a-ink: var(--maivand-a-color-text-primary);
   --maivand-a-ink-muted: var(--maivand-a-color-text-muted);
+  --maivand-a-ink-soft: var(--maivand-a-color-text-secondary);
   --maivand-a-line: var(--maivand-a-color-border-default);
   --maivand-a-accent: var(--maivand-a-color-action-primary);
   --maivand-a-accent-soft: var(--maivand-a-color-action-secondary);
@@ -50,6 +51,7 @@ body {
   --maivand-a-surface: var(--maivand-plr-color-surface-raised);
   --maivand-a-ink: var(--maivand-plr-color-text-primary);
   --maivand-a-ink-muted: var(--maivand-plr-color-text-muted);
+  --maivand-a-ink-soft: var(--maivand-plr-color-text-secondary);
   --maivand-a-line: var(--maivand-plr-color-border-default);
   --maivand-a-accent: var(--maivand-plr-color-action-primary);
   --maivand-a-accent-soft: var(--maivand-plr-color-action-secondary);
@@ -299,7 +301,7 @@ body {
   flex-wrap: wrap;
   gap: 7px;
 }
-.metric-detail > span {
+.metric-detail > .metric-note {
   color: var(--maivand-a-ink-muted);
   font-size: 10px;
 }
@@ -411,7 +413,7 @@ body {
   font-size: 12px;
 }
 .pulse-list small {
-  color: var(--maivand-a-ink-muted);
+  color: var(--maivand-a-ink-soft);
   font-size: 10px;
 }
 .pulse-dot {
@@ -621,7 +623,7 @@ body {
 [data-system="system-b"] .crumb,
 [data-system="system-b"] .eyebrow,
 [data-system="system-b"] .metric-label,
-[data-system="system-b"] .metric-detail > span,
+[data-system="system-b"] .metric-detail > .metric-note,
 [data-system="system-b"] .surface-heading p,
 [data-system="system-b"] .activity-head,
 [data-system="system-b"] .activity-row > small,

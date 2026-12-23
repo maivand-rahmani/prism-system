@@ -1,0 +1,28 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/config/**",
+        "$TURBO_ROOT$/templates/**",
+        "$TURBO_ROOT$/scripts/**",
+        "$TURBO_ROOT$/examples/*/prism.components.json",
+        "$TURBO_ROOT$/packages/*/design-system.json",
+        "$TURBO_ROOT$/packages/*/tokens.source.json"
+      ]
+    },
+    "typecheck": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/config/**",
+        "$TURBO_ROOT$/templates/**",
+        "$TURBO_ROOT$/scripts/**",
+        "$TURBO_ROOT$/examples/*/prism.components.json",
+        "$TURBO_ROOT$/packages/*/design-system.json",
+        "$TURBO_ROOT$/packages/*/tokens.source.json"
+      ]
+    }
+  }
+}

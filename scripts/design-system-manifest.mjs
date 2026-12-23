@@ -54,6 +54,35 @@ import {
   repoRoot,
   toPackageName,
 } from "./register-design-system.mjs";
+// The vocabulary and the token engine are owned by the platform-neutral
+// contract package. Its runtime modules are plain JavaScript, so these scripts
+// read them from source and need no prior build.
+import { collectManifestFailures } from "../packages/contract/src/catalog/manifest.js";
+import {
+  CAPABILITY_CATEGORIES,
+  CAPABILITY_CATEGORY_KEYS,
+  COMPONENT_NAMES,
+  CONTRACT_VERSION,
+  OPTIONAL_COMPONENTS,
+  REQUIRED_COMPONENTS,
+} from "../packages/contract/src/components.js";
+import {
+  ICON_CATEGORIES,
+  ICON_EXPORT_NAMES,
+  ICON_EXPORT_SUFFIX,
+  ICON_NAMES,
+  iconExportName,
+  isCanonicalIconExportName,
+} from "../packages/contract/src/icons.js";
+import {
+  TOKENS_SOURCE_FILENAME,
+  TOKENS_SOURCE_SCHEMA_URL,
+  TOKENS_SOURCE_SCHEMA_VERSION,
+  TOKEN_GROUP_KEYS,
+  flattenTokenNames,
+  parseTokenSource,
+  resolveTokenSource,
+} from "../packages/contract/src/tokens/source.js";
 import {
   TOKEN_NAMESPACE_PATTERN,
   TOKEN_NAME_FIELDS,
@@ -61,6 +90,33 @@ import {
   checkTokenArtifactFiles,
   tokenNaming,
 } from "./design-system-tokens.mjs";
+import {
+  NATIVE_PACKAGE_SUFFIX,
+  buildNativeManifest,
+  findNativePackageDir,
+  renderNativeSourceFiles,
+} from "./native-design-system-manifest.mjs";
+
+export {
+  CAPABILITY_CATEGORIES,
+  CAPABILITY_CATEGORY_KEYS,
+  COMPONENT_NAMES,
+  CONTRACT_VERSION,
+  ICON_CATEGORIES,
+  ICON_EXPORT_NAMES,
+  ICON_EXPORT_SUFFIX,
+  ICON_NAMES,
+  OPTIONAL_COMPONENTS,
+  REQUIRED_COMPONENTS,
+  TOKENS_SOURCE_FILENAME,
+  TOKENS_SOURCE_SCHEMA_URL,
+  TOKENS_SOURCE_SCHEMA_VERSION,
+  TOKEN_GROUP_KEYS,
+  iconExportName,
+  isCanonicalIconExportName,
+  parseTokenSource,
+  resolveTokenSource,
+};
 
 /** The explicit, package-owned API descriptor. Never shipped in the tarball. */
 export const DESIGN_SYSTEM_SOURCE_FILENAME = "design-system.source.json";
@@ -92,8 +148,6 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
  * shipped consumer manifest shape.
  */
 export const DESIGN_SYSTEM_SCHEMA_VERSION = 4;
-/** The single current numeric component contract version. */
-export const CONTRACT_VERSION = 4;
 /**
  * Version of the generated, shipped manifest schema (`design-system.json`).
  *
@@ -112,250 +166,6 @@ export const SOURCE_SCHEMA_URL =
   "https://github.com/maivand-rahmani/prism-system/schemas/design-system.source.schema.json";
 export const GENERATED_MARKER = "prism-system/design-system-manifest";
 
-/* -------------------------------------------------------------------------- */
-/* Contract constants                                                         */
-/* -------------------------------------------------------------------------- */
-
-/** The 29 canonical required component names, in order. */
-export const REQUIRED_COMPONENTS = Object.freeze([
-  "Button",
-  "Input",
-  "Textarea",
-  "Card",
-  "Badge",
-  "Checkbox",
-  "RadioGroup",
-  "Switch",
-  "Select",
-  "Tabs",
-  "Dialog",
-  "DropdownMenu",
-  "Tooltip",
-  "Separator",
-  "Heading",
-  "Text",
-  "Link",
-  "Container",
-  "Stack",
-  "FormField",
-  "Center",
-  "Cluster",
-  "Sidebar",
-  "AspectRatio",
-  "Combobox",
-  "DatePicker",
-  "NumberField",
-  "Slider",
-  "FileUpload",
-]);
-
-/**
- * The 31 optional component names a system may implement, in order.
- * Absence means unavailable; any other declared name fails closed.
- *
- * The final fourteen names are appended without capability-category
- * membership: the canonical categories stay scoped, not exhaustive.
- */
-export const OPTIONAL_COMPONENTS = Object.freeze([
-  "Grid",
-  "Section",
-  "Fieldset",
-  "Alert",
-  "Progress",
-  "Skeleton",
-  "Toast",
-  "Accordion",
-  "Avatar",
-  "Breadcrumbs",
-  "Pagination",
-  "Table",
-  "Metric",
-  "DescriptionList",
-  "Timeline",
-  "Meter",
-  "EmptyState",
-  "Popover",
-  "AlertDialog",
-  "ToggleGroup",
-  "Toolbar",
-  "TagGroup",
-  "ListBox",
-  "TreeView",
-  "TimeField",
-  "SearchField",
-  "CheckboxGroup",
-  "RangeSlider",
-  "DateRangePicker",
-  "Spinner",
-  "FileDropzone",
-]);
-
-/** Every component name a descriptor or manifest may declare. */
-export const COMPONENT_NAMES = Object.freeze([...REQUIRED_COMPONENTS, ...OPTIONAL_COMPONENTS]);
-
-/**
- * The five canonical icon groups, in presentation order. Category membership is
- * metadata only; availability is only the presence of a name in a system's
- * declared `icons.names`.
- */
-export const ICON_CATEGORIES = Object.freeze({
-  navigation: Object.freeze([
-    "ArrowLeft",
-    "ArrowRight",
-    "ArrowUp",
-    "ArrowDown",
-    "ChevronLeft",
-    "ChevronRight",
-    "ChevronUp",
-    "ChevronDown",
-    "Menu",
-    "Home",
-  ]),
-  actions: Object.freeze([
-    "Plus",
-    "Minus",
-    "Close",
-    "Check",
-    "Search",
-    "Filter",
-    "Settings",
-    "Edit",
-    "Trash",
-    "Copy",
-  ]),
-  files: Object.freeze([
-    "Download",
-    "Upload",
-    "Share",
-    "Link",
-    "ExternalLink",
-    "File",
-    "Folder",
-    "Image",
-    "Calendar",
-    "Clock",
-  ]),
-  feedback: Object.freeze([
-    "Info",
-    "Help",
-    "Warning",
-    "Error",
-    "Success",
-    "Loading",
-    "Eye",
-    "EyeOff",
-    "Lock",
-    "Unlock",
-  ]),
-  interface: Object.freeze([
-    "User",
-    "Users",
-    "Mail",
-    "Bell",
-    "Heart",
-    "Star",
-    "MoreHorizontal",
-    "MoreVertical",
-    "Refresh",
-    "LogOut",
-  ]),
-});
-
-/** All fifty canonical icon names, in canonical order. */
-export const ICON_NAMES = Object.freeze([
-  ...ICON_CATEGORIES.navigation,
-  ...ICON_CATEGORIES.actions,
-  ...ICON_CATEGORIES.files,
-  ...ICON_CATEGORIES.feedback,
-  ...ICON_CATEGORIES.interface,
-]);
-
-/** The one stable suffix every public icon component export uses. */
-export const ICON_EXPORT_SUFFIX = "Icon";
-
-/** A public icon component export name for a canonical icon name. */
-export function iconExportName(name) {
-  return `${name}${ICON_EXPORT_SUFFIX}`;
-}
-
-/** Every public icon export name, in canonical order. */
-export const ICON_EXPORT_NAMES = Object.freeze(ICON_NAMES.map(iconExportName));
-
-/** Whether a public export name is exactly a canonical icon export. */
-export function isCanonicalIconExportName(value) {
-  return (
-    typeof value === "string" &&
-    value.endsWith(ICON_EXPORT_SUFFIX) &&
-    ICON_NAMES.includes(value.slice(0, -ICON_EXPORT_SUFFIX.length))
-  );
-}
-
-/**
- * The canonical capability-category inventory generated into every shipped
- * manifest. This is the single definition of which scoped component families
- * each category covers: per-class arrays list the required or optional
- * components the category may expose, in canonical order. Availability is
- * determined only by the names present in a system's `components` map; this
- * inventory is a generated category-membership reference and is never declared
- * in a package-owned source descriptor.
- */
-export const CAPABILITY_CATEGORIES = Object.freeze({
-  composition: Object.freeze({
-    required: Object.freeze(["Container", "Stack", "Center", "Cluster", "Sidebar", "AspectRatio"]),
-    optional: Object.freeze(["Grid", "Section"]),
-  }),
-  forms: Object.freeze({
-    required: Object.freeze([
-      "FormField",
-      "Combobox",
-      "DatePicker",
-      "NumberField",
-      "Slider",
-      "FileUpload",
-    ]),
-    optional: Object.freeze([]),
-  }),
-  "data-display": Object.freeze({
-    required: Object.freeze([]),
-    optional: Object.freeze([
-      "Table",
-      "Pagination",
-      "Progress",
-      "Metric",
-      "DescriptionList",
-      "Timeline",
-      "Meter",
-      "EmptyState",
-    ]),
-  }),
-});
-
-/** Canonical capability-category keys, in generation order. */
-export const CAPABILITY_CATEGORY_KEYS = Object.freeze(Object.keys(CAPABILITY_CATEGORIES));
-
-/** Token source schema version. */
-export const TOKENS_SOURCE_SCHEMA_VERSION = 1;
-
-/** The package-owned semantic token source. Never shipped in the tarball. */
-export const TOKENS_SOURCE_FILENAME = "tokens.source.json";
-
-/** `$schema` reference written into the token source. */
-export const TOKENS_SOURCE_SCHEMA_URL =
-  "https://github.com/maivand-rahmani/prism-system/schemas/tokens.source.schema.json";
-
-/** Token group keys exposed by a manifest, matching the token source groups. */
-export const TOKEN_GROUP_KEYS = Object.freeze([
-  "themes",
-  "typography",
-  "spacing",
-  "containers",
-  "breakpoints",
-  "layers",
-  "radius",
-  "shadow",
-  "motion",
-]);
-
 const SOURCE_ROOT_FIELDS = Object.freeze([
   "$schema",
   "schemaVersion",
@@ -366,26 +176,6 @@ const SOURCE_ROOT_FIELDS = Object.freeze([
   "design",
   "rules",
   "entrypoints",
-  "extensions",
-  "docs",
-]);
-const MANIFEST_ROOT_FIELDS = Object.freeze([
-  "$schema",
-  "schemaVersion",
-  "generated",
-  "contractVersion",
-  "id",
-  "name",
-  "package",
-  "version",
-  "exports",
-  "publicApi",
-  "entrypoints",
-  "components",
-  "capabilities",
-  "design",
-  "rules",
-  "tokens",
   "extensions",
   "docs",
 ]);
@@ -407,7 +197,6 @@ const DOC_FIELDS = Object.freeze([
   "components",
   "usage",
 ]);
-const TOKEN_ARTIFACT_FIELDS = Object.freeze(["typescript", "css", "tailwind"]);
 
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
@@ -899,82 +688,6 @@ function normalizeComponents(raw, label) {
   return components;
 }
 
-/**
- * Validate the generated manifest's canonical capability-category inventory.
- * The categories must be exactly the canonical keys; each category must declare
- * both classes; every name must be unique, a known component, and of the class
- * its array represents; and each array must equal the canonical sequence
- * exactly (same membership and same order). Availability itself is never
- * determined here: it stays a question about the per-system `components` map.
- */
-function normalizeCapabilities(raw) {
-  const label = `${DESIGN_SYSTEM_MANIFEST_FILENAME} "capabilities"`;
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  assertKnownFields(raw, ["categories"], label);
-
-  const categoriesLabel = `${label} "categories"`;
-  const categories = raw.categories;
-  if (!isPlainObject(categories)) {
-    throw new Error(`${categoriesLabel} must be an object.`);
-  }
-  const declaredKeys = Object.keys(categories);
-  const missing = CAPABILITY_CATEGORY_KEYS.filter((key) => !declaredKeys.includes(key));
-  const unknown = declaredKeys.filter((key) => !CAPABILITY_CATEGORY_KEYS.includes(key));
-  if (missing.length > 0 || unknown.length > 0) {
-    throw new Error(
-      `${categoriesLabel} must declare exactly the canonical capability categories.` +
-        `${missing.length > 0 ? ` Missing: ${missing.join(", ")}.` : ""}${
-          unknown.length > 0 ? ` Unknown: ${unknown.join(", ")}.` : ""
-        }`,
-    );
-  }
-
-  const normalized = {};
-  for (const key of CAPABILITY_CATEGORY_KEYS) {
-    const categoryLabel = `${categoriesLabel}["${key}"]`;
-    const category = categories[key];
-    if (!isPlainObject(category)) {
-      throw new Error(`${categoryLabel} must be an object.`);
-    }
-    assertKnownFields(category, ["required", "optional"], categoryLabel);
-    normalized[key] = {};
-    for (const [className, members] of [
-      ["required", REQUIRED_COMPONENTS],
-      ["optional", OPTIONAL_COMPONENTS],
-    ]) {
-      const classLabel = `${categoryLabel}.${className}`;
-      if (!(className in category)) {
-        throw new Error(`${categoryLabel} is missing required field "${className}".`);
-      }
-      const names = requireStringArray(category[className], classLabel);
-      const unknownNames = names.filter((name) => !COMPONENT_NAMES.includes(name));
-      if (unknownNames.length > 0) {
-        throw new Error(
-          `${classLabel} contains unknown component name(s): ${unknownNames.join(", ")}.`,
-        );
-      }
-      const wrongClass = names.filter((name) => !members.includes(name));
-      if (wrongClass.length > 0) {
-        throw new Error(
-          `${classLabel} must list only ${className} components; wrong class: ` +
-            `${wrongClass.join(", ")}.`,
-        );
-      }
-      const canonical = CAPABILITY_CATEGORIES[key][className];
-      if (JSON.stringify(names) !== JSON.stringify([...canonical])) {
-        throw new Error(
-          `${classLabel} must be exactly ${JSON.stringify([...canonical])} in canonical order ` +
-            `(received ${JSON.stringify(names)}).`,
-        );
-      }
-      normalized[key][className] = names;
-    }
-  }
-  return { categories: normalized };
-}
-
 /** A fresh, mutable copy of the canonical capability inventory for generation. */
 export function buildCapabilityCategories() {
   const categories = {};
@@ -1011,47 +724,6 @@ function normalizeDocs(raw, label, requireCore) {
   return docs;
 }
 
-/** Validate the generated manifest's token group names, artifacts, and naming. */
-function normalizeTokenManifest(raw) {
-  const label = `${DESIGN_SYSTEM_MANIFEST_FILENAME} "tokens"`;
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  assertKnownFields(raw, ["groups", "artifacts", "names"], label);
-
-  const groupsLabel = `${label} "groups"`;
-  if (!isPlainObject(raw.groups)) {
-    throw new Error(`${groupsLabel} must be an object.`);
-  }
-  assertKnownFields(raw.groups, TOKEN_GROUP_KEYS, groupsLabel);
-  const groups = {};
-  for (const key of TOKEN_GROUP_KEYS) {
-    if (!(key in raw.groups)) {
-      throw new Error(`${groupsLabel} is missing required group "${key}".`);
-    }
-    groups[key] = requireStringArray(raw.groups[key], `${groupsLabel}.${key}`);
-  }
-
-  const artifactsLabel = `${label} "artifacts"`;
-  if (!isPlainObject(raw.artifacts)) {
-    throw new Error(`${artifactsLabel} must be an object.`);
-  }
-  assertKnownFields(raw.artifacts, TOKEN_ARTIFACT_FIELDS, artifactsLabel);
-  const artifacts = {};
-  for (const key of TOKEN_ARTIFACT_FIELDS) {
-    const value = raw.artifacts[key];
-    if (typeof value !== "string" || !value.startsWith("./") || value.length <= 2) {
-      throw new Error(
-        `${artifactsLabel}.${key} must be a package-relative path starting with "./" ` +
-          `(received ${JSON.stringify(value ?? null)}).`,
-      );
-    }
-    artifacts[key] = value;
-  }
-
-  return { groups, artifacts, names: normalizeTokenNames(raw.names, label) };
-}
-
 /**
  * Validate the manifest `tokens.names` block: exactly the two required naming
  * fields, each a safe lower-kebab namespace. Missing, unknown, or malformed
@@ -1079,168 +751,6 @@ function normalizeTokenNames(raw, tokensLabel) {
     names[key] = value;
   }
   return names;
-}
-
-function normalizePublicApi(raw, label) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  const publicApi = {};
-  for (const [subpath, members] of Object.entries(raw)) {
-    publicApi[subpath] = requireStringArray(members, `${label}["${subpath}"]`);
-  }
-  return publicApi;
-}
-
-/**
- * Validate the manifest's required `entrypoints` map: "." and "./tokens" are
- * always present, declared code entries are additional lower-kebab subpaths,
- * and every entry carries an explicit requirements list whose records use the
- * exact `dependency`/`peer` kinds and package.json-derived ranges.
- */
-function normalizeManifestEntrypoints(raw, label) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  const keys = Object.keys(raw);
-  for (const required of [".", "./tokens"]) {
-    if (!(required in raw))
-      throw new Error(`${label} is missing required entrypoint "${required}".`);
-  }
-  const entrypoints = {};
-  for (const key of keys) {
-    const entryLabel = `${label}["${key}"]`;
-    if (!ENTRYPOINT_KEY_PATTERN.test(key)) {
-      throw new Error(
-        `${entryLabel} must be "." or a concrete lower-kebab "./subpath" ` +
-          `(received ${JSON.stringify(key)}).`,
-      );
-    }
-    const value = raw[key];
-    if (!isPlainObject(value)) {
-      throw new Error(`${entryLabel} must be an object.`);
-    }
-    assertKnownFields(value, ["requirements"], entryLabel);
-    if (!("requirements" in value)) {
-      throw new Error(`${entryLabel} is missing required field "requirements".`);
-    }
-    if (!Array.isArray(value.requirements)) {
-      throw new Error(`${entryLabel}.requirements must be an array.`);
-    }
-    const seen = new Set();
-    entrypoints[key] = {
-      requirements: value.requirements.map((record, index) => {
-        const recordLabel = `${entryLabel}.requirements[${index}]`;
-        if (!isPlainObject(record)) throw new Error(`${recordLabel} must be an object.`);
-        assertKnownFields(record, ["name", "kind", "range", "optional"], recordLabel);
-        for (const field of ["name", "kind", "range", "optional"]) {
-          if (!(field in record)) {
-            throw new Error(`${recordLabel} is missing required field "${field}".`);
-          }
-        }
-        const name = requireNonEmptyString(record.name, `${recordLabel}.name`);
-        if (seen.has(name)) {
-          throw new Error(`${entryLabel}.requirements contains duplicate name "${name}".`);
-        }
-        seen.add(name);
-        if (record.kind !== "dependency" && record.kind !== "peer") {
-          throw new Error(
-            `${recordLabel}.kind must be exactly "dependency" or "peer" ` +
-              `(received ${JSON.stringify(record.kind ?? null)}).`,
-          );
-        }
-        if (typeof record.range !== "string" || record.range.trim().length === 0) {
-          throw new Error(`${recordLabel}.range must be a non-empty string.`);
-        }
-        if (typeof record.optional !== "boolean") {
-          throw new Error(`${recordLabel}.optional must be a boolean.`);
-        }
-        return { name, kind: record.kind, range: record.range, optional: record.optional };
-      }),
-    };
-  }
-  return entrypoints;
-}
-
-/**
- * Validate the relationship between `entrypoints`, `publicApi`, and the
- * optional `extensions` map, plus the reserved `./icons` entrypoint convention:
- * every entrypoint has exactly one publicApi member list, every extension names
- * a declared entrypoint that publicly exports it, extension names are never
- * canonical component names, and an icon entrypoint's public API is exactly the
- * canonical `${Name}Icon` exports (never mixed with another entrypoint).
- */
-function validateManifestCatalog({ entrypoints, publicApi, extensions }) {
-  const entrypointKeys = Object.keys(entrypoints);
-  const publicApiKeys = Object.keys(publicApi);
-  const missing = entrypointKeys.filter((key) => !publicApiKeys.includes(key));
-  const unknown = publicApiKeys.filter((key) => !entrypointKeys.includes(key));
-  if (missing.length > 0 || unknown.length > 0) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "publicApi" must declare exactly the entrypoints.` +
-        `${missing.length > 0 ? ` Missing: ${missing.join(", ")}.` : ""}${
-          unknown.length > 0 ? ` Unknown: ${unknown.join(", ")}.` : ""
-        }`,
-    );
-  }
-  if (extensions !== undefined) {
-    for (const [name, extension] of Object.entries(extensions)) {
-      if (extension.entrypoint === "./tokens") {
-        throw new Error(
-          `${DESIGN_SYSTEM_MANIFEST_FILENAME} extension "${name}" must not use the ` +
-            `server-only token entrypoint.`,
-        );
-      }
-      if (!(extension.entrypoint in entrypoints)) {
-        throw new Error(
-          `${DESIGN_SYSTEM_MANIFEST_FILENAME} extension "${name}" entrypoint ` +
-            `${JSON.stringify(extension.entrypoint)} is not declared in "entrypoints".`,
-        );
-      }
-      if (!publicApi[extension.entrypoint]?.includes(name)) {
-        throw new Error(
-          `${DESIGN_SYSTEM_MANIFEST_FILENAME} extension "${name}" is not listed in ` +
-            `"publicApi" for ${JSON.stringify(extension.entrypoint)}.`,
-        );
-      }
-    }
-  }
-  validateIconEntrypoint({ entrypoints, publicApi });
-}
-
-/**
- * Validate the reserved `./icons` catalog convention in a manifest: the
- * entrypoint is optional, but when present its public API must be a nonempty
- * list of canonical `${Name}Icon` exports, and those exports may not appear on
- * any other entrypoint. The manifest stays schema 5: availability is the real
- * public API, never a second declaration.
- */
-function validateIconEntrypoint({ entrypoints, publicApi }) {
-  for (const [key, names] of Object.entries(publicApi)) {
-    if (key === "./icons") continue;
-    const misplaced = names.filter((name) => isCanonicalIconExportName(name));
-    if (misplaced.length > 0) {
-      throw new Error(
-        `${DESIGN_SYSTEM_MANIFEST_FILENAME} publishes canonical icon export(s) ` +
-          `${misplaced.join(", ")} from ${JSON.stringify(key)}; every icon export must come ` +
-          `from the single reserved "./icons" entrypoint.`,
-      );
-    }
-  }
-  if (!("./icons" in entrypoints)) return;
-  const names = publicApi["./icons"] ?? [];
-  if (names.length === 0) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} entrypoint "./icons" must publish at least one icon.`,
-    );
-  }
-  const invalid = names.filter((name) => !isCanonicalIconExportName(name));
-  if (invalid.length > 0) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} publicApi["./icons"] must contain only canonical ` +
-        `"${ICON_EXPORT_SUFFIX}"-suffixed icon exports; invalid: ${invalid.join(", ")}.`,
-    );
-  }
 }
 
 /** Read and validate a package-owned `design-system.source.json`. */
@@ -1283,463 +793,8 @@ export function parseSourceDescriptor(raw) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Token source validation                                                    */
+/* Token source                                                               */
 /* -------------------------------------------------------------------------- */
-
-const DIMENSION_UNITS = Object.freeze(["px", "rem", "em", "ch", "vw", "vh", "%"]);
-const ABSOLUTE_UNITS = Object.freeze(["px", "rem", "em"]);
-const NONNEGATIVE_DIMENSION_PATTERN = /^(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em|ch|vw|vh|%)$/;
-const SIGNED_DIMENSION_PATTERN = /^-?(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em|ch|vw|vh|%)$/;
-const NONNEGATIVE_ABSOLUTE_DIMENSION_PATTERN = /^(?:\d+(?:\.\d+)?|\.\d+)(px|rem|em)$/;
-const TIME_PATTERN = /^(?:\d+(?:\.\d+)?|\.\d+)(ms|s)$/;
-const DECLARATION_DELIMITERS = /[;{}<>!]/;
-
-function tokenLeaf(validate, describe) {
-  return { leaf: true, validate, describe };
-}
-
-function tokenObject(properties, required) {
-  return {
-    leaf: false,
-    properties,
-    required: required ?? Object.keys(properties),
-  };
-}
-
-function colorLeaf() {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "string" && value.trim().length > 0 && !DECLARATION_DELIMITERS.test(value)
-        ? null
-        : `must be a safe CSS color literal with no declaration delimiters (received ${JSON.stringify(
-            value,
-          )}).`,
-    "a color literal",
-  );
-}
-
-/**
- * A finite CSS length leaf. Dimensions are non-negative by default; only
- * `typography.letterSpacing` opts into signed values. `absoluteOnly` narrows
- * the allowed units to px/rem/em (breakpoints) and is always non-negative.
- */
-function dimensionLeaf({ absoluteOnly = false, signed = false } = {}) {
-  const units = absoluteOnly ? ABSOLUTE_UNITS : DIMENSION_UNITS;
-  const unitList =
-    units.length < 2
-      ? units.join("")
-      : `${units.slice(0, -1).join(", ")}, or ${units[units.length - 1]}`;
-  const pattern = absoluteOnly
-    ? NONNEGATIVE_ABSOLUTE_DIMENSION_PATTERN
-    : signed
-      ? SIGNED_DIMENSION_PATTERN
-      : NONNEGATIVE_DIMENSION_PATTERN;
-  return tokenLeaf(
-    (value) => {
-      if (typeof value !== "string") {
-        return `must be a valid length using ${unitList} (received ${JSON.stringify(value)}).`;
-      }
-      if (!pattern.test(value)) {
-        return `must be a valid length using ${unitList} (received ${JSON.stringify(value)}).`;
-      }
-      return null;
-    },
-    absoluteOnly ? "an absolute length (px, rem, em)" : "a length",
-  );
-}
-
-function timeLeaf() {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "string" && TIME_PATTERN.test(value)
-        ? null
-        : `must be a valid duration using ms or s (received ${JSON.stringify(value)}).`,
-    "a time duration",
-  );
-}
-
-function integerLeaf(describe = "an integer", min = undefined) {
-  return tokenLeaf(
-    (value) =>
-      Number.isInteger(value) && (min === undefined || value >= min)
-        ? null
-        : `must be ${describe} (received ${JSON.stringify(value)}).`,
-    describe,
-  );
-}
-
-function positiveNumberLeaf() {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "number" && Number.isFinite(value) && value > 0
-        ? null
-        : `must be a positive number (received ${JSON.stringify(value)}).`,
-    "a positive number",
-  );
-}
-
-function lineHeightLeaf() {
-  const describe = "a line height (positive number or length)";
-  return tokenLeaf((value) => {
-    if (typeof value === "number") {
-      return Number.isFinite(value) && value > 0
-        ? null
-        : `must be a positive number or a valid length (received ${JSON.stringify(value)}).`;
-    }
-    if (typeof value === "string" && NONNEGATIVE_DIMENSION_PATTERN.test(value)) return null;
-    return `must be a positive number or a valid length (received ${JSON.stringify(value)}).`;
-  }, describe);
-}
-
-function fontWeightLeaf() {
-  return tokenLeaf(
-    (value) =>
-      Number.isInteger(value) && value >= 100 && value <= 900
-        ? null
-        : `must be a font weight between 100 and 900 (received ${JSON.stringify(value)}).`,
-    "a font weight",
-  );
-}
-
-function safeStringLeaf(describe) {
-  return tokenLeaf(
-    (value) =>
-      typeof value === "string" && value.trim().length > 0 && !DECLARATION_DELIMITERS.test(value)
-        ? null
-        : `must be ${describe} (received ${JSON.stringify(value)}).`,
-    describe,
-  );
-}
-
-/** The eight optional categorical hues, each with a solid, vivid, and soft tone. */
-const ACCENT_HUES = Object.freeze([
-  "forest",
-  "sky",
-  "clay",
-  "honey",
-  "plum",
-  "teal",
-  "rose",
-  "slate",
-]);
-
-const ACCENT_SHAPE = tokenObject(
-  Object.fromEntries(
-    ACCENT_HUES.flatMap((hue) => [hue, `${hue}Vivid`, `${hue}Soft`]).map((name) => [
-      name,
-      colorLeaf(),
-    ]),
-  ),
-);
-
-const COLOR_SEMANTIC_SHAPE = tokenObject(
-  {
-    text: tokenObject({
-      primary: colorLeaf(),
-      secondary: colorLeaf(),
-      muted: colorLeaf(),
-      inverse: colorLeaf(),
-    }),
-    surface: tokenObject({
-      canvas: colorLeaf(),
-      raised: colorLeaf(),
-      sunken: colorLeaf(),
-      inverse: colorLeaf(),
-    }),
-    border: tokenObject({ default: colorLeaf(), strong: colorLeaf(), focus: colorLeaf() }),
-    action: tokenObject({
-      primary: colorLeaf(),
-      primaryHover: colorLeaf(),
-      primaryText: colorLeaf(),
-      secondary: colorLeaf(),
-      secondaryHover: colorLeaf(),
-      secondaryText: colorLeaf(),
-    }),
-    status: tokenObject({
-      info: colorLeaf(),
-      success: colorLeaf(),
-      warning: colorLeaf(),
-      danger: colorLeaf(),
-    }),
-    accent: ACCENT_SHAPE,
-  },
-  ["text", "surface", "border", "action", "status"],
-);
-
-const TOKEN_SHAPE = Object.freeze({
-  themes: tokenObject({
-    light: tokenObject({ color: COLOR_SEMANTIC_SHAPE }),
-    dark: tokenObject({ color: COLOR_SEMANTIC_SHAPE }),
-  }),
-  typography: tokenObject({
-    family: tokenObject(
-      {
-        sans: safeStringLeaf("a font family list"),
-        display: safeStringLeaf("a font family list"),
-        mono: safeStringLeaf("a font family list"),
-        handwriting: safeStringLeaf("a font family list"),
-      },
-      ["sans", "mono"],
-    ),
-    size: tokenObject({
-      xs: dimensionLeaf(),
-      sm: dimensionLeaf(),
-      md: dimensionLeaf(),
-      lg: dimensionLeaf(),
-      xl: dimensionLeaf(),
-      "2xl": dimensionLeaf(),
-      "3xl": dimensionLeaf(),
-      "4xl": dimensionLeaf(),
-    }),
-    weight: tokenObject({
-      light: fontWeightLeaf(),
-      normal: fontWeightLeaf(),
-      medium: fontWeightLeaf(),
-      semibold: fontWeightLeaf(),
-      bold: fontWeightLeaf(),
-    }),
-    lineHeight: tokenObject({
-      tight: lineHeightLeaf(),
-      normal: lineHeightLeaf(),
-      relaxed: lineHeightLeaf(),
-    }),
-    letterSpacing: tokenObject({
-      tight: dimensionLeaf({ signed: true }),
-      normal: dimensionLeaf({ signed: true }),
-      wide: dimensionLeaf({ signed: true }),
-    }),
-  }),
-  spacing: tokenObject({
-    scale: tokenObject({
-      0: dimensionLeaf(),
-      1: dimensionLeaf(),
-      2: dimensionLeaf(),
-      3: dimensionLeaf(),
-      4: dimensionLeaf(),
-      6: dimensionLeaf(),
-      8: dimensionLeaf(),
-      12: dimensionLeaf(),
-      16: dimensionLeaf(),
-      24: dimensionLeaf(),
-    }),
-    semantic: tokenObject({
-      inline: dimensionLeaf(),
-      inset: dimensionLeaf(),
-      stack: dimensionLeaf(),
-      section: dimensionLeaf(),
-    }),
-  }),
-  containers: tokenObject({
-    narrow: dimensionLeaf(),
-    content: dimensionLeaf(),
-    wide: dimensionLeaf(),
-    full: dimensionLeaf(),
-  }),
-  breakpoints: tokenObject({
-    sm: dimensionLeaf({ absoluteOnly: true }),
-    md: dimensionLeaf({ absoluteOnly: true }),
-    lg: dimensionLeaf({ absoluteOnly: true }),
-    xl: dimensionLeaf({ absoluteOnly: true }),
-  }),
-  layers: tokenObject({
-    base: integerLeaf("an integer", 0),
-    dropdown: integerLeaf("an integer", 0),
-    sticky: integerLeaf("an integer", 0),
-    overlay: integerLeaf("an integer", 0),
-    modal: integerLeaf("an integer", 0),
-    toast: integerLeaf("an integer", 0),
-    tooltip: integerLeaf("an integer", 0),
-  }),
-  radius: tokenObject({
-    none: dimensionLeaf(),
-    sm: dimensionLeaf(),
-    md: dimensionLeaf(),
-    lg: dimensionLeaf(),
-    full: dimensionLeaf(),
-  }),
-  shadow: tokenObject({
-    sm: safeStringLeaf("a shadow literal"),
-    md: safeStringLeaf("a shadow literal"),
-    lg: safeStringLeaf("a shadow literal"),
-    focus: safeStringLeaf("a shadow literal"),
-  }),
-  motion: tokenObject({
-    duration: tokenObject({
-      fast: timeLeaf(),
-      normal: timeLeaf(),
-      slow: timeLeaf(),
-      reduced: timeLeaf(),
-    }),
-    easing: tokenObject(
-      {
-        standard: safeStringLeaf("an easing function"),
-        entrance: safeStringLeaf("an easing function"),
-        exit: safeStringLeaf("an easing function"),
-        spring: safeStringLeaf("an easing function"),
-      },
-      ["standard", "entrance", "exit"],
-    ),
-  }),
-});
-
-function isTokenRefObject(value) {
-  if (!isPlainObject(value)) return false;
-  const keys = Object.keys(value);
-  return keys.length === 1 && keys[0] === "$ref";
-}
-
-function walkTokenNode(node, value, path, leaves) {
-  if (node.leaf) {
-    if (isPlainObject(value)) {
-      if (
-        isTokenRefObject(value) &&
-        typeof value.$ref === "string" &&
-        value.$ref.trim().length > 0
-      ) {
-        leaves.set(path, { node, ref: value.$ref.trim() });
-        return;
-      }
-      throw new Error(
-        `"${path}" must be a literal value or exactly {"$ref": "dot.separated.path"}.`,
-      );
-    }
-    const error = node.validate(value);
-    if (error) throw new Error(`"${path}" ${error}`);
-    leaves.set(path, { node, literal: value });
-    return;
-  }
-  if (!isPlainObject(value)) {
-    throw new Error(`Expected "${path}" to be an object.`);
-  }
-  for (const key of Object.keys(value)) {
-    if (!(key in node.properties)) {
-      throw new Error(`"${path}" has unknown field "${key}".`);
-    }
-  }
-  for (const key of node.required) {
-    if (!(key in value)) {
-      throw new Error(`"${path}" is missing required field "${key}".`);
-    }
-  }
-  for (const key of Object.keys(value)) {
-    walkTokenNode(node.properties[key], value[key], `${path}.${key}`, leaves);
-  }
-}
-
-/**
- * Resolve every `$ref` to its ultimate literal and reject a missing target, a
- * cycle, or a reference whose resolved literal is not valid for the referring
- * slot (for example an integer layer referencing a color, or a breakpoint
- * referencing a relative length).
- */
-function resolveTokenRefs(leaves) {
-  for (const [path, entry] of leaves) {
-    if (!entry.ref) continue;
-    const chain = [path];
-    const seen = new Set([path]);
-    let target = entry.ref;
-    for (;;) {
-      if (!leaves.has(target)) {
-        throw new Error(
-          `"${path}" $ref target "${target}" does not exist in ${TOKENS_SOURCE_FILENAME}.`,
-        );
-      }
-      if (seen.has(target)) {
-        chain.push(target);
-        throw new Error(
-          `${TOKENS_SOURCE_FILENAME} token $ref cycle detected: ${chain.join(" -> ")}.`,
-        );
-      }
-      seen.add(target);
-      chain.push(target);
-      const next = leaves.get(target);
-      if (!next.ref) {
-        const error = entry.node.validate(next.literal);
-        if (error) {
-          throw new Error(
-            `"${path}" has an incompatible $ref to "${target}": expected ` +
-              `${entry.node.describe}, resolved to ${next.node.describe}.`,
-          );
-        }
-        break;
-      }
-      target = next.ref;
-    }
-  }
-}
-
-/**
- * Validate a package-owned `tokens.source.json` (schemaVersion 1) and return
- * both the raw object and its flattened leaf map. Every leaf accepts a
- * type-appropriate literal or exactly `{"$ref": "dot.separated.path"}`. This is
- * the single validation authority for token sources: missing targets, cycles,
- * and type-incompatible references are all rejected here.
- */
-function validateTokenSource(raw) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${TOKENS_SOURCE_FILENAME} must be a JSON object.`);
-  }
-  assertKnownFields(raw, ["$schema", "schemaVersion", ...TOKEN_GROUP_KEYS], TOKENS_SOURCE_FILENAME);
-  if (raw.schemaVersion !== TOKENS_SOURCE_SCHEMA_VERSION) {
-    throw new Error(
-      `${TOKENS_SOURCE_FILENAME} has schemaVersion ${JSON.stringify(
-        raw.schemaVersion,
-      )}; expected ${TOKENS_SOURCE_SCHEMA_VERSION}.`,
-    );
-  }
-  const leaves = new Map();
-  for (const key of TOKEN_GROUP_KEYS) {
-    if (!(key in raw)) {
-      throw new Error(`${TOKENS_SOURCE_FILENAME} is missing required group "${key}".`);
-    }
-    walkTokenNode(TOKEN_SHAPE[key], raw[key], key, leaves);
-  }
-  resolveTokenRefs(leaves);
-  return { tokens: raw, leaves };
-}
-
-/**
- * Validate a package-owned `tokens.source.json` (schemaVersion 1). Every leaf
- * accepts a type-appropriate literal or exactly `{"$ref": "dot.separated.path"}`.
- * Returns the raw object; token values stay package-owned.
- */
-export function parseTokenSource(raw) {
-  return validateTokenSource(raw).tokens;
-}
-
-/** Assign `value` at a dot-separated path, creating intermediate objects. */
-function setAtPath(target, path, value) {
-  let cursor = target;
-  for (let index = 0; index < path.length - 1; index += 1) {
-    const key = path[index];
-    if (!isPlainObject(cursor[key])) cursor[key] = {};
-    cursor = cursor[key];
-  }
-  cursor[path[path.length - 1]] = value;
-}
-
-/** Follow a validated `$ref` chain to its ultimate literal. */
-function resolveUltimateLiteral(leaves, path) {
-  let entry = leaves.get(path);
-  while (entry.ref) entry = leaves.get(entry.ref);
-  return entry.literal;
-}
-
-/**
- * Validate a token source and return a deep, fully resolved copy in which every
- * `$ref` has been replaced by its ultimate literal. Reference safety is already
- * guaranteed by {@link validateTokenSource}, so resolution can follow each
- * chain without re-checking. Key order mirrors the canonical token shape.
- */
-export function resolveTokenSource(raw) {
-  const { leaves } = validateTokenSource(raw);
-  const resolved = {};
-  for (const [path, entry] of leaves) {
-    const literal = entry.ref ? resolveUltimateLiteral(leaves, path) : entry.literal;
-    setAtPath(resolved, path.split("."), literal);
-  }
-  return resolved;
-}
 
 /** Read and validate the package-owned `tokens.source.json`. */
 export function readTokensSource(packageDir) {
@@ -1759,18 +814,6 @@ export function readTokensSource(packageDir) {
   return parseTokenSource(raw);
 }
 
-/** Flatten a token subtree into dot-separated leaf names (never values). */
-function flattenTokenNames(value, prefix = "") {
-  if (isPlainObject(value) && !isTokenRefObject(value)) {
-    const names = [];
-    for (const key of Object.keys(value)) {
-      names.push(...flattenTokenNames(value[key], prefix ? `${prefix}.${key}` : key));
-    }
-    return names;
-  }
-  return [prefix];
-}
-
 /** Build the manifest `tokens` block: group names, artifact paths, and naming. */
 function buildTokenManifest(tokens, uiClass) {
   const groups = {};
@@ -1788,79 +831,16 @@ function buildTokenManifest(tokens, uiClass) {
   };
 }
 
-/** Validate a generated `design-system.json` manifest. */
+/**
+ * Validate a generated `design-system.json` manifest and return it. The rules
+ * are the ones `prism-ds` applies, so what is written here can be installed.
+ */
 export function parseManifest(raw) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${DESIGN_SYSTEM_MANIFEST_FILENAME} must be a JSON object.`);
+  const failures = collectManifestFailures(raw);
+  if (failures.length > 0) {
+    throw new Error(`${DESIGN_SYSTEM_MANIFEST_FILENAME} is invalid: ${failures.join(" ")}`);
   }
-  assertKnownFields(raw, MANIFEST_ROOT_FIELDS, DESIGN_SYSTEM_MANIFEST_FILENAME);
-  assertContractMetadata(
-    raw,
-    DESIGN_SYSTEM_MANIFEST_FILENAME,
-    DESIGN_SYSTEM_MANIFEST_SCHEMA_VERSION,
-  );
-  if (raw.generated !== GENERATED_MARKER) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "generated" must be ${JSON.stringify(
-        GENERATED_MARKER,
-      )} (received ${JSON.stringify(raw.generated ?? null)}).`,
-    );
-  }
-  const id = assertSystemId(raw.id);
-  const name = requireNonEmptyString(raw.name, "name");
-  if (typeof raw.package !== "string" || !/^@prism-system\/ui-[a-z0-9-]+$/.test(raw.package)) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "package" must be an @prism-system/ui-* name ` +
-        `(received ${JSON.stringify(raw.package ?? null)}).`,
-    );
-  }
-  const version = requireNonEmptyString(raw.version, "version");
-  if (!SEMVER_PATTERN.test(version)) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "version" ${JSON.stringify(version)} is not a valid ` +
-        `semantic version.`,
-    );
-  }
-  if (!isPlainObject(raw.exports) || Object.keys(raw.exports).length === 0) {
-    throw new Error(`${DESIGN_SYSTEM_MANIFEST_FILENAME} "exports" must be a non-empty object.`);
-  }
-  const entrypoints = normalizeManifestEntrypoints(
-    raw.entrypoints,
-    `${DESIGN_SYSTEM_MANIFEST_FILENAME} "entrypoints"`,
-  );
-  const publicApi = normalizePublicApi(
-    raw.publicApi,
-    `${DESIGN_SYSTEM_MANIFEST_FILENAME} "publicApi"`,
-  );
-  const extensions =
-    raw.extensions === undefined
-      ? undefined
-      : normalizeExtensions(raw.extensions, `${DESIGN_SYSTEM_MANIFEST_FILENAME} "extensions"`);
-  validateManifestCatalog({ entrypoints, publicApi, extensions });
-  const manifest = {
-    $schema: raw.$schema,
-    schemaVersion: DESIGN_SYSTEM_MANIFEST_SCHEMA_VERSION,
-    generated: GENERATED_MARKER,
-    contractVersion: CONTRACT_VERSION,
-    id,
-    name,
-    package: raw.package,
-    version,
-    exports: raw.exports,
-    publicApi,
-    entrypoints,
-    components: normalizeComponents(
-      raw.components,
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "components"`,
-    ),
-    capabilities: normalizeCapabilities(raw.capabilities),
-    design: normalizeDesign(raw.design, "design"),
-    rules: normalizeRules(raw.rules, "rules"),
-    tokens: normalizeTokenManifest(raw.tokens),
-    docs: normalizeDocs(raw.docs, `${DESIGN_SYSTEM_MANIFEST_FILENAME} "docs"`, true),
-  };
-  if (extensions !== undefined) manifest.extensions = extensions;
-  return manifest;
+  return raw;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -2961,7 +1941,7 @@ export function buildManifest({ id, packageDir }) {
     docs: { readme: "./README.md", agents: "./AGENTS.md", ...(source.docs ?? {}) },
   };
   if (Object.keys(extensions).length > 0) manifest.extensions = extensions;
-  return manifest;
+  return parseManifest(manifest);
 }
 
 function canonicalize(value) {
@@ -3003,9 +1983,66 @@ export function renderTokenArtifactFiles(packageDir) {
   return buildTokenArtifactFiles({ tokensExport, uiClass, resolvedTokens });
 }
 
+/** Inputs shared by every native generation step, or `null` without a native package. */
+function readNativeInputs({ id, packageDir }) {
+  const nativeDir = findNativePackageDir(packageDir);
+  if (!nativeDir) return null;
+  const { name, version } = readJsonFile(join(packageDir, "package.json"));
+  return {
+    systemId: id,
+    packageDir: nativeDir,
+    webPackage: { name, version },
+    resolvedTokens: resolveTokenSource(readTokensSource(packageDir)),
+  };
+}
+
+/**
+ * Build the manifest of the system's native package from {@link readNativeInputs},
+ * with the same static export analysis the web manifest uses.
+ */
+function buildNativeManifestFrom(inputs) {
+  const label = `Native ${DESIGN_SYSTEM_SOURCE_FILENAME}`;
+  return buildNativeManifest({
+    ...inputs,
+    analyzeCatalog: ({ packageDir, descriptor }) =>
+      analyzeDesignSystemCatalog({
+        packageDir,
+        descriptor: {
+          ...descriptor,
+          entrypoints: normalizeEntrypoints(descriptor.entrypoints, `${label} "entrypoints"`),
+          ...(descriptor.icons
+            ? { icons: normalizeIcons(descriptor.icons, `${label} "icons"`) }
+            : {}),
+        },
+      }),
+  });
+}
+
+/** Drift of a system's native package, or an empty list when it has none. */
+function checkNativeArtifacts({ id, packageDir }) {
+  const inputs = readNativeInputs({ id, packageDir });
+  if (!inputs) return [];
+  const paths = renderNativeSourceFiles(inputs)
+    .filter((file) => !existsSync(file.path) || readFileSync(file.path, "utf8") !== file.content)
+    .map((file) => file.path);
+  const manifestPath = join(inputs.packageDir, DESIGN_SYSTEM_MANIFEST_FILENAME);
+  const serialize = (manifest) => JSON.stringify(canonicalize(manifest));
+  if (
+    !existsSync(manifestPath) ||
+    serialize(readJsonFile(manifestPath)) !== serialize(buildNativeManifestFrom(inputs))
+  ) {
+    paths.push(manifestPath);
+  }
+  return paths.map(
+    (path) =>
+      `Native artifact ${relative(dirname(inputs.packageDir), path).split("\\").join("/")} is ` +
+      `missing or out of date; regenerate it with "pnpm ds:manifest ${id} --write".`,
+  );
+}
+
 /**
  * Compare the on-disk manifest and the three token artifacts with a freshly
- * built/rendered set.
+ * built/rendered set, together with the system's native package if it has one.
  *
  * @returns {{ ok: boolean, failures: string[], expected: object | null, actual: object | null, tokenArtifacts: object | null }}
  */
@@ -3058,6 +2095,7 @@ export function checkDesignSystemManifest({ id, packageDir }) {
     });
     tokenArtifacts = result.artifacts;
     failures.push(...result.failures);
+    failures.push(...checkNativeArtifacts({ id, packageDir }));
   } catch (error) {
     failures.push(error.message);
   }
@@ -3142,7 +2180,8 @@ function writeFilesTransactional(writes) {
 /**
  * Build, format, and atomically write the generated manifest plus the three
  * deterministic token artifacts (`src/tokens/index.ts`, `src/styles/tokens.css`,
- * `src/styles/tailwind.css`) in one transaction.
+ * `src/styles/tailwind.css`) in one transaction, together with the generated
+ * files of the system's native package.
  */
 export async function writeDesignSystemManifest({ id, packageDir }) {
   const { manifest, manifestSource, tokenArtifacts } = await renderDesignSystemArtifacts({
@@ -3156,6 +2195,17 @@ export async function writeDesignSystemManifest({ id, packageDir }) {
       content: artifact.content,
     })),
   ];
+  const nativeInputs = readNativeInputs({ id, packageDir });
+  if (nativeInputs) {
+    // The export graph imports the generated modules, so they are written first.
+    writeFilesTransactional(renderNativeSourceFiles(nativeInputs));
+    const nativeManifestPath = join(nativeInputs.packageDir, DESIGN_SYSTEM_MANIFEST_FILENAME);
+    const nativeManifest = serializeManifest(buildNativeManifestFrom(nativeInputs));
+    writes.push({
+      path: nativeManifestPath,
+      content: await formatSource(nativeManifest, nativeManifestPath),
+    });
+  }
   writeFilesTransactional(writes);
   return manifest;
 }
@@ -3170,13 +2220,14 @@ export function helpText() {
     "",
     "Check (default) or regenerate packages/<id>/design-system.json from the",
     "package-owned design-system.source.json and the authoritative package.json",
-    "version.",
+    "version. A system with a packages/<id>-native package is checked and",
+    "regenerated together with it, because both platforms share one token source.",
     "",
     "Arguments:",
     "  <id>                  Lower-kebab-case system id (e.g. system-a).",
     "",
     "Options:",
-    "  --write               Regenerate design-system.json.",
+    "  --write               Regenerate the manifests and token artifacts.",
     "  --root <path>         Root holding packages/ (default: repo root).",
     "  -h, --help            Show this help.",
     "",
@@ -3247,6 +2298,15 @@ async function main(argv) {
     const id = assertSystemId(options.id);
     const root = resolve(options.root ?? repoRoot());
     const packageDir = join(root, PACKAGE_DIRECTORY, id);
+    if (
+      id.endsWith(NATIVE_PACKAGE_SUFFIX) &&
+      findNativePackageDir(packageDir.slice(0, -NATIVE_PACKAGE_SUFFIX.length))
+    ) {
+      const webId = id.slice(0, -NATIVE_PACKAGE_SUFFIX.length);
+      throw new Error(
+        `"${id}" is generated from the tokens of "${webId}"; run "pnpm ds:manifest ${webId}".`,
+      );
+    }
     if (options.write) {
       await writeDesignSystemManifest({ id, packageDir });
       process.stdout.write(`Wrote ${DESIGN_SYSTEM_MANIFEST_FILENAME} for "${id}".\n`);

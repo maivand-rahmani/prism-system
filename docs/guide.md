@@ -449,6 +449,16 @@ add/update/remove` требуют подтверждения, могут заг�
 только при явно выбранном (`--skill-agent`) или надёжно определённом агенте;
 `--no-skills` отключает это, провайдер не угадывается.
 
+### MCP-сервер: `prism-mcp`
+
+`@prism-system/mcp` даёт Claude Code, Codex, OpenCode и другим MCP-клиентам те же данные и
+проверки, что и `prism-ds`: установленные компоненты с типами, токены, иконки, рецепты,
+компоненты самого проекта, документы и диагностику. По умолчанию он только читает. Чтобы
+агент мог что-то изменить, команду разрешают при запуске (`--allow connect`), а затем человек
+подтверждает точный план в самом клиенте. Подключение по клиентам, список инструментов и то,
+что реально проверено, — в [README пакета](../packages/mcp/README.md). На npm пакета ещё нет:
+пока сервер запускают из клона репозитория.
+
 ### Обновление CLI: `prism-ds self-update`
 
 `prism-ds self-update --check` проверяет наличие новой версии самого CLI; это отдельная
@@ -537,7 +547,7 @@ Tailwind по-прежнему работает. Повторный `prism-ds se
 он не меняет файл, если импорты уже стоят правильно.
 
 Готовые примеры контентной страницы, доступной формы и страницы с данными — в
-[рецептах потребителя](v4/recipes.md).
+[рецептах экранов](v4/recipes.md).
 
 ## 9. Стилизация: продукт vs дизайн-система
 
@@ -685,7 +695,7 @@ workflow публикации           # защищённое окружени�
 | `pnpm ds:check-usage --cwd <root>`     | Строгая проверка использования в продукте         |
 | `pnpm version-packages`                | CI: применить Changesets                          |
 | `pnpm version-packages-and-sync`       | CI: версии + синхронизация                        |
-| `pnpm release`                         | CI: проверка синхронизации, сборка, публикация    |
+| `pnpm release`                         | CI: проверка, сборка, публикация по зависимостям  |
 
 **В продукте-потребителе (пакет `@prism-system/tools`, из npm):**
 
@@ -739,13 +749,14 @@ workflow публикации           # защищённое окружени�
 - Гайд для агента по изменению: [`../skills/modify-design-system/SKILL.md`](../skills/modify-design-system/SKILL.md)
 - Гайд для агента по смене системы: [`../skills/switch-design-system/SKILL.md`](../skills/switch-design-system/SKILL.md)
 - Текущая спецификация: [v4/README.md](v4/README.md)
-- Рецепты потребителя: [v4/recipes.md](v4/recipes.md)
+- Рецепты экранов: [v4/recipes.md](v4/recipes.md)
 - Критерии качества: [v4/quality.md](v4/quality.md)
 - Архив истории: [`archive/README.md`](archive/README.md)
 - Пакеты: [`../packages/core/README.md`](../packages/core/README.md),
   [`../packages/system-a/README.md`](../packages/system-a/README.md),
   [`../packages/system-b/README.md`](../packages/system-b/README.md),
-  [`../packages/tools/README.md`](../packages/tools/README.md)
+  [`../packages/tools/README.md`](../packages/tools/README.md),
+  [`../packages/mcp/README.md`](../packages/mcp/README.md)
 - Приложения: [`../apps/showcase/README.md`](../apps/showcase/README.md),
   [`../apps/reference-app/README.md`](../apps/reference-app/README.md)
 - Пример продукта-потребителя: [`../fixtures/consumer-product/README.md`](../fixtures/consumer-product/README.md)

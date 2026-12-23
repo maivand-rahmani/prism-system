@@ -1,8 +1,8 @@
+import type { CheckedState } from "@prism-system/contract";
 import type { ComponentPropsWithoutRef } from "react";
 import type { Size } from "../types/common.js";
 
-/** Tri-state checked value used by Checkbox and similar controls. */
-export type CheckedState = boolean | "indeterminate";
+export type { CheckedState };
 
 export type CheckboxSize = Size;
 

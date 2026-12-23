@@ -1,0 +1,39 @@
+{
+  "name": "@prism-system/quality",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser, visual, and packed-artifact checks for the Prism design systems.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint harness lib scripts tests playwright.config.ts playwright.apps.config.ts playwright.recipes.config.ts",
+    "artifacts": "node scripts/check-artifacts.mjs",
+    "components": "playwright test --project=chromium --project=phone",
+    "engines": "playwright test --project=firefox --project=webkit --project=iphone",
+    "visual": "playwright test --project=visual",
+    "apps": "playwright test --config=playwright.apps.config.ts --project=chromium",
+    "apps-engines": "playwright test --config=playwright.apps.config.ts --project=firefox --project=webkit",
+    "recipes": "playwright test --config=playwright.recipes.config.ts --project=chromium",
+    "recipes-engines": "playwright test --config=playwright.recipes.config.ts --project=firefox --project=webkit",
+    "recipes-visual": "playwright test --config=playwright.recipes.config.ts --project=chromium recipes-visual",
+    "next-consumer": "node scripts/check-next-consumer.mjs",
+    "expo-consumer": "node scripts/check-expo-consumer.mjs",
+    "mcp-consumer": "node scripts/check-mcp-consumer.mjs"
+  },
+  "dependencies": {
+    "@prism-system/contract": "workspace:*",
+    "@prism-system/ui-core": "workspace:*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.18.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.27.7",
+    "typescript": "5.9.3"
+  }
+}

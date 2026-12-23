@@ -4,7 +4,9 @@
  * The package themes itself from `:root[data-prism-theme]`, so the attribute has
  * to exist before the first paint. The inline script below runs as the first
  * child of `<body>`, reads the saved choice (or the OS preference), paints the
- * document, and rewrites the two `theme-color` metas into one live value.
+ * document, and adds the one `theme-color` meta. Next must not render that meta
+ * as well: React removes what it rendered when the page changes, and removing a
+ * node a script already took out breaks the navigation.
  */
 
 export type AppTheme = "light" | "dark";
@@ -29,22 +31,13 @@ export const THEME_BOOT_SCRIPT = `(function () {
     var color = colors[theme];
     root.dataset.prismTheme = theme;
     root.style.colorScheme = theme;
-    var metas = document.querySelectorAll('meta[name="theme-color"]');
-    if (metas.length === 0) {
-      var meta = document.createElement("meta");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
       meta.setAttribute("name", "theme-color");
-      meta.setAttribute("content", color);
       document.head.appendChild(meta);
-    } else {
-      for (var index = 0; index < metas.length; index += 1) {
-        if (index === 0) {
-          metas[index].setAttribute("content", color);
-          metas[index].removeAttribute("media");
-        } else if (metas[index].parentNode) {
-          metas[index].parentNode.removeChild(metas[index]);
-        }
-      }
     }
+    meta.setAttribute("content", color);
   } catch (error) {
     /* A blocked storage read must never block the first paint. */
   }
@@ -64,23 +57,13 @@ export function applyTheme(theme: AppTheme, options: { persist?: boolean } = {})
   root.dataset.prismTheme = theme;
   root.style.colorScheme = theme;
 
-  const color = THEME_COLORS[theme];
-  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-  if (metas.length === 0) {
-    const meta = document.createElement("meta");
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
     meta.name = "theme-color";
-    meta.content = color;
     document.head.append(meta);
-  } else {
-    metas.forEach((meta, index) => {
-      if (index === 0) {
-        meta.content = color;
-        meta.removeAttribute("media");
-      } else {
-        meta.remove();
-      }
-    });
   }
+  meta.content = THEME_COLORS[theme];
 
   if (options.persist !== false) {
     try {
