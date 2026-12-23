@@ -359,7 +359,7 @@ pnpm quality:native                 # native components rendered and pressed und
 pnpm quality:mcp                    # packed MCP server and CLI in a clean project
 pnpm quality:next                   # packed packages in a clean Next.js app
 pnpm quality:expo                   # packed native packages in a clean Expo app
-pnpm quality:mcp                    # packed MCP server in a clean project
+pnpm quality:new-system             # a new system from the templates, in a copy (Chromium)
 pnpm ds:connect --cwd <consumer-root>     # configure a consumer repository (wrapper)
 pnpm ds:check-usage --cwd <consumer-root> # strict usage validation (wrapper)
 ```

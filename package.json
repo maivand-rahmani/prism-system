@@ -44,6 +44,7 @@
     "quality:next": "pnpm --filter @prism-system/quality next-consumer",
     "quality:expo": "pnpm --filter @prism-system/quality expo-consumer",
     "quality:mcp": "pnpm --filter @prism-system/quality mcp-consumer",
+    "quality:new-system": "pnpm --filter @prism-system/quality new-system",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "version-packages-and-sync": "pnpm version-packages && pnpm ds:sync-versions && turbo run build --filter @prism-system/recipes",
