@@ -3,10 +3,10 @@ import { Caveat_700Bold } from "@expo-google-fonts/caveat/700Bold";
 import { Literata_400Regular } from "@expo-google-fonts/literata/400Regular";
 import { Literata_600SemiBold } from "@expo-google-fonts/literata/600SemiBold";
 import { Literata_700Bold } from "@expo-google-fonts/literata/700Bold";
-import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
-import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
-import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
-import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
+import { Onest_400Regular } from "@expo-google-fonts/onest/400Regular";
+import { Onest_500Medium } from "@expo-google-fonts/onest/500Medium";
+import { Onest_600SemiBold } from "@expo-google-fonts/onest/600SemiBold";
+import { Onest_700Bold } from "@expo-google-fonts/onest/700Bold";
 import { PrismProvider, usePrismTheme } from "@prism-system/native-core";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
@@ -26,10 +26,10 @@ export default function App() {
     Literata_400Regular,
     Literata_600SemiBold,
     Literata_700Bold,
-    Manrope_400Regular,
-    Manrope_500Medium,
-    Manrope_600SemiBold,
-    Manrope_700Bold,
+    Onest_400Regular,
+    Onest_500Medium,
+    Onest_600SemiBold,
+    Onest_700Bold,
   });
   const [settings, setSettings] = useState<GallerySettings>({
     scheme: "system",

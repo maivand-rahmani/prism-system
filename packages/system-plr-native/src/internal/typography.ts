@@ -1,46 +1,36 @@
-import type { NativeFontFamily } from "@prism-system/contract/tokens";
 import {
-  resolveFont,
   resolveTextStyle,
   type NativeTheme,
   type TextStyleOptions,
 } from "@prism-system/native-core";
 import { Platform, type TextStyle } from "react-native";
 
-/**
- * Headings use an editorial serif on the web. Until the token source has a
- * `display` family, the web stylesheet names it directly, and so does this.
- */
-const DISPLAY_FALLBACK: NativeFontFamily = { names: ["Literata"], generic: "serif" };
-
 export interface TypeOptions extends TextStyleOptions {
   color?: string;
 }
 
-/** Height of a line that holds every letter of the shipped typefaces. */
-const FULL_LINE = 1.5;
+/** Shortest line, in font sizes, that holds the tail of a "y" in Literata. */
+const ANDROID_MIN_LINE = 1.36;
 
 /**
- * Android cuts whatever leaves the line box, such as the tail of a "y" in a tight
- * heading. The padding gives it room, and the margin gives the space back.
+ * Android cuts everything a letter draws outside its line, which a tight heading
+ * always does. The line grows there, and margins give the extra space back.
  */
-function roomForDescenders({ fontSize = 0, lineHeight = 0 }: TextStyle): TextStyle | undefined {
-  if (Platform.OS !== "android" || lineHeight >= fontSize * 1.4) return undefined;
-  const room = Math.ceil((fontSize * FULL_LINE - lineHeight) / 2);
-  return { paddingBottom: room, marginBottom: -room };
+function wholeLetters({ fontSize = 0, lineHeight = 0 }: TextStyle): TextStyle | undefined {
+  const needed = Math.ceil(fontSize * ANDROID_MIN_LINE);
+  if (Platform.OS !== "android" || lineHeight >= needed) return undefined;
+  const extra = (needed - lineHeight) / 2;
+  return { lineHeight: needed, marginTop: -extra, marginBottom: -extra };
 }
 
 /** A complete `Text` style: font, size, ink, and reading direction. */
 export function typeStyle(theme: NativeTheme, options: TypeOptions = {}): TextStyle {
   const { tokens, direction, colors } = theme;
   const { color = colors.text.primary, ...text } = options;
-  const usesFallback = text.family === "display" && !tokens.typography.family.display;
   const type = resolveTextStyle(tokens, text, theme);
   return {
     ...type,
-    ...roomForDescenders(type),
-    ...(usesFallback &&
-      resolveFont(DISPLAY_FALLBACK, tokens.typography.weight[text.weight ?? "normal"], theme)),
+    ...wholeLetters(type),
     color,
     writingDirection: direction,
     // Both platforms already mirror `left` and `right` of a text in a mirrored layout.

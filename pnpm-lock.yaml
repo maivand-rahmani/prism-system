@@ -57,9 +57,9 @@ importers:
       '@expo-google-fonts/literata':
         specifier: 0.4.3
         version: 0.4.3
-      '@expo-google-fonts/manrope':
-        specifier: 0.4.3
-        version: 0.4.3
+      '@expo-google-fonts/onest':
+        specifier: 0.4.2
+        version: 0.4.2
       '@prism-examples/habit-kit':
         specifier: workspace:*
         version: link:../../examples/habit-kit
@@ -1352,8 +1352,8 @@ packages:
   '@expo-google-fonts/literata@0.4.3':
     resolution: {integrity: sha512-AuxE7NB6Ae1laRK8uTcap5xI2MYTZOXrAWul4SNGBiq4igP7r/q8IO3vdvO/P1MGiRczuyZ1zhTwSm/CaYeq9A==}
 
-  '@expo-google-fonts/manrope@0.4.3':
-    resolution: {integrity: sha512-Jvu9AYoSfjum1maq5JT01OLj1xlr90/tmb+6beHRhL1bC/lYzXMrieH6PzACP7YcE03PT9/Ks9l0WphoLEV/wg==}
+  '@expo-google-fonts/onest@0.4.2':
+    resolution: {integrity: sha512-BJELCJFIZWmztzxvvzcQ5H6WXXnsdBgN/jhOQZkG4LQ+tYMqAZ6Z3Z7xe9yzbToe+Ul0RJ+hqPzAjkVJqvWVLg==}
 
   '@expo/cli@58.1.27':
     resolution: {integrity: sha512-toeA/NxUA4BoWAHNY8+DshOSxmMNHEMpCUqA3c1TLYwmBqgeN5AKnCSzIRSRshqfAOQ+FrCgCFJ4R+Jq1WrmeA==}
@@ -6974,7 +6974,7 @@ snapshots:
 
   '@expo-google-fonts/literata@0.4.3': {}
 
-  '@expo-google-fonts/manrope@0.4.3': {}
+  '@expo-google-fonts/onest@0.4.2': {}
 
   '@expo/cli@58.1.27(@expo/dom-webview@58.0.2)(expo-constants@58.0.16(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21)(@types/react@19.3.0)(react@19.3.0))(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(expo@58.1.5)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@5.9.3)':
     dependencies:

@@ -13,6 +13,7 @@ import {
   TOUCH_TARGET,
   focusRing,
 } from "../internal/layout.js";
+import { tint, withAlpha } from "../internal/color.js";
 import { SlottedText } from "../internal/slotted-text.js";
 import { typeStyle } from "../internal/typography.js";
 import { useFocus } from "../internal/use-focus.js";
@@ -47,10 +48,11 @@ function lookOf(variant: Variant, { colors }: NativeTheme): Look {
       ink: text.primary,
       fill: surface.raised,
       pressedFill: surface.sunken,
-      border: border.strong,
+      border: tint(border.strong, 0.46, border.default),
+      shadow: true,
     },
-    ghost: { ink: action.secondaryText, pressedFill: action.secondary },
-    destructive: { ink: action.primaryText, fill: status.danger, shadow: true },
+    ghost: { ink: text.secondary, pressedFill: withAlpha(text.primary, 0.07) },
+    destructive: { ink: surface.raised, fill: status.danger, shadow: true },
     link: { ink: action.secondaryText },
   };
   return looks[variant];

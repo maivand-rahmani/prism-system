@@ -111,7 +111,7 @@ function markStyle(
     backgroundColor: filled
       ? invalid
         ? colors.status.danger
-        : colors.action.primary
+        : (colors.accent?.forest ?? colors.action.primary)
       : pressed
         ? colors.surface.sunken
         : colors.surface.raised,
@@ -341,7 +341,9 @@ export function Switch({
             flexShrink: 0,
             padding: THUMB_INSET,
             borderRadius: tokens.radius.full,
-            backgroundColor: checked ? colors.action.primary : colors.border.strong,
+            backgroundColor: checked
+              ? (colors.accent?.forest ?? colors.action.primary)
+              : colors.border.strong,
             ...(field.invalid && { boxShadow: `0 0 0 2px ${colors.status.danger}` }),
           }}
         >

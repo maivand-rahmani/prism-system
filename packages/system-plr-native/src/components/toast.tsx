@@ -1,7 +1,9 @@
 import { useDisclosure } from "@prism-system/contract/react";
 import {
+  ContentColorProvider,
   createStyles,
   textContent,
+  useContentColor,
   useDragToDismiss,
   useOverlayTransition,
   usePrismTheme,
@@ -60,11 +62,10 @@ const useStyles = createStyles(({ colors, tokens, direction }) => ({
     paddingVertical: tokens.spacing.scale[3],
     paddingHorizontal: tokens.spacing.scale[4],
     borderRadius: tokens.radius.md,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-    backgroundColor: colors.surface.raised,
-    boxShadow: tokens.shadow.md,
+    backgroundColor: colors.surface.inverse,
+    boxShadow: tokens.shadow.lg,
   },
+  alert: { backgroundColor: colors.status.danger },
 }));
 
 function ToastProvider({ duration = DEFAULT_DURATION, children }: ToastProviderProps) {
@@ -114,6 +115,8 @@ function ToastRoot({
   ...props
 }: ToastProps) {
   const styles = useStyles();
+  const { colors } = usePrismTheme();
+  const isAlert = role === "alert";
   const inherited = useContext(DurationContext);
   const duration = durationProp === undefined ? inherited : durationProp;
   const { isOpen, close } = useDisclosure({ open: openProp, defaultOpen, onOpenChange });
@@ -153,7 +156,7 @@ function ToastRoot({
     <CloseProvider value={close}>
       <Animated.View
         role={role}
-        accessibilityLiveRegion={role === "alert" ? "assertive" : "polite"}
+        accessibilityLiveRegion={isAlert ? "assertive" : "polite"}
         {...props}
         {...panHandlers}
         onLayout={(event) => {
@@ -162,6 +165,7 @@ function ToastRoot({
         }}
         style={[
           styles.toast,
+          isAlert && styles.alert,
           {
             opacity: progress,
             transform: [
@@ -172,10 +176,18 @@ function ToastRoot({
           style,
         ]}
       >
-        {children}
+        <ContentColorProvider value={isAlert ? colors.surface.raised : colors.text.inverse}>
+          {children}
+        </ContentColorProvider>
       </Animated.View>
     </CloseProvider>
   );
+}
+
+/** The toast is dark in the light theme, so its parts take the ink from it. */
+function useInk() {
+  const { colors } = usePrismTheme();
+  return useContentColor() ?? colors.text.inverse;
 }
 
 function ToastTitle({ style, ...props }: ToastTitleProps) {
@@ -184,7 +196,7 @@ function ToastTitle({ style, ...props }: ToastTitleProps) {
     <Text
       {...props}
       style={[
-        typeStyle(theme, { size: "sm", weight: "semibold" }),
+        typeStyle(theme, { size: "sm", weight: "semibold", color: useInk() }),
         { flexGrow: 1, flexShrink: 1 },
         style,
       ]}
@@ -198,7 +210,7 @@ function ToastDescription({ style, ...props }: ToastDescriptionProps) {
     <Text
       {...props}
       style={[
-        typeStyle(theme, { size: "sm", color: theme.colors.text.secondary }),
+        typeStyle(theme, { size: "sm", color: useInk() }),
         { flexGrow: 1, flexShrink: 1 },
         style,
       ]}
@@ -223,7 +235,7 @@ function ToastAction({ onPress, ...props }: ToastActionProps) {
 }
 
 function ToastClose({ children, onPress, ...props }: ToastCloseProps) {
-  const { colors } = usePrismTheme();
+  const ink = useInk();
   const close = useClose();
   return (
     <Button
@@ -235,7 +247,7 @@ function ToastClose({ children, onPress, ...props }: ToastCloseProps) {
         close();
       }}
     >
-      {children ?? <Glyph name="close" color={colors.text.secondary} />}
+      {children ?? <Glyph name="close" color={ink} />}
     </Button>
   );
 }
