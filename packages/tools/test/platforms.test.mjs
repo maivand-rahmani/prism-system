@@ -216,6 +216,22 @@ test("the CLI selects a platform, explains a missing one, and marks native packa
   assert.equal(unknown.exitCode, 2);
 });
 
+test("switch stays on the platform of the project", async (t) => {
+  const registry = await startRegistry(t, WEB);
+  const root = createPlatformConsumer(t, [NATIVE]);
+  writeFile(root, "App.tsx", `import { Button } from "${NATIVE.package}";\nexport { Button };\n`);
+  const run = await runBin([
+    ...["switch", WEB.package, "--cwd", root, "--registry", registry, "--dry-run", "--json"],
+  ]);
+  assert.equal(run.exitCode, 1, run.stdout);
+  const { blockers } = JSON.parse(run.stdout).compatibility;
+  assert.deepEqual(
+    blockers.map(({ code }) => code),
+    ["platform-mismatch"],
+  );
+  assert.match(blockers[0].message, /"-native" package/);
+});
+
 test("info reads a published native package", async (t) => {
   const registry = await startRegistry(t, NATIVE);
   const info = await runBin(["info", NATIVE.package, "--registry", registry, "--json"]);

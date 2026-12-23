@@ -19,7 +19,8 @@ Predictable results for people, CI, and agents.
 - **React Native:** native packages (`@prism-system/ui-<id>-native`) work with every command.
   `--platform web|native` chooses one when both are installed, which now counts as one
   system; `check` compares the pair, and `check-usage` reports literal colors, type sizes,
-  radii, and shadows in native source instead of web style rules.
+  radii, and shadows in native source instead of web style rules. `switch` refuses a package
+  of the other platform.
 - **Monorepos:** the packages of a pnpm, npm, or Yarn workspace count as parts of the project.
   The root finds a native package that only the mobile app declares, and `check-usage` judges
   each app by the package it uses.
