@@ -4,7 +4,7 @@
   "generated": "prism-system/recipes",
   "contractVersion": 4,
   "package": "@prism-system/recipes",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "recipes": [
     {
       "id": "sidebar-shell",

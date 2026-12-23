@@ -1,5 +1,77 @@
 # Changelog — @prism-system/ui-system-a
 
+## 4.3.0
+
+### Minor Changes
+
+- 5222022: Projects can add their own components next to the contract. `prism.components.json` describes
+  them, `@prism-system/contract/kit` validates and scaffolds them, and `createCatalog` lists them
+  together with contract components and system extensions.
+
+  Every system stylesheet also declares its tokens under system-neutral names, for example
+  `--prism-color-text-primary`, so a project's component follows whichever system is installed.
+  Existing variables are unchanged.
+
+- 909857f: Components follow the direction of the page. Select, Tabs, RadioGroup, DropdownMenu,
+  ToggleGroup, and Toolbar no longer write `dir="ltr"` into a right-to-left page; their arrow
+  keys and popups use the direction around them and react when it changes. An explicit `dir`
+  still wins. TreeView swaps its horizontal arrow keys in right-to-left content.
+
+  In System PLR, `DirectionProvider` still sets the direction for everything inside it, and
+  without it a component also follows a `dir` set on a part of the page.
+
+  The ES module build is split per component, icon, and System PLR product file, so an application ships only what it
+  imports: one `Button` costs about 2 KB of compressed JavaScript instead of 83 KB. Every
+  public import, the CommonJS build, and the stylesheet stay the same.
+
+  In Next.js a Server Component that imports from a system ships only the components it renders.
+  Turbopack and webpack find client code differently, so the package root, `./icons`, and
+  `./product` now have a second ES form for webpack, chosen by the `webpack` export condition.
+
+  The published types name every package they use in `dependencies`, so they also resolve in an
+  install without hoisting.
+
+  `@prism-system/ui-core` adds `ToggleGroupRoot`, `ToolbarRoot`, `ToolbarToggleGroupRoot`, and
+  `logicalKey`.
+
+### Patch Changes
+
+- 19b0a3f: Fix defects found by the first browser run of the component suites.
+
+  - System A: an icon button keeps its square size on a phone, the coarse hit area of
+    `Switch` is centered, short `Tabs` labels reach the 44px target, and the `Switch` thumb
+    and the text of `Accordion`, `Table`, `Select` and `RadioGroup` follow RTL. A `Dialog`
+    no longer overflows a phone in a product without a global `box-sizing` reset, inactive
+    `ToggleGroup` labels reach AA contrast, and `CheckboxGroup` keeps ARIA state on its
+    checkboxes, where it is valid.
+  - System B: `Toast.Close` dismisses its toast, an icon button is 40px tall, `Input` no
+    longer overflows at 320px, `Switch`, `Timeline`, `RadioGroup` and the toast close button
+    follow RTL, and reduced motion stops the endless spinner and skeleton animations and
+    reaches portaled surfaces. Destructive `Button` text and a plain `Tooltip.Trigger` are
+    readable.
+  - System B: the text of `Timeline` stands beside its rail instead of inside it, `Alert` parts
+    get their own type and spacing, and an invalid `Select` and a disabled `Select`, `Input` or
+    tab look it.
+  - System A: the spinner of a loading `Button` and the dot of a `Badge` are drawn.
+  - Systems A and B: a focused tab panel shows a focus ring, and in Safari so do the date and
+    time fields.
+  - System PLR: the days of the neighboring months in `Calendar` reach AA contrast.
+  - All systems: a named `Avatar` is exposed as an image and `Toast.Viewport` as a region,
+    so their labels are valid ARIA.
+
+- 3e0e9f7: `Checkbox`, `Switch`, and `RadioGroup` inside a form no longer widen a right-to-left page. The
+  hidden input that holds the form value stays one pixel in size instead of the control's width.
+- fbb22be: `SearchField` shrinks with a narrow parent instead of keeping its natural width.
+- 04f1ec9: A `Table.Head` with `scope="row"` looks like the cells of its row instead of a column label.
+- Updated dependencies [5222022]
+- Updated dependencies [909857f]
+- Updated dependencies [b904e5d]
+- Updated dependencies [5222022]
+- Updated dependencies [2bec091]
+- Updated dependencies [238b2cb]
+  - @prism-system/contract@0.1.0
+  - @prism-system/ui-core@3.3.0
+
 ## 4.2.0
 
 ### Minor Changes
