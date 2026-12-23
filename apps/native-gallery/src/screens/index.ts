@@ -4,6 +4,7 @@ import { ActionsScreen } from "./Actions";
 import { DayScreen } from "./Day";
 import { FeedbackScreen } from "./Feedback";
 import { FormsScreen } from "./Forms";
+import { IconsScreen } from "./Icons";
 import { LayoutScreen } from "./Layout";
 import { OverlaysScreen } from "./Overlays";
 import { ProjectScreen } from "./Project";
@@ -59,6 +60,12 @@ export const SCREENS = [
     title: "Layout",
     summary: "Stacks, clusters, cards, sections, and tabs.",
     Component: LayoutScreen,
+  },
+  {
+    id: "icons",
+    title: "Icons",
+    summary: "The fifty shared names, drawn by this system.",
+    Component: IconsScreen,
   },
   {
     id: "project",

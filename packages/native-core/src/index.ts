@@ -13,6 +13,7 @@ export * from "./behavior/slider.js";
 export * from "./behavior/styles.js";
 export * from "./contract/components.js";
 export * from "./contract/design-system.js";
+export * from "./contract/icons.js";
 export * from "./contract/props.js";
 export * from "./theme/fonts.js";
 export * from "./theme/motion.js";

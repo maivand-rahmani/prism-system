@@ -291,6 +291,12 @@ const RUN = {
     await shot("type-scripts");
   },
 
+  async "icons are drawn"() {
+    await open("icons");
+    await named("Search");
+    await shot("icons");
+  },
+
   async "a project component follows the system"() {
     await open("project");
     await shot("project");

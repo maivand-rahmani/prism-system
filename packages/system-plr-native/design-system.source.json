@@ -8,6 +8,10 @@
     ".": {
       "source": "./src/index.ts",
       "requires": ["react-native", "react-native-safe-area-context"]
+    },
+    "./icons": {
+      "source": "./src/icons/index.ts",
+      "requires": ["react-native", "react-native-svg", "lucide-react-native"]
     }
   },
   "components": {
@@ -197,5 +201,60 @@
       "members": [],
       "verified": ["types", "render"]
     }
+  },
+  "icons": {
+    "entrypoint": "./icons",
+    "names": [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "ChevronLeft",
+      "ChevronRight",
+      "ChevronUp",
+      "ChevronDown",
+      "Menu",
+      "Home",
+      "Plus",
+      "Minus",
+      "Close",
+      "Check",
+      "Search",
+      "Filter",
+      "Settings",
+      "Edit",
+      "Trash",
+      "Copy",
+      "Download",
+      "Upload",
+      "Share",
+      "Link",
+      "ExternalLink",
+      "File",
+      "Folder",
+      "Image",
+      "Calendar",
+      "Clock",
+      "Info",
+      "Help",
+      "Warning",
+      "Error",
+      "Success",
+      "Loading",
+      "Eye",
+      "EyeOff",
+      "Lock",
+      "Unlock",
+      "User",
+      "Users",
+      "Mail",
+      "Bell",
+      "Heart",
+      "Star",
+      "MoreHorizontal",
+      "MoreVertical",
+      "Refresh",
+      "LogOut"
+    ]
   }
 }

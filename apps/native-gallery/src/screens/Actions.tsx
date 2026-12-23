@@ -1,21 +1,10 @@
-import { usePrismTheme } from "@prism-system/native-core";
 import { Button, Card, Cluster, Link, Stack, Text } from "@prism-system/ui-system-plr-native";
+import { PlusIcon, SettingsIcon } from "@prism-system/ui-system-plr-native/icons";
 import { useState } from "react";
-import { View } from "react-native";
 
 import { Example } from "../Example";
 
 const VARIANTS = ["primary", "secondary", "outline", "ghost", "destructive", "link"] as const;
-
-function Dot() {
-  const { colors } = usePrismTheme();
-  return (
-    <View
-      aria-hidden
-      style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.status.warning }}
-    />
-  );
-}
 
 export function ActionsScreen() {
   const [presses, setPresses] = useState(0);
@@ -41,8 +30,8 @@ export function ActionsScreen() {
           <Button size="lg" onPress={count}>
             Large
           </Button>
-          <Button size="icon" variant="outline" accessibilityLabel="Marker" onPress={count}>
-            <Dot />
+          <Button size="icon" variant="outline" accessibilityLabel="Settings" onPress={count}>
+            <SettingsIcon />
           </Button>
         </Cluster>
         <Cluster>
@@ -56,7 +45,7 @@ export function ActionsScreen() {
           >
             Load
           </Button>
-          <Button variant="secondary" leftIcon={<Dot />}>
+          <Button variant="secondary" leftIcon={<PlusIcon />}>
             With an icon
           </Button>
         </Cluster>

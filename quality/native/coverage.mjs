@@ -18,7 +18,10 @@ export const CHECKS = {
   "a dialog blocks the screen and closes by its own ways": { behavior: ["Dialog"] },
   "a sheet moves above the keyboard and is dragged away": { behavior: ["Dialog", "Input"] },
   "a toast is swiped away or answered": { behavior: ["Toast"] },
-  "buttons react, wait, and reach the touch target": { behavior: ["Button", "Card"] },
+  "buttons react, wait, and reach the touch target": {
+    behavior: ["Button", "Card"],
+    drawn: ["Link"],
+  },
   "tabs switch and scroll": {
     behavior: ["Tabs"],
     drawn: ["Avatar", "Separator", "Cluster", "AspectRatio", "Center", "Section"],
@@ -28,6 +31,7 @@ export const CHECKS = {
     drawn: ["Alert", "Badge", "Progress", "Spinner", "Skeleton", "EmptyState"],
   },
   "three scripts are drawn": { behavior: [], drawn: ["Heading", "Text"] },
+  "icons are drawn": { behavior: [] },
   "a project component follows the system": { behavior: [] },
   "the support list comes from the installed manifest": { behavior: [] },
   "the dark theme and right-to-left mirror the screen": {

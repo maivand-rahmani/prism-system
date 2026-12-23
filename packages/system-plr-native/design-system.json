@@ -14,6 +14,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
+    },
     "./tokens": {
       "types": "./dist/tokens/index.d.ts",
       "default": "./dist/tokens/index.js"
@@ -57,7 +61,59 @@
       "DesignSystem",
       "systemPlrNativeTokens"
     ],
-    "./tokens": ["systemPlrNativeTokens"]
+    "./tokens": ["systemPlrNativeTokens"],
+    "./icons": [
+      "ArrowDownIcon",
+      "ArrowLeftIcon",
+      "ArrowRightIcon",
+      "ArrowUpIcon",
+      "BellIcon",
+      "CalendarIcon",
+      "CheckIcon",
+      "ChevronDownIcon",
+      "ChevronLeftIcon",
+      "ChevronRightIcon",
+      "ChevronUpIcon",
+      "ClockIcon",
+      "CloseIcon",
+      "CopyIcon",
+      "DownloadIcon",
+      "EditIcon",
+      "ErrorIcon",
+      "ExternalLinkIcon",
+      "EyeIcon",
+      "EyeOffIcon",
+      "FileIcon",
+      "FilterIcon",
+      "FolderIcon",
+      "HeartIcon",
+      "HelpIcon",
+      "HomeIcon",
+      "ImageIcon",
+      "InfoIcon",
+      "LinkIcon",
+      "LoadingIcon",
+      "LockIcon",
+      "LogOutIcon",
+      "MailIcon",
+      "MenuIcon",
+      "MinusIcon",
+      "MoreHorizontalIcon",
+      "MoreVerticalIcon",
+      "PlusIcon",
+      "RefreshIcon",
+      "SearchIcon",
+      "SettingsIcon",
+      "ShareIcon",
+      "StarIcon",
+      "SuccessIcon",
+      "TrashIcon",
+      "UnlockIcon",
+      "UploadIcon",
+      "UserIcon",
+      "UsersIcon",
+      "WarningIcon"
+    ]
   },
   "entrypoints": {
     ".": {
@@ -78,6 +134,28 @@
     },
     "./tokens": {
       "requirements": []
+    },
+    "./icons": {
+      "requirements": [
+        {
+          "name": "react-native",
+          "kind": "peer",
+          "range": ">=0.81.0",
+          "optional": false
+        },
+        {
+          "name": "react-native-svg",
+          "kind": "peer",
+          "range": ">=15.12.0",
+          "optional": true
+        },
+        {
+          "name": "lucide-react-native",
+          "kind": "peer",
+          "range": "^1.70.0",
+          "optional": true
+        }
+      ]
     }
   },
   "components": {
