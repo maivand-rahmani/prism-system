@@ -1,6 +1,7 @@
 :where(.maivand-plr-ui).maivand-plr-field {
   display: grid;
   gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 :where(.maivand-plr-ui) .maivand-plr-label {

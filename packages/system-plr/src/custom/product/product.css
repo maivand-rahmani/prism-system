@@ -151,6 +151,12 @@
 :where(.maivand-plr-ui).maivand-plr-nav-list::-webkit-scrollbar {
   display: none;
 }
+/* Tight bars drop the pictures first; the words are what people look for. */
+@media (max-width: 76rem) {
+  :where(.maivand-plr-ui).maivand-plr-nav-list .maivand-plr-nav-item > svg {
+    display: none;
+  }
+}
 :where(.maivand-plr-ui).maivand-plr-nav-item {
   align-items: center;
   border-radius: var(--maivand-plr-radius-full);

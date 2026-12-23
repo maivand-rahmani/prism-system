@@ -70,3 +70,7 @@
   letter-spacing: 0;
   line-height: 1.35;
 }
+/* A heading focused by code after a step changes is read aloud; it is not a control to outline. */
+:where(.maivand-plr-ui).maivand-plr-heading[tabindex="-1"]:focus {
+  outline: none;
+}
