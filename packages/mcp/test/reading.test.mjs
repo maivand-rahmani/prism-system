@@ -141,6 +141,34 @@ test("a workspace shows its projects, and every tool can work in one of them", a
   assert.equal(inside.data.package, "@prism-system/ui-system-a");
 });
 
+test("from the root of a monorepo each app's own package answers for its platform", async (t) => {
+  const root = temporaryFolder(t);
+  installPackages(join(root, "apps/web"), ["system-plr"]);
+  installPackages(join(root, "apps/mobile"), ["system-plr-native"]);
+  const { package: name, version } = manifestOf("system-plr");
+  write(root, "pnpm-workspace.yaml", 'packages:\n  - "apps/*"\n');
+  write(root, "package.json", {
+    name: "acme",
+    private: true,
+    designSystem: { schemaVersion: 1, package: name, version, strict: true },
+  });
+  write(root, "apps/web/src/hero.tsx", "export { Hero };\nconst Hero = () => null;\n");
+  write(
+    root,
+    "apps/mobile/src/row.tsx",
+    "export const row = <View style={[{ padding: 12 }]} />;\n",
+  );
+  const { call } = await connect(t, root);
+
+  assert.equal((await call("list_components")).data.package, name);
+  const native = await call("list_components", { platform: "native" });
+  assert.equal(native.data.package, `${name}-native`);
+  const { data } = await call("check_project");
+  assert.equal(data.healthy, true, JSON.stringify(data));
+  const platforms = data.checks.find(({ id }) => id === "platforms");
+  assert.equal(platforms.status, "passed");
+});
+
 test("nothing outside the workspace can be named", async (t) => {
   const workspace = temporaryFolder(t);
   installPackages(join(workspace, "inside"), ["system-a"]);

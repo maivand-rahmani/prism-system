@@ -41,6 +41,7 @@ import {
   readProjectCatalog,
   readProjectKits,
 } from "./project-catalog.mjs";
+import { listWorkspaces } from "./workspaces.mjs";
 
 /** The theme runtime every native component reads its values from. */
 const NATIVE_RUNTIME_PACKAGE = "@prism-system/native-core";
@@ -259,7 +260,10 @@ function componentWarnings({ consumerRoot, platforms }) {
   const isDeclared = ["dependencies", "devDependencies", "peerDependencies"].some(
     (field) => pkg[field]?.[NATIVE_RUNTIME_PACKAGE] !== undefined,
   );
-  return isDeclared
+  const isInWorkspace = listWorkspaces(consumerRoot).some(({ dependencyNames }) =>
+    dependencyNames.includes(NATIVE_RUNTIME_PACKAGE),
+  );
+  return isDeclared || isInWorkspace
     ? []
     : [
         `The native source imports ${NATIVE_RUNTIME_PACKAGE}, which this project does not declare. ` +

@@ -54,6 +54,7 @@ This package owns:
 - the strict usage checker (`check-usage`) and its rule catalog;
 - read-only diagnostics (`doctor`) and the aggregated offline health report (`check`);
 - the offline component catalog (`components`) and the token catalog (`tokens`);
+- the workspaces of a monorepo and what each of them declares (`src/workspaces.mjs`);
 - finding a project's packages, component kits, and recipe index and joining them through
   the contract's catalog (`src/project-catalog.mjs`, `recipes`);
 - creating and checking the components a project adds (`src/project-components.mjs`);
