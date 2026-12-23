@@ -18,6 +18,13 @@
   border-color: var(--maivand-b-color-border-focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--maivand-b-color-border-focus) 18%, transparent);
 }
+:where(.maivand-b-ui) .maivand-b-select-trigger[aria-invalid="true"] {
+  border-color: var(--maivand-b-color-status-danger);
+}
+:where(.maivand-b-ui) .maivand-b-select-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
 :where(.maivand-b-ui).maivand-b-select-content {
   background: var(--maivand-b-color-surface-raised);
   border: 2px solid var(--maivand-b-color-action-primary);

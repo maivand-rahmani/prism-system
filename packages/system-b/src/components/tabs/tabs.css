@@ -27,6 +27,10 @@
   color: var(--maivand-b-color-action-primary-hover);
   font-weight: var(--maivand-b-typography-weight-semibold);
 }
+:where(.maivand-b-ui) .maivand-b-tabs-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
 :where(.maivand-b-ui) .maivand-b-tabs-content {
   animation: maivand-b-fade-in var(--maivand-b-motion-duration-normal)
     var(--maivand-b-motion-easing-standard);

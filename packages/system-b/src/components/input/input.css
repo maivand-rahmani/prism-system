@@ -37,6 +37,10 @@
 :where(.maivand-b-ui) .maivand-b-input-shell-error {
   border-color: var(--maivand-b-color-status-danger);
 }
+:where(.maivand-b-ui) .maivand-b-input-shell:has(.maivand-b-input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
 :where(.maivand-b-ui) .maivand-b-input:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--maivand-b-color-border-focus) 45%, transparent);
   outline-offset: 2px;

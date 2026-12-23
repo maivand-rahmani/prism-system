@@ -6,10 +6,10 @@
   padding: 0;
 }
 :where(.maivand-b-ui) .maivand-b-timeline-item {
-  display: grid;
-  gap: var(--maivand-b-spacing-scale-3);
-  grid-template-columns: 20px minmax(0, 1fr);
   min-height: 68px;
+  padding-block-end: var(--maivand-b-spacing-scale-3);
+  /* The rail takes 20px; every part of the entry stays beside it. */
+  padding-inline-start: calc(20px + var(--maivand-b-spacing-scale-3));
   position: relative;
 }
 :where(.maivand-b-ui) .maivand-b-timeline-item::before {

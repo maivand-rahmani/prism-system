@@ -17,6 +17,10 @@ Fix defects found by the first browser run of the component suites.
   follow RTL, and reduced motion stops the endless spinner and skeleton animations and
   reaches portaled surfaces. Destructive `Button` text and a plain `Tooltip.Trigger` are
   readable.
+- System B: the text of `Timeline` stands beside its rail instead of inside it, `Alert` parts
+  get their own type and spacing, and an invalid `Select` and a disabled `Select`, `Input` or
+  tab look it.
+- System A: the spinner of a loading `Button` and the dot of a `Badge` are drawn.
 - Systems A and B: a focused tab panel shows a focus ring, and in Safari so do the date and
   time fields.
 - All systems: a named `Avatar` is exposed as an image and `Toast.Viewport` as a region,

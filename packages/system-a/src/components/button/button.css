@@ -131,7 +131,7 @@
   min-width: var(--maivand-a-control-height-md);
   padding: 0;
 }
-:where(.maivand-a-ui).maivand-a-button-spinner {
+:where(.maivand-a-ui) .maivand-a-button-spinner {
   animation: maivand-a-spin var(--maivand-a-motion-duration-spin) linear infinite;
   border: var(--maivand-a-border-width-strong) solid currentColor;
   border-right-color: transparent;
@@ -161,7 +161,7 @@
   :where(.maivand-a-ui).maivand-a-button:active:not(:disabled) {
     transform: none;
   }
-  :where(.maivand-a-ui).maivand-a-button-spinner {
+  :where(.maivand-a-ui) .maivand-a-button-spinner {
     animation: none;
   }
 }
