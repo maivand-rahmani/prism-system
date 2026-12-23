@@ -40,6 +40,11 @@
       "import": "./dist/icons/index.mjs",
       "require": "./dist/icons/index.js"
     },
+    "./product": {
+      "types": "./dist/product/index.d.ts",
+      "import": "./dist/product/index.mjs",
+      "require": "./dist/product/index.js"
+    },
     "./manifest": "./design-system.json"
   },
   "files": [

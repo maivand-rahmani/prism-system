@@ -2,22 +2,20 @@
 
 The generated [design-system manifest](../design-system.json) is the authoritative component
 catalog: it records actual availability, variants, sizes, compound members, and effect metadata.
-This package implements all required and optional shared contracts and declares no custom
-extensions.
+This package implements all required and optional shared contracts and adds its own
+[product components](./extensions/product.md) behind `./product`.
 
 ## Material and type
 
-The light palette layers warm paper, a darker writing surface, oak-toned edges, and muted leaf
-green. The dark theme shifts those surfaces to deep wood and keeps the text and focus ring clear.
-The stylesheet uses Literata for editorial headings and reflective text, and Manrope for controls
-and numbers. Both font families support Cyrillic and are self-hosted as packaged WOFF2 assets; no
-third-party font request is required. Caveat is bundled for `Text variant="handwriting"`: the
-handwritten treatment for day pages and evening reflections covers Cyrillic, Latin, and digits,
-and stays self-hosted with the same subset strategy.
+The light palette puts white pages on a warm canvas, with forest green for the one main action on a
+screen. Eight accent families, each with an ink, a vivid, and a soft value, tell activities apart. The
+dark theme keeps the same roles on deep green-black surfaces. Literata sets headings, Onest sets
+interface text and numbers, and Vazirmatn covers Persian and Dari in both. `Text
+variant="handwriting"` uses Caveat for Latin and Cyrillic and Playpen Sans Arabic for Arabic script.
+All families are self-hosted WOFF2 files; no third-party font request is made.
 
-Cards have a faint paper grain and an inset edge. Primary actions use a short pressed depth;
-inputs have a recessed writing surface. The treatments stay restrained so the interface remains
-easy to scan and useful for everyday planning.
+Surfaces are plain. Depth comes from soft layered shadows, and lines appear only where rows need
+separating.
 
 ## Layout and spacing
 

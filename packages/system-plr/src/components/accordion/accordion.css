@@ -19,6 +19,7 @@
   cursor: pointer;
   display: flex;
   font: inherit;
+  font-size: var(--maivand-plr-typography-size-md);
   font-weight: var(--maivand-plr-typography-weight-semibold);
   gap: var(--maivand-plr-spacing-scale-3);
   justify-content: space-between;

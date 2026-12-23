@@ -10,13 +10,16 @@ import {
   type RadioGroupItemProps as CoreRadioGroupItemProps,
   type RadioGroupProps as CoreRadioGroupProps,
 } from "@prism-system/ui-core";
+import { useDirection } from "../../direction/index.js";
 
 export type RadioGroupProps = CoreRadioGroupProps;
 export type RadioGroupItemProps = CoreRadioGroupItemProps;
 export type RadioGroupIndicatorProps = CoreRadioGroupIndicatorProps;
-function RadioGroupRoot({ className, ...props }: RadioGroupProps) {
+function RadioGroupRoot({ className, dir, ...props }: RadioGroupProps) {
+  const direction = useDirection(dir);
   return (
     <RadioGroupPrimitive
+      dir={direction}
       className={cn("maivand-plr-ui maivand-plr-radio-group", className)}
       {...props}
     />

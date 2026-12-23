@@ -63,3 +63,10 @@
     transform: translateY(6px);
   }
 }
+:root[data-prism-theme="dark"] .maivand-plr-tabs-trigger[data-state="active"] {
+  background: color-mix(
+    in srgb,
+    var(--maivand-plr-color-text-primary) 17%,
+    var(--maivand-plr-color-surface-raised)
+  );
+}

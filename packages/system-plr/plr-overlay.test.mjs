@@ -116,7 +116,11 @@ function loadComponent(folder, file) {
   loaded.filename = filename;
   loaded.paths = Module._nodeModulePaths(here);
   const originalRequire = loaded.require.bind(loaded);
-  loaded.require = (id) => (id === "@prism-system/ui-core" ? mockCore : originalRequire(id));
+  loaded.require = (id) => {
+    if (id === "@prism-system/ui-core") return mockCore;
+    if (id === "../../direction/index.js") return { useDirection: (dir) => dir };
+    return originalRequire(id);
+  };
   loaded._compile(outputText, filename);
   return loaded.exports;
 }
@@ -269,6 +273,6 @@ test("all overlay and action styles use PLR tokens and honor reduced motion", ()
   }
   assert.match(styles[0], /--maivand-plr-color-surface-raised/);
   assert.match(styles[1], /--maivand-plr-color-surface-raised/);
-  assert.match(styles[2], /--maivand-plr-color-action-primary/);
+  assert.match(styles[2], /--maivand-plr-color-action-secondary/);
   assert.match(styles[3], /--maivand-plr-color-border-focus/);
 });

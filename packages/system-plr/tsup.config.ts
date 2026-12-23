@@ -56,4 +56,11 @@ export default defineConfig([
     clean: false,
     banner: { js: '"use client";' },
   },
+  {
+    entry: { "product/index": "src/custom/product/index.ts" },
+    format: ["esm", "cjs"],
+    dts: true,
+    clean: false,
+    banner: { js: '"use client";' },
+  },
 ]);

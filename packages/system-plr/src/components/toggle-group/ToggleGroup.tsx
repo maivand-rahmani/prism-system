@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ToggleGroupPrimitive, cn } from "@prism-system/ui-core";
+import { useDirection } from "../../direction/index.js";
 
 /**
  * Root props, matching Radix ToggleGroup: `type` ("single" | "multiple"), `value`,
@@ -22,9 +23,11 @@ export type ToggleGroupItemProps = React.ComponentPropsWithoutRef<typeof ToggleG
 const ToggleGroupRoot = React.forwardRef<
   React.ComponentRef<typeof ToggleGroupPrimitive.Root>,
   ToggleGroupProps
->(function ToggleGroup({ className, ...props }, ref) {
+>(function ToggleGroup({ className, dir, ...props }, ref) {
+  const direction = useDirection(dir);
   return (
     <ToggleGroupPrimitive.Root
+      dir={direction}
       ref={ref}
       className={cn("maivand-plr-ui maivand-plr-toggle-group", className)}
       {...props}

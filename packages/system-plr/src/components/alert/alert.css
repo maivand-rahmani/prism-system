@@ -8,7 +8,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   padding: var(--maivand-plr-spacing-scale-4);
-  row-gap: 3px;
+  row-gap: 0;
 }
 :where(.maivand-plr-ui).maivand-plr-alert-success {
   --alert-ink: var(--maivand-plr-color-accent-forest);

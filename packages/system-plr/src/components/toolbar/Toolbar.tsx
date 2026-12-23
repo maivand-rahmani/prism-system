@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ToolbarPrimitive, cn } from "@prism-system/ui-core";
+import { useDirection } from "../../direction/index.js";
 
 /**
  * Root props, matching Radix Toolbar: `orientation`, `loop`, `dir`, and div props.
@@ -32,9 +33,11 @@ export type ToolbarToggleItemProps = React.ComponentPropsWithoutRef<
 const ToolbarRoot = React.forwardRef<
   React.ComponentRef<typeof ToolbarPrimitive.Root>,
   ToolbarProps
->(function Toolbar({ className, ...props }, ref) {
+>(function Toolbar({ className, dir, ...props }, ref) {
+  const direction = useDirection(dir);
   return (
     <ToolbarPrimitive.Root
+      dir={direction}
       ref={ref}
       className={cn("maivand-plr-ui maivand-plr-toolbar", className)}
       {...props}

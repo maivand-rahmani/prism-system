@@ -61,9 +61,11 @@
 @import "../components/spinner/spinner.css";
 @import "../components/file-dropzone/file-dropzone.css";
 @import "../icons/icons.css";
+@import "../custom/product/product.css";
 
-/* The system is scoped: products own composition; this package owns its ink and materials. */
-:where(.maivand-plr-ui) {
+/* The system is scoped: products own composition; this package owns its ink and materials.
+   Icons are left out so they take the ink of the button or text around them. */
+:where(.maivand-plr-ui:not(svg)) {
   /* Kept for products that referenced the old paper and oak grain; Bookmark surfaces are plain. */
   --maivand-plr-material-paper-fiber: none;
   --maivand-plr-material-oak-grain: none;

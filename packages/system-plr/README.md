@@ -1,15 +1,14 @@
 # Plan Like Rahmani
 
 `@prism-system/ui-system-plr` is a portable React design system implementing the current
-contract (version 4). It brings a planning diary's warm paper, oak edges, muted botanical
-green, and dark-wood counterpart to the full shared component catalog, with Literata for
-editorial moments and Manrope for clear interface text and numbers.
+contract (version 4). It brings a planning diary's white pages on a warm canvas, forest
+green, and activity colors to the full shared component catalog, with Literata for editorial moments and Onest for clear interface text and numbers.
 
 ## Design brief
 
 - Summary: Plan Like Rahmani — A responsive planning diary for shaping each day, reflecting each evening, and setting weekly goals with progress reports.
-- Visual direction: warm and editorial, grounded in nature, history, paper, and oak, tactile and quietly dimensional, clear modern actions, calm, readable, and reflective
-- Avoid: generic SaaS dashboard styling, decorative historical ornament that competes with writing or actions, low-contrast text or focus indicators, heavy shadows, glass effects, or glossy wood imitation, pill-heavy controls and overly rounded cards, page-level zoom transitions or application-specific compositions in the package, color-only status communication, language-specific layouts that fail with Russian or English content
+- Visual direction: warm and editorial, a bookmark in a paper diary, white pages, forest green, one color family per activity, tactile and quietly dimensional, clear modern actions, calm, readable, and reflective
+- Avoid: generic SaaS dashboard styling, decorative historical ornament that competes with writing or actions, low-contrast text or focus indicators, wood or paper grain textures, heavy shadows, glossy effects, page-level zoom transitions, or product text and routing in the package, color-only status communication, language-specific layouts that fail with Russian or English content
 
 ## Installation
 
@@ -44,13 +43,13 @@ Import the stylesheet once, before any components render:
 import "@prism-system/ui-system-plr/styles.css";
 ```
 
-The stylesheet ships the Cyrillic-capable Literata and Manrope families as
+The stylesheet ships the Cyrillic-capable Literata and Onest families as
 self-hosted WOFF2 assets, plus Caveat for handwritten entries, so importing
 `styles.css` is enough: there is no third-party font request and no
 application-level font filter. See
 [FONTS.md](./FONTS.md) for subset coverage and licensing. Set
 `data-prism-theme="dark"` on the document root to use the dark-wood palette; the
-default theme is warm paper.
+default theme is light.
 
 ### Tailwind CSS v4
 
@@ -130,8 +129,8 @@ CSS/Tailwind names from the shipped manifest without publishing values.
 
 ## Components
 
-The package implements every required and optional component in the shared contract, with no
-custom extensions. Variants, sizes, compound members, examples, and availability are published
+The package implements every required and optional component in the shared contract, plus its own
+[product components](./docs/extensions/product.md) behind `./product`. Variants, sizes, compound members, examples, and availability are published
 by the generated `design-system.json` manifest (`@prism-system/ui-system-plr/manifest`) — that
 is the single source of truth. Browse the live catalog at **`/showcase/system-plr`**, or read
 it offline with `prism-ds components [name]`. Card publishes flat root exports for its parts

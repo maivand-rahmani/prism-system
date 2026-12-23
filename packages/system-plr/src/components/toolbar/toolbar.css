@@ -73,3 +73,8 @@
     min-height: 44px;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  :where(.maivand-plr-ui) .maivand-plr-toolbar-link {
+    transition-duration: var(--maivand-plr-motion-duration-reduced);
+  }
+}

@@ -128,10 +128,11 @@
   padding: 13px 24px;
 }
 :where(.maivand-plr-ui).maivand-plr-button-icon {
+  flex-shrink: 0;
   font-size: 1.25rem;
-  height: 44px;
+  min-block-size: var(--maivand-plr-spacing-scale-12);
+  min-inline-size: var(--maivand-plr-spacing-scale-12);
   padding: 0;
-  width: 44px;
 }
 :where(.maivand-plr-ui).maivand-plr-button-full {
   width: 100%;

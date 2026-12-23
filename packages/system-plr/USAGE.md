@@ -1,7 +1,7 @@
 # Compose with Plan Like Rahmani
 
 These examples use the shared contract and the package's published API. Products own their
-data, routes, actions, and page composition; this package owns the warm paper-and-oak surfaces,
+data, routes, actions, and page composition; this package owns the white-page surfaces,
 typography, component states, and tactile feedback.
 
 Import the stylesheet once in the application entry point:
@@ -10,8 +10,8 @@ Import the stylesheet once in the application entry point:
 import "@prism-system/ui-system-plr/styles.css";
 ```
 
-The system defaults to the light paper theme. Set `data-prism-theme="dark"` on the document
-root to use the dark-wood palette. Literata, Manrope, and Caveat include Cyrillic and are
+The system defaults to the light theme. Set `data-prism-theme="dark"` on the document
+root to use the dark palette. Literata, Onest, and Caveat include Cyrillic and are
 self-hosted by the package stylesheet; see [FONTS.md](./FONTS.md) for subset coverage and
 licensing.
 
