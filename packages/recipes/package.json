@@ -1,6 +1,6 @@
 {
   "name": "@prism-system/recipes",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Tested interface templates built from the Prism component contract: copyable source, a generated compatibility index, and live previews with any design system.",
   "license": "MIT",
   "repository": {
