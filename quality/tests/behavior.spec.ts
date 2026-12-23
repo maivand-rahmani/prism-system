@@ -275,6 +275,29 @@ forSystems("Combobox", (system) => {
     await expect(root.getByTestId("combobox-form")).toHaveAttribute("data-submitted", "cherry");
   });
 
+  test("a refused form submits after a real choice", async ({ page }) => {
+    const root = scenario(await openHarness(page, system, "Combobox"), "required-form");
+    const form = root.getByTestId("combobox-form");
+    const input = root.getByRole("combobox", { name: "Fruit" });
+    const submit = root.getByRole("button", { name: "Submit fruit" });
+    await submit.click();
+    await expect(input).toBeFocused();
+    await input.press("ArrowDown");
+    await input.press("Enter");
+    await expect(input).toHaveValue("Apple");
+    await form.evaluate((element) => {
+      const log = (event: Event) => {
+        element.dataset.events = `${element.dataset.events ?? ""} ${event.type}`;
+      };
+      for (const type of ["mousedown", "mouseup", "click", "invalid", "submit"]) {
+        element.addEventListener(type, log, true);
+      }
+    });
+    await submit.click();
+    await expect(form).toHaveAttribute("data-events", " mousedown mouseup click submit");
+    await expect(form).toHaveAttribute("data-submitted", "apple");
+  });
+
   test("Escape closes and keeps the typed query", async ({ page }) => {
     const root = scenario(await openHarness(page, system, "Combobox"), "required-form");
     const input = root.getByRole("combobox", { name: "Fruit" });
