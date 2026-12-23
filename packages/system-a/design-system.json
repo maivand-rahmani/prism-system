@@ -10,6 +10,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "webpack": "./dist/client.mjs",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
@@ -22,6 +23,7 @@
     },
     "./icons": {
       "types": "./dist/icons/index.d.ts",
+      "webpack": "./dist/icons/client.mjs",
       "import": "./dist/icons/index.mjs",
       "require": "./dist/icons/index.js"
     },

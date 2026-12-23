@@ -9,6 +9,7 @@ import {
   platformsForEntry,
   resolveExportTarget,
   stripLeadingComments,
+  undeclaredTypeImports,
 } from "./module-graph.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "prism-graph-"));
@@ -157,6 +158,20 @@ test("undeclared, unresolved, cross-system, and missing-export imports fail", ()
   const { failures } = inspect(packages, "@prism-system/ui-system-x", "web");
   assert.equal(failures.length, 3, failures.join("\n"));
   assert.equal(inspect(packages, "@prism-system/ui-system-x", "web", "./no").failures.length, 1);
+});
+
+test("published types may import only declared packages", () => {
+  const packages = fixture({
+    ui: {
+      peerDependencies: { react: "1" },
+      files: {
+        "dist/index.d.ts":
+          'import * as React from "react"; import { A } from "./a"; import * as ghost from "@x/ghost/sub";',
+        "dist/a/index.d.ts": 'export type A = import("spirit").Spirit;',
+      },
+    },
+  });
+  assert.deepEqual(undeclaredTypeImports(packages.get("ui")), ["@x/ghost", "spirit"]);
 });
 
 test("public entries map to the platforms they must satisfy", () => {

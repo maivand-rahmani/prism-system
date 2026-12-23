@@ -117,6 +117,7 @@ const ICONS_SOURCE_FILE = "src/icons/index.ts";
 const ICONS_STYLESHEET = "../icons/icons.css";
 const ICONS_EXPORT_TARGET = Object.freeze({
   types: "./dist/icons/index.d.ts",
+  webpack: "./dist/icons/client.mjs",
   import: "./dist/icons/index.mjs",
   require: "./dist/icons/index.js",
 });
@@ -984,7 +985,7 @@ function validateEntrypointArtifacts(context, fail) {
       );
       continue;
     }
-    const runtimeFields = ["import", "require"].filter(
+    const runtimeFields = ["webpack", "import", "require"].filter(
       (field) => typeof target[field] === "string",
     );
     if (runtimeFields.length === 0) {

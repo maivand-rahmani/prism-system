@@ -16,7 +16,7 @@
  *      `./icons` catalog and manifest entrypoint, and build it;
  *   6. pack and inspect the contract, ui-core, System A, System B, the fresh generated
  *      package, and `@prism-system/tools`; verify the packed client boundary
- *      (root ESM/CJS entries open with `"use client"`, `./tokens` entries
+ *      (root entries are client modules or lists of them, `./tokens` entries
  *      never carry it) and every declared `./icons` catalog artifact;
  *   7. hydrate isolated TEMP consumers from the packed artifacts only and
  *      typecheck every public import: the 29 required exports, each
@@ -92,7 +92,12 @@ import {
   REQUIRED_COMPONENTS,
   collectRuntimeExportNames,
 } from "./design-system-manifest.mjs";
-import { collectPackedCustomFailures } from "./check-custom-components.mjs";
+import {
+  collectPackedCustomFailures,
+  hasClientBoundary,
+  siblingReader,
+  startsWithClientDirective,
+} from "./check-custom-components.mjs";
 import { assertPackedTuiModuleGraph } from "./check-tui-module-graph.mjs";
 
 const ROOT = repoRoot();
@@ -407,36 +412,26 @@ export function assertCapabilityInventory(manifest, label) {
   }
 }
 
-/**
- * True when a bundle opens with a `"use client"` directive: the first
- * non-empty line (after an optional BOM) is exactly the directive.
- */
-export function startsWithClientDirective(text) {
-  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed === "") continue;
-    return /^["']use client["'];?$/.test(trimmed);
-  }
-  return false;
-}
+export { startsWithClientDirective };
 
 /**
- * Assert the packed client boundary: both package-root entries open with a
- * `"use client"` directive, and neither `./tokens` entry carries one — the
+ * Assert the packed client boundary: the CommonJS root opens with a
+ * `"use client"` directive, the ES root does too or only lists modules that do
+ * (`readModule` returns the text of one), and neither `./tokens` entry carries one — the
  * tokens subpath must stay server-safe.
  */
 export function assertClientEntryBoundary(contents, label) {
-  for (const [name, text] of [
-    ["root ESM", contents.rootEsm],
-    ["root CJS", contents.rootCjs],
-  ]) {
-    assert(typeof text === "string", `${label}: ${name} entry is missing`);
-    assert(
-      startsWithClientDirective(text),
-      `${label}: ${name} must open with a top-level "use client" directive`,
-    );
-  }
+  const { rootEsm, rootCjs, readModule = () => null } = contents;
+  assert(typeof rootEsm === "string", `${label}: root ESM entry is missing`);
+  assert(
+    hasClientBoundary(rootEsm, readModule),
+    `${label}: root ESM must open with "use client" or list modules that do`,
+  );
+  assert(typeof rootCjs === "string", `${label}: root CJS entry is missing`);
+  assert(
+    startsWithClientDirective(rootCjs),
+    `${label}: root CJS must open with a top-level "use client" directive`,
+  );
   for (const [name, text] of [
     ["tokens ESM", contents.tokensEsm],
     ["tokens CJS", contents.tokensCjs],
@@ -1373,11 +1368,12 @@ async function main() {
           );
         }
 
-        // The packed root entries are client bundles; `./tokens` stays
+        // The packed components are client modules; `./tokens` stays
         // server-safe in both formats.
         assertClientEntryBoundary(
           {
             rootEsm: readFileSync(join(extracted, "dist", "index.mjs"), "utf8"),
+            readModule: siblingReader(join(extracted, "dist", "index.mjs")),
             rootCjs: readFileSync(join(extracted, "dist", "index.js"), "utf8"),
             tokensEsm: readFileSync(join(extracted, "dist", "tokens", "index.mjs"), "utf8"),
             tokensCjs: readFileSync(join(extracted, "dist", "tokens", "index.js"), "utf8"),

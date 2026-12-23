@@ -25,6 +25,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "webpack": "./dist/client.mjs",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
@@ -78,7 +79,9 @@
     }
   },
   "dependencies": {
-    "@prism-system/ui-core": "workspace:*"
+    "@prism-system/contract": "workspace:*",
+    "@prism-system/ui-core": "workspace:*",
+    "@radix-ui/react-dropdown-menu": "2.2.1"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

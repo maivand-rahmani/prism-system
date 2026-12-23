@@ -14,7 +14,7 @@ import * as esbuild from "esbuild";
 
 import { compareBudgets, measureSystem, suggestBudget } from "../lib/bundle-size.mjs";
 import { collectCssLeaks } from "../lib/css-scope.mjs";
-import { inspectEntry, platformsForEntry } from "../lib/module-graph.mjs";
+import { inspectEntry, platformsForEntry, undeclaredTypeImports } from "../lib/module-graph.mjs";
 import {
   ROOT,
   createRunDirectory,
@@ -39,7 +39,12 @@ try {
 
   lines.push("## Dependency boundaries", "", "| Entry | Platform | Files | External packages |");
   lines.push("| --- | --- | --- | --- |");
-  for (const [packageName, { pkg }] of packages) {
+  for (const [packageName, { dir, pkg }] of packages) {
+    failures.push(
+      ...undeclaredTypeImports({ dir, pkg }).map(
+        (name) => `${packageName}: its types import ${name}, which package.json does not declare`,
+      ),
+    );
     for (const [entry, target] of Object.entries(pkg.exports ?? {})) {
       for (const platform of platformsForEntry(packageName, entry, target)) {
         const result = inspectEntry({ packages, packageName, entry, platform });

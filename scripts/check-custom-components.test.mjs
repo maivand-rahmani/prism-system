@@ -471,7 +471,7 @@ test("root/tokens banners and publicApi ownership are enforced", (t) => {
     });
     assert.match(
       runStatic(helpers).join("\n"),
-      /root import artifact must open with a top-level "use client"/,
+      /root import artifact must open with "use client" or list modules that do/,
     );
   }
   {

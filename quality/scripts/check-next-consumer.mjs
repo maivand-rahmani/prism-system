@@ -11,13 +11,14 @@
  * lives in TEMP and shares nothing with the workspace install.
  */
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 import { runCommand } from "../../scripts/check-custom-components.mjs";
+import { gzipBytes } from "../lib/bundle-size.mjs";
 import { assert, assertSucceeded, createReport, npmInstall, write } from "../lib/consumer.mjs";
 import {
   ROOT,
@@ -30,6 +31,13 @@ import {
 
 const keep = process.argv.includes("--keep");
 const useBrowser = !process.argv.includes("--no-browser");
+/** What one component may add to an empty page. A whole system is about 66 to 97 KB. */
+const SMALL_PAGE_LIMIT = 24 * 1024;
+/** Both bundlers of Next.js: they find the client code of a server page differently. */
+const BUNDLERS = [
+  { name: "webpack", flags: [] },
+  { name: "Turbopack", flags: ["--turbopack"] },
+];
 const report = createReport("Clean Next.js consumer", "next-consumer.md");
 
 /** Server page: tokens on the server, flat Card parts, and one client island. */
@@ -79,6 +87,23 @@ export function Island() {
   );
 }
 `;
+
+/** A server page that uses one component. */
+const smallPage = (system) => `import { Button } from "${system.packageName}";
+
+export default function Page() {
+  return <Button type="button">Alone</Button>;
+}
+`;
+
+/** Compressed size of every script a prerendered page loads. */
+function pageScriptBytes(consumer, route) {
+  const html = readFileSync(join(consumer, ".next", "server", "app", `${route}.html`), "utf8");
+  const scripts = new Set(html.match(/static\/chunks\/[^"\\]+?\.js/g));
+  return [...scripts]
+    .map((file) => gzipBytes(readFileSync(join(consumer, ".next", decodeURIComponent(file)))))
+    .reduce((sum, bytes) => sum + bytes, 0);
+}
 
 const RECIPES_PACKAGE = "@prism-system/recipes";
 
@@ -194,6 +219,10 @@ function writeConsumer(directory, packages, systems) {
 }
 `,
   );
+  write(
+    join(directory, "app", "empty", "page.tsx"),
+    "export default function Page() {\n  return <p>Empty</p>;\n}\n",
+  );
   for (const system of systems) {
     const route = join(directory, "app", system.id);
     write(
@@ -206,6 +235,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     );
     write(join(route, "page.tsx"), serverPage(system));
     write(join(route, "island.tsx"), clientIsland(system));
+    write(join(route, "small", "page.tsx"), smallPage(system));
   }
 }
 
@@ -308,15 +338,28 @@ try {
   });
 
   const next = join(consumer, "node_modules", "next", "dist", "bin", "next");
-  const build = runCommand(process.execPath, [next, "build"], { cwd: consumer, timeout: 300_000 });
-  await report.check("next build, type checks included", () => assertSucceeded(build));
-  if (existsSync(join(consumer, ".next", "BUILD_ID"))) {
-    const browser = useBrowser ? await chromium.launch() : null;
-    try {
+  const browser = useBrowser ? await chromium.launch() : null;
+  try {
+    for (const { name, flags } of BUNDLERS) {
+      rmSync(join(consumer, ".next"), { recursive: true, force: true });
+      const build = runCommand(process.execPath, [next, "build", ...flags], {
+        cwd: consumer,
+        timeout: 300_000,
+      });
+      await report.check(`${name}: next build, type checks included`, () => assertSucceeded(build));
+      if (!existsSync(join(consumer, ".next", "BUILD_ID"))) continue;
+      const empty = pageScriptBytes(consumer, "empty");
+      for (const { id } of systems) {
+        await report.check(`${name}, ${id}: a server page ships only the Button it uses`, () => {
+          const added = pageScriptBytes(consumer, `${id}/small`) - empty;
+          assert(added < SMALL_PAGE_LIMIT, `one Button adds ${added} bytes`);
+        });
+      }
       await withServer(consumer, async (url) => {
         for (const system of systems) {
-          await report.check(`${system.id}: server markup`, () => checkMarkup(url, system));
-          await report.check(`${system.id}: ${copied[system.id]} copied recipes`, async () => {
+          const label = `${name}, ${system.id}`;
+          await report.check(`${label}: server markup`, () => checkMarkup(url, system));
+          await report.check(`${label}: ${copied[system.id]} copied recipes`, async () => {
             const html = await fetch(`${url}/${system.id}/recipes`).then((answer) => answer.text());
             assert(html.includes("</form>"), "the copied contact form was not server-rendered");
             assert(
@@ -325,14 +368,14 @@ try {
             );
           });
           if (!browser) continue;
-          await report.check(`${system.id}: hydration, styles, and a portal`, () =>
+          await report.check(`${label}: hydration, styles, and a portal`, () =>
             checkInteraction(browser, url, system),
           );
         }
       });
-    } finally {
-      await browser?.close();
     }
+  } finally {
+    await browser?.close();
   }
 } finally {
   if (keep) process.stdout.write(`Kept ${runDirectory}\n`);

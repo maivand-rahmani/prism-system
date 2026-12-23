@@ -17,5 +17,12 @@ The ES module build is split per component, icon, and System PLR product file, s
 imports: one `Button` costs about 2 KB of compressed JavaScript instead of 83 KB. Every
 public import, the CommonJS build, and the stylesheet stay the same.
 
+In Next.js a Server Component that imports from a system ships only the components it renders.
+Turbopack and webpack find client code differently, so the package root, `./icons`, and
+`./product` now have a second ES form for webpack, chosen by the `webpack` export condition.
+
+The published types name every package they use in `dependencies`, so they also resolve in an
+install without hoisting.
+
 `@prism-system/ui-core` adds `ToggleGroupRoot`, `ToolbarRoot`, `ToolbarToggleGroupRoot`, and
 `logicalKey`.

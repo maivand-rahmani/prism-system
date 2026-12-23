@@ -6,7 +6,7 @@
  * compares the result with the rules of the entry's platform. It reads files
  * only; nothing is imported or executed.
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, extname, join, relative, sep } from "node:path";
 
@@ -179,6 +179,19 @@ function isDeclared(pkg, dependency) {
   return ["dependencies", "peerDependencies", "optionalDependencies"].some((field) =>
     Object.hasOwn(pkg[field] ?? {}, dependency),
   );
+}
+
+/**
+ * Packages that the published types import without a declaration in
+ * package.json. They resolve only where another package happens to hoist them.
+ */
+export function undeclaredTypeImports({ dir, pkg }) {
+  const imported = readdirSync(dir, { recursive: true })
+    .filter((file) => /\.d\.[mc]?ts$/.test(file) && !file.split(sep).includes("node_modules"))
+    .flatMap((file) => moduleSpecifiers(readFileSync(join(dir, file), "utf8")));
+  return [...new Set(imported.filter((name) => !name.startsWith(".")).map(packageNameOf))]
+    .filter((name) => !BUILTINS.has(name) && name !== pkg.name && !isDeclared(pkg, name))
+    .sort();
 }
 
 /**
