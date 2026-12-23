@@ -16,7 +16,7 @@
 :where(.maivand-b-ui).maivand-b-date-picker:hover:not(:disabled) {
   border-color: var(--maivand-b-color-border-strong);
 }
-:where(.maivand-b-ui).maivand-b-date-picker:focus-visible {
+:where(.maivand-b-ui).maivand-b-date-picker:focus {
   border-color: var(--maivand-b-color-border-focus);
   box-shadow: var(--maivand-b-shadow-focus);
   outline: none;
