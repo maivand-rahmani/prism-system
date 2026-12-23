@@ -9,5 +9,5 @@
     "Every tab has a visible label, and the current one carries aria-current.",
     "Pages that do not fit the tab bar open from a menu that works from the keyboard."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

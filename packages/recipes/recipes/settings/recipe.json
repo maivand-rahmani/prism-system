@@ -9,5 +9,5 @@
     "The save bar announces unsaved changes, a failed save, and a finished one.",
     "Discarding asks first, and the safe answer is first in the dialog."
   ],
-  "verified": { "web": [], "native": ["types", "render"] }
+  "verified": { "web": ["types", "render", "a11y"], "native": ["types", "render"] }
 }

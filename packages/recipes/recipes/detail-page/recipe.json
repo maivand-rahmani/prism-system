@@ -9,5 +9,5 @@
     "Facts are a description list, so every value is read with its name.",
     "Deleting is confirmed in an alert dialog whose first answer is the safe one."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

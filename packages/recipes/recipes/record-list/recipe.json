@@ -9,5 +9,5 @@
     "Every action menu is named after its record.",
     "Undo stays on the screen until it is used or closed, and on the web focus returns to the list."
   ],
-  "verified": { "web": [], "native": ["types", "render"] }
+  "verified": { "web": ["types", "render", "a11y"], "native": ["types", "render"] }
 }

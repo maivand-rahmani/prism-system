@@ -9,5 +9,5 @@
     "The person's own version is chosen first, so nothing is lost by pressing Save.",
     "Loading, a failed load, and the result are announced."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

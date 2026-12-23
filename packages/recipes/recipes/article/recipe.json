@@ -8,5 +8,5 @@
     "The page has one h1, and every section is a region named by its own h2.",
     "The publication date is a machine-readable time element."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

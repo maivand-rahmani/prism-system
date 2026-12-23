@@ -40,7 +40,7 @@
           "icons": [],
           "additional": ["habit-kit#WeekStreak"],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     }

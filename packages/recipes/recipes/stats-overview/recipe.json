@@ -9,5 +9,5 @@
     "Changing the period keeps the old numbers and announces that new ones are loading.",
     "Events are an ordered list with machine-readable dates."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

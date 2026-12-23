@@ -8,5 +8,5 @@
     "The title is the h1 and receives focus when the page replaces failed content.",
     "The reference for support is plain text that can be selected and read."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

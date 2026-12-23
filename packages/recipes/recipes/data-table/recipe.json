@@ -9,5 +9,5 @@
     "On a narrow screen the table scrolls in its own named region that the keyboard can reach.",
     "Every checkbox is named after its row, and the number of chosen rows is announced."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

@@ -8,5 +8,5 @@
     "Every habit is a region named by its heading, and each day is a button that says its status.",
     "A day that was not saved returns to its old status and the page says so."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

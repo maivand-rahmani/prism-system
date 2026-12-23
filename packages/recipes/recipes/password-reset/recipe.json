@@ -8,5 +8,5 @@
     "The email field has a visible label, a hint, and an error that is read with it.",
     "The answer replaces the form and receives focus, so it is read once."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

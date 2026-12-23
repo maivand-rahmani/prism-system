@@ -9,5 +9,5 @@
     "Every new step moves focus to its heading, and a failed check moves it to the first wrong field.",
     "Answers stay when the person goes back."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

@@ -9,5 +9,5 @@
     "While one way in is opening, the others are disabled and the pressed one is marked busy.",
     "A failed attempt is announced, keeps the email, and moves focus to the message."
   ],
-  "verified": { "web": [] }
+  "verified": { "web": ["types", "render", "a11y"] }
 }

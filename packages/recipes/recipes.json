@@ -39,7 +39,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -66,7 +66,7 @@
           "components": ["Button", "DropdownMenu", "Heading"],
           "icons": ["Home", "Check", "Settings", "Calendar", "Clock", "User", "MoreHorizontal"],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -107,7 +107,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -141,7 +141,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         },
         "native": {
           "source": "./recipes/contact-form/native/contact-form.tsx",
@@ -192,7 +192,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -231,7 +231,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -268,7 +268,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -309,7 +309,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -353,7 +353,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         },
         "native": {
           "source": "./recipes/settings/native/settings.tsx",
@@ -422,7 +422,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         },
         "native": {
           "source": "./recipes/record-list/native/record-list.tsx",
@@ -490,7 +490,7 @@
           ],
           "icons": ["ArrowUp", "ArrowDown"],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -523,7 +523,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -565,7 +565,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     },
@@ -600,7 +600,7 @@
           ],
           "icons": [],
           "dependencies": [],
-          "verified": []
+          "verified": ["types", "render", "a11y"]
         }
       }
     }
