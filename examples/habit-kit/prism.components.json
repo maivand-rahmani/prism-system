@@ -65,8 +65,8 @@
           "icons": [],
           "tokens": [],
           "dependencies": [],
-          "tests": [],
-          "verified": ["types"]
+          "tests": ["./test/week-streak.native.test.tsx"],
+          "verified": ["types", "render"]
         }
       }
     }

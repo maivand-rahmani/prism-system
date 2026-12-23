@@ -300,11 +300,13 @@ const RUN = {
   async "a project component follows the system"() {
     await open("project");
     await shot("project");
-    const days = await until(
-      () => driver.byText("Tuesday, missed"),
-      "the week does not name its days",
-    ).catch(() => []);
-    if (days.length > 1) await days[1].tap();
+    // The same week is shown twice; only the second one can be pressed.
+    const tuesdays = await until(async () => {
+      const found = await driver.byText("Tuesday, done");
+      return found.length === 2 && found;
+    }, "the two weeks do not name their days");
+    await tuesdays[1].tap();
+    await named("Tuesday, missed");
   },
 
   async "the support list comes from the installed manifest"() {
