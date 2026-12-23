@@ -22,11 +22,23 @@ async function call(method, path, body) {
   return value;
 }
 
+async function retry(attempts, ...request) {
+  try {
+    return await call(...request);
+  } catch (error) {
+    process.stdout.write(`${error.message}\n`);
+    if (attempts <= 1) throw error;
+    await sleep(15_000);
+    return retry(attempts - 1, ...request);
+  }
+}
+
 const quote = (text) => JSON.stringify(text);
 
 export async function openSession({ platform, app, capabilities }) {
   const isIos = platform === "ios";
-  const { sessionId } = await call("POST", "/session", {
+  // On a slow Mac the driver gives up on listing the simulators and calls the booted one unknown.
+  const { sessionId } = await retry(3, "POST", "/session", {
     capabilities: {
       alwaysMatch: {
         platformName: isIos ? "iOS" : "Android",

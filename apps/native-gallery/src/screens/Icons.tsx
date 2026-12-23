@@ -5,8 +5,8 @@ import {
   type IconName,
 } from "@prism-system/contract";
 import { usePrismTheme } from "@prism-system/native-core";
-import { Cluster, Heading, Stack, Text } from "@prism-system/ui-system-plr-native";
-import * as icons from "@prism-system/ui-system-plr-native/icons";
+import { Cluster, Heading, Stack, Text } from "prism:system";
+import * as icons from "prism:system/icons";
 import { View } from "react-native";
 
 const CATEGORIES = Object.entries(ICON_CATEGORIES) as [IconCategory, readonly IconName[]][];

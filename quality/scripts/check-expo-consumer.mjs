@@ -3,7 +3,10 @@
  * Install the packed native packages into a clean Expo project, check its types,
  * and bundle it with Metro for iOS and Android.
  *
- *   node quality/scripts/check-expo-consumer.mjs [--keep]
+ *   node quality/scripts/check-expo-consumer.mjs [--system <id>] [--keep]
+ *
+ * `--system` names the design system whose native package the project uses; without
+ * it that is System PLR.
  *
  * The project also owns one additional component, copied from
  * `examples/habit-kit`, the way a product would keep its own.
@@ -16,6 +19,7 @@
  */
 import { cpSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
 
 import { runCommand } from "../../scripts/check-custom-components.mjs";
 import { assert, assertSucceeded, createReport, npmInstall, write } from "../lib/consumer.mjs";
@@ -33,14 +37,28 @@ const PLATFORMS = ["ios", "android"];
 const KIT = join(ROOT, "examples", "habit-kit");
 /** Anything web-only that must never reach a phone. */
 const WEB_ONLY =
-  /node_modules\/(?:react-dom|next|@radix-ui|@prism-system\/ui-core|@prism-system\/ui-system-(?![\w-]*-native\/)[\w-]+)\/|\.css$/;
+  /node_modules\/(?:react-dom|next|@radix-ui|@prism-system\/ui-(?![\w-]*-native\/)[\w-]+)\/|\.css$/;
 
-const keep = process.argv.includes("--keep");
+const { values: options } = parseArgs({
+  options: {
+    system: { type: "string", default: "system-plr" },
+    keep: { type: "boolean", default: false },
+  },
+});
+const nativeDirectory = join(ROOT, "packages", `${options.system}-native`);
+if (!existsSync(join(nativeDirectory, "package.json"))) {
+  throw new Error(
+    `"${options.system}" has no React Native package. ` +
+      `Add one with "pnpm ds:create ${options.system} --platforms native".`,
+  );
+}
+const systemPackage = readJson(join(nativeDirectory, "package.json"));
+const { tokensExport } = systemPackage.prismSystem;
 const report = createReport("Clean Expo consumer", "expo-consumer.md");
 
 const appSource = `import { PrismProvider, resolveTextStyle, usePrismTheme } from "@prism-system/native-core";
-import { Button, DesignSystem, FormField, Input, Switch } from "@prism-system/ui-system-plr-native";
-import { systemPlrNativeTokens } from "@prism-system/ui-system-plr-native/tokens";
+import { Button, DesignSystem, FormField, Input, Switch } from "${systemPackage.name}";
+import { ${tokensExport} } from "${systemPackage.name}/tokens";
 import { ScrollView, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { WeekStreakExample, WeekStreakSelectableExample } from "./src/week-streak/week-streak.example";
@@ -69,7 +87,7 @@ function Screen() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <PrismProvider tokens={systemPlrNativeTokens}>
+      <PrismProvider tokens={${tokensExport}}>
         <Screen />
       </PrismProvider>
     </SafeAreaProvider>
@@ -79,15 +97,8 @@ export default function App() {
 
 function writeConsumer(directory, packages) {
   const { devDependencies } = readJson(join(ROOT, "packages", "native-core", "package.json"));
-  const { devDependencies: native } = readJson(
-    join(ROOT, "packages", "system-plr-native", "package.json"),
-  );
   const { devDependencies: root } = readJson(join(ROOT, "package.json"));
-  const names = [
-    "@prism-system/contract",
-    "@prism-system/native-core",
-    "@prism-system/ui-system-plr-native",
-  ];
+  const names = ["@prism-system/contract", "@prism-system/native-core", systemPackage.name];
   const tarballs = Object.fromEntries(
     names.map((name) => [name, `file:${packages.get(name).tarball}`]),
   );
@@ -101,7 +112,8 @@ function writeConsumer(directory, packages) {
       expo: EXPO_VERSION,
       react: devDependencies.react,
       "react-native": devDependencies["react-native"],
-      "react-native-safe-area-context": native["react-native-safe-area-context"],
+      "react-native-safe-area-context":
+        systemPackage.devDependencies["react-native-safe-area-context"],
     },
     devDependencies: {
       "@types/react": devDependencies["@types/react"],
@@ -143,7 +155,7 @@ function checkBundle(directory, platform) {
   assert(leaked.length === 0, `web-only modules in the bundle: ${leaked.join(", ")}`);
   for (const expected of [
     "@prism-system/native-core/dist/theme/provider.js",
-    "@prism-system/ui-system-plr-native/dist/tokens/index.js",
+    `${systemPackage.name}/dist/tokens/index.js`,
     "week-streak/week-streak.native.tsx",
   ]) {
     assert(
@@ -192,7 +204,7 @@ try {
     });
   }
 } finally {
-  if (keep) process.stdout.write(`Kept ${runDirectory}\n`);
+  if (options.keep) process.stdout.write(`Kept ${runDirectory}\n`);
   else removeRunDirectory(runDirectory);
 }
 

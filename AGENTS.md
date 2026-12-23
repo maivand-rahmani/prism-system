@@ -34,7 +34,7 @@ design-systems/
 │   └── mcp/               # @prism-system/mcp — MCP server for coding agents, on top of tools
 ├── examples/habit-kit/    # a project-owned component kit, web and React Native (private)
 ├── quality/               # browser, visual, and packed-artifact checks (private)
-├── templates/design-system/   # current package template used by `pnpm ds:create`
+├── templates/                 # web and React Native package templates of `pnpm ds:create`
 ├── fixtures/consumer-product/ # static example of a product repository
 ├── skills/                # agent-agnostic lifecycle instructions
 ├── scripts/               # deterministic maintainer commands (ds:*)
@@ -43,6 +43,7 @@ design-systems/
 ├── schemas/               # manifest, config, and token schemas
 └── docs/
     ├── guide.md           # human guide
+    ├── new-product.md     # from an idea to a site and an app on a new system
     ├── roadmap.md         # single roadmap: audit, decisions, status, open work
     ├── v4/                # current specification, recipes, and quality criteria
     └── archive/           # historical development-stage material
@@ -74,6 +75,8 @@ design-systems/
 - A `@prism-system/ui-system-*-native` package implements the same system in React Native.
   It owns no token source: `pnpm ds:manifest <web-id> --write` converts the web package's
   `tokens.source.json`. It consumes `native-core` and `contract` only, never a web package.
+  `packages/system-plr-native` is the reference: `templates/design-system-native` copies its
+  behavior, so run `node scripts/sync-native-template.mjs --write` after changing it.
 - `@prism-system/recipes` holds **screens to copy**, not components: source that imports the
   design system as `prism:system`, live examples, and an index derived from the imports. It
   depends on `contract` only. Read `packages/recipes/AGENTS.md` before changing a recipe.
@@ -275,7 +278,7 @@ which covers declared effects, custom extensions, and their entrypoint requireme
   `InteractiveWorkflowMap`) in separate public entrypoints with optional peers; System A
   declares none. `prism-ds` reads declared extensions and entrypoint requirements from the
   installed manifest catalog.
-- Factory and lifecycle tooling is in place: `templates/design-system`, the deterministic
+- Factory and lifecycle tooling is in place: `templates/`, the deterministic
   `pnpm ds:create`, `pnpm ds:register`, `pnpm ds:check`, `pnpm ds:manifest`,
   `pnpm ds:sync-versions`, and `pnpm ds:release` commands, and the
   `config/design-systems.json` registry. Showcase and Reference App integrate registered
@@ -331,8 +334,10 @@ pnpm changeset      # record a release change
 Design-system factory and lifecycle commands (maintainer tooling in this repository):
 
 ```bash
-pnpm ds:create <id>                 # generate a new design-system package
-pnpm ds:create <id> --tokens <file> # the same, from a token source exported by Studio
+pnpm ds:create <id>                 # generate a new design-system package for the web
+pnpm ds:create <id> --platforms web,native # the same for the web and React Native
+pnpm ds:create <id> --platforms native # add React Native to a web-only system
+pnpm ds:create <id> --tokens <file> # start from a token source exported by Studio
 pnpm ds:register <id>               # register/sync a package in the registry
 pnpm ds:check <id>                  # validate a package
 pnpm ds:manifest <id> [--write]     # check/regenerate manifests and tokens, web and native
@@ -354,7 +359,7 @@ pnpm quality:native                 # native components rendered and pressed und
 pnpm quality:mcp                    # packed MCP server and CLI in a clean project
 pnpm quality:next                   # packed packages in a clean Next.js app
 pnpm quality:expo                   # packed native packages in a clean Expo app
-pnpm quality:mcp                    # packed MCP server in a clean project
+pnpm quality:new-system             # a new system from the templates, in a copy (Chromium)
 pnpm ds:connect --cwd <consumer-root>     # configure a consumer repository (wrapper)
 pnpm ds:check-usage --cwd <consumer-root> # strict usage validation (wrapper)
 ```

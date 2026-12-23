@@ -124,6 +124,10 @@
   font-size: var(--{{SYSTEM_CLASS}}-typography-size-md);
 }
 :where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-button-icon {
+  min-height: calc(
+    var(--{{SYSTEM_CLASS}}-spacing-scale-8) +
+      var(--{{SYSTEM_CLASS}}-spacing-scale-2)
+  );
   min-width: calc(
     var(--{{SYSTEM_CLASS}}-spacing-scale-8) +
       var(--{{SYSTEM_CLASS}}-spacing-scale-2)

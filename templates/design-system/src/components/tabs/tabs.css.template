@@ -49,6 +49,17 @@
     var(--{{SYSTEM_CLASS}}-motion-easing-standard);
   outline: 0;
 }
+/* A panel without focusable content is a tab stop itself and must show it. */
+:where(.{{SYSTEM_CLASS}}-ui)
+  .{{SYSTEM_CLASS}}-tabs-content:focus-visible {
+  outline: 3px solid
+    color-mix(
+      in srgb,
+      var(--{{SYSTEM_CLASS}}-color-border-focus) 38%,
+      transparent
+    );
+  outline-offset: 2px;
+}
 :where(.{{SYSTEM_CLASS}}-ui)
   .{{SYSTEM_CLASS}}-tabs-content[hidden] {
   display: none;

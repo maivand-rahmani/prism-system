@@ -4,6 +4,7 @@ import {
   Alert,
   AlertDialog,
   Button,
+  Checkbox,
   Dialog,
   FormField,
   Input,
@@ -68,12 +69,15 @@ export function ExportDialog({
   warnings: number;
   onReview: () => void;
 }) {
+  // A new system usually starts on both platforms; an existing one keeps what it has.
+  const [addNative, setAddNative] = React.useState(subject.isNew);
+  React.useEffect(() => setAddNative(subject.isNew), [subject.id, subject.isNew]);
   const artifacts = React.useMemo<Artifact[]>(
-    () => (open && valid ? buildArtifacts(document, subject) : []),
-    [document, open, subject, valid],
+    () => (open && valid ? buildArtifacts(document, subject, { addNative }) : []),
+    [addNative, document, open, subject, valid],
   );
   const [source] = artifacts;
-  const commands = exportCommands(subject).join("\n");
+  const commands = exportCommands(subject, { addNative }).join("\n");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <Dialog.Content className="studio-dialog studio-dialog--wide">
@@ -119,6 +123,14 @@ export function ExportDialog({
                   </Button>
                 )}
               </div>
+              {!subject.native && (
+                <Checkbox
+                  checked={addNative}
+                  onCheckedChange={(checked) => setAddNative(checked === true)}
+                >
+                  Also make the React Native package
+                </Checkbox>
+              )}
               <div className="studio-code">
                 <div className="studio-code-head">
                   <span>In the Prism repository</span>
@@ -300,7 +312,8 @@ export function NewSystemDialog({
           <Dialog.Header>
             <Dialog.Title>New design system</Dialog.Title>
             <Dialog.Description>
-              It starts with the components of the Prism template, as pnpm ds:create makes them.
+              It starts with the components of the Prism template, as pnpm ds:create makes them. You
+              choose the platforms when you export it.
             </Dialog.Description>
           </Dialog.Header>
           <div className="studio-dialog-body">

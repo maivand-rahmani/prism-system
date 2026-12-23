@@ -70,14 +70,9 @@ export function loadExample(id: string, system: RegisteredSystem) {
   return example;
 }
 
-/** Systems that also ship React Native. A web app reads this name, never the native package. */
-const nativePackages: Readonly<Record<string, string>> = {
-  "system-plr": "@prism-system/ui-system-plr-native",
-};
-
 /** The package a copied source imports, or `null` when the system is not on that platform. */
 export const packageOn = (platform: Platform, system: RegisteredSystem) =>
-  platform === "web" ? system.manifest.package : (nativePackages[system.id] ?? null);
+  platform === "web" ? system.manifest.package : system.nativePackage;
 
 export function loadFiles(
   id: string,

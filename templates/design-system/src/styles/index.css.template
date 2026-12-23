@@ -38,6 +38,7 @@
   font-size: var(--{{SYSTEM_CLASS}}-typography-size-md);
   line-height: var(--{{SYSTEM_CLASS}}-typography-line-height-normal);
 }
+:where(.{{SYSTEM_CLASS}}-ui),
 :where(.{{SYSTEM_CLASS}}-ui) *,
 :where(.{{SYSTEM_CLASS}}-ui) *::before,
 :where(.{{SYSTEM_CLASS}}-ui) *::after {

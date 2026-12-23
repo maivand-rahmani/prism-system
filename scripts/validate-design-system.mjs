@@ -19,6 +19,10 @@
  * registry entry version. A descriptor that declares the optional `icons`
  * catalog must also ship its real `./icons` source, export map, stylesheet
  * import, and built artifacts.
+ *
+ * A system with a React Native package (`packages/<id>-native`) is checked as one
+ * system: its generated files are part of the manifest check, its sources must stay
+ * free of web code, and its type, lint, behavior, and build scripts run too.
  */
 
 import { spawnSync } from "node:child_process";
@@ -55,12 +59,18 @@ import {
   readDesignSystemManifest,
   readSourceDescriptor,
 } from "./design-system-manifest.mjs";
+import { NATIVE_PACKAGE_SUFFIX, findNativePackageDir } from "./native-design-system-manifest.mjs";
 
 /** Applications every registered system must be wired into. */
 export const APP_NAMES = Object.freeze(["showcase", "reference-app"]);
 
 /** Package scripts that must exist and pass. */
 const REQUIRED_PACKAGE_SCRIPTS = Object.freeze(["typecheck", "lint", "build"]);
+/** The same for a React Native package, which also proves its behavior. */
+const REQUIRED_NATIVE_SCRIPTS = Object.freeze([...REQUIRED_PACKAGE_SCRIPTS, "test:native"]);
+
+/** Web code that must not reach a phone; `@prism-system/ui-` is every web package. */
+const WEB_ONLY_SPECIFIER = /^(?:react-dom|next|@radix-ui|@prism-system\/ui-[\w-]+)(?:\/|$)|\.css$/;
 
 /**
  * Required files for a package. Every package uses the per-component folder
@@ -659,13 +669,14 @@ function runCommand({ command, args, cwd }) {
   return spawnSync(command, args, { cwd, encoding: "utf8" });
 }
 
+/** The line that says what went wrong; pnpm prints the name of the script before it. */
 function commandHint(result) {
-  const text = result.stderr || result.stdout || "";
-  const line = text
+  const lines = `${result.stdout ?? ""}\n${result.stderr ?? ""}`
     .split(/\r?\n/)
     .map((entry) => entry.trim())
-    .find((entry) => entry.length > 0);
-  return line ? ` ${line.slice(0, 200)}` : "";
+    .filter((entry) => entry.length > 0 && !entry.startsWith(">"));
+  const line = lines.find((entry) => /\berror\b|●|✕/i.test(entry)) ?? lines[0];
+  return line ? ` ${line.slice(0, 300)}` : "";
 }
 
 /* -------------------------------------------------------------------------- */
@@ -790,29 +801,81 @@ function validatePackageBoundaries(context, fail) {
   }
 }
 
-function runPackageCommands(context, binary, fail) {
-  if (!context.packageDir || !context.pkg) return;
-  const scripts = context.pkg.scripts ?? {};
-  for (const script of REQUIRED_PACKAGE_SCRIPTS) {
-    if (typeof scripts[script] !== "string") {
-      fail(`Package is missing the "${script}" script in package.json.`);
+/** Run every listed script of one package; `label` starts each message. */
+function runScripts({ pkg, required, label, binary, root, fail }) {
+  for (const script of required) {
+    if (typeof pkg.scripts?.[script] !== "string") {
+      fail(`${label} is missing the "${script}" script in package.json.`);
       continue;
     }
     const result = runCommand({
       command: binary,
-      args: ["--filter", context.packageName, script],
-      cwd: context.root,
+      args: ["--filter", pkg.name, script],
+      cwd: root,
     });
     if (result.error) {
-      fail(`Package ${script} could not start: ${result.error.message}`);
+      fail(`${label} ${script} could not start: ${result.error.message}`);
     } else if (result.status !== 0) {
-      fail(`Package ${script} failed (exit ${result.status ?? "unknown"}).${commandHint(result)}`);
+      fail(`${label} ${script} failed (exit ${result.status ?? "unknown"}).${commandHint(result)}`);
+    }
+  }
+}
+
+function runPackageCommands({ packageDir, pkg, root }, binary, fail) {
+  if (!packageDir || !pkg) return;
+  runScripts({ pkg, required: REQUIRED_PACKAGE_SCRIPTS, label: "Package", binary, root, fail });
+}
+
+function runNativeCommands({ nativeDir, root }, binary, fail) {
+  const pkg = readJsonFile(join(nativeDir, "package.json"));
+  const label = "Native package";
+  runScripts({ pkg, required: REQUIRED_NATIVE_SCRIPTS, label, binary, root, fail });
+}
+
+/** The identity and the sources of the React Native package; the manifest check has the rest. */
+function validateNativePackage({ id, root, nativeDir, pkg: webPkg }, fail) {
+  const { prismSystem = {} } = readJsonFile(join(nativeDir, "package.json"));
+  if (prismSystem.platform !== "native") {
+    fail('Native package.json prismSystem.platform must be "native".');
+  }
+  if (webPkg && prismSystem.name !== webPkg.prismSystem?.name) {
+    fail(
+      `Native package name "${prismSystem.name}" differs from the web package's ` +
+        `"${webPkg.prismSystem?.name}"; both platforms are one system.`,
+    );
+  }
+  const ownName = toPackageName(`${id}${NATIVE_PACKAGE_SUFFIX}`);
+  const sources = walkFiles(join(nativeDir, "src")).filter((file) => /\.tsx?$/.test(file));
+  for (const file of sources) {
+    for (const specifier of importSpecifiers(readFileSync(file, "utf8"))) {
+      if (specifier !== ownName && WEB_ONLY_SPECIFIER.test(specifier)) {
+        fail(`Native source imports web code: "${specifier}" in ${displayPath(root, file)}.`);
+      }
     }
   }
 }
 
 function appCommandScript(scripts) {
   return ["typecheck", "lint", "build"].find((name) => typeof scripts[name] === "string");
+}
+
+/**
+ * Build what the later commands read from other packages, so that the check also
+ * works right after `pnpm install`. Turborepo skips what is already built.
+ */
+function buildDependencies({ root, packageName, nativeDir }, binary, fail) {
+  if (!existsSync(join(root, "turbo.json"))) return;
+  const apps = APP_NAMES.map((name) => join(root, "apps", name, "package.json"))
+    .filter((path) => existsSync(path))
+    .map((path) => readJsonFile(path).name);
+  const native = nativeDir ? [readJsonFile(join(nativeDir, "package.json")).name] : [];
+  const filters = [packageName, ...native, ...apps].flatMap((name) => ["--filter", `${name}^...`]);
+  const result = runCommand({ command: binary, args: ["build", ...filters], cwd: root });
+  if (result.error) {
+    fail(`Building the workspace dependencies could not start: ${result.error.message}`);
+  } else if (result.status !== 0) {
+    fail(`Building the workspace dependencies failed.${commandHint(result)}`);
+  }
 }
 
 function runAppCommands(context, binary, fail) {
@@ -1498,6 +1561,7 @@ export function validateDesignSystem(options = {}) {
     entry: null,
     packageDir: null,
     packageJsonPath: null,
+    nativeDir: findNativePackageDir(join(root, PACKAGE_DIRECTORY, id)),
     pkg: null,
     prismSystem: null,
     designSystemManifest: null,
@@ -1528,10 +1592,15 @@ export function validateDesignSystem(options = {}) {
   check("runtime design system", () => validateRuntimeDesignSystem(context, fail));
   check("package boundaries", () => validatePackageBoundaries(context, fail));
   check("documentation", () => validateDocumentation(context, fail));
+  if (context.nativeDir) check("native package", () => validateNativePackage(context, fail));
 
   if (runCommands) {
     const binary = packageManagerBinary(root);
+    check("workspace dependencies", () => buildDependencies(context, binary, fail));
     check("package commands", () => runPackageCommands(context, binary, fail));
+    if (context.nativeDir) {
+      check("native package commands", () => runNativeCommands(context, binary, fail));
+    }
     check("app commands", () => runAppCommands(context, binary, fail));
   }
 
@@ -1550,14 +1619,16 @@ export function helpText() {
     "",
     "Validate a registered design system package, its generated design-system.json",
     "manifest and version consistency, its docs and tokens, and its Showcase /",
-    "Reference App integration. Never mutates the manifest or package.",
+    "Reference App integration. A React Native package next to it",
+    "(packages/<id>-native) is checked together with it, including its behavior",
+    "tests. Never mutates the manifest or package.",
     "",
     "Arguments:",
     "  <id>                  Lower-kebab-case system id (e.g. pulse).",
     "",
     "Options:",
     "  --root <path>         Root holding packages/, config/, and apps/ (default: repo root).",
-    "  --no-commands         Skip typecheck/lint/build and app script runs.",
+    "  --no-commands         Skip typecheck/lint/build/test and app script runs.",
     "  -h, --help            Show this help.",
     "",
     "Exit code is non-zero when any check fails.",

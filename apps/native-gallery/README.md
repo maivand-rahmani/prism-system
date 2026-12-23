@@ -30,6 +30,13 @@
 
 После проверки остановите сервер сочетанием `Ctrl+C`.
 
+Витрина показывает System PLR. Другую систему называет `PRISM_SYSTEM`; у неё должен быть
+пакет React Native (`pnpm ds:create <id> --platforms native`):
+
+```bash
+PRISM_SYSTEM=<id> pnpm --filter @prism-system/native-gallery start
+```
+
 ## Что проверить руками
 
 Симулятор и эмулятор уже проверяет CI, а это видно только на телефоне:
@@ -45,6 +52,7 @@
 ```bash
 pnpm quality:native                       # поведение компонентов без экрана
 pnpm quality:expo                         # чистый Expo-проект из упакованных пакетов
+node quality/scripts/check-expo-consumer.mjs --system <id> # то же для другой системы
 node quality/native/build.mjs android     # приложение из упакованных пакетов; нужен Android SDK
 ```
 

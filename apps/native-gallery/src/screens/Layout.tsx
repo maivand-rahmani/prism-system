@@ -12,7 +12,7 @@ import {
   Stack,
   Tabs,
   Text,
-} from "@prism-system/ui-system-plr-native";
+} from "prism:system";
 import { View } from "react-native";
 
 import { Example } from "../Example";

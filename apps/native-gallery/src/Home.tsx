@@ -11,7 +11,7 @@ import {
   Switch,
   Tabs,
   Text,
-} from "@prism-system/ui-system-plr-native";
+} from "prism:system";
 import { useWindowDimensions } from "react-native";
 
 import { ScreenFrame } from "./ScreenFrame";

@@ -5,7 +5,7 @@
       "source": "maivand-rahmani/prism-system",
       "sourceType": "github",
       "skillPath": "skills/create-design-system/SKILL.md",
-      "computedHash": "3ba126567a813f023739d3f5779cca2300247c5453885d3f2a2ea5a492b99b25"
+      "computedHash": "bc7a3d5597c56b82d0460a212b4c86cca1b8c1e63a6f439f3f310439e09dcb7a"
     },
     "design-taste-frontend": {
       "source": "Leonxlnx/taste-skill",
@@ -59,7 +59,7 @@
       "source": "maivand-rahmani/prism-system",
       "sourceType": "github",
       "skillPath": "skills/modify-design-system/SKILL.md",
-      "computedHash": "a3ed0feef75118639c215b6b66e1ff9bac3c22aeec9a3928c680a2ac52102329"
+      "computedHash": "952367b1d55cc6fc2bbc7f173e4cf585827567d359da5fb773bd837846069a90"
     },
     "shadcn-ui": {
       "source": "google-labs-code/stitch-skills",

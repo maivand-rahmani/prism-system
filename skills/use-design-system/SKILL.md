@@ -1,6 +1,6 @@
 ---
 name: use-design-system
-description: Select, connect, and build product screens with a released Prism design-system package, composing from the selected exact version's public API and CSS with product-owned layout and behavior.
+description: Select, connect, and build product screens for the web or React Native (Expo) with a released Prism design-system package, composing from the selected exact version's public API and CSS with product-owned layout and behavior.
 ---
 
 # Use a Design System
@@ -17,6 +17,11 @@ commands such as `pnpm ds:create`, `ds:check`, and `ds:manifest` stay in the aut
 workspace and are not consumer tooling. To move this consumer to a different released
 system, use the `switch-design-system` skill. For contract rules, read the local
 [lifecycle reference](./references/lifecycle.md).
+
+A website uses `@prism-system/ui-<id>`, a React Native app `@prism-system/ui-<id>-native`: the same
+names and tokens, no CSS. For an app, read the local
+[React Native reference](./references/react-native.md) first and skip the CSS, Tailwind, and
+Next.js parts of this skill.
 
 ## Start from the task and the installed system
 
@@ -179,6 +184,8 @@ Keep to the installed system's public imports and CSS. These specialist paths ar
 expanded in the local [`consumer-workflows.md`](./references/consumer-workflows.md) — read
 the matching section before acting:
 
+- **Expo and React Native:** packages to install, the provider, fonts, and what to check are
+  in [react-native.md § When using a released system](./references/react-native.md#when-using-a-released-system-in-an-expo-or-react-native-app).
 - **Next.js App Router:** if a Server Component renders Card parts, use the flat exports
   `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, and `CardFooter`, never
   `Card.Header`; the client-boundary rules are in

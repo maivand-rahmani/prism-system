@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { assert } from "../lib/consumer.mjs";
-import { ROOT } from "../lib/packed.mjs";
+import { ROOT, registeredSystems } from "../lib/packed.mjs";
 import { CHECKS } from "./coverage.mjs";
 import { openSession, until } from "./driver.mjs";
 
@@ -22,6 +22,10 @@ const [platform, appPath] = process.argv.slice(2);
 assert(["ios", "android"].includes(platform) && appPath, "Usage: e2e.mjs <ios|android> <app>");
 const isIos = platform === "ios";
 const APP_ID = "dev.prism.gallery";
+/** The same variable that `metro.config.js` of the gallery reads during the build. */
+const systemId = process.env.PRISM_SYSTEM || "system-plr";
+const systemName = registeredSystems().find((system) => system.id === systemId)?.name;
+assert(systemName, `PRISM_SYSTEM="${systemId}" is not in config/design-systems.json`);
 const report = join(ROOT, "quality", "report", `native-${platform}`);
 mkdirSync(report, { recursive: true });
 
@@ -67,6 +71,19 @@ const named = (text) => first(() => driver.byText(text), `No element named "${te
 const gone = (text) =>
   until(async () => (await driver.byText(text)).length === 0, `"${text}" is still on the screen`);
 
+/** Opening the keyboard scrolls the page: an element must stand still before it is tapped. */
+async function settled(query, message) {
+  let last;
+  return until(async () => {
+    const element = (await query())[0];
+    const y = element && (await element.box()).y;
+    const still = y !== undefined && y === last;
+    last = y;
+    await sleep(300);
+    return still && element;
+  }, message);
+}
+
 async function restart() {
   await driver.execute("mobile: terminateApp", isIos ? { bundleId: APP_ID } : { appId: APP_ID });
   await driver.execute("mobile: activateApp", isIos ? { bundleId: APP_ID } : { appId: APP_ID });
@@ -108,7 +125,7 @@ async function checked(element) {
 /** Each name must exist in `coverage.mjs`, which says what the check proves. */
 const RUN = {
   async launch() {
-    await named("Plan Like Rahmani");
+    await named(systemName);
     await shot("home");
   },
 
@@ -161,7 +178,10 @@ const RUN = {
     await field.tap();
     await field.clear();
     await field.type("500");
-    const heading = await first(() => driver.byText("NumberField"));
+    const heading = await settled(
+      () => driver.byText("NumberField"),
+      "the page did not stop under the keyboard",
+    );
     await heading.tap();
     await until(async () => (await field.text()) === "100", "500 was not clamped to 100");
     assert(row.height >= 40, `the field is ${row.height} high`);

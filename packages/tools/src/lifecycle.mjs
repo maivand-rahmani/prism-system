@@ -85,6 +85,7 @@ import {
   counterpartPackageName,
   discoverConsumerPackage,
   normalizeRequestedPackage,
+  packagePlatform,
   planConnectForTarget,
   readConsumerConfig,
   readConsumerPackageJson,
@@ -947,6 +948,17 @@ export function assessSwitchCompatibility({ usage, targetManifest, fromPackage, 
     });
   };
   const where = (site) => `${site.file}:${site.line}`;
+
+  // Both platforms export the same names, so nothing below would notice the difference.
+  const platform = packagePlatform(fromPackage);
+  if (packagePlatform(toPackage) !== platform) {
+    const label = { web: "a web", native: "a React Native" };
+    pushBlocker(
+      "platform-mismatch",
+      `"${toPackage}" is not ${label[platform]} package, and "${fromPackage}" is. Switch to the ` +
+        `${platform === "native" ? '"-native" package' : "web package"} of the system instead.`,
+    );
+  }
 
   for (const reference of usage.moduleReferences) {
     if (!reference.declared) {

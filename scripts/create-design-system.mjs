@@ -3,8 +3,11 @@
  * create-design-system.mjs
  *
  * Deterministic design-system package generator. Renders
- * `templates/design-system/**` into `packages/<id>`, preserves the normalized
- * design brief, and registers the new system in `config/design-systems.json`.
+ * `templates/design-system/**` into `packages/<id>` and, for React Native,
+ * `templates/design-system-native/**` into `packages/<id>-native`, preserves the
+ * normalized design brief, and registers the new system in
+ * `config/design-systems.json`. Both packages get their tokens from the one
+ * `tokens.source.json` of the web package.
  *
  * The generated package's contract comes from the canonical template
  * and its package-owned `design-system.source.json`; the generator never
@@ -14,8 +17,9 @@
  * Creative decisions belong to the agent; every repetitive engineering step
  * (ids, names, paths, placeholders, registration, rollback) is deterministic.
  *
- * CLI: pnpm ds:create <id> [--name <display name>] [--brief <path>]
- *      [--tokens <path>] [--output <root>] [--dry-run] [--no-register]
+ * CLI: pnpm ds:create <id> [--platforms web,native] [--name <display name>]
+ *      [--brief <path>] [--tokens <path>] [--output <root>] [--dry-run]
+ *      [--no-register]
  */
 
 import {
@@ -47,15 +51,22 @@ import {
 import {
   DESIGN_SYSTEM_BRIEF_FILENAME,
   DESIGN_SYSTEM_MANIFEST_FILENAME,
+  checkDesignSystemManifest,
   writeDesignSystemManifest,
 } from "./design-system-manifest.mjs";
+import { NATIVE_PACKAGE_SUFFIX } from "./native-design-system-manifest.mjs";
 
+import { PLATFORMS } from "../packages/contract/src/platforms.js";
 import {
   TOKENS_SOURCE_FILENAME,
   parseTokenSource,
 } from "../packages/contract/src/tokens/source.js";
 
-const TEMPLATE_RELATIVE = join("templates", "design-system");
+/** The template of each platform's package, in the order the packages are made. */
+const TEMPLATES = Object.freeze({
+  web: join("templates", "design-system"),
+  native: join("templates", "design-system-native"),
+});
 const TEMPLATE_SUFFIX = ".template";
 const DESIGN_BRIEF_FILENAME = DESIGN_SYSTEM_BRIEF_FILENAME;
 
@@ -66,6 +77,8 @@ const ALLOWED_PLACEHOLDERS = Object.freeze([
   "SYSTEM_NAME",
   "SYSTEM_CLASS",
   "TOKENS_EXPORT",
+  "NATIVE_PACKAGE_NAME",
+  "NATIVE_TOKENS_EXPORT",
   "BRIEF_SUMMARY",
   "VISUAL_DIRECTION",
   "AVOID_LIST",
@@ -172,14 +185,15 @@ function briefPlaceholders(brief) {
 /* Templates                                                                  */
 /* -------------------------------------------------------------------------- */
 
-function resolveTemplateRoot(outputRoot) {
-  const candidates = [join(outputRoot, TEMPLATE_RELATIVE), join(repoRoot(), TEMPLATE_RELATIVE)];
+function resolveTemplateRoot(outputRoot, platform) {
+  const template = TEMPLATES[platform];
+  const candidates = [join(outputRoot, template), join(repoRoot(), template)];
   for (const candidate of candidates) {
     if (existsSync(candidate)) return resolve(candidate);
   }
   throw new Error(
-    `Template directory not found. Expected ${join(repoRoot(), TEMPLATE_RELATIVE)} ` +
-      `(or ${join(outputRoot, TEMPLATE_RELATIVE)} when using --output).`,
+    `Template directory not found. Expected ${join(repoRoot(), template)} ` +
+      `(or ${join(outputRoot, template)} when using --output).`,
   );
 }
 
@@ -275,11 +289,19 @@ function encodePlaceholder(value, outputRelative) {
   return isStringLiteralContext(outputRelative) ? encodeStringLiteral(value) : encodeText(value);
 }
 
+/**
+ * What a broken placeholder looks like. In code `{{` also opens an object inside
+ * JSX, so there only a name in capitals counts as a mistake.
+ */
+const MALFORMED = /\{\{/;
+const MALFORMED_IN_CODE = /\{\{\s*[A-Z][A-Z0-9_]*\b/;
+
 function renderTemplate(content, values, file) {
   // Inspect the template (not the rendered output) so a free-text value that
   // happens to contain `{{` is never mistaken for an unreplaced placeholder.
   const withoutValidPlaceholders = content.replace(PLACEHOLDER_PATTERN, "");
-  if (withoutValidPlaceholders.includes("{{")) {
+  const malformed = /\.tsx?$/.test(file.outputRelative) ? MALFORMED_IN_CODE : MALFORMED;
+  if (malformed.test(withoutValidPlaceholders)) {
     throw new Error(
       `Unreplaced or malformed placeholder in ${file.relative}. Allowed placeholders: ${ALLOWED_PLACEHOLDERS.join(", ")}.`,
     );
@@ -311,82 +333,157 @@ function readTokens(tokensPath) {
 /* Package creation                                                           */
 /* -------------------------------------------------------------------------- */
 
-async function createPackage({ id, displayName, brief, tokens, outputRoot, templateRoot, dryRun }) {
-  const packagesDir = join(outputRoot, PACKAGE_DIRECTORY);
-  const packageDir = assertWithin(packagesDir, join(packagesDir, id), `Package path for "${id}"`);
-  const templateFiles = collectTemplateFiles(templateRoot);
-  const rendersBrief = templateFiles.some((file) => file.outputRelative === DESIGN_BRIEF_FILENAME);
-  const rendersManifest = templateFiles.some(
-    (file) => file.outputRelative === DESIGN_SYSTEM_MANIFEST_FILENAME,
-  );
+/** `pulseTokens` -> `pulseNativeTokens` */
+const toNativeTokensExport = (id) => toTokensExport(id).replace(/Tokens$/, "NativeTokens");
 
-  const values = {
+function placeholderValues({ id, displayName, brief }) {
+  return {
     SYSTEM_ID: id,
     PACKAGE_NAME: toPackageName(id),
     SYSTEM_NAME: displayName,
     SYSTEM_CLASS: toSystemClass(id),
     TOKENS_EXPORT: toTokensExport(id),
+    NATIVE_PACKAGE_NAME: toPackageName(`${id}${NATIVE_PACKAGE_SUFFIX}`),
+    NATIVE_TOKENS_EXPORT: toNativeTokensExport(id),
     ...briefPlaceholders(brief),
   };
+}
 
-  const planned = [...templateFiles.map((file) => file.outputRelative)];
-  if (!rendersBrief) planned.push(DESIGN_BRIEF_FILENAME);
-  if (!rendersManifest) planned.push(DESIGN_SYSTEM_MANIFEST_FILENAME);
-  planned.sort();
-  const existed = existsSync(packageDir);
+/**
+ * Names of different lengths move line breaks, so a rendered file is formatted with
+ * the repository's settings; `pnpm format:check` then passes for a new system.
+ */
+async function writeFormatted(path, content) {
+  const module = await import("prettier");
+  const prettier = module.default ?? module;
+  const config = await prettier.resolveConfig(join(repoRoot(), "package.json"));
+  const { inferredParser } = await prettier.getFileInfo(path);
+  const formatted = inferredParser
+    ? await prettier.format(content, { ...config, filepath: path })
+    : content;
+  writeFileSync(path, formatted, "utf8");
+}
 
-  if (dryRun) {
-    return { packageDir, planned, wrote: false, existed };
-  }
-  if (existed) {
-    throw new Error(
-      `Package directory already exists: ${packageDir}. Remove it or choose another id.`,
+async function renderFiles({ templateFiles, values, directory }) {
+  for (const file of templateFiles) {
+    const rendered = renderTemplate(readFileSync(file.templatePath, "utf8"), values, file);
+    const outputPath = assertWithin(
+      directory,
+      join(directory, file.outputRelative),
+      `Output path for ${file.relative}`,
     );
+    mkdirSync(dirname(outputPath), { recursive: true });
+    await writeFormatted(outputPath, rendered);
   }
+}
 
+/** The packages to make, each with its final directory, template files, and planned output. */
+function planPackages({ id, platforms, outputRoot }) {
+  const packagesDir = join(outputRoot, PACKAGE_DIRECTORY);
+  return platforms.map((platform) => {
+    const name = platform === "native" ? `${id}${NATIVE_PACKAGE_SUFFIX}` : id;
+    const packageDir = assertWithin(
+      packagesDir,
+      join(packagesDir, name),
+      `Package path for "${name}"`,
+    );
+    const templateFiles = collectTemplateFiles(resolveTemplateRoot(outputRoot, platform));
+    const rendered = templateFiles.map((file) => file.outputRelative);
+    const generated =
+      platform === "native"
+        ? [DESIGN_SYSTEM_MANIFEST_FILENAME, "src/tokens/index.ts", "src/version.ts"]
+        : [DESIGN_BRIEF_FILENAME, DESIGN_SYSTEM_MANIFEST_FILENAME];
+    return {
+      platform,
+      packageName: toPackageName(name),
+      packageDir,
+      templateFiles,
+      planned: [...new Set([...rendered, ...generated])].sort(),
+      existed: existsSync(packageDir),
+    };
+  });
+}
+
+/**
+ * Create the web package and, when asked for, the native one next to it.
+ *
+ * Everything is rendered and generated in temporary siblings first. The native
+ * directory has the web one's name plus a suffix there too, which is how the
+ * manifest step finds it, so one run writes both platforms or nothing.
+ */
+async function createPackages({ id, packages, values, brief, tokens, outputRoot }) {
+  const packagesDir = join(outputRoot, PACKAGE_DIRECTORY);
   mkdirSync(packagesDir, { recursive: true });
-  const tempDir = join(packagesDir, `.${id}.tmp-${process.pid}-${Date.now()}`);
-  mkdirSync(tempDir, { recursive: true });
+  const tempWeb = join(packagesDir, `.${id}.tmp-${process.pid}-${Date.now()}`);
+  const tempOf = ({ platform }) =>
+    platform === "native" ? `${tempWeb}${NATIVE_PACKAGE_SUFFIX}` : tempWeb;
+  const promoted = [];
   try {
-    for (const file of templateFiles) {
-      const rendered = renderTemplate(readFileSync(file.templatePath, "utf8"), values, file);
-      const outputPath = assertWithin(
-        tempDir,
-        join(tempDir, file.outputRelative),
-        `Output path for ${file.relative}`,
-      );
-      mkdirSync(dirname(outputPath), { recursive: true });
-      writeFileSync(outputPath, rendered, "utf8");
+    for (const entry of packages) {
+      const directory = tempOf(entry);
+      mkdirSync(directory, { recursive: true });
+      await renderFiles({ templateFiles: entry.templateFiles, values, directory });
     }
-    if (!rendersBrief) {
-      writeFileSync(
-        join(tempDir, DESIGN_BRIEF_FILENAME),
-        `${JSON.stringify(sortKeysDeep(brief), null, 2)}\n`,
-        "utf8",
-      );
+    const briefPath = join(tempWeb, DESIGN_BRIEF_FILENAME);
+    if (!existsSync(briefPath)) {
+      await writeFormatted(briefPath, JSON.stringify(sortKeysDeep(brief)));
     }
     // Given tokens replace the template's; the manifest step below renders the
-    // CSS and TypeScript artifacts from whichever source is in place.
+    // artifacts of both platforms from whichever source is in place.
     if (tokens) {
       writeFileSync(
-        join(tempDir, TOKENS_SOURCE_FILENAME),
+        join(tempWeb, TOKENS_SOURCE_FILENAME),
         `${JSON.stringify(tokens, null, 2)}\n`,
         "utf8",
       );
     }
     // The generated manifest stamps the authoritative package.json version and
     // the package-owned design-system.source.json descriptor. It is written
-    // before the temporary directory is promoted to the package directory.
-    if (!rendersManifest) {
-      await writeDesignSystemManifest({ id, packageDir: tempDir });
+    // before the temporary directories are promoted to the package directories.
+    await writeDesignSystemManifest({ id, packageDir: tempWeb });
+    for (const entry of packages) {
+      renameSync(tempOf(entry), entry.packageDir);
+      promoted.push(entry.packageDir);
     }
-    renameSync(tempDir, packageDir);
   } catch (error) {
-    rmSync(tempDir, { recursive: true, force: true });
+    for (const directory of [...packages.map(tempOf), ...promoted]) {
+      rmSync(directory, { recursive: true, force: true });
+    }
     throw error;
   }
+}
 
-  return { packageDir, planned, wrote: true, existed: false };
+/** Add the native package to a system that already has its web package. */
+async function addNativePackage({ id, entry, values, outputRoot }) {
+  const webDir = join(outputRoot, PACKAGE_DIRECTORY, id);
+  // The step below rewrites the web artifacts too, so they must already be current:
+  // adding a platform must not carry an unrelated change into the web package.
+  const { ok, failures } = checkDesignSystemManifest({ id, packageDir: webDir });
+  if (!ok) throw new Error(`The web package of "${id}" is not up to date.\n${failures.join("\n")}`);
+  try {
+    mkdirSync(entry.packageDir, { recursive: true });
+    await renderFiles({ templateFiles: entry.templateFiles, values, directory: entry.packageDir });
+    await writeDesignSystemManifest({ id, packageDir: webDir });
+  } catch (error) {
+    rmSync(entry.packageDir, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+/** Name and brief of a system that already has its web package. */
+function readExistingSystem({ id, outputRoot }) {
+  const webDir = join(outputRoot, PACKAGE_DIRECTORY, id);
+  const packageJsonPath = join(webDir, "package.json");
+  if (!existsSync(packageJsonPath)) {
+    throw new Error(
+      `"--platforms native" adds React Native to an existing system, and ${PACKAGE_DIRECTORY}/${id} ` +
+        `does not exist. Use "--platforms web,native" to create both.`,
+    );
+  }
+  const displayName = readJsonFile(packageJsonPath).prismSystem?.name ?? toDisplayName(id);
+  const briefPath = join(webDir, DESIGN_BRIEF_FILENAME);
+  const brief = existsSync(briefPath) ? readJsonFile(briefPath) : null;
+  return { displayName, brief: normalizeBrief(brief, displayName) };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -397,12 +494,16 @@ export function helpText() {
   return [
     "Usage: pnpm ds:create <id> [options]",
     "",
-    "Create a design-system package from templates/design-system and register it.",
+    "Create a design system from the templates and register it: a web package from",
+    "templates/design-system and, for React Native, packages/<id>-native from",
+    "templates/design-system-native. Both share the web package's tokens.source.json.",
     "",
     "Arguments:",
     "  <id>                   Lower-kebab-case system id (e.g. pulse).",
     "",
     "Options:",
+    "  --platforms <list>     web (default), web,native for both, or native to add React",
+    "                         Native to a system that has only a web package.",
     '  --name <name>          Display name (default: brief "project", else title-cased id).',
     "  --brief <path>         Path to a JSON design brief.",
     "  --tokens <path>        Start from this tokens.source.json (e.g. a Studio export).",
@@ -411,19 +512,32 @@ export function helpText() {
     "  --no-register          Skip updating config/design-systems.json.",
     "  -h, --help             Show this help.",
     "",
-    "Template files under templates/design-system ending in .template are rendered;",
-    "the .template suffix is stripped. Allowed placeholders:",
+    "Template files ending in .template are rendered and the suffix is stripped.",
+    "Allowed placeholders:",
     `  ${ALLOWED_PLACEHOLDERS.map((name) => `{{${name}}}`).join(", ")}.`,
     `The generator writes ${DESIGN_BRIEF_FILENAME} only when the template does not render it.`,
-    `It always writes the generated ${DESIGN_SYSTEM_MANIFEST_FILENAME} manifest from`,
-    "design-system.source.json and the authoritative package.json version.",
+    `It always writes the generated ${DESIGN_SYSTEM_MANIFEST_FILENAME} manifests and tokens`,
+    "from design-system.source.json, tokens.source.json, and package.json.",
     "",
   ].join("\n");
+}
+
+/** `web,native` as an ordered list of known platforms. */
+function parsePlatforms(value) {
+  const names = value.split(",").map((name) => name.trim());
+  const unknown = names.filter((name) => !PLATFORMS.includes(name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown platform "${unknown.join(", ")}". Use ${PLATFORMS.join(", ")}, or ${PLATFORMS.join(",")}.`,
+    );
+  }
+  return PLATFORMS.filter((name) => names.includes(name));
 }
 
 function parseArgs(argv) {
   const options = {
     id: undefined,
+    platforms: ["web"],
     name: undefined,
     brief: undefined,
     tokens: undefined,
@@ -460,7 +574,8 @@ function parseArgs(argv) {
         }
         index += 1;
       }
-      if (key === "name") options.name = value;
+      if (key === "platforms") options.platforms = parsePlatforms(value);
+      else if (key === "name") options.name = value;
       else if (key === "brief") options.brief = value;
       else if (key === "tokens") options.tokens = value;
       else if (key === "output") options.output = value;
@@ -478,6 +593,52 @@ function parseArgs(argv) {
 
 function toPosixRelative(from, to) {
   return relative(from, to).split("\\").join("/");
+}
+
+/** Name, brief, and tokens of a system that does not exist yet. */
+function readNewSystemInputs({ id, options }) {
+  const rawBrief = readBrief(options.brief);
+  const briefProject =
+    isPlainObject(rawBrief) && typeof rawBrief.project === "string" ? rawBrief.project.trim() : "";
+  const nameOption = options.name === undefined ? undefined : options.name.trim();
+  if (nameOption !== undefined && nameOption.length === 0) {
+    throw new Error("--name must not be empty.");
+  }
+  const displayName = nameOption || briefProject || toDisplayName(id);
+  return {
+    displayName,
+    brief: normalizeBrief(rawBrief, displayName),
+    tokens: readTokens(options.tokens),
+  };
+}
+
+/** The native package follows its web package, so nothing may be given twice. */
+function readNativeOnlyInputs({ id, options, outputRoot }) {
+  const given = ["name", "brief", "tokens"].filter((key) => options[key] !== undefined);
+  if (given.length > 0) {
+    throw new Error(
+      `--${given.join(", --")} cannot be used with "--platforms native": the name, brief, and ` +
+        `tokens come from ${PACKAGE_DIRECTORY}/${id}.`,
+    );
+  }
+  return readExistingSystem({ id, outputRoot });
+}
+
+function reportDryRun({ id, packages, outputRoot, registers }) {
+  for (const { packageName, packageDir, planned, existed } of packages) {
+    process.stdout.write(`Dry run for "${id}" (${packageName})\n`);
+    if (existed) {
+      process.stdout.write(`  note: ${toPosixRelative(outputRoot, packageDir)} already exists\n`);
+    }
+    for (const file of planned) {
+      process.stdout.write(`  ${toPosixRelative(outputRoot, join(packageDir, file))}\n`);
+    }
+  }
+  process.stdout.write(
+    registers
+      ? "Dry run: no files written, would register in config/design-systems.json.\n"
+      : "Dry run: no files written, registration skipped.\n",
+  );
 }
 
 async function main(argv) {
@@ -502,53 +663,42 @@ async function main(argv) {
 
   try {
     const id = assertSystemId(options.id);
-    const outputRoot = resolve(options.output ?? repoRoot());
-    const rawBrief = readBrief(options.brief);
-    const briefProject =
-      isPlainObject(rawBrief) && typeof rawBrief.project === "string"
-        ? rawBrief.project.trim()
-        : "";
-    const nameOption = options.name === undefined ? undefined : options.name.trim();
-    if (nameOption !== undefined && nameOption.length === 0) {
-      throw new Error("--name must not be empty.");
+    if (id.endsWith(NATIVE_PACKAGE_SUFFIX)) {
+      const webId = id.slice(0, -NATIVE_PACKAGE_SUFFIX.length);
+      throw new Error(
+        `"${id}" is the name of a React Native package. Create both platforms of one system ` +
+          `with "pnpm ds:create ${webId} --platforms web,native".`,
+      );
     }
-    const displayName = nameOption || briefProject || toDisplayName(id);
-    const brief = normalizeBrief(rawBrief, displayName);
-    const tokens = readTokens(options.tokens);
-    const templateRoot = resolveTemplateRoot(outputRoot);
-
-    const result = await createPackage({
-      id,
-      displayName,
-      brief,
-      tokens,
-      outputRoot,
-      templateRoot,
-      dryRun: options.dryRun,
-    });
+    const outputRoot = resolve(options.output ?? repoRoot());
+    const { platforms } = options;
+    const addsNative = !platforms.includes("web");
+    const packages = planPackages({ id, platforms, outputRoot });
+    const { displayName, brief, tokens } = addsNative
+      ? readNativeOnlyInputs({ id, options, outputRoot })
+      : readNewSystemInputs({ id, options });
 
     if (options.dryRun) {
-      process.stdout.write(`Dry run for "${id}" (${toPackageName(id)})\n`);
-      if (result.existed) {
-        process.stdout.write(
-          `  note: ${toPosixRelative(outputRoot, result.packageDir)} already exists\n`,
-        );
-      }
-      for (const file of result.planned) {
-        process.stdout.write(`  ${toPosixRelative(outputRoot, join(result.packageDir, file))}\n`);
-      }
-      process.stdout.write(
-        options.noRegister
-          ? "Dry run: no files written, registration skipped.\n"
-          : "Dry run: no files written, would register in config/design-systems.json.\n",
-      );
+      reportDryRun({ id, packages, outputRoot, registers: !options.noRegister });
       return;
     }
 
-    process.stdout.write(
-      `Created ${toPackageName(id)} at ${toPosixRelative(outputRoot, result.packageDir)} ` +
-        `(${result.planned.length} files).\n`,
-    );
+    const taken = packages.find(({ existed }) => existed);
+    if (taken) {
+      throw new Error(
+        `Package directory already exists: ${taken.packageDir}. Remove it or choose another id.`,
+      );
+    }
+
+    const values = placeholderValues({ id, displayName, brief });
+    if (addsNative) await addNativePackage({ id, entry: packages[0], values, outputRoot });
+    else await createPackages({ id, packages, values, brief, tokens, outputRoot });
+    for (const { packageName, packageDir, planned } of packages) {
+      process.stdout.write(
+        `Created ${packageName} at ${toPosixRelative(outputRoot, packageDir)} ` +
+          `(${planned.length} files).\n`,
+      );
+    }
 
     if (!options.noRegister) {
       try {
@@ -566,11 +716,13 @@ async function main(argv) {
           `Registered ${registration.entry.packageName} as ${registration.action}.\n`,
         );
       } catch (error) {
-        rmSync(result.packageDir, { recursive: true, force: true });
+        for (const { packageDir } of packages) rmSync(packageDir, { recursive: true, force: true });
         throw new Error(
-          `Registration failed; removed generated package at ${result.packageDir}.\n${error.message}`,
+          `Registration failed; removed generated package at ` +
+            `${packages.map(({ packageDir }) => packageDir).join(", ")}.\n${error.message}`,
         );
       }
+      process.stdout.write(`Next: pnpm install, then pnpm ds:check ${id}.\n`);
     }
   } catch (error) {
     process.stderr.write(`${error.message}\n`);

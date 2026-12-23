@@ -107,6 +107,9 @@ function pageScriptBytes(consumer, route) {
 
 const RECIPES_PACKAGE = "@prism-system/recipes";
 
+/** The recipe on screen; a system without `Alert`, like a new one, does not fit it. */
+const SHOWN_RECIPE = "contact-form";
+
 /** One recipe on screen and every other one in the build, as a product would copy them. */
 const recipePage = (recipes) => `import { ContactScreen } from "./screen";
 ${recipes.map(({ id, component }) => `import { ${component} } from "./${id}/${id}";`).join("\n")}
@@ -137,6 +140,8 @@ export function ContactScreen() {
 }
 `;
 
+const emptyScreen = "export const ContactScreen = () => null;\n";
+
 /** Copy every recipe that fits each system out of the installed recipe package. */
 async function writeRecipes(directory, systems) {
   const installed = (name, path) =>
@@ -160,8 +165,9 @@ async function writeRecipes(directory, systems) {
       }
     }
     write(join(route, "page.tsx"), recipePage(ready));
-    write(join(route, "screen.tsx"), recipeScreen);
-    copied[system.id] = ready.length;
+    const showsForm = ready.some(({ id }) => id === SHOWN_RECIPE);
+    write(join(route, "screen.tsx"), showsForm ? recipeScreen : emptyScreen);
+    copied[system.id] = { count: ready.length, showsForm };
   }
   return copied;
 }
@@ -334,7 +340,9 @@ try {
   let copied = {};
   await report.check("every matching recipe is copied from its package", async () => {
     copied = await writeRecipes(consumer, systems);
-    for (const system of systems) assert(copied[system.id] > 0, `${system.id} has no recipe`);
+    for (const system of systems) {
+      assert(copied[system.id].count > 0, `${system.id} has no recipe`);
+    }
   });
 
   const next = join(consumer, "node_modules", "next", "dist", "bin", "next");
@@ -359,11 +367,15 @@ try {
         for (const system of systems) {
           const label = `${name}, ${system.id}`;
           await report.check(`${label}: server markup`, () => checkMarkup(url, system));
-          await report.check(`${label}: ${copied[system.id]} copied recipes`, async () => {
+          const { count, showsForm } = copied[system.id];
+          await report.check(`${label}: ${count} copied recipes`, async () => {
             const html = await fetch(`${url}/${system.id}/recipes`).then((answer) => answer.text());
-            assert(html.includes("</form>"), "the copied contact form was not server-rendered");
             assert(
-              html.includes(`data-testid="copied">${copied[system.id]}<`),
+              html.includes("</form>") === showsForm,
+              "the copied contact form was not server-rendered",
+            );
+            assert(
+              html.includes(`data-testid="copied">${count}<`),
               "a copied recipe is missing from the build",
             );
           });

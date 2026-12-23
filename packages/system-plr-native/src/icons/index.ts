@@ -160,7 +160,7 @@ export const ErrorIcon = createIcon("ErrorIcon", CircleExclamationPointGlyph);
 /** Feedback: a completed state. The circled check stays distinct from the bare Check action. */
 export const SuccessIcon = createIcon("SuccessIcon", CircleCheckGlyph);
 
-/** Feedback: pending work. The glyph is static by default; add the `maivand-plr-icon-spin` class only when motion is appropriate, and it is removed under reduced motion. */
+/** Feedback: pending work. The glyph is static; `Spinner` is the moving indicator. */
 export const LoadingIcon = createIcon("LoadingIcon", LoaderCircleGlyph);
 
 /** Feedback: show or reveal content. */

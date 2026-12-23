@@ -10,9 +10,9 @@ and no token value. An application normally installs a system package, such as
 
 ```tsx
 import { PrismProvider, usePrismTheme } from "@prism-system/native-core";
-import { systemPlrNativeTokens } from "@prism-system/ui-system-plr-native/tokens";
+import { DesignSystem } from "@prism-system/ui-system-plr-native";
 
-<PrismProvider tokens={systemPlrNativeTokens} scheme="system">
+<PrismProvider tokens={DesignSystem.tokens} scheme="system">
   <App />
 </PrismProvider>;
 ```

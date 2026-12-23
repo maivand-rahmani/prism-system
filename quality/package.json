@@ -18,7 +18,8 @@
     "recipes-visual": "playwright test --config=playwright.recipes.config.ts --project=chromium recipes-visual",
     "next-consumer": "node scripts/check-next-consumer.mjs",
     "expo-consumer": "node scripts/check-expo-consumer.mjs",
-    "mcp-consumer": "node scripts/check-mcp-consumer.mjs"
+    "mcp-consumer": "node scripts/check-mcp-consumer.mjs",
+    "new-system": "node scripts/check-new-system.mjs"
   },
   "dependencies": {
     "@prism-system/contract": "workspace:*",

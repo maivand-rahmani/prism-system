@@ -1,5 +1,5 @@
-import { Button, Card, Cluster, Link, Stack, Text } from "@prism-system/ui-system-plr-native";
-import { PlusIcon, SettingsIcon } from "@prism-system/ui-system-plr-native/icons";
+import { Button, Card, Cluster, Link, Stack, Text } from "prism:system";
+import { PlusIcon, SettingsIcon } from "prism:system/icons";
 import { useState } from "react";
 
 import { Example } from "../Example";

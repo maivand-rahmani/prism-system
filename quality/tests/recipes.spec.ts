@@ -73,7 +73,7 @@ test.describe("Showcase section", () => {
   });
 
   test("switching the system changes the preview and the copied import", async ({ page }) => {
-    await page.goto("/recipes/contact-form");
+    await page.goto("/recipes/contact-form?system=system-a");
     const frame = page.frameLocator("iframe");
     await expect(frame.locator(".maivand-a-button").first()).toBeVisible();
     await page.getByRole("combobox", { name: "Design system" }).click();

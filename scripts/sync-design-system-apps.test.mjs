@@ -1067,6 +1067,43 @@ test("app integration applies atomically, rolls back exactly, and is idempotent"
   assert.ok(!existsSync(registryPath), "rollback removes the newly created registry");
 });
 
+test("a native package joins the registry by name and the gallery as a dependency", async (t) => {
+  const root = createFixtureRoot(t, {});
+  const galleryPath = join(root, "apps", "native-gallery", "package.json");
+  mkdirSync(dirname(galleryPath), { recursive: true });
+  const gallery = {
+    name: "native-gallery",
+    dependencies: {
+      react: "19.3.0",
+      expo: "58.1.5",
+      "@prism-system/native-core": "workspace:*",
+      "@prism-system/ui-removed-native": "workspace:*",
+    },
+  };
+  writeFileSync(galleryPath, JSON.stringify(gallery), "utf8");
+  const nativeName = `${EXTENSION_FIXTURE.packageName}-native`;
+  const plan = () => planAppIntegration({ manifest: manifest(EXTENSION_FIXTURE), root });
+
+  assert.match(planFile(await plan(), "showcase", "registry").after, /nativePackage: null/);
+
+  const nativeDir = join(root, `${EXTENSION_FIXTURE.packagePath}-native`);
+  mkdirSync(nativeDir, { recursive: true });
+  writeFileSync(join(nativeDir, "package.json"), JSON.stringify({ name: nativeName }), "utf8");
+  const withNative = await plan();
+  for (const app of ["showcase", "reference-app"]) {
+    const { after } = planFile(withNative, app, "registry");
+    assert.ok(after.includes(`nativePackage: "${nativeName}"`), app);
+    assert.ok(!after.includes(`from "${nativeName}`), "a web app never imports native code");
+  }
+  const { dependencies } = JSON.parse(planFile(withNative, "native-gallery", "package-json").after);
+  assert.deepEqual(Object.keys(dependencies), [
+    "@prism-system/native-core",
+    nativeName,
+    "expo",
+    "react",
+  ]);
+});
+
 /* -------------------------------------------------------------------------- */
 /* Live repository integration                                                 */
 /* -------------------------------------------------------------------------- */

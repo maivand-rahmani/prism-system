@@ -5,8 +5,8 @@ name: Browser quality
 #                 regression; the built Showcase and Reference App; every
 #                 recipe in every state.
 #   full          The above plus Firefox, WebKit, the emulated iPhone, a clean
-#                 Next.js consumer, a clean Expo bundle, the packed MCP server, and
-#                 the React 18/19 extension matrix.
+#                 Next.js consumer, a clean Expo bundle, the packed MCP server, a new
+#                 design system from the templates, and the React 18/19 extension matrix.
 
 on:
   workflow_call:
@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","recipes","engines","apps-engines","recipes-engines","next","expo","mcp","extensions"]' || '["components","visual","apps","recipes"]') }}
+        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","recipes","engines","apps-engines","recipes-engines","next","expo","mcp","new-system","extensions"]' || '["components","visual","apps","recipes"]') }}
     env:
       HOME: /root
       NEXT_TELEMETRY_DISABLED: "1"

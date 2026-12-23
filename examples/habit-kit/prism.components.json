@@ -66,7 +66,7 @@
           "tokens": [],
           "dependencies": [],
           "tests": ["./test/week-streak.native.test.tsx"],
-          "verified": ["types", "render", "android-emulator"]
+          "verified": ["types", "render", "ios-simulator", "android-emulator"]
         }
       }
     }

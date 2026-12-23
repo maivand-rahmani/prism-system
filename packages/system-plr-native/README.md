@@ -4,16 +4,25 @@ Plan Like Rahmani for React Native. The tokens are generated from the `tokens.so
 of the web package, so both platforms share one set of decisions. The components are native
 implementations on React Native primitives; there is no WebView and no DOM.
 
+In an Expo project:
+
+```bash
+npm install @prism-system/ui-system-plr-native @prism-system/native-core
+npx expo install react-native-safe-area-context
+# only for the icons entry
+npx expo install react-native-svg
+npm install lucide-react-native
+```
+
 ```tsx
 import { PrismProvider } from "@prism-system/native-core";
-import { Button, FormField, Input } from "@prism-system/ui-system-plr-native";
-import { systemPlrNativeTokens } from "@prism-system/ui-system-plr-native/tokens";
+import { Button, DesignSystem, FormField, Input } from "@prism-system/ui-system-plr-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export function App() {
   return (
     <SafeAreaProvider>
-      <PrismProvider tokens={systemPlrNativeTokens} scheme="system">
+      <PrismProvider tokens={DesignSystem.tokens} scheme="system">
         <FormField>
           <FormField.Label>Email</FormField.Label>
           <FormField.Control>
@@ -28,11 +37,15 @@ export function App() {
 ```
 
 `SafeAreaProvider` is required: dialogs, sheets, toasts, and `Container` read the insets.
+Every native system has `DesignSystem.tokens`, so this line stays the same when the product
+moves to another system.
 
 ## What to know
 
 - **Availability.** `design-system.json` lists every component, its variants and parts, and
-  the environments that really verified it. The whole native base set is implemented.
+  the environments that really verified it. The whole native base set is implemented. The
+  `ios-simulator` mark comes from commit `e55e79e`, before a small change of the color code in
+  `Checkbox`, `RadioGroup`, and `Switch`; this version has not been run on iOS yet.
 - **Icons.** The fifty shared names live in `@prism-system/ui-system-plr-native/icons`. Only
   that entry needs `react-native-svg` and `lucide-react-native`; install both to use it. An
   icon takes the ink of the control around it and grows with the text size.

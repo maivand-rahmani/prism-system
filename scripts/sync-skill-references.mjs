@@ -17,14 +17,15 @@
  *
  * The check is deterministic and platform-independent: CRLF/CR input is
  * normalized to LF. `--check` (the default) reports drift and exits non-zero;
- * `--write` refreshes the copies. Only generated copies under `skills/` are
- * written.
+ * `--write` refreshes the copies: the generated ones under `skills/`, and the Prism
+ * skills that this repository installed for its own agents in `.agents/skills`.
  *
  * Usage:
  *   node scripts/sync-skill-references.mjs [--check|--write|--help]
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,23 +35,27 @@ export const SKILL_REFERENCE_SOURCES = Object.freeze({
     "design-interview",
     "icons",
     "lifecycle",
+    "react-native",
     "visual-effects-and-custom-components",
   ]),
   "modify-design-system": Object.freeze([
     "icons",
     "lifecycle",
+    "react-native",
     "visual-effects-and-custom-components",
   ]),
   "switch-design-system": Object.freeze([
     "consumer-workflows",
     "icons",
     "lifecycle",
+    "react-native",
     "visual-effects-and-custom-components",
   ]),
   "use-design-system": Object.freeze([
     "consumer-workflows",
     "icons",
     "lifecycle",
+    "react-native",
     "visual-effects-and-custom-components",
   ]),
 });
@@ -237,12 +242,61 @@ export function syncSkillReferences({ root = REPO_ROOT, write = false } = {}) {
   };
 }
 
+/** Every file under `directory` with its POSIX path, in the order the `skills` CLI hashes them. */
+function readFolder(directory) {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .map((path) => ({ path: toPosix(relative(directory, path)), content: readFileSync(path) }))
+    .sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/** The folder hash that `npx skills` keeps in `skills-lock.json`. */
+function hashFolder(files) {
+  const hash = createHash("sha256");
+  for (const { path, content } of files) hash.update(path).update(content);
+  return hash.digest("hex");
+}
+
+/**
+ * Keep the Prism skills that this repository installed for its own agents equal to
+ * their sources. An agent working here reads `.agents/skills`, so an old copy would
+ * teach it an old workflow. Skills from other repositories are not touched.
+ *
+ * @returns {{ ok: boolean, stale: string[], written: string[] }}
+ */
+export function syncInstalledSkills({ root = REPO_ROOT, write = false } = {}) {
+  const lockPath = join(root, "skills-lock.json");
+  const lock = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, "utf8")) : { skills: {} };
+  const stale = [];
+  for (const skillId of Object.keys(SKILL_REFERENCE_SOURCES)) {
+    const installed = join(root, ".agents", "skills", skillId);
+    if (!existsSync(installed)) continue;
+    const files = readFolder(join(root, "skills", skillId));
+    const hash = hashFolder(files);
+    const locked = lock.skills[skillId];
+    if (hashFolder(readFolder(installed)) === hash && locked?.computedHash === hash) continue;
+    stale.push(toPosix(relative(root, installed)));
+    if (!write) continue;
+    rmSync(installed, { recursive: true });
+    for (const { path, content } of files) {
+      mkdirSync(dirname(join(installed, path)), { recursive: true });
+      writeFileSync(join(installed, path), content);
+    }
+    if (locked) locked.computedHash = hash;
+  }
+  if (write && stale.length > 0) writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
+  return { ok: stale.length === 0, stale, written: write ? stale : [] };
+}
+
 export function helpText() {
   return [
     "Usage: node scripts/sync-skill-references.mjs [--check|--write]",
     "",
     "Derive the standalone reference copies inside each skill folder from the",
-    "canonical files in skills/references/. The check is deterministic and offline.",
+    "canonical files in skills/references/, and keep the Prism skills installed in",
+    ".agents/skills equal to skills/. The check is deterministic and offline.",
     "",
     "Modes:",
     "  --check (default)     Report missing/stale/unexpected copies; exit non-zero on drift.",
@@ -286,10 +340,17 @@ function main(argv) {
     if (planned.written.length > 0) {
       process.stdout.write(`Wrote ${planned.written.length} standalone reference copy(ies).\n`);
     }
-    report(syncSkillReferences());
-    return;
+    for (const path of syncInstalledSkills({ write: true }).written) {
+      process.stdout.write(`Refreshed ${path}.\n`);
+    }
   }
-  report(syncSkillReferences());
+  const references = syncSkillReferences();
+  const installed = syncInstalledSkills();
+  report({
+    ...references,
+    ok: references.ok && installed.ok,
+    stale: [...references.stale, ...installed.stale],
+  });
 }
 
 const invokedDirectly =

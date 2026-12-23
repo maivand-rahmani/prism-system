@@ -5,6 +5,8 @@ export default {
   preset: "@react-native/jest-preset",
   testMatch: ["<rootDir>/test/**/*.test.tsx"],
   setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
+  // The first test of a file also compiles React Native, which a busy machine does slowly.
+  testTimeout: 30_000,
   // The preset leaves `.mjs` alone; the icon library ships nothing else.
   transform: {
     ...preset.transform,

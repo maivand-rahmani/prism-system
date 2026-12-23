@@ -21,7 +21,9 @@ and never ask for information the repository or the user's message already provi
 - "What is the product, and who is it for?" — the user is the only source for this.
 - "Which one to three screens or forms must the first version handle well?" — concrete
   scenarios beat feature lists.
-- "Where will people use it: desktop, mobile, both; long focused sessions or short checks?"
+- "Where will people use it: a website, an app installed on the phone, or both?" — the answer
+  decides which packages are created. A site opened in a phone browser is still a website.
+- "Are these long focused sessions at a desk, or short checks on the go?"
 - "What does the product need to communicate visually — calm utility, precision, speed,
   approachability, something else?"
 

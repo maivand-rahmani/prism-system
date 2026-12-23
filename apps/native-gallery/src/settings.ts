@@ -1,16 +1,16 @@
 import type { Direction } from "@prism-system/contract";
 import type { ColorScheme, PrismProviderProps } from "@prism-system/native-core";
-import {
-  DesignSystem as SystemPlr,
-  systemPlrNativeTokens,
-} from "@prism-system/ui-system-plr-native";
+import { DesignSystem } from "prism:system";
 
 export interface GallerySettings {
   scheme: ColorScheme | "system";
   direction: Direction;
 }
 
-/** Families are registered under the names that the token source lists. */
+/**
+ * Families are registered under the names that the token source lists. These are the fonts of
+ * System PLR; a system whose fonts are missing here shows its fallback platform font.
+ */
 export const FONTS: NonNullable<PrismProviderProps["fonts"]> = {
   Onest: {
     400: "Onest_400Regular",
@@ -26,5 +26,5 @@ export const FONTS: NonNullable<PrismProviderProps["fonts"]> = {
   Caveat: { 500: "Caveat_500Medium", 700: "Caveat_700Bold" },
 };
 
-/** The system on show. Another native system is added here and nowhere else. */
-export const SYSTEM = { definition: SystemPlr, tokens: systemPlrNativeTokens };
+/** The system on show. `metro.config.js` decides which package `prism:system` is. */
+export const SYSTEM = { definition: DesignSystem, tokens: DesignSystem.tokens };

@@ -19,11 +19,12 @@ fresh install, not an upgrade of the same package, and not package authoring:
 Everything here works from the installed and target public manifests, declarations, and
 shipped docs alone — no design-system monorepo, package source, or `tokens.source.json` is
 required. Read [lifecycle guidance](./references/lifecycle.md) for the contract and
-manifest invariants, and the
+manifest invariants, the [React Native reference](./references/react-native.md) when the
+product is a mobile app or has one next to its site, and the
 [visual effects and custom components reference](./references/visual-effects-and-custom-components.md)
 when the review touches declared extensions or effects. Both installed and target
-manifests must be the current shipped shape (`schemaVersion: 5`, numeric
-`contractVersion: 4`); an older `prism-ds` or a schema-4 manifest fails closed, and there
+manifests must be the current shipped shape (`schemaVersion: 5` on the web, `schemaVersion: 1`
+with `platform: "native"` for React Native, numeric `contractVersion: 4`); an older `prism-ds` or a schema-4 manifest fails closed, and there
 are no retired contract aliases to bridge.
 
 ## Preview before any mutation
@@ -42,6 +43,9 @@ resolved version; the applied dependency is exact, never a floating tag.
 
 Review every reported field before asking for approval:
 
+- **Platform.** A web package is replaced by a web package and a `-native` one by a `-native`
+  one; the command blocks anything else. A product with a site and an app has two switches:
+  preview both before applying either.
 - **Components added or removed.** Target availability is only the presence of a key in
   the target `manifest.components`; a name absent there does not exist in that release.
 - **Blockers versus unverified.** Missing target support for an actively used component,

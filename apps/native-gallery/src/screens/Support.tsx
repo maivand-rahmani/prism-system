@@ -2,8 +2,8 @@ import kit from "@prism-examples/habit-kit/prism.components.json";
 import { COMPONENT_NAMES, NATIVE_EXPECTATIONS } from "@prism-system/contract";
 import { parseNativeManifest } from "@prism-system/contract/catalog";
 import { parseComponentKit } from "@prism-system/contract/kit";
-import manifestJson from "@prism-system/ui-system-plr-native/manifest";
-import { Badge, Card, Cluster, Heading, Stack, Text } from "@prism-system/ui-system-plr-native";
+import manifestJson from "prism:system/manifest";
+import { Badge, Card, Cluster, Heading, Stack, Text } from "prism:system";
 
 const manifest = parseNativeManifest(manifestJson);
 const habitKit = parseComponentKit(kit);

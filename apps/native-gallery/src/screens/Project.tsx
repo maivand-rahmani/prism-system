@@ -2,7 +2,7 @@ import {
   WeekStreakExample,
   WeekStreakSelectableExample,
 } from "@prism-examples/habit-kit/src/week-streak/week-streak.example";
-import { Heading, Stack, Text } from "@prism-system/ui-system-plr-native";
+import { Heading, Stack, Text } from "prism:system";
 
 /** `WeekStreak` lives in its own project and follows the active theme by itself. */
 export function ProjectScreen() {

@@ -104,6 +104,9 @@ export function renderSupport(catalog) {
 JavaScript React Native без экрана. Симулятор и эмулятор описаны в [quality.md](quality.md).
 Физические телефоны, VoiceOver и TalkBack на слух никто не проверял, поэтому их здесь нет.
 
+Отметка «iOS Simulator» относится к коммиту \`e55e79e\`. После него в \`Checkbox\`, \`RadioGroup\`
+и \`Switch\` немного изменился код цвета, и на iOS эту версию ещё не запускали.
+
 ${table(
   ["Контракт", "Веб", "Native", "Отличие на native"],
   contract.map((component) => [

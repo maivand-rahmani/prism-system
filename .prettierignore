@@ -8,8 +8,10 @@ TEMP
 .agents
 .codex
 
-# Generated token modules are checked against their source by ds:check.
+# Generated token files are checked against their source by ds:check.
 packages/*/src/tokens/index.ts
+packages/*/src/styles/tokens.css
+packages/*/src/styles/tailwind.css
 pnpm-lock.yaml
 .playwright-mcp
 qa-*.png

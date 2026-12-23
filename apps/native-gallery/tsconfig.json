@@ -6,7 +6,14 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "moduleSuffixes": [".native", ""],
-    "types": []
+    "types": [],
+    "paths": {
+      "prism:system": ["./node_modules/@prism-system/ui-system-plr-native"],
+      "prism:system/*": ["./node_modules/@prism-system/ui-system-plr-native/dist/*"],
+      "prism:system/manifest": [
+        "./node_modules/@prism-system/ui-system-plr-native/design-system.json"
+      ]
+    }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }
