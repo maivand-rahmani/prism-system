@@ -10,8 +10,8 @@
 Icons are the shared **optional** Prism catalog of fifty semantic names. They are not
 components: never add an icon name to `REQUIRED_COMPONENTS`, `OPTIONAL_COMPONENTS`,
 `DesignSystemComponents`, or `capabilities.categories`, and never create a second runtime
-registry for them. Core owns the neutral vocabulary, `IconProps`/`IconComponent`, and the
-stable `${Name}Icon` export convention; it owns no SVG path data, Lucide dependency,
+registry for them. `@prism-system/contract` owns the vocabulary; core re-exports it and
+owns `IconProps`/`IconComponent` and the stable `${Name}Icon` export convention. Neither owns SVG path data, Lucide dependency,
 colors, stroke width, default visual size, or motion.
 
 The canonical names are:

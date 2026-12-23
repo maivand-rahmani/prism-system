@@ -61,8 +61,8 @@ exactly. Use documented exports only. For whole-page or form composition, read t
 usage document when the installed manifest declares `docs.usage`; its examples must match
 that installed version.
 Do not infer installed features or substitute examples from repository sources, another
-system, or a newer manifest. Current shipped manifests are `schemaVersion: 5`
-(`contractVersion: 4`); tools that only understand schema 4 or older cannot read them and
+system, or a newer manifest. Current shipped web manifests are `schemaVersion: 5`
+(`contractVersion: 4`), native ones `schemaVersion: 1` with `platform: "native"`; tools that only understand schema 4 or older cannot read them and
 must be upgraded in lockstep with the package.
 
 Icons are optional and separate from components. Discover them from
@@ -70,6 +70,10 @@ Icons are optional and separate from components. Discover them from
 catalog; never assume the fifty core names are available. Import only from the declared
 `./icons` entrypoint, keep decorative icons hidden, and give meaningful icons a label or
 name the icon-only control itself. See the local [icons reference](./references/icons.md).
+
+If your client offers the Prism MCP tools (`project_status`, `get_component`,
+`check_project`), they return the same facts and checks as the commands below; use them
+instead: [consumer-workflows.md § Prism MCP server](./references/consumer-workflows.md#prism-mcp-server).
 
 The commands below assume `prism-ds` is already available in the consumer (installed as
 a dev dependency or on `node_modules/.bin`). `@prism-system/tools` is optional tooling,
@@ -83,6 +87,7 @@ of blocking UI work on it.
 ```bash
 npx prism-ds components --cwd <consumer-root>
 npx prism-ds tokens --cwd <consumer-root>
+npx prism-ds recipes --cwd <consumer-root> --available
 npx prism-ds check --cwd <consumer-root> [--css <explicit-file>] [--entry <path-or-extension>]
 npx prism-ds check-usage --cwd <consumer-root>
 ```
@@ -117,7 +122,9 @@ patch `node_modules`.
   labeled feedback region without `Alert`, a list of links without `Breadcrumbs`, or a
   data table with native table semantics when `Table` is absent. Do not create a visually
   restyled local primitive, do not vendor a clone, and do not patch the installed
-  package: report the missing capability as a package-evolution request instead.
+  package: report the missing capability as a package-evolution request instead. A component
+  that only this product needs is different: declare it as a project component, see
+  [consumer-workflows.md § Install, connect, and upgrade](./references/consumer-workflows.md#install-connect-and-upgrade).
 - Use the design system for reusable appearance and states; use Tailwind/layout utilities
   for product-owned placement and responsive composition. Avoid arbitrary product colors,
   radii, shadows, or overrides of system components. Business logic, data fetching, and

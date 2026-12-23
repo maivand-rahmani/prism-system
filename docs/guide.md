@@ -449,6 +449,16 @@ add/update/remove` требуют подтверждения, могут заг�
 только при явно выбранном (`--skill-agent`) или надёжно определённом агенте;
 `--no-skills` отключает это, провайдер не угадывается.
 
+### MCP-сервер: `prism-mcp`
+
+`@prism-system/mcp` даёт Claude Code, Codex, OpenCode и другим MCP-клиентам те же данные и
+проверки, что и `prism-ds`: установленные компоненты с типами, токены, иконки, рецепты,
+компоненты самого проекта, документы и диагностику. По умолчанию он только читает. Чтобы
+агент мог что-то изменить, команду разрешают при запуске (`--allow connect`), а затем человек
+подтверждает точный план в самом клиенте. Подключение по клиентам, список инструментов и то,
+что реально проверено, — в [README пакета](../packages/mcp/README.md). На npm пакета ещё нет:
+пока сервер запускают из клона репозитория.
+
 ### Обновление CLI: `prism-ds self-update`
 
 `prism-ds self-update --check` проверяет наличие новой версии самого CLI; это отдельная
@@ -745,7 +755,8 @@ workflow публикации           # защищённое окружени�
 - Пакеты: [`../packages/core/README.md`](../packages/core/README.md),
   [`../packages/system-a/README.md`](../packages/system-a/README.md),
   [`../packages/system-b/README.md`](../packages/system-b/README.md),
-  [`../packages/tools/README.md`](../packages/tools/README.md)
+  [`../packages/tools/README.md`](../packages/tools/README.md),
+  [`../packages/mcp/README.md`](../packages/mcp/README.md)
 - Приложения: [`../apps/showcase/README.md`](../apps/showcase/README.md),
   [`../apps/reference-app/README.md`](../apps/reference-app/README.md)
 - Пример продукта-потребителя: [`../fixtures/consumer-product/README.md`](../fixtures/consumer-product/README.md)

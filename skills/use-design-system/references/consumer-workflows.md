@@ -19,6 +19,8 @@ subpaths; no design-system monorepo, package source, or `tokens.source.json` is 
   package is missing, unconfigured, or being changed.
 - [Switch systems and remove an unused package](#switch-systems-and-remove-an-unused-package)
   — when the product moves to a different released system or drops the previous package.
+- [Prism MCP server](#prism-mcp-server) — when your client offers Prism tools such as
+  `project_status`.
 - [Contract and version rules](#contract-and-version-rules) — the fail-closed invariants
   behind every path above.
 
@@ -130,6 +132,15 @@ config design-system`; both hold the identical subtree. `connect` keeps whicheve
   and `tokens` accepts `--search`. The list also shows the components this project added
   itself. When the web and the React Native package of one system are installed, add
   `--platform native` for the native one.
+- **Starting a screen from a recipe:** before building a common screen (sign-in, settings, a
+  data table) from zero, look at `npx prism-ds recipes --cwd <consumer-root> --available`,
+  then `npx prism-ds recipes <id> --cwd <consumer-root>`. A recipe is source to copy: replace
+  its texts, connect the product's data, and keep its loading, empty, and error states.
+  Recipes come from `@prism-system/recipes`, when installed, and from the project itself. An
+  older `prism-ds` has no such command.
+- **React Native:** a system's native package has its own name, usually ending in `-native`,
+  and its own manifest. It has no CSS and no Tailwind bridge: read tokens through
+  `usePrismTheme()`, and never import the web package in a native app or the reverse.
 - **Adding a component the system does not have:** first check the list above and compose
   existing components if they are enough. When the product needs a component of its own and
   the user asked for it, preview with `npx prism-ds components create <Name> --cwd
@@ -196,11 +207,27 @@ use the consumer's existing build/tests. Installing `@prism-system/tools` is an 
 dependency change that needs the user's agreement; do not trigger silent downloads. If
 the user declines, report the Prism CLI check as skipped, never as passed.
 
+## Prism MCP server
+
+`@prism-system/mcp` offers the same installed facts and checks as `prism-ds` through your
+client's tools. When the tools are there, prefer them for reading; do not run the CLI for the
+same answer again. When they are absent, use the CLI or the installed files, and do not add a
+server to the user's client unasked.
+
+- Start with `project_status`. It names the project folder that the other tools take.
+- Before writing UI: `list_recipes`, `list_components`, then `get_component` for each
+  component you use. After it: `check_project`, which replaces `prism-ds check`.
+- `preview_change` never changes anything. `apply_change` exists only when the user started
+  the server with `--allow`, and the client asks the user to confirm the plan. Show the plan
+  first. If the user declines or the client cannot ask, stop and give the terminal command
+  from the answer; do not make the same change another way.
+
 ## Contract and version rules
 
 - Use the exact installed release only: imports, docs, the `designSystem` field, and
   manifest must describe the same package and exact version.
-- Current shipped manifests are `schemaVersion: 5` with numeric `contractVersion: 4`;
+- Current shipped web manifests are `schemaVersion: 5` with numeric `contractVersion: 4`; a
+  native one has `platform: "native"` and its own `schemaVersion: 1`;
   readers built for schema 4 or older must be upgraded in lockstep, and an older
   `prism-ds` cannot read a schema-5 manifest.
 - Contract availability is only the presence of a key in `manifest.components`;

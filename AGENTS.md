@@ -30,7 +30,8 @@ design-systems/
 │   ├── system-plr/        # @prism-system/ui-system-plr — Plan Like Rahmani, web
 │   ├── system-plr-native/ # @prism-system/ui-system-plr-native — the same system, React Native
 │   ├── recipes/           # @prism-system/recipes — tested screens to copy, with a generated index
-│   └── tools/             # @prism-system/tools — published consumer tooling (prism-ds)
+│   ├── tools/             # @prism-system/tools — published consumer tooling (prism-ds)
+│   └── mcp/               # @prism-system/mcp — MCP server for coding agents, on top of tools
 ├── examples/habit-kit/    # a project-owned component kit, web and React Native (private)
 ├── quality/               # browser, visual, and packed-artifact checks (private)
 ├── templates/design-system/   # current package template used by `pnpm ds:create`
@@ -89,6 +90,10 @@ design-systems/
   `recover`, and `skills list` are offline and read-only; `skills add/update/remove` may
   bootstrap the pinned `npx skills@1.7.0`; `self-update` updates only the CLI itself. It
   has no postinstall, copies no source, and never publishes.
+- `@prism-system/mcp` is the **MCP server** over the operations of `@prism-system/tools`. It
+  holds no design-system logic or list of its own, reads by default, and changes a project
+  only with `--allow` plus a confirmation the client shows to a person. Read
+  `packages/mcp/AGENTS.md` before changing it.
 - `apps/*` only compose. They own layout, placement, and reference scenarios.
   They must not restyle, copy, or override package internals.
 
@@ -345,6 +350,8 @@ pnpm quality:engines                # Firefox, WebKit, emulated iPhone
 pnpm quality:recipes                # every recipe live: states, widths, themes, RTL, a11y
 pnpm quality:native                 # native components rendered and pressed under Jest
 pnpm quality:next                   # packed packages in a clean Next.js app
+pnpm quality:expo                   # packed native packages in a clean Expo app
+pnpm quality:mcp                    # packed MCP server in a clean project
 pnpm ds:connect --cwd <consumer-root>     # configure a consumer repository (wrapper)
 pnpm ds:check-usage --cwd <consumer-root> # strict usage validation (wrapper)
 ```

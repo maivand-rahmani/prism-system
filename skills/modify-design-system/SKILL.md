@@ -150,10 +150,20 @@ Regenerate the TypeScript/CSS/Tailwind bridge/manifest through the repository's
 manifest reader built for schema 4 or older must be updated in lockstep, because current
 tooling rejects schema 4 and older readers cannot parse schema 5.
 
+The same command converts the tokens for the system's React Native package
+(`packages/<id>-native`), when there is one. That package has no token source of its own: a
+token change reaches both platforms, so check both. A component there is a separate
+implementation on `@prism-system/native-core` and never imports the web package.
+
+A token file exported by Studio (`/studio` in Showcase) is a finished `tokens.source.json`:
+review its diff, put it in place of the current one, and regenerate as above.
+
 Use package-local patterns already established by the target system. If a user requests a
 reusable new pattern, first look for an existing core contract; when none fits, do not
-invent a new core capability as part of ordinary package work. Keep a product-specific
-scenario in the app or document the contract gap for a separate explicit core design
+invent a new core capability as part of ordinary package work. A component that one product
+needs is a project component, declared in that product's `prism.components.json`
+(`pnpm ds:component create`, or `prism-ds components create` in a product repository). Keep a
+product-specific scenario in the app or document the contract gap for a separate explicit core design
 decision.
 
 A system-specific custom export does not become a canonical capability. Declare it in the

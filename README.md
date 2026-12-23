@@ -26,6 +26,11 @@
   System B дополнительно поставляет самостоятельные расширения вне общего контракта:
   `KeyboardScene` и `InteractiveWorkflowMap` в собственных публичных входах.
   Внешний вид A и B разный, а обязательная часть публичного API — взаимозаменяемая.
+- `@prism-system/ui-system-plr` — **система Plan Like Rahmani** для веба, а
+  `@prism-system/ui-system-plr-native` — та же система для React Native из того же источника
+  токенов.
+- `@prism-system/contract` — **общий словарь** веба, native, Studio, CLI и MCP: имена
+  компонентов и иконок, правила токенов и манифестов. Интерфейса в нём нет.
 - `apps/showcase` — **витрина**: живой каталог зарегистрированных систем,
   Foundations и компонентов по маршруту `/showcase/<id>`, страница каждого компонента,
   рецепты и Studio (`/studio`) — редактор токенов с живым просмотром.
@@ -39,14 +44,22 @@
 ```text
 design-systems/
 ├── apps/
-│   ├── showcase/          # витрина компонентов
-│   └── reference-app/     # тестовая сборка интерфейса
+│   ├── showcase/          # витрина компонентов, рецепты и Studio
+│   ├── reference-app/     # тестовая сборка интерфейса
+│   └── native-gallery/    # галерея компонентов React Native (Expo)
 ├── packages/
-│   ├── core/              # @prism-system/ui-core — общий «фундамент» без стилей
+│   ├── contract/          # @prism-system/contract — общий словарь и правила
+│   ├── core/              # @prism-system/ui-core — «фундамент» веба без стилей
+│   ├── native-core/       # @prism-system/native-core — «фундамент» React Native
 │   ├── system-a/          # @prism-system/ui-system-a — дизайн-система A
 │   ├── system-b/          # @prism-system/ui-system-b — дизайн-система B
+│   ├── system-plr/        # @prism-system/ui-system-plr — Plan Like Rahmani, веб
+│   ├── system-plr-native/ # @prism-system/ui-system-plr-native — она же, React Native
 │   ├── recipes/           # @prism-system/recipes — готовые экраны для копирования
-│   └── tools/             # @prism-system/tools — инструмент потребителя (prism-ds)
+│   ├── tools/             # @prism-system/tools — инструмент потребителя (prism-ds)
+│   └── mcp/               # @prism-system/mcp — MCP-сервер для coding-агентов
+├── examples/habit-kit/        # пример собственных компонентов проекта
+├── quality/                   # проверки в браузере и упакованных пакетов
 ├── templates/design-system/   # шаблон для новых дизайн-систем
 ├── fixtures/consumer-product/ # пример продукта-потребителя
 ├── skills/                # инструкции для coding-агентов (create/modify/use/switch)

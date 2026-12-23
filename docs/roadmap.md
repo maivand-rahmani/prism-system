@@ -52,7 +52,7 @@
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Остаток находок браузерных наборов, эталоны снимков |
 | Studio | готово | `apps/showcase/app/studio`; `apps/showcase/test/studio-model.test.mjs`, `quality/tests/studio.spec.ts`. Экспорт System PLR с новым цветом и радиусом прошёл `ds:manifest --write`, сборку и `ds:check`, веб и native изменились, вид 808 элементов совпал с просмотром в обеих темах; новая система из экспорта прошла `ds:check` | Safari и Firefox, реальные телефоны, программы чтения с экрана |
 | Рецепты | в работе | `packages/recipes`: 14 рецептов для веба, три из них и для React Native; `examples/habit-kit/recipes`: рецепт на компоненте проекта; Showcase `/recipes`; `pnpm quality:recipes`, `quality:next` копирует рецепты из упакованного пакета | Просмотр внешнего вида, запуск native на симуляторе |
-| MCP | в работе | | |
+| MCP | готово | `packages/mcp`: чтение, предпросмотр и подтверждённые изменения; `pnpm quality:mcp` проверяет упакованный сервер в чистом проекте по обеим версиям протокола. Вручную: Codex 0.180.0 применил подтверждённое изменение, OpenCode 1.19.6 читает, Claude Code 2.1.357 подключается | Окно подтверждения в Claude Code, OpenCode 2, работа с настоящей моделью |
 | Интеграция в Plan Like Rahmani | заблокирована владельцем | | План ниже |
 
 ## Кто чем владеет
@@ -64,7 +64,7 @@
 | Studio | `apps/showcase` | `@prism-system/contract/tokens`, `createCatalog` |
 | Рецепты | `packages/recipes`, раздел в Showcase | `parseRecipeIndex`, поле `additional` |
 | CLI и TUI | `packages/tools` | `/kit`: `scaffoldComponent`, `inspectComponentKit`, `inspectKitSources`; `/catalog` |
-| MCP | новый пакет сервера | `createCatalog` с манифестами, `prism.components.json` и рецептами проекта |
+| MCP | `packages/mcp`, `skills` | `createPrismOperations` из `packages/tools` |
 | Качество | `quality`, `.github/workflows` | |
 
 Изменение чужой области — минимальное и отдельным коммитом.
@@ -80,6 +80,7 @@
   тестами на JavaScript React Native; снимки сохраняет CI, но на них ещё никто не смотрел;
   тексты на дари не вычитывал носитель языка.
 - Программы чтения с экрана.
+- MCP с настоящей моделью: в проверках клиентов инструменты выбирал сценарий.
 
 ## Перенос ветки `feature/plr-bookmark-brand`
 

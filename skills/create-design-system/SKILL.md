@@ -129,6 +129,7 @@ decision and its rationale. A generator-ready brief has no material `proposed` d
 
 After approval, preview and generate with `pnpm ds:create <id> --name "<Display Name>"
 --brief design-briefs/<id>.json --dry-run`, then run the same command without `--dry-run`.
+When the user designed the tokens in Studio, add `--tokens <exported file>`.
 The command creates the contract-version-4 baseline, registers it, updates the repository
 registry, and syncs the Showcase and Reference App integration files deterministically; do
 not hand-create the baseline or hand-edit registry or app wiring. Implement only within

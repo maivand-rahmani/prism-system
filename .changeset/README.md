@@ -3,7 +3,7 @@
 This directory is managed by [Changesets](https://github.com/changesets/changesets).
 
 Every published package in this monorepo (`@prism-system/ui-core`, `@prism-system/ui-system-*`,
-and the consumer tooling `@prism-system/tools`) uses Changesets for versioning and release
+and the tooling `@prism-system/tools` and `@prism-system/mcp`) uses Changesets for versioning and release
 notes.
 
 ## Workflow
