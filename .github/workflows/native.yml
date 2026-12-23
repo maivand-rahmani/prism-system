@@ -170,7 +170,7 @@ jobs:
       - name: Drive the gallery
         run: |
           npx --no-install appium --log-level info --log appium.log > /dev/null 2>&1 &
-          timeout 60 bash -c 'until curl -fs http://127.0.0.1:4723/status > /dev/null; do sleep 1; done'
+          curl -fsS --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:4723/status
           node e2e.mjs ${{ matrix.platform }} "${{ steps.build.outputs.app }}"
         working-directory: quality/native
 
