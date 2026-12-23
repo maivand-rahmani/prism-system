@@ -74,7 +74,8 @@ test.describe("Showcase", () => {
 
     if (system.product.length > 0) {
       test(`${system.id}: every product component has a live example`, async ({ page }) => {
-        test.slow();
+        // One by one through every component: about 70 s in WebKit on the CI runner.
+        test.setTimeout(240_000);
         await page.goto(`${SHOWCASE}/showcase/${system.id}`);
         await page
           .getByRole("tab", { name: /^Additional/ })

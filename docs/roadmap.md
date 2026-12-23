@@ -96,11 +96,13 @@ tarball-файлами. Changesets готовы; пробный `pnpm version-pa
 - **сайт:** Vercel выкладывает Showcase в production;
 - **проверки:** CI и нативный прогон; на выпуск они не влияют, его держит только `verify.yml`.
 
-**До слияния.** Владелец один раз заводит на npm имена `contract`, `native-core`,
-`ui-system-plr-native`, `recipes` и `mcp`: первая версия вручную и
+**До слияния.** npm принимает публикацию из GitHub только для имени, которое там уже есть.
+Пустые версии 0.0.0 пакетов `contract`, `native-core`, `ui-system-plr-native`, `recipes` и `mcp`
+заведены 23 декабря 2026. Остаётся подтвердить у каждого
 [trusted publisher](https://docs.npmjs.com/trusted-publishers) с workflow `publish.yml` и
-окружением `npm-release`. Разрешение сгорает, если за два дня не было публикации. Пока имён нет,
-`release.yml` останавливается до version PR, а `pnpm release` не публикует ничего.
+окружением `npm-release` (`npm trust list`, npm 11.15 или новее). Разрешение сгорает, если за два
+дня не было публикации. Имена `release.yml` проверяет сам, разрешения отсюда не видны: без них
+публикация остановится на `contract`, до всего, что от него зависит.
 
 **Порядок.** `scripts/publish-packages.mjs` публикует по одному пакету, сначала зависимости, и
 останавливается на первой ошибке, поэтому система не попадёт на npm раньше `contract` и
