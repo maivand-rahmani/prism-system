@@ -4,16 +4,25 @@ Plan Like Rahmani for React Native. The tokens are generated from the `tokens.so
 of the web package, so both platforms share one set of decisions. The components are native
 implementations on React Native primitives; there is no WebView and no DOM.
 
+In an Expo project:
+
+```bash
+npm install @prism-system/ui-system-plr-native @prism-system/native-core
+npx expo install react-native-safe-area-context
+# only for the icons entry
+npx expo install react-native-svg
+npm install lucide-react-native
+```
+
 ```tsx
 import { PrismProvider } from "@prism-system/native-core";
-import { Button, FormField, Input } from "@prism-system/ui-system-plr-native";
-import { systemPlrNativeTokens } from "@prism-system/ui-system-plr-native/tokens";
+import { Button, DesignSystem, FormField, Input } from "@prism-system/ui-system-plr-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export function App() {
   return (
     <SafeAreaProvider>
-      <PrismProvider tokens={systemPlrNativeTokens} scheme="system">
+      <PrismProvider tokens={DesignSystem.tokens} scheme="system">
         <FormField>
           <FormField.Label>Email</FormField.Label>
           <FormField.Control>
@@ -28,6 +37,8 @@ export function App() {
 ```
 
 `SafeAreaProvider` is required: dialogs, sheets, toasts, and `Container` read the insets.
+Every native system has `DesignSystem.tokens`, so this line stays the same when the product
+moves to another system.
 
 ## What to know
 

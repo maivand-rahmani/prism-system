@@ -14,7 +14,7 @@ DOM.
 In an Expo project:
 
 ```bash
-npm install {{NATIVE_PACKAGE_NAME}}
+npm install {{NATIVE_PACKAGE_NAME}} @prism-system/native-core
 npx expo install react-native-safe-area-context
 # only for the icons entry
 npx expo install react-native-svg
@@ -23,14 +23,13 @@ npm install lucide-react-native
 
 ```tsx
 import { PrismProvider } from "@prism-system/native-core";
-import { Button, FormField, Input } from "{{NATIVE_PACKAGE_NAME}}";
-import { {{NATIVE_TOKENS_EXPORT}} } from "{{NATIVE_PACKAGE_NAME}}/tokens";
+import { Button, DesignSystem, FormField, Input } from "{{NATIVE_PACKAGE_NAME}}";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export function App() {
   return (
     <SafeAreaProvider>
-      <PrismProvider tokens={ {{NATIVE_TOKENS_EXPORT}} } scheme="system">
+      <PrismProvider tokens={DesignSystem.tokens} scheme="system">
         <FormField>
           <FormField.Label>Email</FormField.Label>
           <FormField.Control>
@@ -45,6 +44,8 @@ export function App() {
 ```
 
 `SafeAreaProvider` is required: dialogs, sheets, toasts, and `Container` read the insets.
+Every native system has `DesignSystem.tokens`, so this line stays the same when the product
+moves to another system.
 
 ## What to know
 

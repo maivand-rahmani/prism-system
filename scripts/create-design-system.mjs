@@ -349,7 +349,22 @@ function placeholderValues({ id, displayName, brief }) {
   };
 }
 
-function renderFiles({ templateFiles, values, directory }) {
+/**
+ * Names of different lengths move line breaks, so a rendered file is formatted with
+ * the repository's settings; `pnpm format:check` then passes for a new system.
+ */
+async function writeFormatted(path, content) {
+  const module = await import("prettier");
+  const prettier = module.default ?? module;
+  const config = await prettier.resolveConfig(join(repoRoot(), "package.json"));
+  const { inferredParser } = await prettier.getFileInfo(path);
+  const formatted = inferredParser
+    ? await prettier.format(content, { ...config, filepath: path })
+    : content;
+  writeFileSync(path, formatted, "utf8");
+}
+
+async function renderFiles({ templateFiles, values, directory }) {
   for (const file of templateFiles) {
     const rendered = renderTemplate(readFileSync(file.templatePath, "utf8"), values, file);
     const outputPath = assertWithin(
@@ -358,7 +373,7 @@ function renderFiles({ templateFiles, values, directory }) {
       `Output path for ${file.relative}`,
     );
     mkdirSync(dirname(outputPath), { recursive: true });
-    writeFileSync(outputPath, rendered, "utf8");
+    await writeFormatted(outputPath, rendered);
   }
 }
 
@@ -407,11 +422,11 @@ async function createPackages({ id, packages, values, brief, tokens, outputRoot 
     for (const entry of packages) {
       const directory = tempOf(entry);
       mkdirSync(directory, { recursive: true });
-      renderFiles({ templateFiles: entry.templateFiles, values, directory });
+      await renderFiles({ templateFiles: entry.templateFiles, values, directory });
     }
     const briefPath = join(tempWeb, DESIGN_BRIEF_FILENAME);
     if (!existsSync(briefPath)) {
-      writeFileSync(briefPath, `${JSON.stringify(sortKeysDeep(brief), null, 2)}\n`, "utf8");
+      await writeFormatted(briefPath, JSON.stringify(sortKeysDeep(brief)));
     }
     // Given tokens replace the template's; the manifest step below renders the
     // artifacts of both platforms from whichever source is in place.
@@ -447,7 +462,7 @@ async function addNativePackage({ id, entry, values, outputRoot }) {
   if (!ok) throw new Error(`The web package of "${id}" is not up to date.\n${failures.join("\n")}`);
   try {
     mkdirSync(entry.packageDir, { recursive: true });
-    renderFiles({ templateFiles: entry.templateFiles, values, directory: entry.packageDir });
+    await renderFiles({ templateFiles: entry.templateFiles, values, directory: entry.packageDir });
     await writeDesignSystemManifest({ id, packageDir: webDir });
   } catch (error) {
     rmSync(entry.packageDir, { recursive: true, force: true });

@@ -669,13 +669,14 @@ function runCommand({ command, args, cwd }) {
   return spawnSync(command, args, { cwd, encoding: "utf8" });
 }
 
+/** The line that says what went wrong; pnpm prints the name of the script before it. */
 function commandHint(result) {
-  const text = result.stderr || result.stdout || "";
-  const line = text
+  const lines = `${result.stdout ?? ""}\n${result.stderr ?? ""}`
     .split(/\r?\n/)
     .map((entry) => entry.trim())
-    .find((entry) => entry.length > 0);
-  return line ? ` ${line.slice(0, 200)}` : "";
+    .filter((entry) => entry.length > 0 && !entry.startsWith(">"));
+  const line = lines.find((entry) => /\berror\b|●|✕/i.test(entry)) ?? lines[0];
+  return line ? ` ${line.slice(0, 300)}` : "";
 }
 
 /* -------------------------------------------------------------------------- */
@@ -856,6 +857,25 @@ function validateNativePackage({ id, root, nativeDir, pkg: webPkg }, fail) {
 
 function appCommandScript(scripts) {
   return ["typecheck", "lint", "build"].find((name) => typeof scripts[name] === "string");
+}
+
+/**
+ * Build what the later commands read from other packages, so that the check also
+ * works right after `pnpm install`. Turborepo skips what is already built.
+ */
+function buildDependencies({ root, packageName, nativeDir }, binary, fail) {
+  if (!existsSync(join(root, "turbo.json"))) return;
+  const apps = APP_NAMES.map((name) => join(root, "apps", name, "package.json"))
+    .filter((path) => existsSync(path))
+    .map((path) => readJsonFile(path).name);
+  const native = nativeDir ? [readJsonFile(join(nativeDir, "package.json")).name] : [];
+  const filters = [packageName, ...native, ...apps].flatMap((name) => ["--filter", `${name}^...`]);
+  const result = runCommand({ command: binary, args: ["build", ...filters], cwd: root });
+  if (result.error) {
+    fail(`Building the workspace dependencies could not start: ${result.error.message}`);
+  } else if (result.status !== 0) {
+    fail(`Building the workspace dependencies failed.${commandHint(result)}`);
+  }
 }
 
 function runAppCommands(context, binary, fail) {
@@ -1576,6 +1596,7 @@ export function validateDesignSystem(options = {}) {
 
   if (runCommands) {
     const binary = packageManagerBinary(root);
+    check("workspace dependencies", () => buildDependencies(context, binary, fail));
     check("package commands", () => runPackageCommands(context, binary, fail));
     if (context.nativeDir) {
       check("native package commands", () => runNativeCommands(context, binary, fail));

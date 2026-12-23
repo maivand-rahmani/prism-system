@@ -98,6 +98,25 @@ test("a new native package has every component of the reference one and none of 
   }
 });
 
+test("what the command writes needs no formatting afterwards", (t) => {
+  const output = tempRoot(t);
+  cpSync(join(root, ".prettierrc.json"), join(output, ".prettierrc.json"));
+  cpSync(join(root, ".prettierignore"), join(output, ".prettierignore"));
+  const brief = join(output, "brief.json");
+  writeFileSync(brief, JSON.stringify({ project: "Pulse", direction: ["calm"], avoid: [] }));
+  // Short and long names move different line breaks.
+  for (const id of ["a", "a-rather-long-system-name"]) {
+    const result = create(output, [id, "--platforms", "web,native", "--brief", brief]);
+    assert.equal(result.status, 0, result.stderr);
+  }
+  const check = spawnSync(
+    process.execPath,
+    [join(root, "node_modules/prettier/bin/prettier.cjs"), "--check", "packages"],
+    { cwd: output, encoding: "utf8" },
+  );
+  assert.equal(check.status, 0, check.stderr);
+});
+
 test("the template keeps the toolchain and the behavior of the reference package", () => {
   assert.deepEqual(
     findDrift().map(({ file }) => file),
