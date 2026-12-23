@@ -50,7 +50,9 @@ export function Studio({ sources }: { sources: StudioSources }) {
     setSelected(null);
     setHighlighted(false);
     setMissingFonts([]);
+    // Two new systems share the template's components, and so its usage.
   }, [subject.id]);
+  React.useEffect(() => setUsage(NO_USAGE), [subject.previewId]);
 
   const { undo, redo } = studio;
   const announceUndo = React.useCallback(() => {

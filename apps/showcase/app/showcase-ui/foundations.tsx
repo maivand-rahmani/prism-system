@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import type { RegisteredSystem } from "../registry";
 import { tokenAt, tokenEntries, type ThemeMode, withParts } from "./system-theme";
@@ -78,7 +79,7 @@ export function Foundations({ system, mode }: { system: RegisteredSystem; mode: 
           <h1 id="foundations-title">Design tokens</h1>
         </div>
         <span className="foundation-system-label">
-          {system.name} · {mode}
+          {system.name} · {mode} <Link href={`/studio?system=${system.id}`}>Edit in Studio</Link>
         </span>
       </div>
 

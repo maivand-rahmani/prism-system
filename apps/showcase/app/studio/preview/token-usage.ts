@@ -10,7 +10,7 @@ import type { ThemeMode } from "../../showcase-ui/system-theme";
 import type { TokenUsage, TokenUse } from "../channel";
 import type { RootRules } from "./live-tokens";
 
-const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+export const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
 const variablesIn = (value: string) =>
   [...value.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1] as string);

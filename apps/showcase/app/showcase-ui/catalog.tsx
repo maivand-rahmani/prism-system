@@ -2,14 +2,16 @@
 
 import * as React from "react";
 import { OPTIONAL_COMPONENTS, REQUIRED_COMPONENTS } from "@prism-system/ui-core";
+import Link from "next/link";
 import { ExtensionCatalog } from "../extension-catalog";
-import { KitCatalog } from "../kit-catalog";
+import { KitCatalog, projectComponentIds } from "../kit-catalog";
 import type { RegisteredSystem } from "../registry";
 import { OptionalSpecimen, type OptionalName } from "./optional-specimens";
 import { RequiredSpecimen } from "./required-specimens";
 import { runtimeComponent, withParts } from "./system-theme";
 
-type ComponentName = (typeof REQUIRED_COMPONENTS)[number] | (typeof OPTIONAL_COMPONENTS)[number];
+export type ComponentName =
+  (typeof REQUIRED_COMPONENTS)[number] | (typeof OPTIONAL_COMPONENTS)[number];
 
 type SpecimenFootprint = {
   width: "compact" | "standard" | "wide" | "feature";
@@ -79,6 +81,19 @@ const specimenFootprints: Record<ComponentName, SpecimenFootprint> = {
   FileDropzone: { width: "wide", height: "standard" },
 };
 
+/** `DropdownMenu` may break before a hump, never inside a word. */
+export function ComponentTitle({ name }: { name: string }) {
+  return name.split(/(?<=[a-z])(?=[A-Z])/).map((part, index) => (
+    <React.Fragment key={index}>
+      {index > 0 && <wbr />}
+      {part}
+    </React.Fragment>
+  ));
+}
+
+export const componentHref = (systemId: string, id: string) =>
+  `/showcase/${systemId}/components/${id.replace("#", ".")}`;
+
 function SpecimenTile({
   system,
   name,
@@ -101,7 +116,11 @@ function SpecimenTile({
       <Card variant={name === "Card" ? "muted" : "default"} padding="none">
         <div className="specimen-tile-layout">
           <header className="specimen-tile-heading">
-            <h2>{name}</h2>
+            <h2>
+              <Link href={componentHref(system.id, name)}>
+                <ComponentTitle name={name} />
+              </Link>
+            </h2>
             <Button
               type="button"
               className="specimen-variant-button"
@@ -114,7 +133,6 @@ function SpecimenTile({
                 onOpenVariants(name);
               }}
             >
-              <span>Variants</span>
               <span aria-hidden="true">↗</span>
             </Button>
           </header>
@@ -153,6 +171,51 @@ export function RequiredComponents({
           </SpecimenTile>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** Every shipped or project component whose name has the typed letters, in one grid. */
+export function ComponentSearch({
+  system,
+  query,
+  onOpenVariants,
+}: {
+  system: RegisteredSystem;
+  query: string;
+  onOpenVariants: (name: ComponentName) => void;
+}) {
+  const needle = query.toLowerCase().replace(/\s+/g, "");
+  const matches = (name: string) => name.toLowerCase().includes(needle);
+  const required = REQUIRED_COMPONENTS.filter(matches);
+  const optional = OPTIONAL_COMPONENTS.filter(
+    (name) => matches(name) && runtimeComponent(system, name) !== null,
+  );
+  const project = projectComponentIds.filter((id) => matches(id.split("#")[1] ?? ""));
+  const count = required.length + optional.length + project.length;
+  return (
+    <section className="component-view" aria-labelledby="search-title">
+      <div className="view-heading component-view-heading">
+        <h1 id="search-title">Search</h1>
+        <p className="catalog-hint" role="status">
+          {count === 0
+            ? `${system.name} has no component with this name.`
+            : `${count} ${count === 1 ? "component" : "components"}`}
+        </p>
+      </div>
+      <div className="specimen-grid">
+        {required.map((name) => (
+          <SpecimenTile key={name} system={system} name={name} onOpenVariants={onOpenVariants}>
+            <RequiredSpecimen system={system} name={name} />
+          </SpecimenTile>
+        ))}
+        {optional.map((name) => (
+          <SpecimenTile key={name} system={system} name={name} onOpenVariants={onOpenVariants}>
+            <OptionalSpecimen system={system} name={name as OptionalName} />
+          </SpecimenTile>
+        ))}
+      </div>
+      {project.length > 0 && <KitCatalog system={system} only={project} />}
     </section>
   );
 }
@@ -234,7 +297,7 @@ export function AdditionalComponents({
   );
 }
 
-function VariantExample({
+export function VariantExample({
   system,
   name,
   variant,
@@ -385,5 +448,3 @@ export function VariantDialog({
     </Dialog>
   );
 }
-
-export type { ComponentName };

@@ -4,15 +4,22 @@ import { SEMANTIC_TOKENS, type ResolvedTokens } from "@prism-system/contract/tok
 import { REQUIRED_COMPONENTS } from "@prism-system/ui-core";
 import * as React from "react";
 import { componentKits, kitExampleLoaders } from "../../component-kits";
+import { followStylesheets } from "../../kit-catalog";
 import { getRegisteredSystem, type RegisteredSystem } from "../../registry";
 import { OptionalSpecimen, type OptionalName } from "../../showcase-ui/optional-specimens";
 import { RequiredSpecimen } from "../../showcase-ui/required-specimens";
 import { states } from "../../showcase-ui/states";
 import { runtimeComponent } from "../../showcase-ui/system-theme";
-import { listen, type FromPreview, type PreviewState, type ToPreview } from "../channel";
+import {
+  listen,
+  type FromPreview,
+  type PreviewState,
+  type ToPreview,
+  type TokenUsage,
+} from "../channel";
 import { STARTER_ID } from "../model/drafts";
 import { COPY, directionOf } from "./copy";
-import { createTokenWriter, documentRules, findRootRules } from "./live-tokens";
+import { createTokenWriter, documentRules, findRootRules, type RootRules } from "./live-tokens";
 import { SCREENS } from "./screens";
 import { starterSystem } from "./starter-system";
 import { missingFonts, readTokenUsage } from "./token-usage";
@@ -57,7 +64,8 @@ type Writer = ReturnType<typeof createTokenWriter>;
 export function Preview() {
   const [state, setState] = React.useState<PreviewState | null>(null);
   const writers = React.useRef(new Map<string, Writer>());
-  const usage = React.useRef(new Map<string, ReturnType<typeof readTokenUsage>>());
+  const targets = React.useRef(new Map<string, RootRules>());
+  const [usage, setUsage] = React.useState<TokenUsage>({});
   const outline = React.useRef<CSSStyleSheet | null>(null);
 
   React.useEffect(() => {
@@ -92,33 +100,38 @@ export function Preview() {
       const rules = documentRules();
       const target = findRootRules(rules, system.uiClass);
       if (!target) return;
-      usage.current.set(
-        system.id,
-        readTokenUsage({
-          rules,
-          root: target,
-          uiClass: system.uiClass,
-          paths: USAGE_PATHS,
-          components: [
-            ...Object.keys(system.manifest.components),
-            ...Object.keys(system.manifest.extensions ?? {}),
-          ],
-          projectComponents: componentKits.flatMap((kit) => Object.keys(kit.components)),
-        }),
-      );
+      targets.current.set(system.id, target);
       writers.current.set(
         system.id,
         createTokenWriter(system.uiClass, target, shippedTokens(system)),
       );
     }
     writers.current.get(system.id)?.(state.tokens ?? shippedTokens(system));
-    post({
-      source: "prism-preview",
-      type: "usage",
-      systemId: state.systemId,
-      usage: usage.current.get(system.id) ?? {},
-    });
   }, [state]);
+
+  // Reading usage walks every rule, so it follows systems and stylesheets, not edits.
+  const systemId = state?.systemId;
+  React.useEffect(() => {
+    if (!systemId) return;
+    return followStylesheets(() => {
+      const system = systemById(systemId);
+      const target = targets.current.get(system.id);
+      if (!target) return;
+      const found = readTokenUsage({
+        rules: documentRules(),
+        root: target,
+        uiClass: system.uiClass,
+        paths: USAGE_PATHS,
+        components: [
+          ...Object.keys(system.manifest.components),
+          ...Object.keys(system.manifest.extensions ?? {}),
+        ],
+        projectComponents: componentKits.flatMap((kit) => Object.keys(kit.components)),
+      });
+      setUsage(found);
+      post({ source: "prism-preview", type: "usage", systemId, usage: found });
+    });
+  }, [systemId]);
 
   const families = state?.tokens?.typography.family;
   React.useEffect(() => {
@@ -140,16 +153,15 @@ export function Preview() {
       outline.current = new CSSStyleSheet();
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, outline.current];
     }
-    const known = state ? usage.current.get(systemById(state.systemId).id) : undefined;
     const selectors = (state?.highlight ?? []).flatMap(
-      (path) => known?.[path.replace("themes.dark.", "themes.light.")]?.selectors ?? [],
+      (path) => usage[path.replace("themes.dark.", "themes.light.")]?.selectors ?? [],
     );
     outline.current.replaceSync(
       selectors.length > 0
         ? `:is(${[...new Set(selectors)].join(",")}){outline:2px solid #d6249f!important;outline-offset:2px!important}`
         : "",
     );
-  }, [state]);
+  }, [state, usage]);
 
   if (!state) return <main className="preview-root" aria-busy="true" />;
   const system = systemById(state.systemId);
