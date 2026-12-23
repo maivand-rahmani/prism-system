@@ -255,6 +255,34 @@ export const TOKEN_SHAPE = Object.freeze({
 });
 
 /**
+ * @param {ShapeNode} node
+ * @param {string} path
+ * @param {boolean} optional
+ * @returns {{ path: string, optional: boolean }[]}
+ */
+function listShapePaths(node, path, optional) {
+  if (node.leaf) return [{ path, optional }];
+  return Object.entries(node.properties).flatMap(([key, child]) =>
+    listShapePaths(child, path ? `${path}.${key}` : key, optional || !node.required.includes(key)),
+  );
+}
+
+/**
+ * Every token a component may read, as theme-independent paths such as
+ * `color.text.primary` or `spacing.scale.4`. An optional token exists only in
+ * systems that declare it, so a component that needs one must say so.
+ *
+ * @type {readonly { path: string, optional: boolean }[]}
+ */
+export const SEMANTIC_TOKENS = Object.freeze(
+  Object.entries(TOKEN_SHAPE).flatMap(([group, node]) =>
+    group === "themes"
+      ? listShapePaths(COLOR_SHAPE, "color", false)
+      : listShapePaths(node, group, false),
+  ),
+);
+
+/**
  * Whether a value is exactly `{"$ref": "dot.path"}`-shaped.
  *
  * @param {unknown} value

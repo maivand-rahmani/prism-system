@@ -88,6 +88,12 @@ importers:
 
   apps/showcase:
     dependencies:
+      '@prism-examples/habit-kit':
+        specifier: workspace:*
+        version: link:../../examples/habit-kit
+      '@prism-system/contract':
+        specifier: workspace:*
+        version: link:../../packages/contract
       '@prism-system/ui-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -128,6 +134,34 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  examples/habit-kit:
+    dependencies:
+      '@prism-system/contract':
+        specifier: workspace:*
+        version: link:../../packages/contract
+    devDependencies:
+      '@prism-system/native-core':
+        specifier: workspace:*
+        version: link:../../packages/native-core
+      '@prism-system/ui-system-plr-native':
+        specifier: workspace:*
+        version: link:../../packages/system-plr-native
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      esbuild:
+        specifier: 0.27.7
+        version: 0.27.7
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-dom:
+        specifier: 19.3.0
+        version: 19.3.0(react@19.3.0)
+      react-native:
+        specifier: 0.88.2
+        version: 0.88.2(@babel/core@7.29.21)(@types/react@19.3.0)(react@19.3.0)
 
   packages/contract:
     devDependencies:

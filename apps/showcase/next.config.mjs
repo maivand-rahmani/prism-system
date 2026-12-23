@@ -7,6 +7,7 @@ const nextConfig = {
     "@prism-system/ui-system-b",
     "@prism-system/ui-system-plr",
     // @prism-system:transpile:end
+    "@prism-examples/habit-kit",
   ],
 };
 

@@ -1,6 +1,7 @@
 /** The shared catalog shape read by Showcase, Studio, the CLI, Recipes, and MCP. */
 import type { CapabilityCategory, ComponentName } from "../components.js";
 import type { IconName } from "../icons.js";
+import type { ComponentKit, KitComponent, KitTarget } from "../kit/types.js";
 import type { NativeExpectation, NativeVerification, Platform } from "../platforms.js";
 
 /** One problem found in a manifest or a recipe index. */
@@ -120,6 +121,8 @@ export interface RecipeTarget {
   components: ComponentName[];
   /** Every canonical icon the source uses, in canonical order. */
   icons: IconName[];
+  /** Ids of the additional components the source uses, e.g. `habit-kit#WeekStreak`. */
+  additional?: string[];
   /** Packages the source needs besides React and the design system. */
   dependencies: { name: string; range: string }[];
   verified: RecipeVerification[];
@@ -150,19 +153,22 @@ export interface RecipeIndex {
   recipes: Recipe[];
 }
 
-/** Whether one installed package can render one recipe. */
-export interface RecipeCompatibility {
+/** Whether one installed package has everything that a recipe or an additional component uses. */
+export interface Compatibility {
   system: string;
   platform: Platform;
   package: string;
   /**
-   * `ready` — everything the source uses is declared by the package;
-   * `missing-parts` — the listed components or icons are not declared;
-   * `no-implementation` — the recipe has no source for this platform.
+   * `ready` — the package has everything the source uses;
+   * `missing-parts` — the listed parts are not available;
+   * `no-implementation` — there is no source for this platform.
    */
   status: "ready" | "missing-parts" | "no-implementation";
   missingComponents: ComponentName[];
   missingIcons: IconName[];
+  missingTokens: string[];
+  /** Ids of additional components that are absent or not usable with this package. */
+  missingAdditional: string[];
 }
 
 /** One platform package of a design system. */
@@ -187,31 +193,64 @@ export interface CatalogSystem {
   packages: Partial<Record<Platform, CatalogPackage>>;
 }
 
-export interface CatalogAvailability {
+export interface CatalogAvailability<TDeclaration = ManifestComponent | NativeManifestComponent> {
   system: string;
   platform: Platform;
   package: string;
-  declaration: ManifestComponent | NativeManifestComponent;
+  declaration: TDeclaration;
 }
 
-export interface CatalogComponent {
-  name: ComponentName;
+interface CatalogComponentBase<TDeclaration> {
+  /** The name for a contract component, `owner#Name` for an additional one. */
+  id: string;
+  name: string;
   summary: string;
+  categories: string[];
+  /** Where the component can be used right now. */
+  availability: CatalogAvailability<TDeclaration>[];
+}
+
+/** One of the names every system shares. */
+export interface ContractCatalogComponent extends CatalogComponentBase<
+  ManifestComponent | NativeManifestComponent
+> {
+  origin: "contract";
+  name: ComponentName;
   categories: CapabilityCategory[];
   web: "required" | "optional";
   native: NativeExpectation;
-  /** Only packages whose manifest declares the component. */
-  availability: CatalogAvailability[];
 }
 
+/** A component that one design system ships beyond the contract. */
+export interface SystemCatalogComponent extends CatalogComponentBase<ExtensionDeclaration> {
+  origin: "system";
+  /** The package that ships it. */
+  owner: string;
+}
+
+/** A component that a project owns and declares in `prism.components.json`. */
+export interface KitCatalogComponent extends CatalogComponentBase<KitTarget> {
+  origin: "kit";
+  /** The kit id. */
+  owner: string;
+  component: KitComponent;
+  /** One answer per installed package, with the reason when it cannot be used. */
+  compatibility: Compatibility[];
+}
+
+export type CatalogComponent =
+  ContractCatalogComponent | SystemCatalogComponent | KitCatalogComponent;
+
 export interface CatalogRecipe extends Recipe {
-  compatibility: RecipeCompatibility[];
+  compatibility: Compatibility[];
 }
 
 export interface Catalog {
   catalogVersion: 1;
   contractVersion: number;
   systems: CatalogSystem[];
+  kits: Pick<ComponentKit, "id" | "name">[];
+  /** Contract components first, in canonical order, then additional ones by id. */
   components: CatalogComponent[];
   recipes: CatalogRecipe[];
 }

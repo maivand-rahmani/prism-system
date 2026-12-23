@@ -35,6 +35,15 @@ export const TOKEN_ARTIFACT_PATHS = Object.freeze([
 export const TAILWIND_UTILITY_PREFIX = "prism";
 
 /**
+ * Prefix of the system-neutral CSS variables, e.g. `--prism-color-text-primary`.
+ *
+ * Every system stylesheet aliases them to its own variables. A component that a
+ * project owns reads these names, so it follows the installed system, its dark
+ * theme, and a later switch to another system without a change.
+ */
+export const NEUTRAL_TOKEN_PREFIX = "prism";
+
+/**
  * The exact `tokens.names` fields a manifest declares, in canonical order.
  * Both are required; an unknown or missing field fails closed.
  */
@@ -122,6 +131,16 @@ export function tokenCssVariable(uiClass, path) {
   return `--${tokenVariablePrefix(uiClass)}-${kebabPath(named)}`;
 }
 
+/**
+ * The system-neutral CSS custom property of a semantic token, e.g.
+ * `color.text.primary` -> `--prism-color-text-primary`.
+ *
+ * @param {string} path A path from `SEMANTIC_TOKENS`.
+ */
+export function neutralTokenVariable(path) {
+  return `--${NEUTRAL_TOKEN_PREFIX}-${kebabPath(path.split("."))}`;
+}
+
 /** @param {string} tokensExport */
 function toTypeName(tokensExport) {
   return `${tokensExport.charAt(0).toUpperCase()}${tokensExport.slice(1)}`;
@@ -159,6 +178,10 @@ export function renderTokensTypeScript({ tokensExport, resolvedTokens }) {
  * a kebab-case variable, e.g. `typography.family.sans` ->
  * `--<prefix>-typography-family-sans`.
  *
+ * A last block aliases every variable under the neutral `--prism-*` names. It is
+ * declared on the system's UI class as well as on `:root`, so when a page loads
+ * several systems, each one's subtree reads its own values.
+ *
  * @param {{ uiClass: string, resolvedTokens: ResolvedTokens }} input
  */
 export function renderTokensCss({ uiClass, resolvedTokens }) {
@@ -167,6 +190,8 @@ export function renderTokensCss({ uiClass, resolvedTokens }) {
   const root = [];
   /** @type {string[]} */
   const dark = [];
+  /** @type {string[]} */
+  const aliases = [];
 
   // Keep generated CSS stable under `prettier --check` without depending on
   // Prettier at generation time: `.prettierrc.json` sets printWidth 100, and
@@ -180,21 +205,34 @@ export function renderTokensCss({ uiClass, resolvedTokens }) {
     if (declaration.length <= 100) return declaration;
     return `  --${prefix}-${kebabPath(path)}:\n    ${formatCssValue(value)};`;
   };
+  /** @param {string[]} path */
+  const aliasFor = (path) => {
+    const name = kebabPath(path);
+    return `  --${NEUTRAL_TOKEN_PREFIX}-${name}: var(--${prefix}-${name});`;
+  };
 
   for (const leaf of flattenTokenLeaves(resolvedTokens)) {
     const [group, theme] = leaf.path;
     if (group === "themes") {
       const declaration = declarationFor(leaf.path.slice(2), leaf.value);
-      if (theme === "dark") dark.push(declaration);
-      else root.push(declaration);
+      if (theme === "dark") {
+        dark.push(declaration);
+      } else {
+        root.push(declaration);
+        aliases.push(aliasFor(leaf.path.slice(2)));
+      }
       continue;
     }
     root.push(declarationFor(leaf.path, leaf.value));
+    aliases.push(aliasFor(leaf.path));
   }
 
   const lines = [GENERATED_CSS_HEADER, `/* ${REGENERATE_HINT} */`, "", ":root {", ...root, "}"];
   if (dark.length > 0) {
     lines.push("", ':root[data-prism-theme="dark"] {', ...dark, "}");
+  }
+  if (prefix !== NEUTRAL_TOKEN_PREFIX) {
+    lines.push("", ":root,", `.${uiClass} {`, ...aliases, "}");
   }
   return `${lines.join("\n")}\n`;
 }

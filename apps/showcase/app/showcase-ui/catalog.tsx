@@ -3,6 +3,7 @@
 import * as React from "react";
 import { OPTIONAL_COMPONENTS, REQUIRED_COMPONENTS } from "@prism-system/ui-core";
 import { ExtensionCatalog } from "../extension-catalog";
+import { KitCatalog } from "../kit-catalog";
 import type { RegisteredSystem } from "../registry";
 import { OptionalSpecimen, type OptionalName } from "./optional-specimens";
 import { RequiredSpecimen } from "./required-specimens";
@@ -228,6 +229,7 @@ export function AdditionalComponents({
       {Object.keys(system.manifest.extensions ?? {}).length > 0 ? (
         <ExtensionCatalog system={system} />
       ) : null}
+      <KitCatalog system={system} />
     </section>
   );
 }

@@ -1,0 +1,219 @@
+#!/usr/bin/env node
+/**
+ * Maintainer command for component kits (`prism.components.json`).
+ *
+ *   pnpm ds:component create <Name> --kit <dir> --summary "<sentence>"
+ *                            [--platforms web,native] [--category <kebab>] [--import <specifier>]
+ *   pnpm ds:component check [<dir> ...]     every kit under examples/ by default
+ *   pnpm ds:component sync [--check]        regenerate the Showcase kit loaders
+ *
+ * The rules themselves live in `@prism-system/contract/kit`; this file only
+ * reads and writes files.
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import prettier from "prettier";
+
+import {
+  COMPONENT_KIT_FILENAME,
+  inspectComponentKit,
+  parseComponentKit,
+} from "../packages/contract/src/kit/manifest.js";
+import {
+  addComponentToKit,
+  createComponentKit,
+  scaffoldComponent,
+} from "../packages/contract/src/kit/scaffold.js";
+import { inspectKitSources } from "../packages/contract/src/kit/sources.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const EXAMPLES_DIRECTORY = "examples";
+export const KIT_LOADERS_PATH = "apps/showcase/app/component-kits.ts";
+
+const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+
+/** Every directory under `examples/` that declares a kit, in name order. */
+export function findExampleKits(root = ROOT) {
+  const parent = join(root, EXAMPLES_DIRECTORY);
+  if (!existsSync(parent)) return [];
+  return readdirSync(parent, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(parent, entry.name))
+    .filter((directory) => existsSync(join(directory, COMPONENT_KIT_FILENAME)))
+    .sort();
+}
+
+/** Every problem of one kit: its document first, then the files it names. */
+export function checkKitDirectory(directory) {
+  const raw = readJson(join(directory, COMPONENT_KIT_FILENAME));
+  const issues = inspectComponentKit(raw);
+  if (issues.length > 0) return issues;
+  return inspectKitSources(raw, (path) => {
+    const file = resolve(directory, path);
+    if (relative(directory, file).startsWith("..")) return null;
+    try {
+      return readFileSync(file, "utf8");
+    } catch {
+      return null;
+    }
+  });
+}
+
+/** A kit id from a folder name: `My App` -> `my-app`. */
+function kitIdOf(directory) {
+  const id = basename(directory)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^[^a-z]+|-+$/g, "");
+  return id || "components";
+}
+
+/** Create a component's files and add it to the kit, creating the kit when needed. */
+export async function createKitComponent({ directory, ...options }) {
+  const kitPath = join(directory, COMPONENT_KIT_FILENAME);
+  const id = kitIdOf(directory);
+  const kit = existsSync(kitPath)
+    ? parseComponentKit(readJson(kitPath))
+    : createComponentKit({ id, name: id });
+  const { files, component } = scaffoldComponent(options);
+  const next = parseComponentKit(addComponentToKit(kit, options.name, component));
+  const existing = files.find(({ path }) => existsSync(join(directory, path)));
+  if (existing) throw new Error(`Refusing to overwrite ${existing.path}.`);
+
+  const outputs = [
+    ...files.map(({ path, content }) => ({ path: join(directory, path), content })),
+    { path: kitPath, content: JSON.stringify(next, null, 2) },
+  ];
+  for (const { path, content } of outputs) {
+    const config = await prettier.resolveConfig(path);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, await prettier.format(content, { ...config, filepath: path }));
+  }
+  return outputs.map(({ path }) => path);
+}
+
+/**
+ * Showcase's literal imports. A bundler cannot follow a path that is only data,
+ * so the kit documents are turned into code here.
+ */
+export async function renderKitLoaders(root = ROOT) {
+  const kits = findExampleKits(root).map((directory) => ({
+    packageName: readJson(join(directory, "package.json")).name,
+    kit: parseComponentKit(readJson(join(directory, COMPONENT_KIT_FILENAME))),
+  }));
+  const imports = kits.map(
+    ({ packageName }, index) =>
+      `import kit${index} from ${JSON.stringify(`${packageName}/${COMPONENT_KIT_FILENAME}`)};`,
+  );
+  const loaders = kits.flatMap(({ packageName, kit }) =>
+    Object.entries(kit.components).flatMap(([name, component]) =>
+      (component.platforms.web?.examples ?? []).map((example) => {
+        const specifier = `${packageName}${example.module.slice(1).replace(/\.tsx?$/, "")}`;
+        const key = `${kit.id}#${name}/${example.id}`;
+        return (
+          `${JSON.stringify(key)}: () => import(${JSON.stringify(specifier)})` +
+          `.then((module) => module.${example.export}),`
+        );
+      }),
+    ),
+  );
+  const source = `// Generated by scripts/component-kit.mjs from every examples/*/${COMPONENT_KIT_FILENAME}.
+// Do not edit by hand; run \`pnpm ds:component sync\` to regenerate.
+
+import type { ComponentKit } from "@prism-system/contract/kit";
+import type { ComponentType } from "react";
+${imports.join("\n")}
+
+export const componentKits = [${kits
+    .map((_, index) => `kit${index}`)
+    .join(", ")}] as unknown as readonly ComponentKit[];
+
+/** Web examples keyed by \`<kit>#<component>/<example>\`, loaded on demand. */
+export const kitExampleLoaders: Readonly<Record<string, () => Promise<ComponentType>>> = {
+  ${loaders.join("\n  ")}
+};
+`;
+  const filepath = join(ROOT, KIT_LOADERS_PATH);
+  return prettier.format(source, { ...(await prettier.resolveConfig(filepath)), filepath });
+}
+
+async function sync({ check }) {
+  const path = join(ROOT, KIT_LOADERS_PATH);
+  const next = await renderKitLoaders();
+  const current = existsSync(path) ? readFileSync(path, "utf8") : null;
+  if (current === next) {
+    console.log(`${KIT_LOADERS_PATH} is up to date.`);
+    return true;
+  }
+  if (check) {
+    console.error(`${KIT_LOADERS_PATH} is stale. Run: pnpm ds:component sync`);
+    return false;
+  }
+  writeFileSync(path, next);
+  console.log(`Wrote ${KIT_LOADERS_PATH}.`);
+  return true;
+}
+
+function check(directories) {
+  const targets =
+    directories.length > 0 ? directories.map((path) => resolve(path)) : findExampleKits();
+  let ok = true;
+  for (const directory of targets) {
+    const issues = checkKitDirectory(directory);
+    const label = relative(process.cwd(), directory) || ".";
+    if (issues.length === 0) {
+      console.log(`PASS ${label}`);
+      continue;
+    }
+    ok = false;
+    console.error(`FAIL ${label}`);
+    for (const { message } of issues) console.error(`  ${message}`);
+  }
+  return ok;
+}
+
+async function create([name], values) {
+  if (!name || !values.kit || !values.summary) {
+    throw new Error('Usage: ds:component create <Name> --kit <dir> --summary "<sentence>"');
+  }
+  const written = await createKitComponent({
+    directory: resolve(values.kit),
+    name,
+    summary: values.summary,
+    category: values.category,
+    importPath: values.import,
+    platforms: values.platforms?.split(",").map((platform) => platform.trim()),
+  });
+  for (const path of written) console.log(`Wrote ${relative(process.cwd(), path)}`);
+  return true;
+}
+
+async function main() {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      kit: { type: "string" },
+      summary: { type: "string" },
+      category: { type: "string" },
+      platforms: { type: "string" },
+      import: { type: "string" },
+      check: { type: "boolean", default: false },
+    },
+  });
+  const [command, ...rest] = positionals;
+  if (command === "create") return create(rest, values);
+  if (command === "check") return check(rest);
+  if (command === "sync") return sync(values);
+  throw new Error("Usage: ds:component <create | check | sync>");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    if (!(await main())) process.exitCode = 1;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
+}

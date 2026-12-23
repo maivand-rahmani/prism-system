@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@prism-examples/habit-kit": "workspace:*",
+    "@prism-system/contract": "workspace:*",
     "@prism-system/ui-core": "workspace:*",
     "@prism-system/ui-system-a": "workspace:*",
     "@prism-system/ui-system-b": "workspace:*",

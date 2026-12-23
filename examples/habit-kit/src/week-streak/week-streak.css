@@ -1,0 +1,114 @@
+.week-streak {
+  --week-streak-mark-size: var(--prism-spacing-scale-8);
+
+  display: flex;
+  gap: var(--prism-spacing-scale-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--prism-color-text-primary);
+  font-family: var(--prism-typography-family-sans);
+  font-size: var(--prism-typography-size-sm);
+  line-height: var(--prism-typography-line-height-tight);
+}
+
+.week-streak[data-size="sm"] {
+  --week-streak-mark-size: var(--prism-spacing-scale-6);
+
+  font-size: var(--prism-typography-size-xs);
+}
+
+.week-streak[data-variant="card"] {
+  padding: var(--prism-spacing-scale-4);
+  border: 1px solid var(--prism-color-border-default);
+  border-radius: var(--prism-radius-lg);
+  background: var(--prism-color-surface-raised);
+}
+
+.week-streak-day {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.week-streak-target,
+.week-streak-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--prism-spacing-scale-1);
+}
+
+.week-streak-target {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  /* The smallest comfortable touch target. */
+  min-height: 44px;
+  padding: var(--prism-spacing-scale-1) 0;
+  border: 0;
+  border-radius: var(--prism-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button.week-streak-target {
+  cursor: pointer;
+  transition: background-color var(--prism-motion-duration-fast) var(--prism-motion-easing-standard);
+}
+
+button.week-streak-target:hover {
+  background: var(--prism-color-surface-sunken);
+}
+
+button.week-streak-target:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+  outline-offset: 2px;
+}
+
+.week-streak-mark {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: var(--week-streak-mark-size);
+  height: var(--week-streak-mark-size);
+  border: 1px solid var(--prism-color-border-strong);
+  border-radius: var(--prism-radius-full);
+  font-weight: var(--prism-typography-weight-semibold);
+}
+
+[data-status="done"] .week-streak-mark {
+  border-color: var(--prism-color-action-primary);
+  background: var(--prism-color-action-primary);
+  color: var(--prism-color-action-primary-text);
+}
+
+[data-status="missed"] .week-streak-mark {
+  border-color: var(--prism-color-status-danger);
+  color: var(--prism-color-status-danger);
+}
+
+[data-status="rest"] .week-streak-mark {
+  border-style: dashed;
+}
+
+.week-streak-target[aria-current="date"] .week-streak-label {
+  font-weight: var(--prism-typography-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.week-streak-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.week-streak-target {
+    transition: none;
+  }
+}

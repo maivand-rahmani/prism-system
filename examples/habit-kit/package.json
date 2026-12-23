@@ -1,0 +1,51 @@
+{
+  "name": "@prism-examples/habit-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A project-owned component kit: one additional component for web and React Native, declared in prism.components.json.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "react-native": "./src/index.native.ts",
+      "default": "./src/index.ts"
+    },
+    "./src/*": {
+      "react-native": "./src/*.native.tsx",
+      "default": "./src/*.tsx"
+    },
+    "./prism.components.json": "./prism.components.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.native.json --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@prism-system/contract": "workspace:*"
+  },
+  "peerDependencies": {
+    "@prism-system/native-core": "workspace:*",
+    "react": ">=18.0.0",
+    "react-native": ">=0.81.0"
+  },
+  "peerDependenciesMeta": {
+    "@prism-system/native-core": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@prism-system/native-core": "workspace:*",
+    "@prism-system/ui-system-plr-native": "workspace:*",
+    "@types/react": "19.3.0",
+    "esbuild": "0.27.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2"
+  }
+}

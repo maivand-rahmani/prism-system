@@ -156,6 +156,15 @@
                   },
                   "description": "Every canonical icon the source uses, in canonical order."
                 },
+                "additional": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[^#\\s]+#[A-Z][A-Za-z0-9]*$"
+                  },
+                  "description": "Ids of additional components the source uses, e.g. habit-kit#WeekStreak."
+                },
                 "dependencies": {
                   "type": "array",
                   "items": {
@@ -214,6 +223,15 @@
                     "minLength": 1
                   },
                   "description": "Every canonical icon the source uses, in canonical order."
+                },
+                "additional": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[^#\\s]+#[A-Z][A-Za-z0-9]*$"
+                  },
+                  "description": "Ids of additional components the source uses, e.g. habit-kit#WeekStreak."
                 },
                 "dependencies": {
                   "type": "array",

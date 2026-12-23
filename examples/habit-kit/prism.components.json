@@ -1,0 +1,74 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/component-kit.schema.json",
+  "schemaVersion": 1,
+  "contractVersion": 4,
+  "id": "habit-kit",
+  "name": "Habit kit",
+  "components": {
+    "WeekStreak": {
+      "apiVersion": 1,
+      "status": "experimental",
+      "summary": "Shows which days of a week a habit was kept.",
+      "category": "data-display",
+      "variants": ["plain", "card"],
+      "sizes": ["sm", "md"],
+      "members": [],
+      "accessibility": [
+        "The week is a named list, and every day is read with its full name and status.",
+        "Each status has its own mark, so it does not depend on color.",
+        "Pressable days are buttons with a target at least 44 points high."
+      ],
+      "docs": "./src/week-streak/week-streak.md",
+      "platforms": {
+        "web": {
+          "module": "./src/week-streak/week-streak.tsx",
+          "import": "@prism-examples/habit-kit",
+          "examples": [
+            {
+              "id": "default",
+              "title": "Week overview",
+              "module": "./src/week-streak/week-streak.example.tsx",
+              "export": "WeekStreakExample"
+            },
+            {
+              "id": "selectable",
+              "title": "Pressable days",
+              "module": "./src/week-streak/week-streak.example.tsx",
+              "export": "WeekStreakSelectableExample"
+            }
+          ],
+          "components": [],
+          "icons": [],
+          "tokens": [],
+          "dependencies": [],
+          "tests": ["./test/week-streak.test.mjs"],
+          "verified": ["types", "render"]
+        },
+        "native": {
+          "module": "./src/week-streak/week-streak.native.tsx",
+          "import": "@prism-examples/habit-kit",
+          "examples": [
+            {
+              "id": "default",
+              "title": "Week overview",
+              "module": "./src/week-streak/week-streak.example.native.tsx",
+              "export": "WeekStreakExample"
+            },
+            {
+              "id": "selectable",
+              "title": "Pressable days",
+              "module": "./src/week-streak/week-streak.example.native.tsx",
+              "export": "WeekStreakSelectableExample"
+            }
+          ],
+          "components": [],
+          "icons": [],
+          "tokens": [],
+          "dependencies": [],
+          "tests": [],
+          "verified": ["types"]
+        }
+      }
+    }
+  }
+}

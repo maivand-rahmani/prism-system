@@ -1,14 +1,16 @@
 /**
  * Recipe metadata.
  *
- * A recipe is a tested composition of contract components, never a component
+ * A recipe is a tested composition of contract components, and of additional
+ * components when a project has them. It is never a component itself
  * and never product logic. Its metadata states exactly what the source uses, so
  * compatibility with an installed system is computed from manifests instead of
  * being promised in prose.
  */
 import { COMPONENT_NAMES, CONTRACT_VERSION } from "../components.js";
 import { ICON_NAMES } from "../icons.js";
-import { NATIVE_COMPONENTS, NATIVE_VERIFICATIONS, PLATFORMS } from "../platforms.js";
+import { TARGET_VERIFICATIONS, checkDependencies } from "../kit/manifest.js";
+import { NATIVE_COMPONENTS, PLATFORMS } from "../platforms.js";
 import { Checker, isPackagePath, isPlainObject, isText } from "./checks.js";
 
 /** @import { CatalogIssue, RecipeIndex } from "./types.js" */
@@ -37,14 +39,9 @@ export const RECIPE_STATES = Object.freeze(
   /** @type {const} */ (["default", "loading", "empty", "error", "success"]),
 );
 
-/** Checks a recipe can record on each platform, in canonical order. */
-export const RECIPE_VERIFICATIONS = Object.freeze({
-  web: Object.freeze(/** @type {const} */ (["types", "render", "visual", "a11y"])),
-  native: NATIVE_VERIFICATIONS,
-});
-
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const EXPORT_NAME = /^[A-Z][A-Za-z0-9]*$/;
+const ADDITIONAL_ID = /^[^#\s]+#[A-Z][A-Za-z0-9]*$/;
 
 /**
  * @param {unknown} raw
@@ -55,6 +52,7 @@ const EXPORT_NAME = /^[A-Z][A-Za-z0-9]*$/;
 function checkTarget(raw, platform, path, check) {
   const target = check.object(raw, path, {
     required: ["source", "export", "components", "icons", "dependencies", "verified"],
+    optional: ["additional"],
   });
   if (!target) return;
   check.expect(
@@ -74,20 +72,16 @@ function checkTarget(raw, platform, path, check) {
   });
   check.names(target.icons, `${path}.icons`, { allowed: ICON_NAMES, ordered: true });
   check.names(target.verified, `${path}.verified`, {
-    allowed: RECIPE_VERIFICATIONS[platform],
+    allowed: TARGET_VERIFICATIONS[platform],
     ordered: true,
   });
-  if (!Array.isArray(target.dependencies)) {
-    check.add(`${path}.dependencies`, "must be an array.");
-    return;
-  }
-  target.dependencies.forEach((item, index) => {
-    const at = `${path}.dependencies[${index}]`;
-    const dependency = check.object(item, at, { required: ["name", "range"] });
-    if (!dependency) return;
-    check.expect(isText(dependency.name), `${at}.name`, "must be a package name.");
-    check.expect(isText(dependency.range), `${at}.range`, "must be a version range.");
-  });
+  const additional = check.names(target.additional, `${path}.additional`);
+  check.expect(
+    additional.every((id) => ADDITIONAL_ID.test(id)),
+    `${path}.additional`,
+    'must contain ids such as "habit-kit#WeekStreak".',
+  );
+  checkDependencies(target.dependencies, `${path}.dependencies`, check);
 }
 
 /**
