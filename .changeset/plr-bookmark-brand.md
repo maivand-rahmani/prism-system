@@ -16,4 +16,8 @@ Progress gains `accent`; table cells align with `align`. The Button loading spin
 picture reach the edge of a page. Overlay triggers and close buttons with `asChild` no longer add
 button classes to the child they wrap.
 
+Outline cards now sit on a raised background, links have no inline padding, an empty state inside a
+card or paper is flat, and inputs never push past their column. On a phone the dialog footer stays
+in reach while a long sheet scrolls, and the hero sky keeps its sun below the words.
+
 The Manrope font files are gone. The paper and oak grain variables still exist but are `none`.

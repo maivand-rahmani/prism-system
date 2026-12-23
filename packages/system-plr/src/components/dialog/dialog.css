@@ -93,6 +93,17 @@
     animation-duration: var(--maivand-plr-motion-duration-slow);
     animation-name: maivand-plr-dialog-sheet;
   }
+  /* The buttons stay in reach while a long sheet scrolls under them. */
+  :where(.maivand-plr-ui) .maivand-plr-dialog-footer {
+    background-color: var(--maivand-plr-color-surface-raised);
+    bottom: calc(-1 * var(--maivand-plr-spacing-semantic-inset));
+    box-shadow: 0 -10px 14px -6px var(--maivand-plr-color-surface-raised);
+    margin-block-end: calc(-1 * var(--maivand-plr-spacing-semantic-inset));
+    margin-block-start: var(--maivand-plr-spacing-scale-4);
+    padding-block: var(--maivand-plr-spacing-scale-3) var(--maivand-plr-spacing-semantic-inset);
+    position: sticky;
+    z-index: 1;
+  }
 }
 @keyframes maivand-plr-dialog-sheet {
   from {

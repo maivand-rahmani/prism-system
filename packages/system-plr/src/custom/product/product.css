@@ -1694,6 +1694,16 @@ button.maivand-plr-steps-button {
     transform 300ms ease-out;
   transform: translate3d(calc(var(--sky-dx, 0) * -5px), calc(var(--sky-dy, 0) * -4px), 0);
 }
+/* On a phone the words span the width, so the arc passes below them. */
+@media (max-width: 40rem) {
+  :where(.maivand-plr-ui).maivand-plr-sky[data-size="hero"] {
+    min-block-size: 16.5rem;
+  }
+  :where(.maivand-plr-ui).maivand-plr-sky[data-size="hero"] .maivand-plr-sky-path {
+    inset-block: 57% 15%;
+    inset-inline: 14% 10%;
+  }
+}
 :where(.maivand-plr-ui).maivand-plr-sky[data-ready] .maivand-plr-sky-path {
   opacity: 1;
 }
@@ -1846,7 +1856,7 @@ button.maivand-plr-steps-button {
 }
 @media (max-width: 40rem) {
   :where(.maivand-plr-ui).maivand-plr-sky[data-size="hero"] {
-    min-block-size: 18.5rem;
+    min-block-size: 16.5rem;
   }
   /* Little room beside the words on a phone, so the light travels below them. */
   :where(.maivand-plr-ui) .maivand-plr-sky-path {
