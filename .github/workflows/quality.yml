@@ -2,7 +2,8 @@ name: Browser quality
 
 # Two scopes share one definition:
 #   pull-request  Chromium behavior, accessibility, layout, and touch; visual
-#                 regression; the built Showcase and Reference App.
+#                 regression; the built Showcase and Reference App; every
+#                 recipe in every state.
 #   full          The above plus Firefox, WebKit, the emulated iPhone, a clean
 #                 Next.js consumer, a clean Expo bundle, and the React 18/19 extension matrix.
 
@@ -37,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","engines","next","expo","extensions"]' || '["components","visual","apps"]') }}
+        check: ${{ fromJSON((inputs.scope || 'full') == 'full' && '["components","visual","apps","recipes","engines","next","expo","extensions"]' || '["components","visual","apps","recipes"]') }}
     env:
       HOME: /root
       NEXT_TELEMETRY_DISABLED: "1"
@@ -63,7 +64,7 @@ jobs:
         run: pnpm build --filter "./packages/*"
 
       - name: Build apps
-        if: matrix.check == 'apps'
+        if: matrix.check == 'apps' || matrix.check == 'recipes'
         run: pnpm build --filter "./apps/*"
 
       - name: Run ${{ matrix.check }}
