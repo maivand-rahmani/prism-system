@@ -9,6 +9,7 @@
 import {
   filterComponentCatalog,
   filterIconCatalog,
+  filterRecipeCatalog,
   filterTokenCatalog,
 } from "../../catalog-query.mjs";
 
@@ -68,19 +69,33 @@ export function iconEntries(catalog, { query = "" } = {}) {
   ).icons;
 }
 
+/** An own recipe may keep the id of a shipped one, so the id alone is not unique. */
+export const recipeKey = ({ source, id }) => `${source ?? ""}#${id}`;
+
+/** Recipes of the project and its packages, filtered. */
+export function recipeEntries(catalog, { query = "" } = {}) {
+  return filterRecipeCatalog({ ...catalog, recipes: list(catalog?.recipes) }, { search: query })
+    .recipes;
+}
+
 const PREVIEW_NAMES = 6;
 
+/** What each filter input would list. */
+const matchingNames = {
+  "component-search": ({ componentCatalog }, options) =>
+    componentEntries(componentCatalog, options).map(({ name }) => name),
+  "token-search": ({ tokenCatalog }, options) =>
+    tokenEntries(tokenCatalog, options).tokens.map(({ name, path }) => name ?? path),
+  "icon-search": ({ iconCatalog }, options) =>
+    iconEntries(iconCatalog, options).map(({ name }) => name),
+  "recipe-search": ({ recipeCatalog }, options) =>
+    recipeEntries(recipeCatalog, options).map(({ id }) => id),
+};
+
 /** One line telling what a filter would list, before it is applied. */
-export function filterPreviewText(view, draft, { componentCatalog, tokenCatalog, iconCatalog }) {
+export function filterPreviewText(view, draft, catalogs) {
   if (!isActive(draft)) return "Type to filter. An empty filter shows everything.";
-  const names =
-    view === "component-search"
-      ? componentEntries(componentCatalog, { query: draft }).map((entry) => entry.name)
-      : view === "token-search"
-        ? tokenEntries(tokenCatalog, { query: draft }).tokens.map(
-            (token) => token.name ?? token.path,
-          )
-        : iconEntries(iconCatalog, { query: draft }).map((icon) => icon.name);
+  const names = matchingNames[view](catalogs, { query: draft });
   if (names.length === 0) return "No matches. Every word must occur; try a shorter one.";
   const rest = names.length - PREVIEW_NAMES;
   return (

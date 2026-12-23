@@ -84,8 +84,8 @@ a child terminal; argument commands and `--help` remain plain CLI invocations.
 
 The main screen reflects the project state: with nothing installed it offers the
 read-only catalog (browse, search, inspect a release); an installed-but-unconfigured
-package offers Configure / Connect; a connected project gets tabs `1`–`5` (or `←`/`→`) for
-Systems, Components, Tokens, Checks, and Icons. An empty project also names what would
+package offers Configure / Connect; a connected project gets tabs `1`–`6` (or `←`/`→`) for
+Systems, Components, Tokens, Checks, Icons, and Recipes. An empty project also names what would
 block an install, such as a missing package manager, before you pick a system. Press `m`
 on any tab for **Manage**, which groups:
 
@@ -101,7 +101,7 @@ Contextual controls and their shortcuts appear on the relevant screen; the foote
 reserved for navigation. `?` lists every key of the current screen. `Esc` goes back,
 cancels, or clears a filter, and `q` (or `Ctrl+C`; `Ctrl+C` in a text field) exits.
 
-In **Components**, **Tokens**, and **Icons**, `/` filters the whole catalog, not only the
+In **Components**, **Tokens**, **Icons**, and **Recipes**, `/` filters the whole catalog, not only the
 open section, and shows the matches while you type. After a failed check, `f` opens the
 repairs that apply to it; the same key works when the project state cannot be read.
 
@@ -485,10 +485,16 @@ passes.
 
 ### `prism-ds recipes [id] --cwd <consumer-root> [--search <text>] [--available] [--platform <name>]`
 
-Offline and read-only. Lists the recipes in the `recipes.json` of an installed
-`@prism-system/*` package with the components, icons, and project components each one uses
-and whether the installed system has them. A project without such a package gets an empty
-list. No recipe package is published yet; the reader follows `schemas/recipes.schema.json`.
+Offline and read-only. Lists the project's own recipes and those of the packages it
+declares, such as `@prism-system/recipes`, with the components, icons, and project
+components each one uses and whether the installed system has them.
+
+The project's own recipes are in a `recipes.json` at its root, in the same form that a
+package ships (`schemas/recipes.schema.json`, named in `$schema`). A `recipes.json` without
+that `$schema` is somebody else's data and is ignored. In JSON, `source` is the package a
+recipe comes from, or `null` for an own one, and its files are relative to `directory`. When
+an own recipe keeps the id of a shipped one, `recipes <id>` shows the own one. A recipe of
+the project that names a missing file is reported as a problem.
 
 ### `prism-ds icons [name] --cwd <consumer-root> [--search <text>] [--available]`
 

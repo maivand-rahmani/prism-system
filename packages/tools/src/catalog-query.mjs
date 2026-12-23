@@ -48,7 +48,11 @@ export function recipeSearchText(recipe) {
     recipe.summary,
     recipe.category,
     recipe.states,
-    ...Object.values(recipe.platforms).map(({ components }) => components),
+    recipe.source === null ? "this project" : recipe.source,
+    ...Object.values(recipe.platforms).flatMap(({ components, additional = [] }) => [
+      ...components,
+      ...additional,
+    ]),
   ]);
 }
 

@@ -4,6 +4,7 @@
  * catalog, so these tests do not change when the native package gains more.
  */
 
+import { cpSync } from "node:fs";
 import { join } from "node:path";
 
 import { SYSTEM_A, createConsumer, installSystem, writeFile } from "./consumer-fixture.mjs";
@@ -49,6 +50,27 @@ export function createPlatformConsumer(t, manifests, { name = "@acme/habit-app" 
     `${JSON.stringify({ name, packageManager: "npm@10.0.0", dependencies, designSystem: connectedTo(primary) }, null, 2)}\n`,
   );
   return root;
+}
+
+/** The index that `@prism-system/recipes` really ships. */
+export const SHIPPED_RECIPES = readJson(join(repoRoot, "packages", "recipes", "recipes.json"));
+
+/** Declare and install a recipe package with the given index. */
+export function installRecipePackage(root, index = SHIPPED_RECIPES) {
+  const pkg = readJson(join(root, "package.json"));
+  pkg.devDependencies = { "@prism-system/recipes": index.version };
+  writeFile(root, "package.json", JSON.stringify(pkg));
+  const directory = "node_modules/@prism-system/recipes";
+  writeFile(root, `${directory}/package.json`, '{"name":"@prism-system/recipes"}');
+  writeFile(root, `${directory}/recipes.json`, JSON.stringify(index));
+}
+
+/** The shipped recipes, and the example project's own component and recipe. */
+export function installRecipes(root) {
+  installRecipePackage(root);
+  for (const name of ["prism.components.json", "recipes.json", "recipes", "src"]) {
+    cpSync(join(repoRoot, "examples", "habit-kit", name), join(root, name), { recursive: true });
+  }
 }
 
 export { SYSTEM_A, writeFile };

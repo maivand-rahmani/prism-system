@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useKeyHandler } from "runeframe";
 import { SYSTEM_TABS } from "../utils/constants.mjs";
-import { componentEntries } from "../utils/catalog-view.mjs";
+import { componentEntries, recipeEntries, recipeKey } from "../utils/catalog-view.mjs";
 import { fileReviewEffectsOf } from "../utils/format.mjs";
 import { isInputView } from "../views/input-screens.mjs";
 
@@ -124,6 +124,12 @@ export function useNavigationKeys(props) {
     loadComponentCatalog,
     loadIconCatalog,
     loadTokenCatalog,
+    recipeCatalog,
+    recipeQuery,
+    selectedRecipeKey,
+    setSelectedRecipeKey,
+    setRecipeDraft,
+    readRecipes,
     runCheckAction,
     detailReturnView,
     recoveryCssPath,
@@ -480,7 +486,7 @@ export function useNavigationKeys(props) {
         return true;
       }
     } else if (project?.status === "connected" && view === "main") {
-      if (event.key >= "1" && event.key <= "5") {
+      if (event.key >= "1" && event.key <= String(SYSTEM_TABS.length)) {
         selectTab(SYSTEM_TABS[Number(event.key) - 1].id);
         return true;
       }
@@ -599,6 +605,25 @@ export function useNavigationKeys(props) {
           openRecovery({ returnView: "main", cssPath: checkCssPath });
           return true;
         }
+      } else if (activeTab === "recipes") {
+        if (event.key === "j" || event.key === "k") {
+          const entries = recipeEntries(recipeCatalog, { query: recipeQuery });
+          if (entries.length === 0) return true;
+          const current = entries.findIndex((recipe) => recipeKey(recipe) === selectedRecipeKey);
+          const step = event.key === "j" ? 1 : -1;
+          const next = (Math.max(0, current) + step + entries.length) % entries.length;
+          setSelectedRecipeKey(recipeKey(entries[next]));
+          return true;
+        }
+        if (event.key === "/" && recipeCatalog) {
+          setRecipeDraft(recipeQuery);
+          setView("recipe-search");
+          return true;
+        }
+        if (event.key === "l") {
+          readRecipes();
+          return true;
+        }
       } else if (activeTab === "icons") {
         if (event.key === "/") {
           setIconDraft(iconQuery);
@@ -663,6 +688,11 @@ export function useNavigationKeys(props) {
       tokenGroup,
       iconQuery,
       iconCatalog,
+      recipeCatalog,
+      recipeQuery,
+      selectedRecipeKey,
+      readRecipes,
+      openNewComponent,
       cycleTokenGroup,
       openManagedFilePreview,
       openManifestDiffPreview,

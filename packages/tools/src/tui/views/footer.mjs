@@ -203,6 +203,11 @@ export function buildFooterActions(props) {
     operation,
     applyTokenFilter,
     applyIconFilter,
+    recipeCatalog,
+    recipeQuery,
+    setRecipeDraft,
+    readRecipes,
+    applyRecipeFilter,
     openInspection,
     openUpgradeInput,
     lifecycleCssPath,
@@ -272,6 +277,10 @@ export function buildFooterActions(props) {
       });
     } else if (view === "icon-search") {
       addFooterAction("apply-icon-filter", "Enter", "Apply filter", () => applyIconFilter(), {
+        variant: "primary",
+      });
+    } else if (view === "recipe-search") {
+      addFooterAction("apply-recipe-filter", "Enter", "Apply filter", () => applyRecipeFilter(), {
         variant: "primary",
       });
     } else if (view === "upgrade-input") {
@@ -538,6 +547,22 @@ export function buildFooterActions(props) {
           setCssDraft("");
           setView("css-input");
         });
+        addFooterAction("refresh-project", "p", "Refresh state", readProjectState);
+      } else if (activeTab === "recipes") {
+        if (recipeCatalog) {
+          addFooterAction(
+            "search-recipes",
+            "/",
+            "Filter",
+            () => {
+              setRecipeDraft(recipeQuery);
+              setView("recipe-search");
+            },
+            { variant: "primary" },
+          );
+        }
+        if (activeFilter) addFooterAction("clear-filter", "Esc", "Clear filter", clearFilter);
+        addFooterAction("reload-recipes", "l", "Reload", readRecipes);
         addFooterAction("refresh-project", "p", "Refresh state", readProjectState);
       } else if (activeTab === "icons") {
         if (iconError) {

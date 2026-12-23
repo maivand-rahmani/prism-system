@@ -1,24 +1,11 @@
+/** `short` is the name in a terminal that is too narrow for the whole one. */
 export const SYSTEM_TABS = [
-  {
-    id: "systems",
-    label: "Systems",
-  },
-  {
-    id: "components",
-    label: "Components",
-  },
-  {
-    id: "tokens",
-    label: "Tokens",
-  },
-  {
-    id: "checks",
-    label: "Checks",
-  },
-  {
-    id: "icons",
-    label: "Icons",
-  },
+  { id: "systems", label: "Systems", short: "Sys" },
+  { id: "components", label: "Components", short: "Com" },
+  { id: "tokens", label: "Tokens", short: "Tok" },
+  { id: "checks", label: "Checks", short: "Chk" },
+  { id: "icons", label: "Icons", short: "Ico" },
+  { id: "recipes", label: "Recipes", short: "Rec" },
 ];
 
 export const CATEGORY_NAMES = new Set(["composition", "forms", "data-display"]);

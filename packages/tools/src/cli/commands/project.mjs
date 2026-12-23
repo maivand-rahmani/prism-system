@@ -6,7 +6,7 @@
  * and never over an existing file. Every backend is imported dynamically.
  */
 
-import { relative, sep } from "node:path";
+import { posix, relative, sep } from "node:path";
 
 import { commandLine, quoteArgument } from "../../outcome.mjs";
 import { finish, finishError, readArguments } from "../command.mjs";
@@ -159,8 +159,9 @@ function reportRecipe(recipe) {
   write(`  category:       ${recipe.category}`);
   write(`  states:         ${recipe.states.join(", ")}`);
   write(`  accessibility:  ${recipe.accessibility.join(" ")}`);
+  write(`  from:           ${recipe.source ?? "this project"}`);
   for (const [platform, target] of Object.entries(recipe.platforms)) {
-    write(`  ${platform}: ${target.source} (${target.export})`);
+    write(`  ${platform}: ${posix.join(recipe.directory, target.source)} (${target.export})`);
     write(`    components: ${target.components.join(", ")}`);
     if (target.icons.length > 0) write(`    icons:      ${target.icons.join(", ")}`);
     if (target.additional?.length > 0) write(`    additional: ${target.additional.join(", ")}`);
@@ -175,14 +176,20 @@ function reportRecipes(result) {
     return;
   }
   if (result.sources.length === 0) {
-    write("No recipe package is installed in this project.");
+    write("This project has no recipes: no package it declares ships any, and it has none itself.");
   } else {
-    const sources = result.sources.map((source) => `${source.package}@${source.version ?? "?"}`);
+    const sources = result.sources.map((source) =>
+      source.package === null ? "this project" : `${source.package}@${source.version ?? "?"}`,
+    );
     write(`${sources.join(", ")}: ${result.counts.total} recipe(s)`);
     write(`  ${result.counts.available} ready with ${result.package}@${result.version}`);
     if (result.filter) write(`  filter: ${result.filter.matched} match(es)`);
     for (const recipe of result.recipes) {
-      write(`\n  ${recipe.id}  [${recipe.category}]  ${recipe.available ? "ready" : "not ready"}`);
+      write(
+        `\n  ${recipe.id}  [${recipe.category}]  ${recipe.available ? "ready" : "not ready"}${
+          recipe.source === null ? "  (this project)" : ""
+        }`,
+      );
       write(`    ${recipe.summary}`);
       if (!recipe.available) {
         for (const line of compatibilityLines(recipe)) write(`    ${line}`);

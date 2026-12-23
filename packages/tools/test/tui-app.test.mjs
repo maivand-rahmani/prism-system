@@ -1570,15 +1570,15 @@ test("a system without an icon catalog shows neutral guidance instead of an erro
   app.unmount();
 });
 
-test("narrow terminals keep the fifth Icons tab discoverable", async () => {
+test("narrow terminals keep every tab discoverable", async () => {
   const app = start(makeServices({ getProjectState: connectedState }), {
     columns: 46,
     rows: 18,
   });
   await settle(app);
   assert.match(app.lastFrame(), /1 Sys/);
-  assert.match(app.lastFrame(), /4 Check/);
-  assert.match(app.lastFrame(), /5 Icons/);
+  assert.match(app.lastFrame(), /4 Chk/);
+  assert.match(app.lastFrame(), /5 Ico \| 6 Rec/);
   await press(app, "5");
   await settle(app);
   assert.match(app.lastFrame(), /Icon catalog/);

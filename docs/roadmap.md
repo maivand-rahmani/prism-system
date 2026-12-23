@@ -46,7 +46,7 @@
 | Общая основа | готово | `pnpm test`, типы, lint, `pnpm ds:check-all`; упакованные пакеты: `pnpm quality:artifacts`, `quality:next`, `quality:expo` (Expo SDK 58, сборка Metro для iOS и Android) | |
 | Компоненты проектов | готово для веба, native проверен типами и сборкой Metro | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Запуск на устройстве |
 | React Native | основа готова, компонентов ноль | `packages/native-core`, `packages/system-plr-native`, `pnpm quality:expo` | Все 31 компонент базового набора и галерея |
-| CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта; вход для MCP: `createPrismOperations` | Рецепты читаются по `schemas/recipes.schema.json`, пока без реального пакета; Windows-терминал и экранный диктор не проверены |
+| CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта, рецепты пакета и самого проекта; вход для MCP: `createPrismOperations` | Windows-терминал и экранный диктор не проверены |
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Остаток находок браузерных наборов, эталоны снимков |
 | Studio | не начато | | |
 | Рецепты | не начато | Форма: `schemas/recipes.schema.json` | |

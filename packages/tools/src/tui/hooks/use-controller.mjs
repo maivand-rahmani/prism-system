@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useModal } from "runeframe";
+import { useRecipeCatalog } from "./use-recipe-catalog.mjs";
 import { additionalNameProblem } from "@prism-system/contract/kit";
 import { EXACT_VERSION } from "../utils/constants.mjs";
 import {
@@ -121,6 +122,8 @@ export function useTuiController(services) {
   const [iconQuery, setIconQuery] = useState("");
   const [iconDraft, setIconDraft] = useState("");
   const [selectedIconName, setSelectedIconName] = useState(null);
+  const recipes = useRecipeCatalog(services);
+  const { recipeQuery, recipeDraft, setRecipeQuery, openRecipes, forgetRecipes } = recipes;
   const [searchQuery, setSearchQuery] = useState("");
   const [searchDraft, setSearchDraft] = useState("");
   const [catalogLoaded, setCatalogLoaded] = useState(false);
@@ -438,8 +441,9 @@ export function useTuiController(services) {
       if (tab === "components") loadComponentCatalog();
       if (tab === "tokens") loadTokenCatalog();
       if (tab === "icons") loadIconCatalog();
+      if (tab === "recipes") openRecipes();
     },
-    [loadComponentCatalog, loadIconCatalog, loadTokenCatalog],
+    [loadComponentCatalog, loadIconCatalog, loadTokenCatalog, openRecipes],
   );
 
   const cycleTokenGroup = useCallback(
@@ -460,12 +464,18 @@ export function useTuiController(services) {
 
   /** The filter shown on the active catalog tab, or null when nothing is filtered. */
   const activeFilter =
-    { components: componentQuery, tokens: tokenQuery, icons: iconQuery }[activeTab] || null;
+    {
+      components: componentQuery,
+      tokens: tokenQuery,
+      icons: iconQuery,
+      recipes: recipeQuery,
+    }[activeTab] || null;
   const clearFilter = useCallback(() => {
     if (activeTab === "components") setComponentQuery("");
     if (activeTab === "tokens") setTokenQuery("");
     if (activeTab === "icons") setIconQuery("");
-  }, [activeTab]);
+    if (activeTab === "recipes") setRecipeQuery("");
+  }, [activeTab, setRecipeQuery]);
 
   /** A section is shown whole: leaving a filter on would silently hide entries. */
   const openComponentSection = useCallback((section) => {
@@ -951,6 +961,7 @@ export function useTuiController(services) {
         setTokenError(null);
         setIconCatalog(null);
         setIconError(null);
+        forgetRecipes();
         setSearchContext("catalog");
         setCheckResult(null);
         setCheckError(null);
@@ -963,6 +974,7 @@ export function useTuiController(services) {
         notes.push(...result.warnings);
         returnToComponents();
         loadComponentCatalog(true);
+        forgetRecipes();
         openComponentSection("project");
         setSelectedComponentName(action.name);
       } else if (type === "component") {
@@ -1093,6 +1105,7 @@ export function useTuiController(services) {
       executeLock.current = false;
     }
   }, [
+    forgetRecipes,
     loadComponentCatalog,
     loadRecovery,
     loadSkills,
@@ -1254,6 +1267,10 @@ export function useTuiController(services) {
   };
   const applyIconFilter = (value = iconDraft) => {
     setIconQuery(value.trim());
+    setView("main");
+  };
+  const applyRecipeFilter = (value = recipeDraft) => {
+    setRecipeQuery(value.trim());
     setView("main");
   };
   const submitUpgrade = (value = upgradeVersion) => {
@@ -1461,6 +1478,8 @@ export function useTuiController(services) {
     applyComponentFilter,
     applyTokenFilter,
     applyIconFilter,
+    ...recipes,
+    applyRecipeFilter,
     submitUpgrade,
     submitCssCheck,
     submitLifecycleCss,

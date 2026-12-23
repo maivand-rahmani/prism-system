@@ -13,6 +13,7 @@ export const INPUT_VIEWS = Object.freeze([
   "component-summary-input",
   "token-search",
   "icon-search",
+  "recipe-search",
   "upgrade-input",
   "css-input",
   "use-agent-input",
@@ -41,6 +42,7 @@ export function renderInput(props) {
         "preview-component",
         "apply-filter",
         "apply-icon-filter",
+        "apply-recipe-filter",
         "preview-upgrade",
         "check-css",
         "choose-use-agent",
@@ -80,6 +82,9 @@ function renderInputContent(props) {
     iconDraft,
     setIconDraft,
     applyIconFilter,
+    recipeDraft,
+    setRecipeDraft,
+    applyRecipeFilter,
     project,
     upgradeVersion,
     setUpgradeVersion,
@@ -224,6 +229,26 @@ function renderInputContent(props) {
         maxLength: 120,
       }),
       matchPreview(iconDraft),
+    ]);
+  }
+  if (view === "recipe-search") {
+    return paragraph([
+      h(Heading, { key: "title" }, "Filter recipes"),
+      h(
+        Text,
+        { key: "copy", dimColor: true, wrap: "wrap" },
+        "Search by name, purpose, category, state, or a component it uses; nothing is fetched.",
+      ),
+      h(TextInputCompat, {
+        key: "input",
+        value: recipeDraft,
+        placeholder: "form, loading, Dialog",
+        onChange: setRecipeDraft,
+        onSubmit: applyRecipeFilter,
+        onCancel: () => setView("main"),
+        maxLength: 120,
+      }),
+      matchPreview(recipeDraft),
     ]);
   }
   if (view === "upgrade-input") {

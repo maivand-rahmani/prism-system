@@ -187,7 +187,7 @@ export const COMMANDS = Object.freeze({
   }),
   recipes: command({
     group: "build",
-    summary: "Installed recipes and what each one needs.",
+    summary: "Recipes of the project and its packages, and what each one needs.",
     usage: "[id] --cwd <root> [--search <text>] [--available] [--platform web|native] [--json]",
     maxPositionals: 1,
     booleans: ["available", "json"],

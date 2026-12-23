@@ -1,6 +1,7 @@
 import { Text } from "ink";
 import { h, paragraph, statusBadge } from "../primitives.mjs";
 import { renderChecks, renderComponents, renderIcons, renderTokens } from "./catalog-screens.mjs";
+import { renderRecipes } from "./recipe-screen.mjs";
 import { renderConfirmation } from "./confirmation-screen.mjs";
 import { renderHelp } from "./help-screen.mjs";
 import {
@@ -29,6 +30,7 @@ export function renderHomeBody(props) {
   if (activeTab === "components") return renderComponents(props);
   if (activeTab === "tokens") return renderTokens(props);
   if (activeTab === "icons") return renderIcons(props);
+  if (activeTab === "recipes") return renderRecipes(props);
   return renderChecks(props);
 }
 

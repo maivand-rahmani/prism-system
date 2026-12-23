@@ -10,4 +10,12 @@
 
 import { runCli } from "../src/cli.mjs";
 
+// `prism-ds recipes | head` closes the pipe early. That is not a failure, and a
+// change that is already running must finish and keep its own exit code.
+for (const stream of [process.stdout, process.stderr]) {
+  stream.on("error", (error) => {
+    if (error.code !== "EPIPE" && error.code !== "ERR_STREAM_DESTROYED") throw error;
+  });
+}
+
 await runCli(process.argv.slice(2));

@@ -8,8 +8,8 @@
  * disk: it reads JSON, never runs package code, and never uses the network.
  */
 
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 
 import { PLATFORMS } from "@prism-system/contract";
 import { createCatalog, inspectRecipeIndex } from "@prism-system/contract/catalog";
@@ -27,9 +27,10 @@ import { manifestPlatform } from "./manifest.mjs";
 import { ERROR_CODES, codedError } from "./outcome.mjs";
 import { didYouMean } from "./suggest.mjs";
 
-/** The index a Prism recipe package ships at its root. */
+/** The recipe index at the root of a project or of a package that ships recipes. */
 export const RECIPE_INDEX_FILENAME = "recipes.json";
-/** Only Prism's own packages can ship a recipe index. */
+/** Part of the `$schema` of every Prism recipe index. */
+const RECIPE_SCHEMA_MARK = "prism-system/schemas/recipes.schema.json";
 const PRISM_SCOPE = "@prism-system/";
 
 function isPlainObject(value) {
@@ -60,6 +61,14 @@ function readDocument(path, inspect) {
   return { value: issues.length === 0 ? raw : null, issues };
 }
 
+/** The project itself, with the owner `null`, and then every package it declares. */
+function documentPlaces(consumerRoot) {
+  return [
+    { owner: null, directory: consumerRoot },
+    ...declaredPackages(consumerRoot).map(({ name, directory }) => ({ owner: name, directory })),
+  ];
+}
+
 /**
  * Component kits of the project itself and of its declared packages. `owner` is
  * `null` for the project's own document.
@@ -68,11 +77,7 @@ function readDocument(path, inspect) {
  *   issues: { path: string, message: string }[] }[]}
  */
 export function findComponentKits({ consumerRoot }) {
-  const places = [
-    { owner: null, directory: consumerRoot },
-    ...declaredPackages(consumerRoot).map(({ name, directory }) => ({ owner: name, directory })),
-  ];
-  return places.flatMap(({ owner, directory }) => {
+  return documentPlaces(consumerRoot).flatMap(({ owner, directory }) => {
     const path = join(directory, COMPONENT_KIT_FILENAME);
     if (!existsSync(path)) return [];
     const { value, issues } = readDocument(path, inspectComponentKit);
@@ -80,16 +85,35 @@ export function findComponentKits({ consumerRoot }) {
   });
 }
 
-/** Recipe indexes shipped by the declared Prism packages. */
+/** A product may keep an unrelated `recipes.json`, such as cooking recipes. */
+const isRecipeIndex = (path) => readFileSync(path, "utf8").includes(RECIPE_SCHEMA_MARK);
+
+/** Files that a recipe of the project itself names and that are not there. */
+function missingRecipeFiles(directory, index) {
+  return (index?.recipes ?? []).flatMap(({ id, platforms }) =>
+    Object.values(platforms)
+      .flatMap(({ source, files = [source] }) => files)
+      .filter((file) => !existsSync(join(directory, file)))
+      .map((file) => ({
+        path: id,
+        message: `recipe "${id}" names ${file}, which does not exist.`,
+      })),
+  );
+}
+
+/**
+ * Recipe indexes of the project itself and of its declared packages. `owner` is
+ * `null` for the project's own index.
+ */
 function findRecipeIndexes({ consumerRoot }) {
-  return declaredPackages(consumerRoot)
-    .filter(({ name }) => name.startsWith(PRISM_SCOPE))
-    .flatMap(({ name, directory }) => {
-      const path = join(directory, RECIPE_INDEX_FILENAME);
-      if (!existsSync(path)) return [];
-      const { value, issues } = readDocument(path, inspectRecipeIndex);
-      return [{ package: name, path, index: value, issues }];
-    });
+  return documentPlaces(consumerRoot).flatMap(({ owner, directory }) => {
+    const path = join(directory, RECIPE_INDEX_FILENAME);
+    if (!existsSync(path)) return [];
+    if (!owner?.startsWith(PRISM_SCOPE) && !isRecipeIndex(path)) return [];
+    const { value, issues } = readDocument(path, inspectRecipeIndex);
+    const missing = owner === null ? missingRecipeFiles(directory, value) : [];
+    return [{ owner, directory, path, index: value, issues: [...issues, ...missing] }];
+  });
 }
 
 /** The installed packages of the project's design system, web package first. */
@@ -215,24 +239,39 @@ function selectRecipe(recipes, id) {
   const recipe = recipes.find((entry) => entry.id === id);
   if (recipe !== undefined) return recipe;
   const ids = recipes.map((entry) => entry.id);
-  const known = ids.length === 0 ? " No recipe is installed." : ` Known: ${ids.join(", ")}.`;
+  const known = ids.length === 0 ? " This project has no recipes." : ` Known: ${ids.join(", ")}.`;
   throw codedError(
     ERROR_CODES.unknownName,
     `Unknown recipe ${JSON.stringify(id)}.${didYouMean(id, ids) || known}`,
   );
 }
 
+/** Where each recipe of the catalog comes from, in the catalog's order. */
+function recipeOrigins({ consumerRoot, recipeIndexes }) {
+  return recipeIndexes.flatMap(({ owner, directory, index }) => {
+    const folder = relative(consumerRoot, directory).split(sep).join("/");
+    return (index?.recipes ?? []).map(() => ({
+      source: owner,
+      directory: folder === "" ? "." : folder,
+    }));
+  });
+}
+
 /**
- * Recipes of the installed recipe packages with their compatibility. A project
- * without such a package gets an empty list, which is a valid answer.
+ * Recipes of the project itself and of its declared packages, with their
+ * compatibility. The project's own come first, so an adapted copy that keeps the
+ * id of a shipped recipe is the one that `id` selects. `source` is `null` for an
+ * own recipe, and its files are relative to `directory`.
  *
  * @param {{ cwd?: string, id?: string, platform?: "web" | "native" }} [options]
  */
 export function listProjectRecipes({ cwd, id, platform } = {}) {
   const system = readInstalledSystem({ cwd, platform });
   const project = readProjectCatalog({ cwd });
-  const recipes = project.catalog.recipes.map((recipe) => ({
+  const origins = recipeOrigins(project);
+  const recipes = project.catalog.recipes.map((recipe, index) => ({
     ...recipe,
+    ...origins[index],
     available: isReadyWith(recipe, system.packageName),
   }));
   return {
@@ -241,8 +280,8 @@ export function listProjectRecipes({ cwd, id, platform } = {}) {
     package: system.packageName,
     version: system.version,
     platform: system.platform,
-    sources: project.recipeIndexes.map(({ package: name, path, index }) => ({
-      package: name,
+    sources: project.recipeIndexes.map(({ owner, path, index }) => ({
+      package: owner,
       version: index?.version ?? null,
       path,
     })),

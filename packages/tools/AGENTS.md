@@ -20,7 +20,7 @@ config         show or move where a consumer stores its design-system configurat
 components     read the installed style's component catalog and the project's own components (offline); `create` adds a project component, `check` verifies them
 icons          read the installed style's icon catalog and public imports (offline, manifest-only)
 tokens         read the installed style's token catalog (offline, manifest-only)
-recipes        read the recipes of an installed Prism recipe package with their compatibility (offline)
+recipes        read the recipes of the project and its packages with their compatibility (offline)
 check          one offline read-only consumer health report (offline)
 setup-tailwind make one explicit consumer CSS file load the Tailwind v4 bridge (offline; edits that file only)
 check-usage    deterministic strict usage validation (offline; TypeScript AST + manifest)

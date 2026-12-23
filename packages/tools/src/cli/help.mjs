@@ -380,9 +380,9 @@ export function recipesHelpText() {
   return [
     `Usage: ${CLI_NAME} recipes [id] --cwd <consumer-root> [options]`,
     "",
-    "List the recipes of an installed Prism recipe package, with what each one needs and",
-    "whether the installed design system has it. Offline and read-only: a project",
-    "without a recipe package gets an empty list.",
+    "List the project's own recipes (recipes.json at its root) and those of the packages",
+    "it declares, with what each one needs and whether the installed design system has",
+    "it. Offline and read-only: a project without recipes gets an empty list.",
     "",
     "Arguments:",
     "  [id]                  Optional recipe id to show in detail.",

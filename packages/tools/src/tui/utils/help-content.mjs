@@ -13,7 +13,7 @@ const NAVIGATION = Object.freeze([
 ]);
 
 const TABS = Object.freeze([
-  ["1–5 or ← / →", "Switch tabs"],
+  ["1–6 or ← / →", "Switch tabs"],
   ["m", "Manage: switch, remove, skills, updates, recovery"],
 ]);
 

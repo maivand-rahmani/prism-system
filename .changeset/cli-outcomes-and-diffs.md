@@ -20,7 +20,9 @@ Predictable results for people, CI, and agents.
   `--platform web|native` chooses one when both are installed, which now counts as one
   system; `check` compares the pair, and `check-usage` reports literal colors, type sizes,
   radii, and shadows in native source instead of web style rules.
-- `recipes` lists the recipes of an installed Prism recipe package and what each one needs.
+- `recipes`, and a Recipes tab in the TUI, list the recipes of `@prism-system/recipes` and
+  the project's own ones from its `recipes.json`, with what each one needs and whether the
+  installed system has it.
 - Shared names and the manifest rules come from `@prism-system/contract`, a new runtime
   dependency. An extension whose `docs` or `example` is not a `./` path is now refused, as
   the manifest schema already said.
@@ -34,6 +36,7 @@ Predictable results for people, CI, and agents.
 - TUI fixes: Esc now works on Manage, details, and catalog screens (it was swallowed there),
   pasted text reaches inputs, a check shows its failures first and above the fold, and the
   connected home fits an 80x24 terminal.
+- Closing a pipe early, as in `prism-ds recipes | head`, no longer crashes the command.
 - `recover` names a missing package file as the cause and suggests the exact reinstall.
 - A failed package-manager run reports that dependencies may have changed, with the
   manager's own error.

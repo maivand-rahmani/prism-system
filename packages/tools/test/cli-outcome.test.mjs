@@ -5,7 +5,9 @@
  */
 
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { COMMANDS } from "../src/command-catalog.mjs";
 import { EXIT_CODES, describeOutcome, outcomeCodeOf, quoteArgument } from "../src/outcome.mjs";
@@ -283,6 +285,16 @@ test("a repair asks for confirmation with the exact command that applies it", as
   const applied = outcomeOf(await runBin(args));
   assert.equal(applied.repaired, true);
   assert.equal(outcomeOf(await runBin(["check", "--cwd", root, "--json"])).ok, true);
+});
+
+test("a reader that closes the pipe early does not crash the command", { skip: onWindows }, () => {
+  const bin = fileURLToPath(new URL("../bin/prism-ds.mjs", import.meta.url));
+  const script = '"$1" "$2" help --json | head -c 1 >/dev/null; echo "${PIPESTATUS[0]}"';
+  const result = spawnSync("bash", ["-c", script, "bash", process.execPath, bin], {
+    encoding: "utf8",
+  });
+  assert.equal(result.stderr, "");
+  assert.equal(result.stdout, "0\n");
 });
 
 test("suggested commands stay copyable for paths with spaces", async (t) => {

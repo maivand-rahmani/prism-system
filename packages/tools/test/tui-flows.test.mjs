@@ -14,7 +14,7 @@ import { FrameworkProvider, MouseLayout, ScreenRegistry } from "runeframe";
 import { checkProjectComponents, createPrismOperations } from "../src/index.mjs";
 import TuiApp, { ChangePreviewModal } from "../src/tui-app.mjs";
 import { createConsumer, snapshot, writeFile } from "./consumer-fixture.mjs";
-import { NATIVE, createPlatformConsumer } from "./platform-fixture.mjs";
+import { NATIVE, WEB, createPlatformConsumer, installRecipes } from "./platform-fixture.mjs";
 
 const h = React.createElement;
 const registry = new ScreenRegistry();
@@ -194,6 +194,36 @@ test("a component that cannot be created leaves the project and the typed text a
   await see(/not valid JSON/);
   await see(/2 of 2/);
   assert.deepEqual(snapshot(cwd), before);
+});
+
+test("recipes of the project and its packages are listed, filtered, and explained", async (t) => {
+  const cwd = createPlatformConsumer(t, [WEB]);
+  const { see, press, type } = open(t, cwd);
+  await see(/CONNECTED/);
+  await press("6");
+  await see(/This project has no recipes yet/);
+
+  installRecipes(cwd);
+  await press("l");
+  await see(/\d+ ready · 0 not ready/);
+  await see(/READY {2}habit-week · this project/);
+  await see(/SOURCE · WEB {2}recipes\/habit-week\/web\/habit-week\.tsx/);
+  await press("j");
+  await see(/› READY {2}sidebar-shell/);
+  await see(/SOURCE · WEB {2}node_modules\/@prism-system\/recipes/);
+
+  await press("/");
+  await type("WeekStreak");
+  await see(/1 match: habit-week/);
+  await press("enter");
+  await see(/1 match filter: WeekStreak/);
+  await press("escape");
+  writeFile(cwd, "prism.components.json", "{}");
+  await press("l");
+  await see(/Fix first: /);
+  await see(/NOT READY {2}habit-week/);
+  await press("k");
+  await see(/additional components habit-kit#WeekStreak/);
 });
 
 test("pasted text and fast typing reach the input", async (t) => {
