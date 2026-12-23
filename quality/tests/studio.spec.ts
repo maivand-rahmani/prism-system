@@ -51,7 +51,7 @@ for (const system of systems) {
 }
 
 test("undo, redo, and reset follow the draft from the keyboard", async ({ page }) => {
-  await open(page);
+  await open(page, "?system=system-a");
   await openColor(page, "action.primary", "light");
   await setValue(page, primary, "#123456");
   await setValue(page, primary, "#654321");
@@ -71,7 +71,7 @@ test("undo, redo, and reset follow the draft from the keyboard", async ({ page }
 });
 
 test("a slider drag is one undo step", async ({ page }) => {
-  await open(page);
+  await open(page, "?system=system-a");
   await openColor(page, "surface.canvas", "light");
   const slider = page.getByRole("slider", { name: "Lightness" });
   await slider.focus();

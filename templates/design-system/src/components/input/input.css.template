@@ -1,4 +1,5 @@
 :where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-field {
+  min-width: 0;
   display: grid;
   gap: var(--{{SYSTEM_CLASS}}-spacing-scale-2);
 }
@@ -19,6 +20,7 @@
   color: var(--{{SYSTEM_CLASS}}-color-status-danger);
 }
 :where(.{{SYSTEM_CLASS}}-ui) .{{SYSTEM_CLASS}}-control {
+  min-width: 0;
   align-items: center;
   background: var(--{{SYSTEM_CLASS}}-color-surface-raised);
   border: 1px solid var(--{{SYSTEM_CLASS}}-color-border-default);

@@ -116,7 +116,7 @@ test("a new system cannot take a used or impossible id", async ({ page }) => {
 
 test("an unknown system in the address opens a real one", async ({ page }) => {
   await open(page, "?system=system-that-is-gone");
-  await expect(page).toHaveURL(/system=system-a/);
+  await expect(page).toHaveURL(new RegExp(`system=${systems[0]?.id}$`));
 });
 
 test("the web preview is never presented as a native one", async ({ page }) => {

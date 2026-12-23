@@ -1,4 +1,5 @@
 :where(.{{SYSTEM_CLASS}}-ui).{{SYSTEM_CLASS}}-card {
+  min-width: 0;
   background: var(--{{SYSTEM_CLASS}}-color-surface-raised);
   border: 1px solid var(--{{SYSTEM_CLASS}}-color-border-default);
   border-radius: var(--{{SYSTEM_CLASS}}-radius-lg);

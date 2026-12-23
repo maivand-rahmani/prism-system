@@ -71,6 +71,19 @@ const named = (text) => first(() => driver.byText(text), `No element named "${te
 const gone = (text) =>
   until(async () => (await driver.byText(text)).length === 0, `"${text}" is still on the screen`);
 
+/** Opening the keyboard scrolls the page: an element must stand still before it is tapped. */
+async function settled(query, message) {
+  let last;
+  return until(async () => {
+    const element = (await query())[0];
+    const y = element && (await element.box()).y;
+    const still = y !== undefined && y === last;
+    last = y;
+    await sleep(300);
+    return still && element;
+  }, message);
+}
+
 async function restart() {
   await driver.execute("mobile: terminateApp", isIos ? { bundleId: APP_ID } : { appId: APP_ID });
   await driver.execute("mobile: activateApp", isIos ? { bundleId: APP_ID } : { appId: APP_ID });
@@ -165,7 +178,10 @@ const RUN = {
     await field.tap();
     await field.clear();
     await field.type("500");
-    const heading = await first(() => driver.byText("NumberField"));
+    const heading = await settled(
+      () => driver.byText("NumberField"),
+      "the page did not stop under the keyboard",
+    );
     await heading.tap();
     await until(async () => (await field.text()) === "100", "500 was not clamped to 100");
     assert(row.height >= 40, `the field is ${row.height} high`);
