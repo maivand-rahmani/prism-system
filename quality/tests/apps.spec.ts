@@ -36,6 +36,20 @@ test.describe("Showcase", () => {
       await expect(dialog).toHaveCount(0);
     });
 
+    test(`${system.id}: a project component follows the active system`, async ({ page }) => {
+      await page.goto(`${SHOWCASE}/showcase/${system.id}`);
+      await page
+        .getByRole("tab", { name: /^Additional/ })
+        .first()
+        .click();
+      const project = page.getByRole("region", { name: "Project components" });
+      const week = project.getByRole("list", { name: "Reading, this week", exact: true });
+      await expect(week).toHaveCSS("background-color", /^(?!rgba\(0, 0, 0, 0\))/);
+      await expect(week.getByRole("listitem")).toHaveCount(7);
+      await project.getByRole("button", { name: "Monday, done" }).click();
+      await expect(project.getByRole("button", { name: "Monday, missed" })).toBeVisible();
+    });
+
     for (const width of [320, 1280]) {
       test(`${system.id}: no sideways scroll at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
