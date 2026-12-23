@@ -281,6 +281,7 @@ function SortableHead({
       <Button
         variant="link"
         size="sm"
+        className={styles.sort}
         rightIcon={active ? <Arrow aria-hidden="true" /> : undefined}
         onClick={() =>
           onSort({

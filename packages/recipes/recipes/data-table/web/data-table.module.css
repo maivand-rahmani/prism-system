@@ -31,3 +31,8 @@
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
+
+/* The label of a sortable column starts where the text of its cells does. */
+.sort {
+  padding: 0;
+}
