@@ -35,21 +35,21 @@
   min-width: 0;
 }
 :where(.maivand-plr-ui) .maivand-plr-brand-word {
-  font-family: var(--maivand-plr-typography-family-display);
-  font-size: 1.1875rem;
-  font-weight: var(--maivand-plr-typography-weight-semibold);
-  letter-spacing: -0.02em;
+  font-family: var(--maivand-plr-typography-family-handwriting);
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.1;
   white-space: nowrap;
 }
 :where(.maivand-plr-ui).maivand-plr-brand-logo[data-size="sm"] .maivand-plr-brand-word {
-  font-size: 1rem;
+  font-size: 1.4375rem;
 }
 :where(.maivand-plr-ui).maivand-plr-brand-logo[data-size="lg"] {
   gap: 14px;
 }
 :where(.maivand-plr-ui).maivand-plr-brand-logo[data-size="lg"] .maivand-plr-brand-word {
-  font-size: 1.625rem;
+  font-size: 2.25rem;
 }
 @media (max-width: 23.5rem) {
   :where(.maivand-plr-ui).maivand-plr-brand-logo[data-compact] .maivand-plr-brand-word {
@@ -295,6 +295,10 @@
 :where(.maivand-plr-ui).maivand-plr-tab-bar-action:focus-visible {
   outline: 3px solid var(--maivand-plr-color-border-focus);
   outline-offset: 2px;
+}
+:where(.maivand-plr-ui):is(.maivand-plr-nav-item, .maivand-plr-tab-bar-item)[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
 }
 :where(.maivand-plr-ui).maivand-plr-steps {
   display: flex;
@@ -912,15 +916,33 @@ button.maivand-plr-steps-button {
   text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
 }
 :where(.maivand-plr-ui).maivand-plr-paper {
+  --paper-x: clamp(1.125rem, 3vw, 2.25rem);
+  --paper-y: var(--paper-x);
   background: var(--maivand-plr-color-surface-raised);
   border-radius: var(--maivand-plr-radius-lg);
   box-shadow: var(--maivand-plr-shadow-md);
   min-width: 0;
-  padding: clamp(1.125rem, 3vw, 2.25rem);
+  padding: var(--paper-y) var(--paper-x);
   position: relative;
+}
+/* Lets a picture run to the edges of its page. */
+:where(.maivand-plr-ui) .maivand-plr-paper-bleed {
+  margin-inline: calc(var(--paper-x) * -1);
+  min-width: 0;
+}
+:where(.maivand-plr-ui) .maivand-plr-paper-bleed[data-edge="top"] {
+  margin-block-start: calc(var(--paper-y) * -1);
+}
+:where(.maivand-plr-ui) .maivand-plr-paper-bleed > .maivand-plr-sky {
+  border-radius: 0;
+}
+:where(.maivand-plr-ui) .maivand-plr-paper-bleed[data-edge="top"] > .maivand-plr-sky {
+  border-start-end-radius: var(--maivand-plr-radius-lg);
+  border-start-start-radius: var(--maivand-plr-radius-lg);
 }
 :where(.maivand-plr-ui).maivand-plr-paper[data-variant="note"] {
   --note: var(--maivand-plr-color-accent-honey-soft);
+  --paper-x: var(--maivand-plr-spacing-semantic-inset);
   background: linear-gradient(
     172deg,
     color-mix(in srgb, var(--note) 82%, var(--maivand-plr-color-surface-raised)),
@@ -930,11 +952,13 @@ button.maivand-plr-steps-button {
   box-shadow:
     0 1px 1px rgb(15 27 20 / 8%),
     0 14px 22px -14px rgb(15 27 20 / 38%);
-  padding: var(--maivand-plr-spacing-semantic-inset);
 }
-@media (min-width: 56rem) {
+@media (min-width: 64rem) {
   :where(.maivand-plr-ui).maivand-plr-paper[data-variant="spread"] {
-    border-radius: 10px 10px 14px 14px;
+    --paper-gap: clamp(3.5rem, 6vw, 5rem);
+    --paper-x: clamp(2rem, 3vw, 2.75rem);
+    --paper-y: 2.25rem;
+    border-radius: 12px 12px 14px 14px;
     box-shadow:
       0 2px 0 var(--maivand-plr-color-surface-raised),
       0 3px 0 var(--maivand-plr-color-border-default),
@@ -942,26 +966,27 @@ button.maivand-plr-steps-button {
       0 6px 0 var(--maivand-plr-color-border-default),
       0 9px 0 -1px var(--maivand-plr-color-accent-forest),
       0 34px 50px -26px rgb(15 27 20 / 42%);
-    column-gap: clamp(3rem, 6vw, 5.5rem);
+    column-gap: var(--paper-gap);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 2.5rem clamp(2rem, 3.2vw, 3rem);
   }
+  /* The fold: a soft valley, drawn over both pages but never over a pointer. */
   :where(.maivand-plr-ui).maivand-plr-paper[data-variant="spread"]::before {
     background: linear-gradient(
       90deg,
       transparent,
-      rgb(32 44 36 / 5%) 38%,
-      rgb(32 44 36 / 15%) 49.7%,
-      rgb(32 44 36 / 20%) 50%,
-      rgb(32 44 36 / 7%) 54%,
+      rgb(32 44 36 / 4%) 40%,
+      rgb(32 44 36 / 13%) 49.6%,
+      rgb(32 44 36 / 22%) 50%,
+      rgb(32 44 36 / 8%) 53%,
       transparent
     );
     content: "";
     inset-block: 0;
-    inset-inline: calc(50% - 60px);
+    inset-inline: calc(50% - 52px);
     pointer-events: none;
     position: absolute;
+    z-index: 1;
   }
   :root[data-prism-theme="dark"] .maivand-plr-paper[data-variant="spread"]::before {
     background: linear-gradient(
@@ -972,6 +997,23 @@ button.maivand-plr-steps-button {
       rgb(0 0 0 / 12%) 56%,
       transparent
     );
+  }
+  :where(.maivand-plr-ui).maivand-plr-paper[data-variant="spread"]
+    > :last-child
+    .maivand-plr-paper-bleed {
+    margin-inline: calc(var(--paper-gap) / -2) calc(var(--paper-x) * -1);
+  }
+  :where(.maivand-plr-ui).maivand-plr-paper[data-variant="spread"]
+    > :first-child
+    .maivand-plr-paper-bleed {
+    margin-inline: calc(var(--paper-x) * -1) calc(var(--paper-gap) / -2);
+  }
+  :where(.maivand-plr-ui).maivand-plr-paper[data-variant="spread"]
+    > :last-child
+    .maivand-plr-paper-bleed[data-edge="top"]
+    > .maivand-plr-sky {
+    border-radius: 0;
+    border-start-end-radius: 12px;
   }
 }
 :where(.maivand-plr-ui).maivand-plr-save-bar {
@@ -1159,6 +1201,9 @@ button.maivand-plr-steps-button {
 :where(.maivand-plr-ui) .maivand-plr-page-flip-page {
   min-width: 0;
 }
+:where(.maivand-plr-ui).maivand-plr-page-flip[data-holding] > .maivand-plr-page-flip-page {
+  opacity: 0;
+}
 :where(.maivand-plr-ui) .maivand-plr-page-flip-stage {
   inset-block-start: 0;
   inset-inline: 0;
@@ -1241,6 +1286,9 @@ button.maivand-plr-steps-button {
   }
 }
 :where(.maivand-plr-ui).maivand-plr-animated-number {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
   font-variant-numeric: tabular-nums lining-nums;
 }
 :where(.maivand-plr-ui).maivand-plr-celebration {
@@ -1632,7 +1680,7 @@ button.maivand-plr-steps-button {
 }
 /* The path sits on the end side, so the light never crosses the words at the start. */
 :where(.maivand-plr-ui) .maivand-plr-sky-path {
-  inset-block: 13% 24%;
+  inset-block: 27% 24%;
   inset-inline: 36% 7%;
   opacity: 0;
   transition:
@@ -1675,6 +1723,7 @@ button.maivand-plr-steps-button {
 }
 :where(.maivand-plr-ui) .maivand-plr-sky-body svg {
   inset: 0;
+  overflow: visible;
   opacity: 0;
   position: absolute;
   transition: opacity 900ms ease;

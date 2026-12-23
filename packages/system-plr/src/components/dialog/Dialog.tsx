@@ -35,7 +35,8 @@ export const DialogTrigger = React.forwardRef<HTMLButtonElement, CoreDialogTrigg
       <DialogTriggerPrimitive
         ref={ref}
         className={cn(
-          "maivand-plr-ui maivand-plr-button maivand-plr-button-primary maivand-plr-button-md",
+          "maivand-plr-ui",
+          !props.asChild && "maivand-plr-button maivand-plr-button-primary maivand-plr-button-md",
           className,
         )}
         {...props}
@@ -49,7 +50,8 @@ export const DialogClose = React.forwardRef<HTMLButtonElement, CoreDialogClosePr
       <DialogClosePrimitive
         ref={ref}
         className={cn(
-          "maivand-plr-ui maivand-plr-button maivand-plr-button-ghost maivand-plr-button-md",
+          "maivand-plr-ui",
+          !props.asChild && "maivand-plr-button maivand-plr-button-ghost maivand-plr-button-md",
           className,
         )}
         {...props}

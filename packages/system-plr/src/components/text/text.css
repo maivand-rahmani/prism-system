@@ -61,6 +61,13 @@
   line-height: 1.3;
 }
 :where(.maivand-plr-ui).maivand-plr-text-handwriting:is(:lang(fa), :lang(ar), :lang(ps)) {
-  font-size: 0.82em;
+  font-size: 1.3125rem;
   font-weight: var(--maivand-plr-typography-weight-medium);
+}
+:where(.maivand-plr-ui).maivand-plr-text-handwriting[data-size="sm"]:is(
+    :lang(fa),
+    :lang(ar),
+    :lang(ps)
+  ) {
+  font-size: 1.125rem;
 }

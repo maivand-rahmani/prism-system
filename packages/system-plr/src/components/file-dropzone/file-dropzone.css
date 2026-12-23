@@ -21,7 +21,7 @@
   justify-content: center;
   min-block-size: 7rem;
   overflow-wrap: anywhere;
-  padding: var(--maivand-plr-spacing-scale-4) var(--maivand-plr-spacing-scale-5);
+  padding: var(--maivand-plr-spacing-scale-4) var(--maivand-plr-spacing-scale-6);
   position: relative;
   text-align: center;
   transition:

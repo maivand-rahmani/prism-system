@@ -18,14 +18,22 @@ export interface PageFlipProps extends React.HTMLAttributes<HTMLDivElement> {
    * turns the whole sheet.
    */
   mode?: "spread" | "sheet";
+  /**
+   * True while the next page is loading. The old page stays in view and turns
+   * once this is false again, so no one watches an empty page turn. After
+   * about a second the loading page shows through anyway.
+   */
+  pending?: boolean;
 }
 
 interface Snapshot {
   element: HTMLElement;
   height: number;
+  pageKey: string | number;
 }
 
 const SPREAD_MIN_WIDTH = 896;
+const MAX_HOLD = 1200;
 const EASE = "cubic-bezier(.45,.05,.25,1)";
 
 /** A still copy for the turning sheet: no duplicate ids, names, or reachable controls. */
@@ -64,11 +72,22 @@ export class PageFlip extends React.Component<PageFlipProps> {
   private readonly pageRef = React.createRef<HTMLDivElement>();
   private stage: HTMLElement | null = null;
 
+  private held: Snapshot | null = null;
+  private holdTimer: number | undefined;
+
   override getSnapshotBeforeUpdate(previous: PageFlipProps): Snapshot | null {
     const page = this.pageRef.current;
-    if (previous.pageKey === this.props.pageKey || !page) return null;
+    const leaves = previous.pageKey !== this.props.pageKey;
+    const startsLoading = !previous.pending && this.props.pending === true;
+    if (!page || (!leaves && !startsLoading)) return null;
+    // One page is already held, or this one is itself still loading and not worth keeping.
+    if (this.held || previous.pending) return null;
     if (prefersReducedMotion() || typeof page.animate !== "function") return null;
-    return { element: takeSnapshot(page), height: page.offsetHeight };
+    return {
+      element: takeSnapshot(page),
+      height: page.offsetHeight,
+      pageKey: previous.pageKey,
+    };
   }
 
   override componentDidUpdate(
@@ -76,37 +95,73 @@ export class PageFlip extends React.Component<PageFlipProps> {
     _state: unknown,
     snapshot: Snapshot | null,
   ): void {
-    if (snapshot) this.turn(previous, snapshot);
+    if (snapshot) {
+      if (this.props.pending) this.hold(snapshot);
+      else this.turn(snapshot);
+      return;
+    }
+    if (previous.pending && !this.props.pending && this.held) {
+      const old = this.held;
+      this.clear();
+      if (old.pageKey !== this.props.pageKey) this.turn(old);
+    }
   }
 
   override componentWillUnmount(): void {
     this.clear();
   }
 
+  /** Keeps the old page in view, flat, while the next one loads underneath. */
+  private hold(old: Snapshot): void {
+    const root = this.rootRef.current;
+    if (!root) return;
+    this.clear();
+    this.held = old;
+    const stage = this.createStage(old.height);
+    stage.append(face(old.element.cloneNode(true) as HTMLElement, ""));
+    this.stage = stage;
+    root.style.minHeight = `${old.height}px`;
+    root.dataset.holding = "";
+    root.append(stage);
+    this.holdTimer = window.setTimeout(() => this.clear(), MAX_HOLD);
+  }
+
+  private createStage(height: number): HTMLElement {
+    const stage = document.createElement("div");
+    stage.className = "maivand-plr-page-flip-stage";
+    stage.setAttribute("aria-hidden", "true");
+    stage.setAttribute("inert", "");
+    stage.style.height = `${height}px`;
+    return stage;
+  }
+
   private clear(): void {
+    window.clearTimeout(this.holdTimer);
+    this.held = null;
+    const root = this.rootRef.current;
+    if (root) {
+      root.style.minHeight = "";
+      delete root.dataset.holding;
+    }
     this.stage?.remove();
     this.stage = null;
   }
 
-  private turn(previous: PageFlipProps, old: Snapshot): void {
+  private turn(old: Snapshot): void {
     const root = this.rootRef.current;
     const page = this.pageRef.current;
     if (!root || !page) return;
     this.clear();
 
     const forward =
-      (this.props.direction ?? (this.props.pageKey > previous.pageKey ? "forward" : "backward")) ===
+      (this.props.direction ?? (this.props.pageKey > old.pageKey ? "forward" : "backward")) ===
       "forward";
     const rtl = getComputedStyle(root).direction === "rtl";
     // Physically, a forward turn moves the right leaf to the left, unless the book reads right to left.
     const toLeft = forward !== rtl;
     const spread = this.props.mode !== "sheet" && root.offsetWidth >= SPREAD_MIN_WIDTH;
 
-    const stage = document.createElement("div");
-    stage.className = "maivand-plr-page-flip-stage";
-    stage.setAttribute("aria-hidden", "true");
-    stage.setAttribute("inert", "");
-    stage.style.height = `${Math.max(old.height, page.offsetHeight)}px`;
+    const stage = this.createStage(Math.max(old.height, page.offsetHeight));
     const leaf = document.createElement("div");
     leaf.className = "maivand-plr-page-flip-leaf";
     stage.append(leaf);
@@ -165,6 +220,7 @@ export class PageFlip extends React.Component<PageFlipProps> {
       pageKey: _key,
       direction: _direction,
       mode: _mode,
+      pending: _pending,
       className,
       children,
       ...props

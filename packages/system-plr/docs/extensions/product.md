@@ -50,6 +50,7 @@ Each chart takes a `label`, and `valueText` for values people should hear in wor
 - `Sheet`: A panel that slides up on phones and in from the side on wide screens.
 - `ListRow`: One line of a day with a leading tile and trailing value.
 - `Paper`: A page, an open two-page book, or a small note.
+- `PaperBleed`: Runs a picture to the edges of the page it sits on.
 - `SaveBar`: A floating bar shown while changes wait to be saved.
 - `Tilt`: Leans its content toward the pointer.
 - `BookCover`: A standing 3D book with a ribbon at the reader's place.

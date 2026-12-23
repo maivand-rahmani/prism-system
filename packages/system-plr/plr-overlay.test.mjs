@@ -168,13 +168,13 @@ test("Popover portal content and semantic parts carry their PLR styling hooks", 
     ),
   );
 
-  assert.match(markup, /class="maivand-plr-ui maivand-plr-button maivand-plr-button-outline/);
+  assert.match(markup, /class="maivand-plr-ui maivand-plr-popover-trigger maivand-plr-button maivand-plr-button-outline/);
   assert.match(markup, /class="maivand-plr-ui maivand-plr-popover-content"/);
   assert.match(markup, /class="maivand-plr-popover-title"/);
   assert.match(markup, /class="maivand-plr-popover-description"/);
   assert.match(
     markup,
-    /class="maivand-plr-ui maivand-plr-button maivand-plr-button-outline maivand-plr-button-md maivand-plr-popover-close"/,
+    /class="maivand-plr-ui maivand-plr-popover-close maivand-plr-button maivand-plr-button-outline maivand-plr-button-md"/,
   );
   assert.match(markup, /Planning note/);
   assert.match(markup, /Add a note\./);

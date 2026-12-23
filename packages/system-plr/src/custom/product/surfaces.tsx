@@ -178,6 +178,26 @@ export const Paper = React.forwardRef<HTMLDivElement, PaperProps>(function Paper
   );
 });
 
+export interface PaperBleedProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** `top` also removes the page's padding above, for the first thing on a page. */
+  edge?: "sides" | "top";
+}
+
+/** Runs its content, such as a sky, to the edges of the page it sits on. */
+export const PaperBleed = React.forwardRef<HTMLDivElement, PaperBleedProps>(function PaperBleed(
+  { edge = "sides", className, ...props },
+  ref,
+) {
+  return (
+    <div
+      ref={ref}
+      {...props}
+      className={cn("maivand-plr-ui", "maivand-plr-paper-bleed", className)}
+      data-edge={edge}
+    />
+  );
+});
+
 export interface SaveBarProps extends React.HTMLAttributes<HTMLDivElement> {
   open: boolean;
   /** What is waiting, such as "Unsaved changes". Announced politely. */

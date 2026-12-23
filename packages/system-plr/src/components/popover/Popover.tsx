@@ -44,7 +44,8 @@ export const PopoverTrigger = React.forwardRef<
     <PopoverPrimitive.Trigger
       ref={ref}
       className={cn(
-        "maivand-plr-ui maivand-plr-button maivand-plr-button-outline maivand-plr-button-md maivand-plr-popover-trigger",
+        "maivand-plr-ui maivand-plr-popover-trigger",
+        !props.asChild && "maivand-plr-button maivand-plr-button-outline maivand-plr-button-md",
         className,
       )}
       {...props}
@@ -95,7 +96,8 @@ export const PopoverClose = React.forwardRef<
     <PopoverPrimitive.Close
       ref={ref}
       className={cn(
-        "maivand-plr-ui maivand-plr-button maivand-plr-button-outline maivand-plr-button-md maivand-plr-popover-close",
+        "maivand-plr-ui maivand-plr-popover-close",
+        !props.asChild && "maivand-plr-button maivand-plr-button-outline maivand-plr-button-md",
         className,
       )}
       {...props}

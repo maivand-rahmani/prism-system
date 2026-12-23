@@ -1089,6 +1089,13 @@
       "docs": "./docs/extensions/product.md",
       "example": "./examples/product.md"
     },
+    "PaperBleed": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Runs a picture to the edges of the page it sits on.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
     "SaveBar": {
       "apiVersion": 1,
       "entrypoint": "./product",

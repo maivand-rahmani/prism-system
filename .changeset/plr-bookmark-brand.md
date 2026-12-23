@@ -12,4 +12,8 @@ icons. New `DirectionProvider`, and right-to-left support in Tabs, RadioGroup, T
 Select, and DropdownMenu. Heading gains `size`; Text gains `tone`, `size`, `weight`, and `numeric`;
 Progress gains `accent`; table cells align with `align`. The Button loading spinner spins again.
 
+`PageFlip` takes `pending`, so the old page stays while the next one loads. `PaperBleed` lets a
+picture reach the edge of a page. Overlay triggers and close buttons with `asChild` no longer add
+button classes to the child they wrap.
+
 The Manrope font files are gone. The paper and oak grain variables still exist but are `none`.

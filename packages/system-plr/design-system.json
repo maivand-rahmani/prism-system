@@ -190,6 +190,7 @@
       "PageFlip",
       "PaletteIcon",
       "Paper",
+      "PaperBleed",
       "PenIcon",
       "PinIcon",
       "ProgressRing",
@@ -1460,6 +1461,13 @@
       "apiVersion": 1,
       "entrypoint": "./product",
       "description": "A page, an open two-page book, or a small note.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "PaperBleed": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Runs a picture to the edges of the page it sits on.",
       "docs": "./docs/extensions/product.md",
       "example": "./examples/product.md"
     },

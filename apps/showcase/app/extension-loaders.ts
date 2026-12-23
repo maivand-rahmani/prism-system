@@ -41,6 +41,7 @@ const extensionLoaders: Readonly<Record<string, SystemExtensionLoaders>> = {
     NavList: () => import("@prism-system/ui-system-plr/product"),
     PageFlip: () => import("@prism-system/ui-system-plr/product"),
     Paper: () => import("@prism-system/ui-system-plr/product"),
+    PaperBleed: () => import("@prism-system/ui-system-plr/product"),
     ProgressRing: () => import("@prism-system/ui-system-plr/product"),
     Reveal: () => import("@prism-system/ui-system-plr/product"),
     Ribbon: () => import("@prism-system/ui-system-plr/product"),

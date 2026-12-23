@@ -51,9 +51,8 @@ export const DropdownMenuTrigger = React.forwardRef<
       ref={ref}
       className={cn(
         "maivand-plr-ui",
-        "maivand-plr-button",
-        "maivand-plr-button-outline",
-        "maivand-plr-button-sm",
+        // A child brought by the product keeps its own look.
+        !props.asChild && "maivand-plr-button maivand-plr-button-outline maivand-plr-button-sm",
         className,
       )}
       {...props}
