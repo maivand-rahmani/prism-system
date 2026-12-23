@@ -8,7 +8,7 @@
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { brotliDecompressSync } from "node:zlib";
@@ -180,13 +180,10 @@ function readCmapCodepoints(cmap) {
   return supported;
 }
 
-function readFamilyCoverage(prefix) {
-  const subsetFiles = [
-    "latin.woff2",
-    "latin-ext.woff2",
-    "cyrillic.woff2",
-    "cyrillic-ext.woff2",
-  ].map((subset) => join(fontsDirectory, `${prefix}-${subset}`));
+const EUROPEAN_SUBSETS = ["latin.woff2", "latin-ext.woff2", "cyrillic.woff2", "cyrillic-ext.woff2"];
+
+function readFamilyCoverage(prefix, subsets = EUROPEAN_SUBSETS) {
+  const subsetFiles = subsets.map((subset) => join(fontsDirectory, `${prefix}-${subset}`));
   const supported = new Set();
   for (const file of subsetFiles) {
     const tables = readWoff2Tables(readFileSync(file));
@@ -213,18 +210,36 @@ test("the self-hosted handwriting family covers Cyrillic, Latin, and digits", ()
   assert.deepEqual(missing(DIGITS), [], "digits are covered");
 });
 
-test("fonts.css declares the Caveat subsets and the token exposes the family", () => {
+for (const family of ["onest", "literata"]) {
+  test(`the self-hosted ${family} family covers Cyrillic, Latin, and digits`, () => {
+    const { supported } = readFamilyCoverage(family);
+    const missing = [...LATIN, ...CYRILLIC, ...DIGITS].filter((code) => !supported.has(code));
+    assert.deepEqual(missing, []);
+  });
+}
+
+// Persian and Dari need four letters plain Arabic lacks, plus their own digits.
+const PERSIAN = [..."ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی۰۱۲۳۴۵۶۷۸۹"].map((letter) =>
+  letter.codePointAt(0),
+);
+
+for (const family of ["vazirmatn", "playpen-sans"]) {
+  test(`the self-hosted ${family} Arabic subset covers Persian and Dari`, () => {
+    const { supported } = readFamilyCoverage(family, ["arabic.woff2"]);
+    const missing = PERSIAN.filter((code) => !supported.has(code));
+    assert.deepEqual(missing, []);
+  });
+}
+
+test("fonts.css declares every bundled file and the tokens expose the families", () => {
   const css = readFileSync(join(packageRoot, "src", "styles", "fonts.css"), "utf8");
-  for (const subset of ["latin", "latin-ext", "cyrillic", "cyrillic-ext"]) {
-    assert.match(
-      css,
-      new RegExp(
-        `@font-face \\{[^}]*font-family: "Caveat";[^}]*url\\("\\.\\./fonts/caveat-${subset}\\.woff2"\\)`,
-        "s",
-      ),
-      `fonts.css declares the Caveat ${subset} subset`,
-    );
+  for (const file of readdirSync(fontsDirectory).filter((name) => name.endsWith(".woff2"))) {
+    assert.ok(css.includes(`../fonts/${file}`), `fonts.css declares ${file}`);
   }
-  const tokens = readFileSync(join(packageRoot, "tokens.source.json"), "utf8");
-  assert.match(tokens, /"handwriting": "Caveat, \\"Segoe Print\\", cursive"/);
+  const { family } = JSON.parse(
+    readFileSync(join(packageRoot, "tokens.source.json"), "utf8"),
+  ).typography;
+  assert.match(family.sans, /^Onest, Vazirmatn/);
+  assert.match(family.display, /^Literata, Vazirmatn/);
+  assert.match(family.handwriting, /^Caveat, "Playpen Sans Arabic"/);
 });

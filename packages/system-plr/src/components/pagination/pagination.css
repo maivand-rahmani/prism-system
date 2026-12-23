@@ -6,7 +6,7 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--maivand-plr-spacing-scale-2);
+  gap: var(--maivand-plr-spacing-scale-1);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -19,32 +19,29 @@
 :where(.maivand-plr-ui) .maivand-plr-pagination-current,
 :where(.maivand-plr-ui) .maivand-plr-pagination-ellipsis {
   align-items: center;
-  border-radius: var(--maivand-plr-radius-sm);
+  border-radius: var(--maivand-plr-radius-full);
   display: inline-flex;
   font-size: var(--maivand-plr-typography-size-sm);
+  font-variant-numeric: tabular-nums;
   justify-content: center;
   max-width: 100%;
-  min-height: 40px;
-  min-width: 40px;
+  min-height: 44px;
+  min-width: 44px;
   overflow-wrap: anywhere;
   padding: 0 var(--maivand-plr-spacing-scale-2);
-  font-variant-numeric: tabular-nums;
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-link {
-  background-image: var(--maivand-plr-material-paper-fiber);
   color: var(--maivand-plr-color-text-secondary);
+  font-weight: var(--maivand-plr-typography-weight-medium);
   text-decoration: none;
   transition:
-    background var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    border-color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    transform var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard);
+    background-color var(--maivand-plr-motion-duration-fast)
+      var(--maivand-plr-motion-easing-standard),
+    color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard);
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-link:hover {
-  background: var(--maivand-plr-color-surface-sunken);
-  border-color: var(--maivand-plr-color-border-strong);
+  background: color-mix(in srgb, var(--maivand-plr-color-text-primary) 7%, transparent);
   color: var(--maivand-plr-color-text-primary);
-  transform: translateY(-2px);
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-link:focus-visible {
   outline: 3px solid var(--maivand-plr-color-border-focus);
@@ -53,19 +50,18 @@
 :where(.maivand-plr-ui) .maivand-plr-pagination-link[aria-disabled="true"] {
   color: var(--maivand-plr-color-text-muted);
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-previous,
 :where(.maivand-plr-ui) .maivand-plr-pagination-next {
-  gap: var(--maivand-plr-spacing-scale-1);
+  gap: var(--maivand-plr-spacing-scale-2);
   min-width: 0;
-  padding-inline: var(--maivand-plr-spacing-scale-3);
+  padding-inline: var(--maivand-plr-spacing-scale-4);
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-previous::before,
 :where(.maivand-plr-ui) .maivand-plr-pagination-next::after {
-  color: var(--maivand-plr-color-action-primary);
-  border-block-start: 1.5px solid currentColor;
-  border-inline-start: 1.5px solid currentColor;
+  border-block-start: 2px solid currentColor;
+  border-left: 2px solid currentColor;
   content: "";
   flex: 0 0 auto;
   height: 8px;
@@ -98,25 +94,10 @@
   transform: translateX(-2px) rotate(-45deg);
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-current {
-  animation: maivand-plr-pagination-stamp var(--maivand-plr-motion-duration-normal)
-    var(--maivand-plr-motion-easing-entrance);
-  background: var(--maivand-plr-color-surface-sunken);
-  border: 2px double var(--maivand-plr-color-action-primary);
-  border-radius: 50%;
-  color: var(--maivand-plr-color-text-primary);
+  background: var(--maivand-plr-color-action-primary);
+  color: var(--maivand-plr-color-action-primary-text);
   font-weight: var(--maivand-plr-typography-weight-semibold);
-  box-shadow: inset 0 0 0 3px var(--maivand-plr-color-surface-raised);
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-ellipsis {
   color: var(--maivand-plr-color-text-muted);
-}
-@keyframes maivand-plr-pagination-stamp {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) rotate(-6deg) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }

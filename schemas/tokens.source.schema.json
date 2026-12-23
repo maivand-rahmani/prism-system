@@ -62,6 +62,10 @@
           "properties": {
             "sans": { "$ref": "#/$defs/fontFamily" },
             "mono": { "$ref": "#/$defs/fontFamily" },
+            "display": {
+              "$ref": "#/$defs/fontFamily",
+              "description": "Optional display font family for headings and editorial titles."
+            },
             "handwriting": {
               "$ref": "#/$defs/fontFamily",
               "description": "Optional handwritten font family for reflective, journal-style copy."
@@ -236,7 +240,11 @@
           "properties": {
             "standard": { "$ref": "#/$defs/easing" },
             "entrance": { "$ref": "#/$defs/easing" },
-            "exit": { "$ref": "#/$defs/easing" }
+            "exit": { "$ref": "#/$defs/easing" },
+            "spring": {
+              "$ref": "#/$defs/easing",
+              "description": "Optional overshooting curve for celebratory or tactile moments."
+            }
           }
         }
       }
@@ -321,6 +329,63 @@
             "success": { "$ref": "#/$defs/color" },
             "warning": { "$ref": "#/$defs/color" },
             "danger": { "$ref": "#/$defs/color" }
+          }
+        },
+        "accent": {
+          "type": "object",
+          "description": "Optional categorical accents. Each of the eight hues declares a text-safe solid, a `Vivid` tone for graphics, and a `Soft` tint for backgrounds.",
+          "required": [
+            "forest",
+            "forestVivid",
+            "forestSoft",
+            "sky",
+            "skyVivid",
+            "skySoft",
+            "clay",
+            "clayVivid",
+            "claySoft",
+            "honey",
+            "honeyVivid",
+            "honeySoft",
+            "plum",
+            "plumVivid",
+            "plumSoft",
+            "teal",
+            "tealVivid",
+            "tealSoft",
+            "rose",
+            "roseVivid",
+            "roseSoft",
+            "slate",
+            "slateVivid",
+            "slateSoft"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "forest": { "$ref": "#/$defs/color" },
+            "forestVivid": { "$ref": "#/$defs/color" },
+            "forestSoft": { "$ref": "#/$defs/color" },
+            "sky": { "$ref": "#/$defs/color" },
+            "skyVivid": { "$ref": "#/$defs/color" },
+            "skySoft": { "$ref": "#/$defs/color" },
+            "clay": { "$ref": "#/$defs/color" },
+            "clayVivid": { "$ref": "#/$defs/color" },
+            "claySoft": { "$ref": "#/$defs/color" },
+            "honey": { "$ref": "#/$defs/color" },
+            "honeyVivid": { "$ref": "#/$defs/color" },
+            "honeySoft": { "$ref": "#/$defs/color" },
+            "plum": { "$ref": "#/$defs/color" },
+            "plumVivid": { "$ref": "#/$defs/color" },
+            "plumSoft": { "$ref": "#/$defs/color" },
+            "teal": { "$ref": "#/$defs/color" },
+            "tealVivid": { "$ref": "#/$defs/color" },
+            "tealSoft": { "$ref": "#/$defs/color" },
+            "rose": { "$ref": "#/$defs/color" },
+            "roseVivid": { "$ref": "#/$defs/color" },
+            "roseSoft": { "$ref": "#/$defs/color" },
+            "slate": { "$ref": "#/$defs/color" },
+            "slateVivid": { "$ref": "#/$defs/color" },
+            "slateSoft": { "$ref": "#/$defs/color" }
           }
         }
       }

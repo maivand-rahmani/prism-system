@@ -1,8 +1,7 @@
 :where(.maivand-plr-ui).maivand-plr-accordion {
   background-color: var(--maivand-plr-color-surface-raised);
-  background-image: var(--maivand-plr-material-paper-fiber);
-  border: 1px solid var(--maivand-plr-color-border-default);
-  border-radius: var(--maivand-plr-radius-md);
+  border-radius: var(--maivand-plr-radius-lg);
+  box-shadow: var(--maivand-plr-shadow-sm);
   display: grid;
   overflow: hidden;
 }
@@ -16,79 +15,63 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-inline-start: 3px solid transparent;
   color: var(--maivand-plr-color-text-primary);
   cursor: pointer;
   display: flex;
   font: inherit;
   font-weight: var(--maivand-plr-typography-weight-semibold);
-  gap: var(--maivand-plr-spacing-scale-2);
+  gap: var(--maivand-plr-spacing-scale-3);
   justify-content: space-between;
-  min-height: 48px;
-  padding: var(--maivand-plr-spacing-scale-3) var(--maivand-plr-spacing-scale-4);
+  min-height: 56px;
+  padding: var(--maivand-plr-spacing-scale-3) var(--maivand-plr-spacing-semantic-inset);
   text-align: start;
-  transition:
-    background var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    border-color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard);
   width: 100%;
+  transition: background-color var(--maivand-plr-motion-duration-fast)
+    var(--maivand-plr-motion-easing-standard);
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-trigger:hover:not(:disabled) {
-  background: var(--maivand-plr-color-surface-sunken);
-}
-:where(.maivand-plr-ui) .maivand-plr-accordion-trigger[data-state="open"] {
-  background: var(--maivand-plr-color-surface-sunken);
-  border-inline-start-color: var(--maivand-plr-color-action-primary);
+  background: color-mix(in srgb, var(--maivand-plr-color-text-primary) 4%, transparent);
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-trigger:focus-visible {
   outline: 3px solid var(--maivand-plr-color-border-focus);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-trigger:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-trigger::after {
-  background: var(--maivand-plr-color-action-primary);
-  border-radius: 100% 0;
-  box-shadow: inset 1px -1px 0 var(--maivand-plr-color-action-primary-text);
+  border-block-end: 2px solid currentColor;
+  border-right: 2px solid currentColor;
   content: "";
   flex: 0 0 auto;
-  height: 9px;
-  transform: rotate(-38deg) scale(0.82);
-  transition:
-    background var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    transform var(--maivand-plr-motion-duration-normal) var(--maivand-plr-motion-easing-entrance);
-  width: 14px;
+  height: 8px;
+  margin-block-start: -4px;
+  opacity: 0.6;
+  transform: rotate(45deg);
+  transition: transform var(--maivand-plr-motion-duration-normal)
+    var(--maivand-plr-motion-easing-entrance);
+  width: 8px;
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-trigger[data-state="open"]::after {
-  transform: rotate(35deg) scale(1.12);
+  transform: translateY(4px) rotate(225deg);
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-content {
-  background-image: var(--maivand-plr-material-paper-fiber);
-  border-inline-start: 1px dashed var(--maivand-plr-color-border-default);
   color: var(--maivand-plr-color-text-secondary);
-  font-size: var(--maivand-plr-typography-size-sm);
-  line-height: var(--maivand-plr-typography-line-height-normal);
-  margin-inline-start: var(--maivand-plr-spacing-scale-4);
-  padding: var(--maivand-plr-spacing-scale-2) var(--maivand-plr-spacing-scale-4)
-    var(--maivand-plr-spacing-scale-4);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  padding: 0 var(--maivand-plr-spacing-semantic-inset) var(--maivand-plr-spacing-semantic-inset);
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-content[data-state="open"] {
-  animation: maivand-plr-accordion-leaf-unfurl var(--maivand-plr-motion-duration-normal)
+  animation: maivand-plr-accordion-in var(--maivand-plr-motion-duration-normal)
     var(--maivand-plr-motion-easing-entrance);
-  transform-origin: top;
 }
 :where(.maivand-plr-ui) .maivand-plr-accordion-content[data-state="closed"] {
   display: none;
 }
-@keyframes maivand-plr-accordion-leaf-unfurl {
+@keyframes maivand-plr-accordion-in {
   from {
     opacity: 0;
-    transform: translateY(-6px) scaleY(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(-8px);
   }
 }

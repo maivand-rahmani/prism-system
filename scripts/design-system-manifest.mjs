@@ -1411,35 +1411,60 @@ function safeStringLeaf(describe) {
   );
 }
 
-const COLOR_SEMANTIC_SHAPE = tokenObject({
-  text: tokenObject({
-    primary: colorLeaf(),
-    secondary: colorLeaf(),
-    muted: colorLeaf(),
-    inverse: colorLeaf(),
-  }),
-  surface: tokenObject({
-    canvas: colorLeaf(),
-    raised: colorLeaf(),
-    sunken: colorLeaf(),
-    inverse: colorLeaf(),
-  }),
-  border: tokenObject({ default: colorLeaf(), strong: colorLeaf(), focus: colorLeaf() }),
-  action: tokenObject({
-    primary: colorLeaf(),
-    primaryHover: colorLeaf(),
-    primaryText: colorLeaf(),
-    secondary: colorLeaf(),
-    secondaryHover: colorLeaf(),
-    secondaryText: colorLeaf(),
-  }),
-  status: tokenObject({
-    info: colorLeaf(),
-    success: colorLeaf(),
-    warning: colorLeaf(),
-    danger: colorLeaf(),
-  }),
-});
+/** The eight optional categorical hues, each with a solid, vivid, and soft tone. */
+const ACCENT_HUES = Object.freeze([
+  "forest",
+  "sky",
+  "clay",
+  "honey",
+  "plum",
+  "teal",
+  "rose",
+  "slate",
+]);
+
+const ACCENT_SHAPE = tokenObject(
+  Object.fromEntries(
+    ACCENT_HUES.flatMap((hue) => [hue, `${hue}Vivid`, `${hue}Soft`]).map((name) => [
+      name,
+      colorLeaf(),
+    ]),
+  ),
+);
+
+const COLOR_SEMANTIC_SHAPE = tokenObject(
+  {
+    text: tokenObject({
+      primary: colorLeaf(),
+      secondary: colorLeaf(),
+      muted: colorLeaf(),
+      inverse: colorLeaf(),
+    }),
+    surface: tokenObject({
+      canvas: colorLeaf(),
+      raised: colorLeaf(),
+      sunken: colorLeaf(),
+      inverse: colorLeaf(),
+    }),
+    border: tokenObject({ default: colorLeaf(), strong: colorLeaf(), focus: colorLeaf() }),
+    action: tokenObject({
+      primary: colorLeaf(),
+      primaryHover: colorLeaf(),
+      primaryText: colorLeaf(),
+      secondary: colorLeaf(),
+      secondaryHover: colorLeaf(),
+      secondaryText: colorLeaf(),
+    }),
+    status: tokenObject({
+      info: colorLeaf(),
+      success: colorLeaf(),
+      warning: colorLeaf(),
+      danger: colorLeaf(),
+    }),
+    accent: ACCENT_SHAPE,
+  },
+  ["text", "surface", "border", "action", "status"],
+);
 
 const TOKEN_SHAPE = Object.freeze({
   themes: tokenObject({
@@ -1450,6 +1475,7 @@ const TOKEN_SHAPE = Object.freeze({
     family: tokenObject(
       {
         sans: safeStringLeaf("a font family list"),
+        display: safeStringLeaf("a font family list"),
         mono: safeStringLeaf("a font family list"),
         handwriting: safeStringLeaf("a font family list"),
       },
@@ -1544,11 +1570,15 @@ const TOKEN_SHAPE = Object.freeze({
       slow: timeLeaf(),
       reduced: timeLeaf(),
     }),
-    easing: tokenObject({
-      standard: safeStringLeaf("an easing function"),
-      entrance: safeStringLeaf("an easing function"),
-      exit: safeStringLeaf("an easing function"),
-    }),
+    easing: tokenObject(
+      {
+        standard: safeStringLeaf("an easing function"),
+        entrance: safeStringLeaf("an easing function"),
+        exit: safeStringLeaf("an easing function"),
+        spring: safeStringLeaf("an easing function"),
+      },
+      ["standard", "entrance", "exit"],
+    ),
   }),
 });
 

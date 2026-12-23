@@ -31,22 +31,30 @@ const EmptyStateRoot = React.forwardRef<HTMLDivElement, EmptyStateProps>(functio
             aria-hidden="true"
             className="maivand-plr-empty-state-illustration"
             focusable="false"
-            viewBox="0 0 68 64"
+            viewBox="0 0 160 120"
           >
-            <path className="maivand-plr-empty-state-page" d="M7.5 6.5h38l14.5 14v37h-52.5z" />
-            <path className="maivand-plr-empty-state-page-fold" d="M45.5 7v13.5H59" />
-            <path className="maivand-plr-empty-state-rule" d="M15.5 27h15m-15 8h13m-13 8h9" />
-            <path className="maivand-plr-empty-state-stem" d="M38.5 52c.5-9 3.5-17 7-24" />
+            <ellipse className="maivand-plr-empty-state-ground" cx="80" cy="104" rx="62" ry="9" />
+            <circle className="maivand-plr-empty-state-sun" cx="118" cy="30" r="13" />
             <path
-              className="maivand-plr-empty-state-leaf maivand-plr-empty-state-leaf-left"
-              d="M42 38c-8 .5-12-3-12-8 7-2 11 1 12 8Z"
+              className="maivand-plr-empty-state-cover"
+              d="M20 36q0-6 6-6h108q6 0 6 6v58q0 6-6 6H86q-3 0-6 3-3-3-6-3H26q-6 0-6-6Z"
             />
-            <path className="maivand-plr-empty-state-leaf-vein" d="m32 31 9 6" />
             <path
-              className="maivand-plr-empty-state-leaf maivand-plr-empty-state-leaf-right"
-              d="M44 32c1-7 6-11 12-9-1 7-4 10-12 9Z"
+              className="maivand-plr-empty-state-page"
+              d="M28 28c18-5 38-4 52 6v62c-14-9-34-10-52-6Z"
             />
-            <path className="maivand-plr-empty-state-leaf-vein" d="m45 31 9-6" />
+            <path
+              className="maivand-plr-empty-state-page"
+              d="M132 28c-18-5-38-4-52 6v62c14-9 34-10 52-6Z"
+            />
+            <path
+              className="maivand-plr-empty-state-line"
+              d="M38 44c10-2 21-1 31 3M38 56c10-2 21-1 31 3M38 68c7-1.5 13-1.5 19 0"
+            />
+            <path
+              className="maivand-plr-empty-state-ribbon"
+              d="M106 24.5c5-.6 9-.5 13 .2v34l-6.5-6-6.5 5Z"
+            />
           </svg>
           {props.children}
         </>

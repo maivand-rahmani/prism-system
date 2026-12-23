@@ -1,33 +1,19 @@
 :where(.maivand-plr-ui).maivand-plr-link {
-  color: var(--maivand-plr-color-action-primary);
-  font: inherit;
-  text-decoration-line: underline;
-  text-decoration-color: var(--maivand-plr-color-action-primary);
-  text-decoration-style: wavy;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  color: var(--maivand-plr-color-action-secondary-text);
+  font-weight: var(--maivand-plr-typography-weight-medium);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset: 0.22em;
   transition:
-    color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
     text-decoration-color var(--maivand-plr-motion-duration-fast)
       var(--maivand-plr-motion-easing-standard),
-    text-decoration-thickness var(--maivand-plr-motion-duration-fast)
-      var(--maivand-plr-motion-easing-standard),
-    text-underline-offset var(--maivand-plr-motion-duration-fast)
-      var(--maivand-plr-motion-easing-standard);
+    color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard);
 }
 :where(.maivand-plr-ui).maivand-plr-link:hover {
-  color: var(--maivand-plr-color-action-primary-hover);
-  text-decoration-color: var(--maivand-plr-color-action-primary-hover);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.28em;
+  text-decoration-color: currentColor;
 }
 :where(.maivand-plr-ui).maivand-plr-link:focus-visible {
+  border-radius: 4px;
   outline: 3px solid var(--maivand-plr-color-border-focus);
   outline-offset: 2px;
-  border-radius: var(--maivand-plr-radius-sm);
-}
-@media (prefers-reduced-motion: reduce) {
-  :where(.maivand-plr-ui).maivand-plr-link {
-    transition-duration: var(--maivand-plr-motion-duration-reduced) !important;
-  }
 }

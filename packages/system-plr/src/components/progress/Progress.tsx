@@ -1,9 +1,16 @@
 import * as React from "react";
-import { cn, type ProgressProps } from "@prism-system/ui-core";
+import { cn, type ProgressProps as CoreProgressProps } from "@prism-system/ui-core";
 
-export type { ProgressProps };
+export type ProgressAccent =
+  "forest" | "sky" | "clay" | "honey" | "plum" | "teal" | "rose" | "slate";
+export type ProgressProps = CoreProgressProps & {
+  /** Color family of the bar. Defaults to forest. */
+  accent?: ProgressAccent;
+};
+
+/** A labeled measure of work done. Omit `value` while the amount is unknown. */
 export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(function Progress(
-  { value, max = 100, className, ...props },
+  { value, max = 100, accent, className, style, ...props },
   ref,
 ) {
   const isDeterminate = typeof value === "number" && Number.isFinite(value);
@@ -24,6 +31,14 @@ export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(function
         !isDeterminate && "maivand-plr-progress-indeterminate",
         className,
       )}
+      style={
+        accent
+          ? ({
+              "--maivand-plr-progress-color": `var(--maivand-plr-color-accent-${accent}-vivid)`,
+              ...style,
+            } as React.CSSProperties)
+          : style
+      }
       {...props}
     >
       <span
