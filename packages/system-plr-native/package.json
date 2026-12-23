@@ -1,7 +1,7 @@
 {
   "name": "@prism-system/ui-system-plr-native",
-  "version": "0.0.0",
-  "description": "Plan Like Rahmani for React Native \u2014 native tokens generated from the web system's token source, with native component implementations.",
+  "version": "0.1.0",
+  "description": "Plan Like Rahmani for React Native — native tokens generated from the web system's token source, with native component implementations.",
   "license": "MIT",
   "prismSystem": {
     "name": "Plan Like Rahmani",

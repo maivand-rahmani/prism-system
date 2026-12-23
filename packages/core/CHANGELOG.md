@@ -1,5 +1,51 @@
 # Changelog — @prism-system/ui-core
 
+## 3.3.0
+
+### Minor Changes
+
+- 909857f: Components follow the direction of the page. Select, Tabs, RadioGroup, DropdownMenu,
+  ToggleGroup, and Toolbar no longer write `dir="ltr"` into a right-to-left page; their arrow
+  keys and popups use the direction around them and react when it changes. An explicit `dir`
+  still wins. TreeView swaps its horizontal arrow keys in right-to-left content.
+
+  In System PLR, `DirectionProvider` still sets the direction for everything inside it, and
+  without it a component also follows a `dir` set on a part of the page.
+
+  The ES module build is split per component, icon, and System PLR product file, so an application ships only what it
+  imports: one `Button` costs about 2 KB of compressed JavaScript instead of 83 KB. Every
+  public import, the CommonJS build, and the stylesheet stay the same.
+
+  In Next.js a Server Component that imports from a system ships only the components it renders.
+  Turbopack and webpack find client code differently, so the package root, `./icons`, and
+  `./product` now have a second ES form for webpack, chosen by the `webpack` export condition.
+
+  The published types name every package they use in `dependencies`, so they also resolve in an
+  install without hoisting.
+
+  `@prism-system/ui-core` adds `ToggleGroupRoot`, `ToolbarRoot`, `ToolbarToggleGroupRoot`, and
+  `logicalKey`.
+
+- 2bec091: Add `@prism-system/contract`, the platform-neutral half of Prism: component and icon
+  vocabulary, native expectations, shared semantic props, the token engine with web and React
+  Native output, and the shared catalog and recipe metadata shapes.
+
+  `@prism-system/ui-core` now takes the vocabulary and the shared value types from it. Every
+  existing export of `@prism-system/ui-core` keeps its name, type, and value, so web consumers
+  change nothing.
+
+  The token source accepts optional `themes.*.color.accent`, `typography.family.display`, and
+  `motion.easing.spring` entries. Both themes must declare the same colors.
+
+### Patch Changes
+
+- Updated dependencies [5222022]
+- Updated dependencies [b904e5d]
+- Updated dependencies [5222022]
+- Updated dependencies [2bec091]
+- Updated dependencies [238b2cb]
+  - @prism-system/contract@0.1.0
+
 ## 3.2.0
 
 ### Minor Changes

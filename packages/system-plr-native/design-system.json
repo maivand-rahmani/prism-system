@@ -8,7 +8,7 @@
   "system": "system-plr",
   "name": "Plan Like Rahmani",
   "package": "@prism-system/ui-system-plr-native",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -502,7 +502,7 @@
     },
     "source": {
       "package": "@prism-system/ui-system-plr",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "fingerprint": "fnv1a64-e49c32e1f366378f"
     }
   },

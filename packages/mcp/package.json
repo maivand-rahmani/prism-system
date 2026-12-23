@@ -1,6 +1,6 @@
 {
   "name": "@prism-system/mcp",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "MCP server for Prism design systems: lets a coding agent read the components, tokens, icons, recipes, and diagnostics that a project really has installed. Read-only by default.",
   "license": "MIT",
   "repository": {

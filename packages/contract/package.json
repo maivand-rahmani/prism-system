@@ -1,6 +1,6 @@
 {
   "name": "@prism-system/contract",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Platform-neutral Prism contract: component vocabulary, shared semantic props, platform support, token engine, and the shared catalog shape. No DOM, CSS, Radix, or React Native dependency.",
   "license": "MIT",
   "repository": {

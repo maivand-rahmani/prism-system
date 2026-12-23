@@ -67,7 +67,7 @@ export const DesignSystem = defineDesignSystem({
   id: "system-plr",
   name: "Plan Like Rahmani",
   packageName: "@prism-system/ui-system-plr",
-  version: "0.5.0",
+  version: "0.6.0",
   contractVersion: 4,
   components: {
     Button,
