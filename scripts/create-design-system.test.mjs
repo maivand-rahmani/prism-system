@@ -42,6 +42,14 @@ test("the generated package is built from the given tokens", () => {
   assert.deepEqual(JSON.parse(packageFile("tokens.source.json")), tokens);
   assert.match(packageFile("src/styles/tokens.css"), /-from-tokens-color-border-focus: #123456;/);
   assert.match(packageFile("src/tokens/index.ts"), /"primary": "#123456"/);
+
+  // `ds:check` reads each folder's barrel, so `export *` there fails a new system.
+  const { components } = JSON.parse(packageFile("design-system.json"));
+  for (const name of Object.keys(components)) {
+    const folder = name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+    const barrel = packageFile(`src/components/${folder}/index.ts`);
+    assert.match(barrel, new RegExp(`export \\{[^}]*\\b${name}\\b`), name);
+  }
 });
 
 test("an invalid token source stops the command before anything is written", () => {
