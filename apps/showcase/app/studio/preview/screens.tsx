@@ -409,7 +409,7 @@ function InboxScreen(props: ScreenProps) {
                     <Parts.Fallback>{sender.slice(0, 1)}</Parts.Fallback>
                   </Parts>
                 )}
-                <div>
+                <div className="preview-message-text">
                   <Text>{sender}</Text>
                   <Heading level={2}>{subject}</Heading>
                   <Text>{text}</Text>
