@@ -1936,12 +1936,22 @@ button.maivand-plr-steps-button {
 }
 :where(.maivand-plr-ui) .maivand-plr-sky-cloud[data-cloud="1"] {
   animation: maivand-plr-drift 70s linear infinite alternate;
-  left: 46%;
+  inset-inline-start: 46%;
   top: 17%;
+}
+/* A hero carries more words, so its first cloud keeps to the far top corner. */
+:where(.maivand-plr-ui).maivand-plr-sky[data-size="hero"] .maivand-plr-sky-cloud[data-cloud="1"] {
+  inset-inline-start: 74%;
+  top: 5%;
+}
+@media (max-width: 40rem) {
+  :where(.maivand-plr-ui).maivand-plr-sky[data-size="hero"] .maivand-plr-sky-cloud[data-cloud="1"] {
+    display: none;
+  }
 }
 :where(.maivand-plr-ui) .maivand-plr-sky-cloud[data-cloud="2"] {
   animation: maivand-plr-drift 95s linear infinite alternate-reverse;
-  left: 74%;
+  inset-inline-start: 74%;
   top: 34%;
   transform: scale(0.7);
 }
