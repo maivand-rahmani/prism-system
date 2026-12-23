@@ -96,7 +96,10 @@ const mockCore = {
   AlertDialogPrimitive,
   PopoverPrimitive,
   ToggleGroupPrimitive,
+  ToggleGroupRoot: ToggleGroupPrimitive.Root,
   ToolbarPrimitive,
+  ToolbarRoot: ToolbarPrimitive.Root,
+  ToolbarToggleGroupRoot: ToolbarPrimitive.ToggleGroup,
   cn: (...inputs) => inputs.filter(Boolean).join(" "),
 };
 
