@@ -35,6 +35,7 @@
     "quality:engines": "pnpm --filter @prism-system/quality engines",
     "quality:visual": "pnpm --filter @prism-system/quality visual",
     "quality:apps": "pnpm --filter @prism-system/quality apps",
+    "quality:native": "pnpm --filter @prism-system/ui-system-plr-native test:native",
     "quality:next": "pnpm --filter @prism-system/quality next-consumer",
     "quality:expo": "pnpm --filter @prism-system/quality expo-consumer",
     "changeset": "changeset",

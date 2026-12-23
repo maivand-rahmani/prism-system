@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Prism Gallery",
+    "slug": "prism-native-gallery",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "dev.prism.gallery", "supportsTablet": true },
+    "android": { "package": "dev.prism.gallery" }
+  }
+}
