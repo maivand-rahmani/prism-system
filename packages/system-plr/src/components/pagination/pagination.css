@@ -85,17 +85,18 @@
 :where(.maivand-plr-ui) .maivand-plr-pagination-next:hover::after {
   transform: translateX(2px) rotate(135deg);
 }
+/* The logical corner is mirrored already, so the turn is the opposite one. */
 :where(.maivand-plr-ui):dir(rtl) .maivand-plr-pagination-previous::before {
-  transform: rotate(135deg);
+  transform: rotate(45deg);
 }
 :where(.maivand-plr-ui):dir(rtl) .maivand-plr-pagination-next::after {
-  transform: rotate(-45deg);
+  transform: rotate(-135deg);
 }
 :where(.maivand-plr-ui):dir(rtl) .maivand-plr-pagination-previous:hover::before {
-  transform: translateX(2px) rotate(135deg);
+  transform: translateX(2px) rotate(45deg);
 }
 :where(.maivand-plr-ui):dir(rtl) .maivand-plr-pagination-next:hover::after {
-  transform: translateX(-2px) rotate(-45deg);
+  transform: translateX(-2px) rotate(-135deg);
 }
 :where(.maivand-plr-ui) .maivand-plr-pagination-current {
   animation: maivand-plr-pagination-stamp var(--maivand-plr-motion-duration-normal)

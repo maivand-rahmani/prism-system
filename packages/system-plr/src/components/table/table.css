@@ -38,6 +38,11 @@
 :where(.maivand-plr-ui) .maivand-plr-table-head {
   border-block-end: 2px solid var(--maivand-plr-color-border-strong);
 }
+/* A row header names its row, so it reads like the cells beside it. */
+:where(.maivand-plr-ui) .maivand-plr-table-head[scope="row"] {
+  background: none;
+  border-block-end: 1px solid var(--maivand-plr-color-border-default);
+}
 :where(.maivand-plr-ui) .maivand-plr-table-footer .maivand-plr-table-cell {
   background: color-mix(
     in srgb,
