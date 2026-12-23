@@ -1,0 +1,6 @@
+/**
+ * {{NATIVE_PACKAGE_NAME}} — {{SYSTEM_NAME}} for React Native.
+ */
+export * from "./components/index.js";
+export { DesignSystem } from "./design-system.js";
+export { {{NATIVE_TOKENS_EXPORT}} } from "./tokens/index.js";

@@ -26,6 +26,10 @@
  *   next.config.mjs   marked `transpilePackages` block carrying core plus every
  *                     registered package, with unrelated config preserved.
  *
+ * The native gallery takes part in one file: `package.json` gets every native
+ * package that stands next to a registered web package. The gallery chooses the
+ * system on show itself (`PRISM_SYSTEM`), and it is optional.
+ *
  * Safety model:
  *   - `planAppIntegration` only reads. `applyAppIntegration` writes.
  *   - `rollbackAppIntegration` restores the exact bytes captured during apply,
@@ -46,6 +50,8 @@
 
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+
+import { NATIVE_PACKAGE_SUFFIX } from "../packages/contract/src/catalog/native-manifest.js";
 
 /** Marker on fully tool-owned files (for example `app/registry.ts`). */
 export const TOOL_OWNED_MARKER = "// @prism-system:tool-owned";
@@ -86,6 +92,9 @@ export const APP_TARGETS = Object.freeze([
     extensions: false,
   }),
 ]);
+
+/** The Expo gallery; only its dependencies follow the registry. */
+export const NATIVE_GALLERY = Object.freeze({ name: "native-gallery", dir: "native-gallery" });
 
 const SYSTEM_ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const IDENTIFIER_PATTERN = /^[A-Za-z_$][\w$]*$/;
@@ -491,7 +500,9 @@ function buildRegistrySource(entries) {
     (entry) =>
       `  { ...${entry.alias}, uiClass: ${JSON.stringify(entry.uiClass)}, tokens: ${
         entry.tokensExport
-      }, manifest: ${toManifestAlias(entry.alias)} },`,
+      }, manifest: ${toManifestAlias(entry.alias)}, nativePackage: ${JSON.stringify(
+        entry.nativePackage ?? null,
+      )} },`,
   );
 
   return [
@@ -625,6 +636,8 @@ function buildRegistrySource(entries) {
     "  manifest: RegisteredManifest;",
     "  uiClass: string;",
     "  tokens: TokenSet;",
+    "  /** The React Native package of the same system. A web app names it and never imports it. */",
+    "  nativePackage: string | null;",
     "};",
     "",
     "/** Every registered system, in stable ascending id order. */",
@@ -1054,6 +1067,10 @@ function computeNextConfig(existing, packages, relativePath) {
   return { after: migrateNextConfig(existing, packages, relativePath), source: "migrate" };
 }
 
+/** The order package managers keep, so a sync changes only the lines it is about. */
+const sortByName = (dependencies) =>
+  Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => (a < b ? -1 : 1)));
+
 function buildAppPackageJson(existing, target, entries) {
   const json = existing === null ? {} : JSON.parse(stripBom(existing));
   if (!isPlainObject(json)) {
@@ -1087,12 +1104,48 @@ function buildAppPackageJson(existing, target, entries) {
       typecheck: "tsc --noEmit",
     };
   }
-  if (Object.keys(dependencies).length > 0) pkg.dependencies = dependencies;
+  if (Object.keys(dependencies).length > 0) pkg.dependencies = sortByName(dependencies);
   else delete pkg.dependencies;
   if (Object.keys(devDependencies).length > 0) pkg.devDependencies = devDependencies;
   else delete pkg.devDependencies;
 
   return { after: `${JSON.stringify(pkg, null, 2)}\n`, source: "update" };
+}
+
+/** Reconcile the native system packages of the gallery; everything else stays. */
+function buildGalleryPackageJson(existing, packages) {
+  const pkg = JSON.parse(stripBom(existing));
+  const isSystem = (name) => isManagedPrismPackage(name) && name.endsWith(NATIVE_PACKAGE_SUFFIX);
+  const kept = Object.entries(pkg.dependencies ?? {}).filter(([name]) => !isSystem(name));
+  const systems = packages.map((name) => [name, "workspace:*"]);
+  pkg.dependencies = sortByName(Object.fromEntries([...kept, ...systems]));
+  return { after: `${JSON.stringify(pkg, null, 2)}\n`, source: "update" };
+}
+
+/** The React Native package next to a registered web package, or `null`. */
+function findNativePackage(root, entry) {
+  const webDir = resolvePackageDirectory(root, entry);
+  return webDir && existsSync(join(`${webDir}${NATIVE_PACKAGE_SUFFIX}`, "package.json"))
+    ? `${entry.packageName}${NATIVE_PACKAGE_SUFFIX}`
+    : null;
+}
+
+/** The gallery's file plan, or nothing when the root has no gallery. */
+async function planNativeGallery({ root, entries, prettier }) {
+  const path = join(root, "apps", NATIVE_GALLERY.dir, "package.json");
+  if (!existsSync(path)) return [];
+  const packages = entries.flatMap(({ nativePackage }) => nativePackage ?? []);
+  const compute = (existing) => buildGalleryPackageJson(existing, packages);
+  return [
+    await buildFilePlan({
+      root,
+      target: NATIVE_GALLERY,
+      kind: "package-json",
+      path,
+      compute,
+      prettier,
+    }),
+  ];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1223,12 +1276,17 @@ export async function planAppIntegration({ manifest, root, catalog } = {}) {
     );
   }
 
-  const entries = await prepareEntriesWithExtensions(manifest, resolvedRoot, catalog);
+  const prepared = await prepareEntriesWithExtensions(manifest, resolvedRoot, catalog);
+  const entries = prepared.map((entry) => ({
+    ...entry,
+    nativePackage: findNativePackage(resolvedRoot, entry),
+  }));
   const prettier = await loadPrettier();
   const files = [];
   for (const target of APP_TARGETS) {
     files.push(...(await planAppFiles({ root: resolvedRoot, target, entries, prettier })));
   }
+  files.push(...(await planNativeGallery({ root: resolvedRoot, entries, prettier })));
   return { status: "planned", reason: null, files };
 }
 

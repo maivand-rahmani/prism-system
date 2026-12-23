@@ -1,6 +1,6 @@
 import type { ComponentName } from "@prism-system/contract";
 import { usePrismTheme } from "@prism-system/native-core";
-import { Heading, Text } from "@prism-system/ui-system-plr-native";
+import { Heading, Text } from "prism:system";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 

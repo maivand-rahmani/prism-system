@@ -61,6 +61,10 @@ import {
   MANIFEST_EXPORT_TARGET,
   missingRequiredPackageFiles,
 } from "./design-system-manifest.mjs";
+import {
+  NATIVE_REQUIRED_PACKAGE_FILES,
+  findNativePackageDir,
+} from "./native-design-system-manifest.mjs";
 import { syncDesignSystemVersions } from "./sync-design-system-versions.mjs";
 
 /** Files every published tarball must contain (pnpm pack prefixes `package/`). */
@@ -177,9 +181,10 @@ export function defaultBumpFor(currentVersion) {
   return parsed.major === 0 ? "major" : "patch";
 }
 
-/** Deterministic changeset body for one package. */
-export function renderChangeset(packageName, bump, summary) {
-  return ["---", `${JSON.stringify(packageName)}: ${bump}`, "---", "", summary, ""].join("\n");
+/** Deterministic changeset body for one package, or for both platforms of one system. */
+export function renderChangeset(packageNames, bump, summary) {
+  const lines = [packageNames].flat().map((name) => `${JSON.stringify(name)}: ${bump}`);
+  return ["---", ...lines, "---", "", summary, ""].join("\n");
 }
 
 /** Write a file through a temporary sibling so a failure never leaves a partial file. */
@@ -306,7 +311,8 @@ function readTarballFile(tarballPath, entry) {
  * cannot be read, or the shipped `./manifest` export target is not the exact
  * manifest file, the release is blocked rather than assumed good.
  */
-export function inspectTarball(tarballPath) {
+export function inspectTarball(tarballPath, { platform = "web" } = {}) {
+  const isNative = platform === "native";
   const result = spawnSync("tar", ["-tzf", tarballPath], { encoding: "utf8" });
   if (result.error) {
     return { ok: false, detail: `could not inspect tarball: ${result.error.message}` };
@@ -318,7 +324,12 @@ export function inspectTarball(tarballPath) {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
-  const missing = REQUIRED_TARBALL_FILES.filter((file) => !entries.includes(file));
+  const required = isNative
+    ? NATIVE_REQUIRED_PACKAGE_FILES.filter((file) => file !== "dist").map(
+        (file) => `package/${file}`,
+      )
+    : REQUIRED_TARBALL_FILES;
+  const missing = required.filter((file) => !entries.includes(file));
   if (!entries.some((entry) => entry.startsWith("package/dist/"))) {
     missing.push("package/dist/*");
   }
@@ -353,7 +364,7 @@ export function inspectTarball(tarballPath) {
   if (!entries.includes(targetEntry)) {
     return { ok: false, detail: `tarball is missing the manifest target ${targetEntry}` };
   }
-  const missingFiles = missingRequiredPackageFiles(pkg);
+  const missingFiles = isNative ? [] : missingRequiredPackageFiles(pkg);
   if (missingFiles.length > 0) {
     return {
       ok: false,
@@ -367,7 +378,7 @@ export function inspectTarball(tarballPath) {
  * Pack the package into a temporary directory outside it, inspect the tarball
  * contents, then remove the temporary artifacts. Never publishes.
  */
-function runPackCheck({ root, packageDir }) {
+function runPackCheck({ root, packageDir, platform }) {
   const binary = packageManagerBinary(root);
   let tempDir = null;
   try {
@@ -390,7 +401,7 @@ function runPackCheck({ root, packageDir }) {
     if (tarballs.length === 0) {
       return { status: "failed", detail: "pnpm pack reported success but produced no tarball." };
     }
-    const inspection = inspectTarball(join(tempDir, tarballs[0]));
+    const inspection = inspectTarball(join(tempDir, tarballs[0]), { platform });
     if (!inspection.ok) {
       return { status: "failed", detail: inspection.detail };
     }
@@ -522,6 +533,19 @@ export async function prepareRelease(options = {}) {
   // names this package is reused, and the highest bump wins. Existing entries
   // are never downgraded, rewritten, or deleted.
   const existing = findPackageChangesets(changesetDir, packageName);
+  // The React Native package is released with its web package: both come from one
+  // token source, and a released half would differ from the other one.
+  const nativeDir = findNativePackageDir(packageDir);
+  const nativeName = nativeDir && readJsonFile(join(nativeDir, "package.json")).name;
+  const nativePending =
+    nativeName !== null && findPackageChangesets(changesetDir, nativeName).length === 0;
+  if (existing.length > 0 && nativePending) {
+    return blocked(base, [
+      `${packageName} has a changeset and ${nativeName} has none. Name both packages in ` +
+        `${toPosixRelative(root, existing[0].path)}, or add one with "pnpm changeset".`,
+    ]);
+  }
+  const releasedNames = nativePending ? [packageName, nativeName] : [packageName];
   const reuseEntries = existing.map((item) => ({
     path: item.path,
     relativePath: toPosixRelative(root, item.path),
@@ -565,7 +589,7 @@ export async function prepareRelease(options = {}) {
       join(changesetDir, `${id}-release.md`),
       `Release changeset for "${id}"`,
     );
-    const content = renderChangeset(packageName, bump, summary);
+    const content = renderChangeset(releasedNames, bump, summary);
     if (existsSync(changesetPath)) {
       if (readFileSync(changesetPath, "utf8") !== content) {
         return blocked(base, [
@@ -621,7 +645,14 @@ export async function prepareRelease(options = {}) {
       status: "verified",
       detail: "package build passed during validation",
     };
-    pack = runPackCheck({ root, packageDir });
+    pack = runPackCheck({ root, packageDir, platform: "web" });
+    if (pack.status !== "failed" && nativeDir) {
+      const native = runPackCheck({ root, packageDir: nativeDir, platform: "native" });
+      pack = {
+        status: native.status,
+        detail: native.status === "failed" ? native.detail : `${pack.detail}; ${native.detail}`,
+      };
+    }
     if (pack.status === "failed") {
       return blocked(base, [pack.detail], {
         validation,
@@ -637,7 +668,7 @@ export async function prepareRelease(options = {}) {
 
   if (changeset.action === "created") {
     try {
-      writeFileAtomic(changeset.path, renderChangeset(packageName, bump, summary));
+      writeFileAtomic(changeset.path, renderChangeset(releasedNames, bump, summary));
     } catch (error) {
       return blocked(base, [`Could not write ${changeset.relativePath}: ${error.message}`], {
         validation,

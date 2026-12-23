@@ -8,7 +8,7 @@ import {
   Skeleton,
   Spinner,
   Stack,
-} from "@prism-system/ui-system-plr-native";
+} from "prism:system";
 import { useState } from "react";
 
 import { Example } from "../Example";

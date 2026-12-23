@@ -1,5 +1,5 @@
 import { usePrismTheme } from "@prism-system/native-core";
-import { Button, Container, Heading, Toast } from "@prism-system/ui-system-plr-native";
+import { Button, Container, Heading, Toast } from "prism:system";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

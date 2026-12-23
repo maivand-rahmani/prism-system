@@ -1,6 +1,6 @@
 import type { HeadingLevel } from "@prism-system/contract";
 import { PrismProvider, usePrismTheme } from "@prism-system/native-core";
-import { Heading, Stack, Text } from "@prism-system/ui-system-plr-native";
+import { Heading, Stack, Text } from "prism:system";
 
 import { Example } from "../Example";
 
@@ -32,7 +32,10 @@ export function TypeScreen() {
           <Text size="xs" tone="muted">
             Extra small text is for a date or a source.
           </Text>
-          <Text variant="handwriting">Handwriting is for personal notes.</Text>
+          {/* Only a system with a handwriting family has this variant. */}
+          {tokens.typography.family.handwriting ? (
+            <Text variant="handwriting">Handwriting is for personal notes.</Text>
+          ) : null}
         </Stack>
       </Example>
       <Example shows={["Text"]} title="Scripts and direction">

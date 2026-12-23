@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { assert } from "../lib/consumer.mjs";
-import { ROOT } from "../lib/packed.mjs";
+import { ROOT, registeredSystems } from "../lib/packed.mjs";
 import { CHECKS } from "./coverage.mjs";
 import { openSession, until } from "./driver.mjs";
 
@@ -22,6 +22,10 @@ const [platform, appPath] = process.argv.slice(2);
 assert(["ios", "android"].includes(platform) && appPath, "Usage: e2e.mjs <ios|android> <app>");
 const isIos = platform === "ios";
 const APP_ID = "dev.prism.gallery";
+/** The same variable that `metro.config.js` of the gallery reads during the build. */
+const systemId = process.env.PRISM_SYSTEM || "system-plr";
+const systemName = registeredSystems().find((system) => system.id === systemId)?.name;
+assert(systemName, `PRISM_SYSTEM="${systemId}" is not in config/design-systems.json`);
 const report = join(ROOT, "quality", "report", `native-${platform}`);
 mkdirSync(report, { recursive: true });
 
@@ -108,7 +112,7 @@ async function checked(element) {
 /** Each name must exist in `coverage.mjs`, which says what the check proves. */
 const RUN = {
   async launch() {
-    await named("Plan Like Rahmani");
+    await named(systemName);
     await shot("home");
   },
 

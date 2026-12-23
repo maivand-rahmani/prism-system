@@ -1,0 +1,260 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/native-design-system.source.schema.json",
+  "schemaVersion": 1,
+  "platform": "native",
+  "contractVersion": 4,
+  "name": "{{SYSTEM_NAME}}",
+  "entrypoints": {
+    ".": {
+      "source": "./src/index.ts",
+      "requires": ["react-native", "react-native-safe-area-context"]
+    },
+    "./icons": {
+      "source": "./src/icons/index.ts",
+      "requires": ["react-native", "react-native-svg", "lucide-react-native"]
+    }
+  },
+  "components": {
+    "Button": {
+      "variants": ["primary", "secondary", "outline", "ghost", "destructive", "link"],
+      "sizes": ["sm", "md", "lg", "icon"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Input": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Textarea": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Card": {
+      "variants": ["default", "muted", "outline", "elevated", "interactive"],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render"]
+    },
+    "Badge": {
+      "variants": ["default", "secondary", "success", "warning", "danger", "info", "outline"],
+      "sizes": ["sm", "md"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Checkbox": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "RadioGroup": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Item"],
+      "verified": ["types", "render"]
+    },
+    "Switch": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Select": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": ["Trigger", "Value", "Content", "Group", "Label", "Item", "Separator"],
+      "verified": ["types", "render"]
+    },
+    "Tabs": {
+      "variants": [],
+      "sizes": [],
+      "members": ["List", "Trigger", "Content"],
+      "verified": ["types", "render"]
+    },
+    "Dialog": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Trigger", "Content", "Header", "Footer", "Title", "Description", "Close"],
+      "verified": ["types", "render"]
+    },
+    "Separator": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Heading": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Text": {
+      "variants": [],
+      "sizes": ["xs", "sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Link": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Container": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Stack": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "FormField": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Label", "Control", "Description", "Error"],
+      "verified": ["types", "render"]
+    },
+    "Center": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Cluster": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "AspectRatio": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "NumberField": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Slider": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Section": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Header", "Title", "Description", "Content", "Footer"],
+      "verified": ["types", "render"]
+    },
+    "Alert": {
+      "variants": ["info", "success", "warning", "danger"],
+      "sizes": [],
+      "members": ["Title", "Description"],
+      "verified": ["types", "render"]
+    },
+    "Progress": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Skeleton": {
+      "variants": [],
+      "sizes": [],
+      "members": [],
+      "verified": ["types", "render"]
+    },
+    "Toast": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Provider", "Viewport", "Root", "Title", "Description", "Action", "Close"],
+      "verified": ["types", "render"]
+    },
+    "Avatar": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Image", "Fallback"],
+      "verified": ["types", "render"]
+    },
+    "EmptyState": {
+      "variants": [],
+      "sizes": [],
+      "members": ["Title", "Description", "Action"],
+      "verified": ["types", "render"]
+    },
+    "Spinner": {
+      "variants": [],
+      "sizes": ["sm", "md", "lg"],
+      "members": [],
+      "verified": ["types", "render"]
+    }
+  },
+  "icons": {
+    "entrypoint": "./icons",
+    "names": [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "ChevronLeft",
+      "ChevronRight",
+      "ChevronUp",
+      "ChevronDown",
+      "Menu",
+      "Home",
+      "Plus",
+      "Minus",
+      "Close",
+      "Check",
+      "Search",
+      "Filter",
+      "Settings",
+      "Edit",
+      "Trash",
+      "Copy",
+      "Download",
+      "Upload",
+      "Share",
+      "Link",
+      "ExternalLink",
+      "File",
+      "Folder",
+      "Image",
+      "Calendar",
+      "Clock",
+      "Info",
+      "Help",
+      "Warning",
+      "Error",
+      "Success",
+      "Loading",
+      "Eye",
+      "EyeOff",
+      "Lock",
+      "Unlock",
+      "User",
+      "Users",
+      "Mail",
+      "Bell",
+      "Heart",
+      "Star",
+      "MoreHorizontal",
+      "MoreVertical",
+      "Refresh",
+      "LogOut"
+    ]
+  }
+}

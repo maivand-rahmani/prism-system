@@ -20,6 +20,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { chosenFill } from "../internal/color.js";
 import { Glyph } from "../internal/glyph.js";
 import { DISABLED_OPACITY, TOUCH_TARGET, focusRing } from "../internal/layout.js";
 import { createRequiredContext } from "../internal/required-context.js";
@@ -100,9 +101,10 @@ function ChoiceRow({
 }
 
 function markStyle(
-  { colors }: NativeTheme,
+  theme: NativeTheme,
   { filled, invalid, pressed }: Record<"filled" | "invalid" | "pressed", boolean>,
 ): ViewStyle {
+  const { colors } = theme;
   return {
     alignItems: "center",
     justifyContent: "center",
@@ -111,7 +113,7 @@ function markStyle(
     backgroundColor: filled
       ? invalid
         ? colors.status.danger
-        : (colors.accent?.forest ?? colors.action.primary)
+        : chosenFill(theme)
       : pressed
         ? colors.surface.sunken
         : colors.surface.raised,
@@ -341,9 +343,7 @@ export function Switch({
             flexShrink: 0,
             padding: THUMB_INSET,
             borderRadius: tokens.radius.full,
-            backgroundColor: checked
-              ? (colors.accent?.forest ?? colors.action.primary)
-              : colors.border.strong,
+            backgroundColor: checked ? chosenFill(theme) : colors.border.strong,
             ...(field.invalid && { boxShadow: `0 0 0 2px ${colors.status.danger}` }),
           }}
         >

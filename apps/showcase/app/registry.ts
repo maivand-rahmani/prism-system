@@ -135,13 +135,33 @@ export type RegisteredSystem = Omit<DesignSystem, "components"> & {
   manifest: RegisteredManifest;
   uiClass: string;
   tokens: TokenSet;
+  /** The React Native package of the same system. A web app names it and never imports it. */
+  nativePackage: string | null;
 };
 
 /** Every registered system, in stable ascending id order. */
 export const registeredSystems = [
-  { ...SystemA, uiClass: "maivand-a-ui", tokens: systemATokens, manifest: systemAManifest },
-  { ...SystemB, uiClass: "maivand-b-ui", tokens: systemBTokens, manifest: systemBManifest },
-  { ...SystemPlr, uiClass: "maivand-plr-ui", tokens: systemPlrTokens, manifest: systemPlrManifest },
+  {
+    ...SystemA,
+    uiClass: "maivand-a-ui",
+    tokens: systemATokens,
+    manifest: systemAManifest,
+    nativePackage: null,
+  },
+  {
+    ...SystemB,
+    uiClass: "maivand-b-ui",
+    tokens: systemBTokens,
+    manifest: systemBManifest,
+    nativePackage: null,
+  },
+  {
+    ...SystemPlr,
+    uiClass: "maivand-plr-ui",
+    tokens: systemPlrTokens,
+    manifest: systemPlrManifest,
+    nativePackage: "@prism-system/ui-system-plr-native",
+  },
 ] as unknown as readonly RegisteredSystem[];
 
 export const systemRegistry = createDesignSystemRegistry(

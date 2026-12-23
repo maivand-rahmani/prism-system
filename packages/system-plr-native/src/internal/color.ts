@@ -35,3 +35,7 @@ export function statusLook({ colors }: NativeTheme, status: keyof typeof ACCENT)
     fill: accent?.[`${ACCENT[status]}Soft`] ?? tint(color, 0.14, colors.surface.raised),
   };
 }
+
+/** Fill of a chosen checkbox, radio button, or switch. */
+export const chosenFill = ({ colors }: NativeTheme) =>
+  colors.accent?.forest ?? colors.action.primary;

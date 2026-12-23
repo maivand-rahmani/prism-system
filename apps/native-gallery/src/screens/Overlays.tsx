@@ -1,11 +1,4 @@
-import {
-  Button,
-  Cluster,
-  Dialog,
-  FormField,
-  Input,
-  Text,
-} from "@prism-system/ui-system-plr-native";
+import { Button, Cluster, Dialog, FormField, Input, Text } from "prism:system";
 import { useState } from "react";
 
 import { Example } from "../Example";
