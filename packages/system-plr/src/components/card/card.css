@@ -20,7 +20,7 @@
   box-shadow: none;
 }
 :where(.maivand-plr-ui).maivand-plr-card-outline {
-  background-color: transparent;
+  background-color: var(--maivand-plr-color-surface-raised);
   border-color: color-mix(
     in srgb,
     var(--maivand-plr-color-border-strong) 34%,

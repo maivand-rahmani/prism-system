@@ -1847,6 +1847,10 @@ button.maivand-plr-steps-button {
     inset-block: 52% 25%;
     inset-inline: 14% 14%;
   }
+  :where(.maivand-plr-ui).maivand-plr-sky[data-size="card"] .maivand-plr-sky-path {
+    inset-block: 34% 28%;
+    inset-inline: 56% 8%;
+  }
   :where(.maivand-plr-ui) .maivand-plr-sky-body {
     block-size: 6.25rem;
     inline-size: 6.25rem;

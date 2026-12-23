@@ -64,3 +64,8 @@
 :where(.maivand-plr-ui) .maivand-plr-empty-state-ribbon {
   fill: var(--maivand-plr-color-accent-clay-vivid);
 }
+/* Inside a card or on a page, the surface is already there. */
+:where(.maivand-plr-ui):is(.maivand-plr-card, .maivand-plr-paper) .maivand-plr-empty-state {
+  background-color: transparent;
+  box-shadow: none;
+}

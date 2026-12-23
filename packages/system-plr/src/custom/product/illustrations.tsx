@@ -7,8 +7,8 @@ export interface IllustrationProps extends Omit<React.SVGProps<SVGSVGElement>, "
   name: IllustrationName;
 }
 
-const ground = <ellipse className="p-ground" cx="100" cy="132" rx="82" ry="9" />;
-const openBook = (
+const Ground = () => <ellipse className="p-ground" cx="100" cy="132" rx="82" ry="9" />;
+const OpenBook = () => (
   <>
     <path
       className="p-forest"
@@ -20,25 +20,26 @@ const openBook = (
   </>
 );
 
-const SCENES: Record<IllustrationName, React.ReactNode> = {
-  book: (
+// Drawn on render, not on import, so importing the entrypoint runs no React code.
+const SCENES: Record<IllustrationName, () => React.ReactNode> = {
+  book: () => (
     <>
-      {ground}
+      <Ground />
       <circle className="p-honey" cx="146" cy="32" r="15" />
-      {openBook}
+      <OpenBook />
       <path className="p-clay" d="M126 55c8-1.5 13-1.5 20-.8v43l-10-8-10 7Z" />
     </>
   ),
-  morning: (
+  morning: () => (
     <>
-      {ground}
+      <Ground />
       <circle className="p-honey-soft" cx="100" cy="58" r="44" />
       <circle className="p-honey" cx="100" cy="58" r="26" />
       <path className="p-line-honey" d="M100 14V5M61 29l-7-7M139 29l7-7M45 62h-9M155 62h9" />
-      {openBook}
+      <OpenBook />
     </>
   ),
-  evening: (
+  evening: () => (
     <>
       <rect className="p-night" height="112" rx="26" width="172" x="14" y="16" />
       <circle className="p-star" cx="44" cy="42" r="2" />
@@ -56,7 +57,7 @@ const SCENES: Record<IllustrationName, React.ReactNode> = {
       />
     </>
   ),
-  path: (
+  path: () => (
     <>
       <path className="p-forest-soft" d="M12 128c24-54 62-70 96-44s54 4 80 44Z" />
       <path className="p-trail" d="M40 128c30-10 8-26 40-32s24-18 46-24" />
@@ -69,7 +70,7 @@ const SCENES: Record<IllustrationName, React.ReactNode> = {
       <circle className="p-honey" cx="42" cy="34" r="13" />
     </>
   ),
-  shelf: (
+  shelf: () => (
     <>
       <rect className="p-wood" height="9" rx="4" width="168" x="16" y="122" />
       <rect className="p-forest" height="76" rx="4" width="22" x="36" y="46" />
@@ -88,9 +89,9 @@ const SCENES: Record<IllustrationName, React.ReactNode> = {
       <path className="p-line-light" d="M41 58h12M41 64h12M87 52h14M151 66h10" />
     </>
   ),
-  letter: (
+  letter: () => (
     <>
-      {ground}
+      <Ground />
       <rect className="p-forest" height="74" rx="9" width="120" x="40" y="54" />
       <rect className="p-page" height="66" rx="5" width="100" x="50" y="24" />
       <path className="p-line" d="M62 40h52M62 52h66M62 64h40" />
@@ -113,7 +114,7 @@ export const Illustration = React.forwardRef<SVGSVGElement, IllustrationProps>(
         {...props}
         className={cn("maivand-plr-ui", "maivand-plr-illustration", className)}
       >
-        {SCENES[name]}
+        {SCENES[name]()}
       </svg>
     );
   },

@@ -23,6 +23,12 @@
 :where(.maivand-plr-ui).maivand-plr-button > svg {
   flex: none;
 }
+/* An icon written next to the words, not passed as leftIcon, keeps the same distance. */
+:where(.maivand-plr-ui).maivand-plr-button > span:has(> svg) {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--maivand-plr-spacing-scale-2);
+}
 :where(.maivand-plr-ui).maivand-plr-button:focus-visible {
   outline: 3px solid var(--maivand-plr-color-border-focus);
   outline-offset: 2px;
@@ -166,4 +172,8 @@
   to {
     transform: rotate(1turn);
   }
+}
+/* A link starts where the text around it starts. */
+:where(.maivand-plr-ui).maivand-plr-button-link {
+  padding-inline: 0;
 }
