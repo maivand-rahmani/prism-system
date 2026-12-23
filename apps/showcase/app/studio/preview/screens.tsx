@@ -15,7 +15,6 @@ type ScreenProps = {
   system: RegisteredSystem;
   copy: Copy;
   state: ScreenState;
-  dir: "ltr" | "rtl";
 };
 
 /** Loading, empty, and error bodies; `null` means the content itself. */
@@ -393,7 +392,7 @@ function SignInScreen({ system, copy, state }: ScreenProps) {
 }
 
 function InboxScreen(props: ScreenProps) {
-  const { system, copy, state, dir } = props;
+  const { system, copy, state } = props;
   const { Badge, Button, Card, Heading, Input, Text } = system.components;
   const Tabs = withParts(system.components.Tabs, "List", "Trigger", "Content");
   const Avatar = runtimeComponent(system, "Avatar");
@@ -432,7 +431,7 @@ function InboxScreen(props: ScreenProps) {
         </Button>
       </header>
       <Input type="search" aria-label={copy.search} placeholder={copy.search} />
-      <Tabs defaultValue="all" dir={dir}>
+      <Tabs defaultValue="all">
         <Tabs.List aria-label={copy.inbox}>
           <Tabs.Trigger value="all">{copy.inbox}</Tabs.Trigger>
           <Tabs.Trigger value="notes">{copy.notes}</Tabs.Trigger>

@@ -182,14 +182,7 @@ function View({ system, state }: { system: RegisteredSystem; state: PreviewState
   if (kind === "screen") {
     const screen = SCREENS[id];
     if (!screen) return null;
-    return (
-      <screen.Component
-        system={system}
-        copy={COPY[state.locale]}
-        state={state.screenState}
-        dir={directionOf(state.locale)}
-      />
-    );
+    return <screen.Component system={system} copy={COPY[state.locale]} state={state.screenState} />;
   }
   if (kind === "component") {
     return (
