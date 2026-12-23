@@ -14,6 +14,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 
 import { runCommand } from "../../scripts/check-custom-components.mjs";
@@ -79,12 +80,73 @@ export function Island() {
 }
 `;
 
+const RECIPES_PACKAGE = "@prism-system/recipes";
+
+/** One recipe on screen and every other one in the build, as a product would copy them. */
+const recipePage = (recipes) => `import { ContactScreen } from "./screen";
+${recipes.map(({ id, component }) => `import { ${component} } from "./${id}/${id}";`).join("\n")}
+
+const copied = [${recipes.map(({ component }) => component).join(", ")}];
+
+export default function Page() {
+  return (
+    <main>
+      <ContactScreen />
+      <output data-testid="copied">{copied.length}</output>
+    </main>
+  );
+}
+`;
+
+const recipeScreen = `"use client";
+import { ContactForm, contactFormLabels } from "./contact-form/contact-form";
+
+export function ContactScreen() {
+  return (
+    <ContactForm
+      topics={[{ value: "idea", label: "An idea" }]}
+      labels={contactFormLabels}
+      onSubmit={async () => {}}
+    />
+  );
+}
+`;
+
+/** Copy every recipe that fits each system out of the installed recipe package. */
+async function writeRecipes(directory, systems) {
+  const installed = (name, path) =>
+    import(pathToFileURL(join(directory, "node_modules", name, path)).href);
+  const { loadRecipeSource, recipes } = await installed(RECIPES_PACKAGE, "dist/index.js");
+  const { createCatalog } = await installed("@prism-system/contract", "dist/catalog/index.js");
+  const copied = {};
+  for (const system of systems) {
+    const manifest = readJson(
+      join(directory, "node_modules", system.packageName, "design-system.json"),
+    );
+    const ready = createCatalog({ manifests: [manifest], recipes })
+      .recipes.filter(({ compatibility }) => compatibility.some(({ status }) => status === "ready"))
+      .map(({ id, platforms }) => ({ id, component: platforms.web.export }));
+    const route = join(directory, "app", system.id, "recipes");
+    for (const { id } of ready) {
+      for (const { name, code } of await loadRecipeSource(id, {
+        systemPackage: system.packageName,
+      })) {
+        write(join(route, id, name), code);
+      }
+    }
+    write(join(route, "page.tsx"), recipePage(ready));
+    write(join(route, "screen.tsx"), recipeScreen);
+    copied[system.id] = ready.length;
+  }
+  return copied;
+}
+
 function writeConsumer(directory, packages, systems) {
   const app = readJson(join(ROOT, "apps", "showcase", "package.json"));
   const dependency = (name) => app.dependencies[name] ?? app.devDependencies[name];
   const tarball = (name) => `file:${packages.get(name).tarball}`;
   const foundation = ["@prism-system/contract", "@prism-system/ui-core"];
-  const names = [...foundation, ...systems.map((system) => system.packageName)];
+  const names = [...foundation, RECIPES_PACKAGE, ...systems.map((system) => system.packageName)];
   const tarballs = Object.fromEntries(names.map((name) => [name, tarball(name)]));
   write(join(directory, "package.json"), {
     name: "prism-next-consumer",
@@ -239,6 +301,12 @@ try {
     assert(native.length === 0, native.join(", "));
   });
 
+  let copied = {};
+  await report.check("every matching recipe is copied from its package", async () => {
+    copied = await writeRecipes(consumer, systems);
+    for (const system of systems) assert(copied[system.id] > 0, `${system.id} has no recipe`);
+  });
+
   const next = join(consumer, "node_modules", "next", "dist", "bin", "next");
   const build = runCommand(process.execPath, [next, "build"], { cwd: consumer, timeout: 300_000 });
   await report.check("next build, type checks included", () => assertSucceeded(build));
@@ -248,6 +316,14 @@ try {
       await withServer(consumer, async (url) => {
         for (const system of systems) {
           await report.check(`${system.id}: server markup`, () => checkMarkup(url, system));
+          await report.check(`${system.id}: ${copied[system.id]} copied recipes`, async () => {
+            const html = await fetch(`${url}/${system.id}/recipes`).then((answer) => answer.text());
+            assert(html.includes("</form>"), "the copied contact form was not server-rendered");
+            assert(
+              html.includes(`data-testid="copied">${copied[system.id]}<`),
+              "a copied recipe is missing from the build",
+            );
+          });
           if (!browser) continue;
           await report.check(`${system.id}: hydration, styles, and a portal`, () =>
             checkInteraction(browser, url, system),
