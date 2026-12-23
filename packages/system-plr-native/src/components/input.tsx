@@ -94,7 +94,9 @@ export function TextControl({
     accessibilityHint,
   });
   const { focused, focusProps } = useFocus(props);
-  const { lineHeight, ...type } = typeStyle(theme, { size: TEXT_SIZE[size] });
+  const { lineHeight, ...text } = typeStyle(theme, { size: TEXT_SIZE[size] });
+  // Unlike a text, a field takes the side literally on both platforms.
+  const type: TextStyle = { ...text, textAlign: theme.direction === "rtl" ? "right" : "left" };
   const padding = tokens.spacing.scale[PADDING[size]];
   const adornment: ViewStyle = { justifyContent: "center" };
 

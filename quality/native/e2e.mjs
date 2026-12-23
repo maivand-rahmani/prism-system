@@ -226,7 +226,7 @@ const RUN = {
     await id("habit-name");
     await sleep(700);
     const [title] = await driver.byText("Rename habit");
-    const edge = (await title.box()).y - 20;
+    const edge = (await title.box()).y - 14;
     await driver.drag({ x: width / 2, y: edge }, { x: width / 2, y: edge + 220 });
     await until(
       async () => (await driver.byId("habit-name")).length === 0,
@@ -343,13 +343,14 @@ const RUN = {
             large ? "accessibility-extra-extra-extra-large" : "large",
           )
         : sh("adb", "shell", "settings", "put", "system", "font_scale", large ? "2.0" : "1.0");
-    const title = async () => (await named("Plan Like Rahmani")).box();
-    const usual = await title();
+    // Android enlarges small text more than headings, so a small one is measured.
+    const label = async () => (await named("31 components")).box();
+    const usual = await label();
     setScale(true);
     try {
       await restart();
-      const large = await title();
-      assert(large.height > usual.height * 1.2, `text: ${usual.height} -> ${large.height}`);
+      const large = await label();
+      assert(large.height > usual.height * 1.4, `text: ${usual.height} -> ${large.height}`);
       await shot("large-home");
       const { width } = await driver.window();
       await open("actions");

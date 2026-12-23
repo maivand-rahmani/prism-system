@@ -161,6 +161,8 @@ export function OverlaySurface({
                     style={{
                       alignSelf: "center",
                       marginTop: tokens.spacing.scale[2],
+                      // Without a header the empty strip itself is what a finger grabs.
+                      marginBottom: header ? 0 : tokens.spacing.scale[6],
                       ...GRABBER,
                       borderRadius: tokens.radius.full,
                       backgroundColor: colors.border.strong,
