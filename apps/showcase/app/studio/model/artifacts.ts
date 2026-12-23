@@ -21,7 +21,14 @@ export type ArtifactTarget = {
 
 export type Artifact = { id: string; label: string; path: string; content: string };
 
-export function buildArtifacts(document: TokenDocument, target: ArtifactTarget): Artifact[] {
+/** `addNative`: the user wants the React Native package that the system does not have yet. */
+export type ExportOptions = { addNative?: boolean };
+
+export function buildArtifacts(
+  document: TokenDocument,
+  target: ArtifactTarget,
+  { addNative = false }: ExportOptions = {},
+): Artifact[] {
   const resolvedTokens = resolveTokenSource(document);
   const { uiClass, tokensExport, packagePath, native } = target;
   const labels: Record<string, string> = {
@@ -49,9 +56,10 @@ export function buildArtifacts(document: TokenDocument, target: ArtifactTarget):
           {
             id: "native",
             label: "React Native",
-            path: native
-              ? `${packagePath}-native/src/tokens/index.ts`
-              : "No native package yet: this is what one would contain",
+            path:
+              native || addNative
+                ? `${packagePath}-native/src/tokens/index.ts`
+                : "No native package yet: this is what one would contain",
             content: renderNativeTokensTypeScript({
               tokensExport: native?.tokensExport ?? tokensExport.replace(/Tokens$/, "NativeTokens"),
               nativeTokens,
@@ -66,10 +74,14 @@ export function buildArtifacts(document: TokenDocument, target: ArtifactTarget):
 const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 
 /** The maintainer commands that turn the exported file into a package. */
-export function exportCommands(target: ArtifactTarget): string[] {
+export function exportCommands(
+  target: ArtifactTarget,
+  { addNative = false }: ExportOptions = {},
+): string[] {
   if (target.isNew) {
+    const platforms = addNative ? "--platforms web,native " : "";
     return [
-      `pnpm ds:create ${target.id} --name ${quote(target.name)} --tokens ~/Downloads/${target.id}.tokens.source.json`,
+      `pnpm ds:create ${target.id} --name ${quote(target.name)} ${platforms}--tokens ~/Downloads/${target.id}.tokens.source.json`,
       "pnpm install",
       `pnpm --filter ${target.packageName} build`,
       `pnpm ds:check ${target.id}`,
@@ -78,6 +90,9 @@ export function exportCommands(target: ArtifactTarget): string[] {
   return [
     `cp ~/Downloads/${target.id}.tokens.source.json ${target.packagePath}/${TOKENS_SOURCE_FILENAME}`,
     `pnpm ds:manifest ${target.id} --write`,
+    ...(addNative && !target.native
+      ? [`pnpm ds:create ${target.id} --platforms native`, "pnpm install"]
+      : []),
     `pnpm --filter ${target.packageName} build`,
     `pnpm ds:check ${target.id}`,
   ];

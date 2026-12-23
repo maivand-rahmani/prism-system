@@ -52,7 +52,8 @@ in the browser exactly as the repository scripts do.
   generates that package into the git-ignored `.generated/` before `dev`, `build`, and
   `typecheck`, so the preview uses the current template.
 - **React Native:** Studio shows the converted native tokens and names what a native package
-  lacks. The preview itself is web only.
+  lacks. The preview itself is web only. Export offers the native package of a system that has
+  none.
 
 Apply an exported file from the repository root:
 
@@ -61,8 +62,11 @@ Apply an exported file from the repository root:
 pnpm ds:manifest <id> --write       # rewrites the web and React Native tokens
 pnpm build && pnpm ds:check <id>
 
-# a new system
-pnpm ds:create <id> --name "<Name>" --tokens <file>
+# a new system; leave out --platforms for a web package alone
+pnpm ds:create <id> --name "<Name>" --platforms web,native --tokens <file>
+
+# React Native for a system that has only a web package
+pnpm ds:create <id> --platforms native
 ```
 
 The Showcase is not a product: it has no business logic, data, or routing beyond the

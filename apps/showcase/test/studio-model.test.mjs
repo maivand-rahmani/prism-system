@@ -240,6 +240,29 @@ async function run() {
     assert.ok(convertTokensToNative(resolveTokenSource(sourceOf("system-plr"))).tokens);
   });
 
+  test("the commands make the React Native package only when it was asked for", () => {
+    const fresh = {
+      ...naming.newSystemNames("harbor"),
+      id: "harbor",
+      name: "Harbor",
+      isNew: true,
+      native: null,
+    };
+    assert.doesNotMatch(exportCommands(fresh).join("\n"), /--platforms/);
+    assert.match(exportCommands(fresh, { addNative: true })[0], /--platforms web,native /);
+
+    const webOnly = { ...registry.find(({ id }) => id === "system-a"), isNew: false, native: null };
+    assert.doesNotMatch(exportCommands(webOnly).join("\n"), /ds:create/);
+    assert.match(
+      exportCommands(webOnly, { addNative: true }).join("\n"),
+      /ds:manifest system-a --write\npnpm ds:create system-a --platforms native\npnpm install\n/,
+    );
+    const nativePath = (options) =>
+      buildArtifacts(sourceOf("system-a"), webOnly, options).find(({ id }) => id === "native").path;
+    assert.match(nativePath(), /No native package yet/);
+    assert.equal(nativePath({ addNative: true }), "packages/system-a-native/src/tokens/index.ts");
+  });
+
   test("names of a new system match the generator's", () => {
     for (const id of ["pulse", "fancy-tech", "system-c", "a1-b2-c3"]) {
       const names = naming.newSystemNames(id);

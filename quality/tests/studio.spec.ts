@@ -197,6 +197,13 @@ test("a new system exports a file the generator turns into that package", async 
   await openColor(page, "action.primary", "light");
   await setValue(page, primary, "#7a2f5b");
   await page.getByRole("button", { name: "Export", exact: true }).click();
+  const commands = page.getByLabel("Commands");
+  await expect(commands).toContainText("--platforms web,native");
+  await page.getByRole("tab", { name: "React Native", exact: true }).click();
+  await expect(page.getByRole("tabpanel")).toContainText(
+    "packages/harbor-light-native/src/tokens/index.ts",
+  );
+  const nativeShown = await page.getByRole("tabpanel").locator("pre").textContent();
   await page.getByRole("tab", { name: "CSS", exact: true }).click();
   const shown = await page.getByRole("tabpanel").locator("pre").textContent();
   const [file] = await Promise.all([
@@ -212,6 +219,8 @@ test("a new system exports a file the generator turns into that package", async 
         "harbor-light",
         "--name",
         "Harbor Light",
+        "--platforms",
+        "web,native",
         "--tokens",
         await file.path(),
         "--output",
@@ -224,6 +233,8 @@ test("a new system exports a file the generator turns into that package", async 
     const css = readFileSync(join(output, "packages/harbor-light/src/styles/tokens.css"), "utf8");
     expect(css).toBe(shown);
     expect(css).toContain("--maivand-harbor-light-color-action-primary: #7a2f5b;");
+    const nativeTokens = "packages/harbor-light-native/src/tokens/index.ts";
+    expect(readFileSync(join(output, nativeTokens), "utf8")).toBe(nativeShown);
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
