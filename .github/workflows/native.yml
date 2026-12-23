@@ -12,6 +12,7 @@ on:
       - examples/habit-kit/**
       - packages/contract/**
       - packages/native-core/**
+      - packages/recipes/**
       - packages/system-plr-native/**
       - quality/lib/**
       - quality/native/**
