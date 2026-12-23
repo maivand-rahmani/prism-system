@@ -15,9 +15,10 @@
 
 .answer {
   align-items: center;
-  display: grid;
-  gap: var(--prism-spacing-scale-3);
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-1) var(--prism-spacing-scale-3);
+  justify-content: space-between;
 }
 
 .actions {

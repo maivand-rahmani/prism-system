@@ -19,7 +19,14 @@
 .metrics {
   display: grid;
   gap: var(--prism-spacing-semantic-stack);
-  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.change {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2);
 }
 
 .panels {
@@ -34,4 +41,11 @@
   display: grid;
   gap: var(--prism-spacing-scale-3);
   grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+/* Two in a row leave space for a long value in every system. */
+@media (min-width: 40rem) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

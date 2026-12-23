@@ -118,8 +118,10 @@ export function RecordList({
           <Text accessibilityLiveRegion="polite">{labels.loading}</Text>
           {[1, 2, 3].map((key) => (
             <Card key={key}>
-              <Skeleton />
-              <Skeleton />
+              <Stack>
+                <Skeleton />
+                <Skeleton />
+              </Stack>
             </Card>
           ))}
         </Stack>

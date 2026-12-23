@@ -508,6 +508,10 @@
       "platforms": {
         "web": {
           "source": "./recipes/article/web/article.tsx",
+          "files": [
+            "./recipes/article/web/article.tsx",
+            "./recipes/article/web/article.module.css"
+          ],
           "export": "Article",
           "components": [
             "Button",

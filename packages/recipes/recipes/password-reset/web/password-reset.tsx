@@ -81,7 +81,7 @@ export function PasswordReset({
   return (
     <main className={styles.page}>
       <Center>
-        <Card variant="elevated">
+        <Card variant="elevated" className={styles.card}>
           <Card.Header>
             <Heading level={1}>{labels.title}</Heading>
           </Card.Header>

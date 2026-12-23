@@ -121,8 +121,10 @@ export function RecordList({
               <Text role="status">{labels.loading}</Text>
               {[1, 2, 3].map((key) => (
                 <Card key={key} padding="md">
-                  <Skeleton />
-                  <Skeleton />
+                  <Stack>
+                    <Skeleton />
+                    <Skeleton />
+                  </Stack>
                 </Card>
               ))}
             </Stack>

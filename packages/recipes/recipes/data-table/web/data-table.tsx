@@ -217,7 +217,12 @@ export function DataTable({
                     <SortableHead {...headProps} name="name" label={labels.name} />
                     <Table.Head scope="col">{labels.status}</Table.Head>
                     <SortableHead {...headProps} name="date" label={labels.date} />
-                    <SortableHead {...headProps} name="amount" label={labels.amount} />
+                    <SortableHead
+                      {...headProps}
+                      name="amount"
+                      label={labels.amount}
+                      className={styles.amount}
+                    />
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -261,18 +266,20 @@ function SortableHead({
   label,
   sort,
   onSort,
+  className,
 }: {
   name: SortKey;
   label: string;
+  className?: string;
   sort: Sort;
   onSort: (sort: Sort) => void;
 }) {
   const active = sort.key === name;
   const Arrow = sort.direction === "ascending" ? ArrowUpIcon : ArrowDownIcon;
   return (
-    <Table.Head scope="col" aria-sort={active ? sort.direction : undefined}>
+    <Table.Head scope="col" className={className} aria-sort={active ? sort.direction : undefined}>
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
         rightIcon={active ? <Arrow aria-hidden="true" /> : undefined}
         onClick={() =>

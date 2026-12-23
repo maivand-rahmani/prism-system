@@ -37,7 +37,7 @@ export function MessagePage({
   return (
     <main className={styles.page}>
       <Center>
-        <Stack>
+        <Stack className={styles.message}>
           {message.status && (
             <div>
               <Badge variant={message.status.tone}>{message.status.text}</Badge>

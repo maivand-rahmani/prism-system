@@ -105,8 +105,10 @@ export function StatsOverview({
           <div className={styles.metrics}>
             {[1, 2, 3, 4].map((key) => (
               <Card key={key} padding="md">
-                <Skeleton />
-                <Skeleton />
+                <Stack>
+                  <Skeleton />
+                  <Skeleton />
+                </Stack>
               </Card>
             ))}
           </div>
@@ -156,8 +158,8 @@ function StatsContent({
             <Metric.Label>{metric.label}</Metric.Label>
             <Metric.Value>{metric.value}</Metric.Value>
             {metric.change && (
-              <Metric.Description>
-                {metric.change.text}{" "}
+              <Metric.Description className={styles.change}>
+                {metric.change.text}
                 <Badge size="sm" variant={changeTone[metric.change.direction]}>
                   {labels[metric.change.direction]}
                 </Badge>

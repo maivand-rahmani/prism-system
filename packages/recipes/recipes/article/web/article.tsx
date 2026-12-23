@@ -14,6 +14,7 @@ import {
   Stack,
   Text,
 } from "prism:system";
+import styles from "./article.module.css";
 
 export interface ArticleContent {
   category: string;
@@ -37,7 +38,7 @@ export interface ArticleContent {
 export function Article({ article }: { article: ArticleContent }) {
   const { next } = article;
   return (
-    <Container as="main">
+    <Container as="main" className={styles.page}>
       <Stack>
         <Cluster>
           <Badge variant="info">{article.category}</Badge>

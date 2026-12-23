@@ -4,3 +4,9 @@
   min-height: 100dvh;
   padding: var(--prism-spacing-semantic-inset);
 }
+
+.message {
+  margin-inline: auto;
+  max-width: 36rem;
+  width: 100%;
+}

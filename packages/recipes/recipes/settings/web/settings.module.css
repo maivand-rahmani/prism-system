@@ -11,7 +11,7 @@
 .sections {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--prism-spacing-scale-1);
+  gap: var(--prism-spacing-scale-1) var(--prism-spacing-scale-4);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -28,7 +28,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+/* The surface hides the sections that scroll under a translucent message. */
 .saveBar {
+  background: var(--prism-color-surface-canvas);
   inset-block-end: calc(var(--prism-spacing-scale-3) + env(safe-area-inset-bottom));
   margin-block-start: var(--prism-spacing-semantic-stack);
   position: sticky;
