@@ -8,10 +8,15 @@
  */
 import type { Recipe, RecipeIndex } from "@prism-system/contract/catalog";
 import type { Platform } from "@prism-system/contract";
-import { index, sourceLoaders } from "./generated.js";
+import * as ownRecipes from "./generated.js";
 import { SYSTEM_PLACEHOLDER, type RecipeFile, applySystem, readFiles } from "./source.js";
 
 export { SYSTEM_PLACEHOLDER, applySystem, type RecipeFile };
+
+const { index } = ownRecipes;
+
+/** The generated module of a folder of recipes: this package's own, or a project's. */
+export type RecipeBundle = typeof ownRecipes;
 
 /** The validated document that also ships as `@prism-system/recipes/recipes.json`. */
 export const recipeIndex: RecipeIndex = index;
@@ -29,10 +34,11 @@ export function getRecipe(id: string): Recipe | undefined {
 export async function loadRecipeSource(
   id: string,
   options: { platform?: Platform; systemPackage: string },
+  bundle: RecipeBundle = ownRecipes,
 ): Promise<RecipeFile[]> {
   const platform = options.platform ?? "web";
-  const target = getRecipe(id)?.platforms[platform];
-  const load = sourceLoaders[`${id}/${platform}`];
+  const target = bundle.index.recipes.find((recipe) => recipe.id === id)?.platforms[platform];
+  const load = bundle.sourceLoaders[`${id}/${platform}`];
   if (!target || !load) throw new Error(`Recipe "${id}" has no ${platform} source.`);
   const { default: files } = await load();
   return readFiles(files, target, options.systemPackage);

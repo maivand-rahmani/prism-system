@@ -11,6 +11,7 @@ const directories = [
   "examples/habit-kit/test",
   "scripts",
   "packages/contract/test",
+  "packages/recipes/test",
   "packages/core/src/design-system",
   "packages/core/src/primitives",
   "packages/native-core/test",

@@ -23,7 +23,7 @@
       "default": "./dist/generated.js"
     },
     "./recipes.css": "./dist/live.css",
-    "./recipes.json": "./dist/recipes.json"
+    "./recipes.json": "./recipes.json"
   },
   "scripts": {
     "build": "node ../../packages/recipes/scripts/build.mjs .",

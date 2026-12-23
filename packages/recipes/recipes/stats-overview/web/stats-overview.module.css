@@ -3,7 +3,7 @@
 }
 
 .header {
-  align-items: end;
+  align-items: flex-end;
   display: flex;
   flex-wrap: wrap;
   gap: var(--prism-spacing-semantic-stack);
@@ -23,7 +23,7 @@
 }
 
 .panels {
-  align-items: start;
+  align-items: flex-start;
   display: grid;
   gap: var(--prism-spacing-semantic-stack);
   grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));

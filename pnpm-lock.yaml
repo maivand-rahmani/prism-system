@@ -152,6 +152,9 @@ importers:
       '@prism-system/contract':
         specifier: workspace:*
         version: link:../../packages/contract
+      '@prism-system/recipes':
+        specifier: workspace:*
+        version: link:../../packages/recipes
       '@prism-system/ui-core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -513,6 +516,9 @@ importers:
 
   quality:
     dependencies:
+      '@prism-system/contract':
+        specifier: workspace:*
+        version: link:../packages/contract
       '@prism-system/ui-core':
         specifier: workspace:*
         version: link:../packages/core

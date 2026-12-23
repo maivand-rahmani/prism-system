@@ -1,0 +1,48 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/recipes.schema.json",
+  "schemaVersion": 1,
+  "generated": "prism-system/recipes",
+  "contractVersion": 4,
+  "package": "@prism-examples/habit-kit",
+  "version": "0.0.0",
+  "recipes": [
+    {
+      "id": "habit-week",
+      "title": "Habits of the week",
+      "summary": "Every habit with its week and its share of kept days. Built on this project's own WeekStreak component.",
+      "category": "dashboard",
+      "states": ["default", "loading", "empty", "error"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Every habit is a region named by its heading, and each day is a button that says its status.",
+        "A day that was not saved returns to its old status and the page says so."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/habit-week/web/habit-week.tsx",
+          "files": [
+            "./recipes/habit-week/web/habit-week.tsx",
+            "./recipes/habit-week/web/habit-week.module.css"
+          ],
+          "export": "HabitWeek",
+          "components": [
+            "Button",
+            "Card",
+            "Badge",
+            "Heading",
+            "Text",
+            "Container",
+            "Stack",
+            "Alert",
+            "Skeleton",
+            "EmptyState"
+          ],
+          "icons": [],
+          "additional": ["habit-kit#WeekStreak"],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 }
 
 .columns {
-  align-items: start;
+  align-items: flex-start;
   display: grid;
   gap: var(--prism-spacing-semantic-section);
 }

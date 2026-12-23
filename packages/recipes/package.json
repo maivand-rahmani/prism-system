@@ -24,12 +24,13 @@
       "default": "./dist/live.js"
     },
     "./live.css": "./dist/live.css",
-    "./recipes.json": "./dist/recipes.json",
+    "./recipes.json": "./recipes.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "recipes",
+    "recipes.json",
     "README.md",
     "AGENTS.md",
     "LICENSE"

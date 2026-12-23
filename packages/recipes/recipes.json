@@ -1,0 +1,540 @@
+{
+  "$schema": "https://github.com/maivand-rahmani/prism-system/schemas/recipes.schema.json",
+  "schemaVersion": 1,
+  "generated": "prism-system/recipes",
+  "contractVersion": 4,
+  "package": "@prism-system/recipes",
+  "version": "0.0.0",
+  "recipes": [
+    {
+      "id": "sidebar-shell",
+      "title": "Sidebar shell",
+      "summary": "A workspace frame: grouped links beside the page on a wide screen, the same links in a dialog on a phone.",
+      "category": "layout",
+      "states": ["default"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "The first stop is a link that skips the navigation.",
+        "The current page is marked with aria-current, not only with color.",
+        "On a phone the links open in a dialog that traps focus, closes on Escape, and returns focus."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/sidebar-shell/web/sidebar-shell.tsx",
+          "files": [
+            "./recipes/sidebar-shell/web/sidebar-shell.tsx",
+            "./recipes/sidebar-shell/web/sidebar-shell.module.css"
+          ],
+          "export": "SidebarShell",
+          "components": [
+            "Button",
+            "Dialog",
+            "Separator",
+            "Heading",
+            "Text",
+            "Link",
+            "Stack",
+            "Cluster",
+            "Sidebar"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "top-bar-shell",
+      "title": "Top bar and tab bar",
+      "summary": "Product navigation with icons: a top bar on a wide screen, a tab bar with a More menu under the thumb on a phone.",
+      "category": "navigation",
+      "states": ["default"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Only one of the two bars exists for assistive technology at a time.",
+        "Every tab has a visible label, and the current one carries aria-current.",
+        "Pages that do not fit the tab bar open from a menu that works from the keyboard."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/top-bar-shell/web/top-bar-shell.tsx",
+          "files": [
+            "./recipes/top-bar-shell/web/top-bar-shell.tsx",
+            "./recipes/top-bar-shell/web/top-bar-shell.module.css"
+          ],
+          "export": "TopBarShell",
+          "components": ["Button", "DropdownMenu", "Heading"],
+          "icons": ["Home", "Check", "Settings", "Calendar", "Clock", "User", "MoreHorizontal"],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "stats-overview",
+      "title": "Statistics overview",
+      "summary": "A dashboard for one period: key numbers with their change, where the time went, and the latest events.",
+      "category": "dashboard",
+      "states": ["default", "loading", "empty", "error"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Each number is read with its label, and a change says better or worse in words.",
+        "Changing the period keeps the old numbers and announces that new ones are loading.",
+        "Events are an ordered list with machine-readable dates."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/stats-overview/web/stats-overview.tsx",
+          "files": [
+            "./recipes/stats-overview/web/stats-overview.tsx",
+            "./recipes/stats-overview/web/stats-overview.module.css"
+          ],
+          "export": "StatsOverview",
+          "components": [
+            "Button",
+            "Card",
+            "Badge",
+            "Select",
+            "Heading",
+            "Text",
+            "Container",
+            "Stack",
+            "Alert",
+            "Skeleton",
+            "Metric",
+            "Timeline",
+            "EmptyState"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "contact-form",
+      "title": "Contact form",
+      "summary": "A form with hints, checks on submit, a server error that keeps the text, and a confirmation.",
+      "category": "form",
+      "states": ["default", "error", "success"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Every field has a visible label, and its hint and error are read together with it.",
+        "After a failed check, focus moves to the first field with an error.",
+        "A server error and the confirmation are announced and receive focus."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/contact-form/web/contact-form.tsx",
+          "export": "ContactForm",
+          "components": [
+            "Button",
+            "Input",
+            "Textarea",
+            "Card",
+            "RadioGroup",
+            "Heading",
+            "Text",
+            "Stack",
+            "FormField",
+            "Alert"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "edit-conflict",
+      "title": "Edit conflict",
+      "summary": "Two versions of one record after a 409 answer: choose field by field, then save the result.",
+      "category": "form",
+      "states": ["default", "loading", "error", "success"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Each field is a group of two answers, and every answer says whose version it is.",
+        "The person's own version is chosen first, so nothing is lost by pressing Save.",
+        "Loading, a failed load, and the result are announced."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/edit-conflict/web/edit-conflict.tsx",
+          "export": "EditConflict",
+          "components": [
+            "Button",
+            "Card",
+            "RadioGroup",
+            "Heading",
+            "Text",
+            "Stack",
+            "Cluster",
+            "Alert",
+            "Skeleton"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "step-form",
+      "title": "Form in steps",
+      "summary": "A longer form split into three steps with a check on each, a review before sending, and a way back to any answer.",
+      "category": "form",
+      "states": ["default", "error", "success"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "The list of steps marks the current one with aria-current and says which are done.",
+        "Every new step moves focus to its heading, and a failed check moves it to the first wrong field.",
+        "Answers stay when the person goes back."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/step-form/web/step-form.tsx",
+          "files": [
+            "./recipes/step-form/web/step-form.tsx",
+            "./recipes/step-form/web/step-form.module.css"
+          ],
+          "export": "StepForm",
+          "components": [
+            "Button",
+            "Input",
+            "Card",
+            "Badge",
+            "RadioGroup",
+            "Heading",
+            "Text",
+            "Stack",
+            "FormField",
+            "NumberField",
+            "Alert"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "password-reset",
+      "title": "Password reset request",
+      "summary": "One field, one button, and an answer that does not reveal whether the address has an account.",
+      "category": "auth",
+      "states": ["default", "error", "success"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "The email field has a visible label, a hint, and an error that is read with it.",
+        "The answer replaces the form and receives focus, so it is read once."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/password-reset/web/password-reset.tsx",
+          "files": [
+            "./recipes/password-reset/web/password-reset.tsx",
+            "./recipes/password-reset/web/password-reset.module.css"
+          ],
+          "export": "PasswordReset",
+          "components": [
+            "Button",
+            "Input",
+            "Card",
+            "Heading",
+            "Text",
+            "Link",
+            "Stack",
+            "FormField",
+            "Center",
+            "Alert"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "sign-in",
+      "title": "Sign-in",
+      "summary": "A two-column sign-in page: a short promise beside provider buttons and an email form. On a phone the columns stack.",
+      "category": "auth",
+      "states": ["default", "loading", "error"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Provider buttons, email, and password have full names, and browsers can fill both fields.",
+        "While one way in is opening, the others are disabled and the pressed one is marked busy.",
+        "A failed attempt is announced, keeps the email, and moves focus to the message."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/sign-in/web/sign-in.tsx",
+          "files": [
+            "./recipes/sign-in/web/sign-in.tsx",
+            "./recipes/sign-in/web/sign-in.module.css"
+          ],
+          "export": "SignIn",
+          "components": [
+            "Button",
+            "Input",
+            "Card",
+            "Switch",
+            "Separator",
+            "Heading",
+            "Text",
+            "Link",
+            "Container",
+            "Stack",
+            "FormField",
+            "Cluster",
+            "Alert"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "summary": "Sections with their own navigation and one save bar that appears only while something is changed.",
+      "category": "settings",
+      "states": ["default", "loading", "error", "success"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Each section is a region named by its heading, and the section links lead to it.",
+        "The save bar announces unsaved changes, a failed save, and a finished one.",
+        "Discarding asks first, and the safe answer is first in the dialog."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/settings/web/settings.tsx",
+          "files": [
+            "./recipes/settings/web/settings.tsx",
+            "./recipes/settings/web/settings.module.css"
+          ],
+          "export": "Settings",
+          "components": [
+            "Button",
+            "Input",
+            "Card",
+            "RadioGroup",
+            "Switch",
+            "Select",
+            "Dialog",
+            "Heading",
+            "Text",
+            "Link",
+            "Container",
+            "Stack",
+            "FormField",
+            "Cluster",
+            "Alert",
+            "Skeleton"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "record-list",
+      "title": "List of records",
+      "summary": "Cards with search, a status filter, actions on each one, and undo after archiving.",
+      "category": "list",
+      "states": ["default", "loading", "empty", "error"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "The number of results is announced after each search or filter.",
+        "Every action menu is named after its record.",
+        "Undo stays on the screen until it is used or closed, and focus returns to the list."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/record-list/web/record-list.tsx",
+          "files": [
+            "./recipes/record-list/web/record-list.tsx",
+            "./recipes/record-list/web/record-list.module.css"
+          ],
+          "export": "RecordList",
+          "components": [
+            "Button",
+            "Input",
+            "Card",
+            "Badge",
+            "Select",
+            "DropdownMenu",
+            "Heading",
+            "Text",
+            "Link",
+            "Container",
+            "Stack",
+            "FormField",
+            "Cluster",
+            "Alert",
+            "Skeleton",
+            "Toast",
+            "EmptyState"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "data-table",
+      "title": "Data table",
+      "summary": "A sortable table with search, selection, a confirmed bulk delete, and pages that live in the address.",
+      "category": "table",
+      "states": ["default", "loading", "empty", "error"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Sorting buttons live in the header cells, and aria-sort names the current order.",
+        "On a narrow screen the table scrolls in its own named region that the keyboard can reach.",
+        "Every checkbox is named after its row, and the number of chosen rows is announced."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/data-table/web/data-table.tsx",
+          "files": [
+            "./recipes/data-table/web/data-table.tsx",
+            "./recipes/data-table/web/data-table.module.css"
+          ],
+          "export": "DataTable",
+          "components": [
+            "Button",
+            "Badge",
+            "Checkbox",
+            "Heading",
+            "Text",
+            "Container",
+            "Stack",
+            "Alert",
+            "Skeleton",
+            "Pagination",
+            "Table",
+            "EmptyState",
+            "AlertDialog",
+            "SearchField"
+          ],
+          "icons": ["ArrowUp", "ArrowDown"],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "article",
+      "title": "Article",
+      "summary": "A reading page: category, title, lead, sections, and one call to action at the end.",
+      "category": "information",
+      "states": ["default"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "The page has one h1, and every section is a region named by its own h2.",
+        "The publication date is a machine-readable time element."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/article/web/article.tsx",
+          "export": "Article",
+          "components": [
+            "Button",
+            "Card",
+            "Badge",
+            "Separator",
+            "Heading",
+            "Text",
+            "Link",
+            "Container",
+            "Stack",
+            "Cluster"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "detail-page",
+      "title": "Record page",
+      "summary": "One record with its path, status, facts, history, and actions, including a confirmed delete.",
+      "category": "information",
+      "states": ["default", "loading", "error"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "Breadcrumbs are a named navigation, and the last item is the current page.",
+        "Facts are a description list, so every value is read with its name.",
+        "Deleting is confirmed in an alert dialog whose first answer is the safe one."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/detail-page/web/detail-page.tsx",
+          "files": [
+            "./recipes/detail-page/web/detail-page.tsx",
+            "./recipes/detail-page/web/detail-page.module.css"
+          ],
+          "export": "DetailPage",
+          "components": [
+            "Button",
+            "Card",
+            "Badge",
+            "Heading",
+            "Text",
+            "Container",
+            "Stack",
+            "Cluster",
+            "Alert",
+            "Skeleton",
+            "Breadcrumbs",
+            "DescriptionList",
+            "Timeline",
+            "AlertDialog"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    },
+    {
+      "id": "message-page",
+      "title": "Message page",
+      "summary": "A whole page for one message: not found, a failure with a retry, or a confirmed email.",
+      "category": "information",
+      "states": ["default", "error", "success"],
+      "supports": { "darkTheme": true, "rtl": true, "responsive": true },
+      "accessibility": [
+        "The title is the h1 and receives focus when the page replaces failed content.",
+        "The reference for support is plain text that can be selected and read."
+      ],
+      "platforms": {
+        "web": {
+          "source": "./recipes/message-page/web/message-page.tsx",
+          "files": [
+            "./recipes/message-page/web/message-page.tsx",
+            "./recipes/message-page/web/message-page.module.css"
+          ],
+          "export": "MessagePage",
+          "components": [
+            "Button",
+            "Badge",
+            "Heading",
+            "Text",
+            "Link",
+            "Stack",
+            "Center",
+            "Cluster"
+          ],
+          "icons": [],
+          "dependencies": [],
+          "verified": []
+        }
+      }
+    }
+  ]
+}

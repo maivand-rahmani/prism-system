@@ -11,7 +11,8 @@ import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import type { Platform } from "@prism-system/contract";
 import type { RecipeState } from "@prism-system/contract/catalog";
-import { factoryLoaders } from "./generated.js";
+import * as ownRecipes from "./generated.js";
+import type { RecipeBundle } from "./index.js";
 import { SYSTEM_PLACEHOLDER } from "./source.js";
 
 /** Languages the examples are written in: one per writing direction. */
@@ -74,12 +75,13 @@ export function mountRecipe(
   }).Example;
 }
 
-/** Load the compiled example of one of this package's recipes. */
+/** Load a compiled example: one of this package's own, or one of a project's bundle. */
 export async function loadRecipeFactory(
   id: string,
   platform: Platform = "web",
+  bundle: RecipeBundle = ownRecipes,
 ): Promise<RecipeFactory> {
-  const load = factoryLoaders[`${id}/${platform}`];
+  const load = bundle.factoryLoaders[`${id}/${platform}`];
   if (!load) throw new Error(`Recipe "${id}" has no ${platform} example.`);
   return (await load()).default;
 }

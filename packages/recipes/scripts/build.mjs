@@ -4,13 +4,14 @@
  *
  *   node packages/recipes/scripts/build.mjs <root>
  *
- * Writes `<root>/dist/recipes.json` (the validated index), `generated.js` with
- * loaders for the copyable source and the live examples, and `live.css`.
+ * Writes `<root>/recipes.json`, the validated index that the CLI and MCP read, and
+ * `dist/` with loaders for the copyable source and the live examples.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
+import prettier from "prettier";
 
 import { collectRecipes, hostModules, readKits } from "./collect.mjs";
 
@@ -51,12 +52,19 @@ async function compileExample(id, platform, target, kits) {
   return read(".css");
 }
 
-for (const path of ["live", "sources", "recipes.json", "live.css"]) {
+for (const path of ["live", "sources", "live.css"]) {
   rmSync(join(dist, path), { recursive: true, force: true });
 }
 const index = collectRecipes(root);
 const kits = readKits(root);
-write(join(dist, "recipes.json"), `${JSON.stringify(index, null, 2)}\n`);
+const indexFile = join(root, "recipes.json");
+write(
+  indexFile,
+  await prettier.format(JSON.stringify(index), {
+    ...(await prettier.resolveConfig(indexFile)),
+    filepath: indexFile,
+  }),
+);
 
 const keys = [];
 let css = "";
