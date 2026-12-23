@@ -439,6 +439,15 @@ test("scene-only peers are allowed in extension artifacts but not in root/tokens
       /root artifact references custom entrypoint \.\/custom\/reveal/,
     );
   }
+  {
+    const helpers = makePackedCustomFixture(t, ({ dir }) => {
+      writeText(
+        join(dir, "dist", "index.mjs"),
+        '"use client";\n// Unlike custom/reveal, this is plain.\nexport { Button } from "./chunk.mjs";\n',
+      );
+    });
+    assert.deepEqual(runStatic(helpers), [], "a name in a comment is not an import");
+  }
 });
 
 test("root/tokens banners and publicApi ownership are enforced", (t) => {

@@ -600,8 +600,9 @@ export function collectPackedCustomFailures({ label, extractedDir, pkg, manifest
           }
         }
         for (const extension of Object.values(extensions)) {
-          const subpath = extension.entrypoint.replace(/^\.\//, "");
-          if (text.includes(subpath)) {
+          // Only an import counts: an entrypoint name can be an ordinary word.
+          const subpath = `/${extension.entrypoint.replace(/^\.\//, "")}/`;
+          if (moduleSpecifiers(text).some((specifier) => `${specifier}/`.includes(subpath))) {
             push(`${entryLabel} artifact references custom entrypoint ${extension.entrypoint}`);
           }
         }
