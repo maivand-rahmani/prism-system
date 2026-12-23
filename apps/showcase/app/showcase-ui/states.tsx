@@ -1,13 +1,13 @@
 import * as React from "react";
-import type { RegisteredSystem } from "../../apps/showcase/app/registry";
-import { withParts } from "../../apps/showcase/app/showcase-ui/system-theme";
+import type { RegisteredSystem } from "../registry";
+import { withParts } from "./system-theme";
 
 /**
  * State matrix on top of the Showcase specimens.
  *
- * Showcase owns the default specimen of every component. This file only adds
- * the states the specimens do not show: variants, sizes, disabled, invalid,
- * busy, and described fields. It uses the shared contract alone, so the same
+ * A specimen shows the default form of a component. This file only adds the
+ * states the specimens do not show: variants, sizes, disabled, invalid, busy,
+ * and described fields. Studio previews them and the Quality harness checks them. It uses the shared contract alone, so the same
  * scenario runs unchanged against every registered system.
  */
 export type Scenario = { id: string; node: React.ReactNode };

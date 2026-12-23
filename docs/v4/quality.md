@@ -61,7 +61,7 @@ CI, release и проверка перед publish используют один
 - Рост размера требует изменения `quality/budgets.json` в том же pull request:
   `node quality/scripts/check-artifacts.mjs --write-budgets`.
 - Новый компонент получает показ в Showcase, а его состояния добавляются в
-  `quality/harness/states.tsx`. Объявленный компонент без показа роняет тест.
+  `apps/showcase/app/showcase-ui/states.tsx`. Объявленный компонент без показа роняет тест.
 
 ### Чего никто не проверял
 

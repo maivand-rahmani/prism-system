@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import type { RegisteredSystem } from "../../apps/showcase/app/registry";
 import { OptionalSpecimen } from "../../apps/showcase/app/showcase-ui/optional-specimens";
 import { RequiredSpecimen } from "../../apps/showcase/app/showcase-ui/required-specimens";
+import { states } from "../../apps/showcase/app/showcase-ui/states";
 import { runtimeComponent, tokenAt } from "../../apps/showcase/app/showcase-ui/system-theme";
-import { states } from "./states";
 
 type OptionalSpecimenName = React.ComponentProps<typeof OptionalSpecimen>["name"];
 
