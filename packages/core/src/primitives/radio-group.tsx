@@ -3,8 +3,9 @@
 import * as React from "react";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 
-import { useReadingDirection } from "../hooks/useReadingDirection.js";
+import { useComposedRefs } from "../hooks/useComposedRefs.js";
 import { cn } from "../utils/cn.js";
+import { directedChild, useResolvedDirection } from "./direction.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
 export { RadioGroupPrimitive };
@@ -20,15 +21,19 @@ export { RadioGroupPrimitive };
 export const RadioGroup = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>
->(function RadioGroup({ className, dir, ...props }, ref) {
+>(function RadioGroup({ className, dir, asChild, children, ...props }, ref) {
+  const { direction, attribute, setAnchor } = useResolvedDirection(dir);
   return (
     <RadioGroupPrimitive.Root
-      ref={ref}
+      ref={useComposedRefs(ref, setAnchor)}
       data-slot="radio-group"
-      dir={useReadingDirection(dir)}
       className={cn(className)}
+      dir={direction}
+      asChild
       {...props}
-    />
+    >
+      {directedChild(children, asChild, attribute)}
+    </RadioGroupPrimitive.Root>
   );
 });
 RadioGroup.displayName = "RadioGroup";

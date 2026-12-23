@@ -248,16 +248,66 @@ for (const [component, selector] of [
 
 for (const system of systems) {
   test(`${system.id}: components follow the page direction`, async ({ page }) => {
-    // Radix stamps its own `dir`, "ltr" by default, so a RTL page keeps mirrored
-    // layout but left-to-right menus, selects, and arrow keys. The fix belongs to
-    // ui-core: a direction provider the systems and products can set once.
-    test.fail(true, "ui-core has no direction provider yet");
+    // Radix writes `dir="ltr"` unless told otherwise; ui-core leaves it out.
     const root = await openHarness(page, system, null, { dir: "rtl" });
     const stamped = root.locator('[dir="ltr"]');
     const names = await stamped.evaluateAll((nodes) =>
       nodes.map((node) => node.closest("[data-component]")?.getAttribute("data-component")),
     );
     expect([...new Set(names)]).toEqual([]);
+  });
+}
+
+/* Behavior that depends on direction: arrow keys, and popups that open in a portal. */
+
+forSystems("Tabs", (system) => {
+  test("the left arrow moves forward in RTL, also after the page turns around", async ({
+    page,
+  }) => {
+    const root = scenario(await openHarness(page, system, "Tabs", { dir: "rtl" }), "disabled-tab");
+    const tab = (name: string) => root.getByRole("tab", { name });
+    await tab("First").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tab("Third")).toBeFocused();
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "ltr"));
+    await tab("First").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab("Third")).toBeFocused();
+  });
+});
+
+forSystems("ToggleGroup", (system) => {
+  test("the left arrow moves forward in RTL", async ({ page }) => {
+    const root = scenario(
+      await openHarness(page, system, "ToggleGroup", { dir: "rtl" }),
+      "specimen",
+    );
+    await root.getByText("Day").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(root.getByText("Week")).toBeFocused();
+  });
+});
+
+forSystems("TreeView", (system) => {
+  test("the left arrow expands and the right arrow collapses in RTL", async ({ page }) => {
+    const root = scenario(await openHarness(page, system, "TreeView", { dir: "rtl" }), "specimen");
+    const week = root.locator('[role="treeitem"][aria-expanded]');
+    await week.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(week).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("ArrowLeft");
+    await expect(week).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+for (const component of ["Select", "DropdownMenu"] as const) {
+  forSystems(component, (system) => {
+    test("the popup takes the direction of its trigger", async ({ page }) => {
+      const root = await openHarness(page, system, component, { dir: "rtl" });
+      const { open, role } = OVERLAYS[component]!;
+      await open(root);
+      await expect(page.getByRole(role as "menu")).toHaveCSS("direction", "rtl");
+    });
   });
 }
 

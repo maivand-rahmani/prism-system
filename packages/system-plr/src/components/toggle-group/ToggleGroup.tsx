@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ToggleGroupPrimitive, cn } from "@prism-system/ui-core";
+import {
+  ToggleGroupPrimitive,
+  ToggleGroupRoot as ToggleGroupBase,
+  cn,
+} from "@prism-system/ui-core";
 
 /**
  * Root props, matching Radix ToggleGroup: `type` ("single" | "multiple"), `value`,
@@ -24,7 +28,7 @@ const ToggleGroupRoot = React.forwardRef<
   ToggleGroupProps
 >(function ToggleGroup({ className, ...props }, ref) {
   return (
-    <ToggleGroupPrimitive.Root
+    <ToggleGroupBase
       ref={ref}
       className={cn("maivand-plr-ui maivand-plr-toggle-group", className)}
       {...props}

@@ -53,7 +53,8 @@ export interface TreeViewNode {
  * and otherwise moves to its parent; `Enter` and `Space` select the focused
  * enabled node. Disabled nodes participate in focus and expansion but are
  * skipped by selection. Pointer interaction must not break this model; a
- * separate pointer affordance may toggle expansion without selecting.
+ * separate pointer affordance may toggle expansion without selecting. In
+ * right-to-left content the two horizontal arrows change places.
  *
  * Standard `ul` props are forwarded. `children`, `role`, `aria-labelledby`,
  * `defaultValue`, and `onChange` are omitted because the root owns the tree

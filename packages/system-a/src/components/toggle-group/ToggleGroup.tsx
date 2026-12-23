@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   ToggleGroupPrimitive,
+  ToggleGroupRoot as ToggleGroupBase,
   cn,
   type ToggleGroupItemProps as CoreToggleGroupItemProps,
   type ToggleGroupProps as CoreToggleGroupProps,
@@ -30,9 +31,9 @@ const ToggleGroupRoot = React.forwardRef<HTMLDivElement, ToggleGroupProps>(funct
 ) {
   const groupClassName = cn("maivand-a-ui", "maivand-a-toggle-group", className);
   if (props.type === "single") {
-    return <ToggleGroupPrimitive.Root ref={ref} className={groupClassName} {...props} />;
+    return <ToggleGroupBase ref={ref} className={groupClassName} {...props} />;
   }
-  return <ToggleGroupPrimitive.Root ref={ref} className={groupClassName} {...props} />;
+  return <ToggleGroupBase ref={ref} className={groupClassName} {...props} />;
 });
 ToggleGroupRoot.displayName = "ToggleGroup";
 

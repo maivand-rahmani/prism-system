@@ -3,11 +3,14 @@
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 
-import { useReadingDirection } from "../hooks/useReadingDirection.js";
+import { useComposedRefs } from "../hooks/useComposedRefs.js";
 import { cn } from "../utils/cn.js";
+import { useResolvedDirection, type DirectionAnchor } from "./direction.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
 export { DropdownMenuPrimitive };
+
+const DropdownMenuAnchorContext = React.createContext<DirectionAnchor | null>(null);
 
 /**
  * Unstyled adapters over `@radix-ui/react-dropdown-menu`.
@@ -18,14 +21,22 @@ export { DropdownMenuPrimitive };
  * item states, and motion values to the design system.
  *
  * The portal and sub roots render no DOM of their own, so they are re-exported
- * directly from Radix. The root only adds the page's reading direction.
+ * directly from Radix. The root follows the direction of the page around its
+ * trigger unless `dir` is given; the menu opens in a portal and carries it along.
  */
 export function DropdownMenu({
   dir,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root dir={useReadingDirection(dir)} {...props} />;
+  const { direction, attribute, setAnchor } = useResolvedDirection(dir);
+  const anchor = React.useMemo(() => ({ attribute, setAnchor }), [attribute, setAnchor]);
+  return (
+    <DropdownMenuAnchorContext.Provider value={anchor}>
+      <DropdownMenuPrimitive.Root dir={direction} {...props} />
+    </DropdownMenuAnchorContext.Provider>
+  );
 }
+DropdownMenu.displayName = "DropdownMenu";
 export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
 export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 
@@ -33,9 +44,10 @@ export const DropdownMenuTrigger = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
 >(function DropdownMenuTrigger({ className, ...props }, ref) {
+  const anchor = React.useContext(DropdownMenuAnchorContext);
   return (
     <DropdownMenuPrimitive.Trigger
-      ref={ref}
+      ref={useComposedRefs(ref, anchor?.setAnchor)}
       data-slot="dropdown-menu-trigger"
       className={cn(className)}
       {...props}

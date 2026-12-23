@@ -1,7 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ToolbarPrimitive, cn } from "@prism-system/ui-core";
+import {
+  ToolbarPrimitive,
+  ToolbarRoot as ToolbarBase,
+  ToolbarToggleGroupRoot as ToolbarToggleGroupBase,
+  cn,
+} from "@prism-system/ui-core";
 
 /**
  * Root props, matching Radix Toolbar: `orientation`, `loop`, `dir`, and div props.
@@ -34,7 +39,7 @@ const ToolbarRoot = React.forwardRef<
   ToolbarProps
 >(function Toolbar({ className, ...props }, ref) {
   return (
-    <ToolbarPrimitive.Root
+    <ToolbarBase
       ref={ref}
       className={cn("maivand-plr-ui maivand-plr-toolbar", className)}
       {...props}
@@ -95,7 +100,7 @@ export const ToolbarToggleGroup = React.forwardRef<
   ToolbarToggleGroupProps
 >(function ToolbarToggleGroup({ className, ...props }, ref) {
   return (
-    <ToolbarPrimitive.ToggleGroup
+    <ToolbarToggleGroupBase
       ref={ref}
       className={cn(
         "maivand-plr-ui maivand-plr-toggle-group maivand-plr-toolbar-toggle-group",

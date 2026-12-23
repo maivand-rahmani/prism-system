@@ -3,11 +3,14 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 
-import { useReadingDirection } from "../hooks/useReadingDirection.js";
+import { useComposedRefs } from "../hooks/useComposedRefs.js";
 import { cn } from "../utils/cn.js";
+import { useResolvedDirection, type DirectionAnchor } from "./direction.js";
 
 /** Raw Radix namespace, exposed for advanced composition in design systems. */
 export { SelectPrimitive };
+
+const SelectAnchorContext = React.createContext<DirectionAnchor | null>(null);
 
 /**
  * Unstyled adapters over `@radix-ui/react-select`.
@@ -18,12 +21,20 @@ export { SelectPrimitive };
  * stable `data-slot` markers.
  *
  * `SelectGroup` and `SelectValue` are Radix components whose props already match
- * the contract (`SelectGroupProps`, `SelectValueProps`). `Select` is the Radix root
- * with the page's reading direction.
+ * the contract. `Select` is Radix's root, following the direction of the page
+ * around its trigger unless `dir` is given; the list opens in a portal and
+ * carries that direction with it.
  */
 export function Select({ dir, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root dir={useReadingDirection(dir)} {...props} />;
+  const { direction, attribute, setAnchor } = useResolvedDirection(dir);
+  const anchor = React.useMemo(() => ({ attribute, setAnchor }), [attribute, setAnchor]);
+  return (
+    <SelectAnchorContext.Provider value={anchor}>
+      <SelectPrimitive.Root dir={direction} {...props} />
+    </SelectAnchorContext.Provider>
+  );
 }
+Select.displayName = "Select";
 export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
 
@@ -44,9 +55,11 @@ export const SelectTrigger = React.forwardRef<
   { className, size = "md", invalid = false, placeholder: _placeholder, ...props },
   ref,
 ) {
+  const anchor = React.useContext(SelectAnchorContext);
   return (
     <SelectPrimitive.Trigger
-      ref={ref}
+      ref={useComposedRefs(ref, anchor?.setAnchor)}
+      {...(anchor && { dir: anchor.attribute })}
       data-slot="select-trigger"
       data-size={size}
       data-invalid={invalid || undefined}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Keys, cn, useControllableState } from "@prism-system/ui-core";
+import { Keys, cn, logicalKey, useControllableState } from "@prism-system/ui-core";
 
 /** One node of a `TreeView`. Values must be unique across the whole tree. */
 export interface TreeViewNode {
@@ -281,7 +281,7 @@ const TreeViewRoot = React.forwardRef<HTMLUListElement, TreeViewProps>(function 
     const entry = flat[index];
     if (!entry) return;
 
-    switch (event.key) {
+    switch (logicalKey(event)) {
       case Keys.ArrowDown:
         focusItem(flat[index + 1]);
         break;

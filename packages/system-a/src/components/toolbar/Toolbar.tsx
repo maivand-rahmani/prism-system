@@ -3,6 +3,8 @@
 import * as React from "react";
 import {
   ToolbarPrimitive,
+  ToolbarRoot as ToolbarBase,
+  ToolbarToggleGroupRoot as ToolbarToggleGroupBase,
   cn,
   type ToolbarButtonProps as CoreToolbarButtonProps,
   type ToolbarLinkProps as CoreToolbarLinkProps,
@@ -24,7 +26,7 @@ const ToolbarRoot = React.forwardRef<HTMLDivElement, ToolbarProps>(function Tool
   ref,
 ) {
   return (
-    <ToolbarPrimitive.Root
+    <ToolbarBase
       ref={ref}
       className={cn("maivand-a-ui", "maivand-a-toolbar", className)}
       {...props}
@@ -81,9 +83,9 @@ export const ToolbarToggleGroup = React.forwardRef<HTMLDivElement, ToolbarToggle
       className,
     );
     if (props.type === "single") {
-      return <ToolbarPrimitive.ToggleGroup ref={ref} className={groupClassName} {...props} />;
+      return <ToolbarToggleGroupBase ref={ref} className={groupClassName} {...props} />;
     }
-    return <ToolbarPrimitive.ToggleGroup ref={ref} className={groupClassName} {...props} />;
+    return <ToolbarToggleGroupBase ref={ref} className={groupClassName} {...props} />;
   },
 );
 ToolbarToggleGroup.displayName = "ToolbarToggleGroup";

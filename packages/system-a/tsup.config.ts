@@ -1,4 +1,29 @@
-import { defineConfig } from "tsup";
+import { readdirSync } from "node:fs";
+import { defineConfig, type Options } from "tsup";
+
+type PluginBuild = Parameters<NonNullable<Options["esbuildPlugins"]>[number]["setup"]>[0];
+
+/** One ES module per component and icon, so an application ships only what it imports. */
+const componentEntries = Object.fromEntries(
+  readdirSync("src/components", { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => [`components/${name}`, `src/components/${name}/index.ts`]),
+);
+
+const iconEntries = Object.fromEntries(
+  readdirSync("src/icons")
+    .filter((file) => /^[A-Z]\w*\.tsx$/.test(file))
+    .map((file) => [`icons/${file.slice(0, -4)}`, `src/icons/${file}`]),
+);
+
+/** The stylesheet is built once, with the CommonJS bundle; the modules leave it out. */
+const withoutStyles = {
+  name: "without-styles",
+  setup(build: PluginBuild) {
+    build.onResolve({ filter: /\.css$/ }, () => ({ path: "styles", namespace: "without-styles" }));
+    build.onLoad({ filter: /.*/, namespace: "without-styles" }, () => ({ contents: "" }));
+  },
+};
 
 /**
  * The package root is a client entry. Components create contexts at module
@@ -17,10 +42,28 @@ import { defineConfig } from "tsup";
 export default defineConfig([
   {
     entry: { index: "src/index.ts" },
-    format: ["esm", "cjs"],
+    format: ["cjs"],
     dts: true,
     clean: false,
     banner: { js: '"use client";' },
+  },
+  {
+    entry: {
+      index: "src/index.ts",
+      "design-system": "src/design-system.ts",
+      ...componentEntries,
+      "icons/index": "src/icons/index.ts",
+      ...iconEntries,
+    },
+    format: ["esm"],
+    splitting: true,
+    dts: false,
+    clean: false,
+    banner: { js: '"use client";' },
+    esbuildPlugins: [withoutStyles],
+    esbuildOptions(options) {
+      options.chunkNames = "chunks/[name]-[hash]";
+    },
   },
   {
     entry: { "tokens/index": "src/tokens/index.ts" },
@@ -30,7 +73,7 @@ export default defineConfig([
   },
   {
     entry: { "icons/index": "src/icons/index.ts" },
-    format: ["esm", "cjs"],
+    format: ["cjs"],
     dts: true,
     clean: false,
     banner: { js: '"use client";' },
