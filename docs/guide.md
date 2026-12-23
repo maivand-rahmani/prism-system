@@ -180,10 +180,14 @@ ls packages/system-a/src
 
 ## 7. Создание новой дизайн-системы
 
+Весь путь от идеи до сайта и приложения, с готовыми текстами для агента, —
+в [отдельном руководстве](new-product.md). Здесь коротко о том, что делает репозиторий.
+
 Обычно этим занимается внешний агент по скиллу
 `skills/create-design-system/SKILL.md`. Коротко шаги такие:
 
-1. **Интервью** с человеком: продукт, аудитория, визуальное направление,
+1. **Интервью** с человеком: продукт, аудитория, платформы (сайт, приложение на React
+   Native или оба), визуальное направление,
    foundations (акцент, температура цвета, контраст, типографика, радиус,
    поверхности, границы, тени, анимация), компоненты.
 2. **Design Brief** — человек подтверждает решения. Бриф сохраняется в
@@ -196,13 +200,18 @@ ls packages/system-a/src
 
    ```bash
    # сначала предпросмотр
-   pnpm ds:create <id> --name "<Название>" --brief design-briefs/<id>.json --dry-run
+   pnpm ds:create <id> --name "<Название>" --platforms web,native --brief design-briefs/<id>.json --dry-run
    # затем создание
-   pnpm ds:create <id> --name "<Название>" --brief design-briefs/<id>.json
+   pnpm ds:create <id> --name "<Название>" --platforms web,native --brief design-briefs/<id>.json
+   pnpm install
    ```
 
+   Без `--platforms` создаётся только веб-пакет. React Native к готовой системе добавляет
+   `pnpm ds:create <id> --platforms native`.
+
 4. **Реализация внешнего вида** — только внутри `packages/<id>` (токены, стили,
-   компоненты, иконки). Новый пакет уже содержит 29 обязательных компонентов и полный
+   компоненты, иконки) и `packages/<id>-native` (вид мобильных компонентов; токены он берёт
+   из веб-пакета). Новый пакет уже содержит 29 обязательных компонентов и полный
    каталог 50 иконок на Lucide с отдельным входом `./icons`; выбранные
    дополнительные компоненты добавляются по той же структуре и объявляются в
    `design-system.source.json`.
@@ -213,11 +222,14 @@ ls packages/system-a/src
    pnpm ds:register <id>
    ```
 
-6. **Проверка:**
+6. **Проверка** обоих пакетов, вместе с тестами поведения мобильных компонентов:
 
    ```bash
    pnpm ds:check <id>
    ```
+
+   Как система выглядит, показывают Showcase (`/showcase/<id>`) и витрина на телефоне:
+   `PRISM_SYSTEM=<id> pnpm --filter @prism-system/native-gallery start`.
 
 7. **Подготовка релиза** (без публикации):
 
@@ -226,7 +238,8 @@ ls packages/system-a/src
    ```
 
 `ds:create` сам пишет `README.md`, `AGENTS.md`, `ICONS.md`, `LICENSE`, `package.json`,
-`design-brief.json`, `design-system.json`, 29 обязательных компонентов и 50 иконок.
+`design-brief.json`, `design-system.json`, 29 обязательных компонентов и 50 иконок, а в
+мобильном пакете 31 компонент базового набора React Native, 50 иконок и тесты.
 Руками структуру пакета не создавайте: обязательный набор фиксирован, а дополнительные
 компоненты добавляются только осознанно.
 
@@ -684,7 +697,7 @@ workflow публикации           # защищённое окружени�
 
 | Команда                                | Зачем                                             |
 | -------------------------------------- | ------------------------------------------------- |
-| `pnpm ds:create <id>`                  | Создать новую дизайн-систему                      |
+| `pnpm ds:create <id>`                  | Создать новую дизайн-систему; `--platforms web,native` — сразу для двух платформ |
 | `pnpm ds:register <id>`                | Зарегистрировать и синхронизировать систему       |
 | `pnpm ds:manifest <id> [--write]`      | Проверить/пересобрать `design-system.json`        |
 | `pnpm ds:sync-versions [id] [--check]` | Синхронизировать версии runtime/манифест/реестр   |
@@ -722,8 +735,9 @@ workflow публикации           # защищённое окружени�
 | `npx prism-ds recover [package] --cwd . [--action <id> --dry-run\|--yes]` | Офлайн-советы и применимые действия восстановления |
 
 **Обслуживание инструкций для агентов.** Канонические тексты живут в
-`skills/references/*.md`; копии внутри `skills/<id>/references/` генерируются
-детерминированно и проверяются на расхождение. После правки канонического файла
+`skills/references/*.md`; копии внутри `skills/<id>/references/` и установленные для агентов
+этого репозитория скиллы Prism в `.agents/skills/` генерируются детерминированно и проверяются
+на расхождение. После правки канонического файла
 запустите `node scripts/sync-skill-references.mjs --write`; проверка —
 `node scripts/sync-skill-references.mjs --check` (она же входит в `pnpm test`).
 
@@ -748,6 +762,7 @@ workflow публикации           # защищённое окружени�
 - Гайд для агента по использованию: [`../skills/use-design-system/SKILL.md`](../skills/use-design-system/SKILL.md)
 - Гайд для агента по изменению: [`../skills/modify-design-system/SKILL.md`](../skills/modify-design-system/SKILL.md)
 - Гайд для агента по смене системы: [`../skills/switch-design-system/SKILL.md`](../skills/switch-design-system/SKILL.md)
+- Новый продукт от идеи до сайта и приложения: [new-product.md](new-product.md)
 - Текущая спецификация: [v4/README.md](v4/README.md)
 - Рецепты экранов: [v4/recipes.md](v4/recipes.md)
 - Критерии качества: [v4/quality.md](v4/quality.md)
@@ -755,6 +770,7 @@ workflow публикации           # защищённое окружени�
 - Пакеты: [`../packages/core/README.md`](../packages/core/README.md),
   [`../packages/system-a/README.md`](../packages/system-a/README.md),
   [`../packages/system-b/README.md`](../packages/system-b/README.md),
+  [`../packages/native-core/README.md`](../packages/native-core/README.md),
   [`../packages/tools/README.md`](../packages/tools/README.md),
   [`../packages/mcp/README.md`](../packages/mcp/README.md)
 - Приложения: [`../apps/showcase/README.md`](../apps/showcase/README.md),

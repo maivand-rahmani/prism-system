@@ -572,13 +572,16 @@ Tailwind v4.
 - `config/design-systems.json` — реестр зарегистрированных систем и маршрутов.
 - `pnpm ds:create <id>` — генерация нового пакета из `templates/design-system`
   (29 обязательных компонентов, источник токенов, descriptor, документация) и его
-  регистрация.
+  регистрация. `--platforms web,native` создаёт и `packages/<id>-native` из
+  `templates/design-system-native`: 31 компонент React Native в нейтральном виде с токенами из
+  того же источника. `--platforms native` добавляет его к существующей системе.
 - `pnpm ds:register <id>` — регистрация или синхронизация пакета: маршруты,
   зависимости и tool-owned wiring приложений.
 - `pnpm ds:manifest <id> [--write]` — проверка или пересборка сгенерированных
   токен-артефактов и `design-system.json`.
 - `pnpm ds:check <id>` — валидация пакета: обязательные компоненты, заявленные
-  дополнительные, runtime/manifest/exports/capabilities, CSS и bridge.
+  дополнительные, runtime/manifest/exports/capabilities, CSS и bridge. Пакет React Native
+  проверяется вместе с ним: границы платформ, типы, сборка и тесты поведения.
 - `pnpm ds:sync-versions [id] [--check]` — выравнивание версий runtime, манифеста и
   реестра; `package.json.version` — авторитетный источник.
 - `pnpm ds:release <id> --approved` — подготовка релиза: валидация, сборка, упаковка,
@@ -723,7 +726,8 @@ Studio (`/studio`) редактирует черновик `tokens.source.json`.
 печатает CSS и нативные токены тот же `@prism-system/contract/tokens`, что и генераторы;
 своей схемы у Studio нет. Черновик живёт в браузере, экспорт — это файл, а применяют его
 явной командой: `pnpm ds:manifest <id> --write` для существующей системы или
-`pnpm ds:create <id> --tokens <файл>` для новой. Просмотр в Studio — только веб; он не
+`pnpm ds:create <id> --tokens <файл>` для новой. При экспорте можно выбрать и пакет React
+Native, если его ещё нет. Просмотр в Studio — только веб; он не
 доказывает вид на устройстве.
 
 Reference App остаётся фиксированной композицией обязательных компонентов.
