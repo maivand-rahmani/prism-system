@@ -113,9 +113,11 @@ import {
 import {
   buildInstallCommand,
   buildRemoveCommand,
+  describeManagerFailure,
   detectPackageManager,
   spawnInstall,
 } from "./package-manager.mjs";
+import { errorCodeOf } from "./outcome.mjs";
 import { isExactSemver } from "./semver.mjs";
 import { findBridgeImports } from "./tailwind-setup.mjs";
 import { fetchDesignSystemInfo } from "./registry.mjs";
@@ -1214,6 +1216,7 @@ export function inspectDesignSystemUsage({
       boundary: "consumer-root",
       reason: "invalid-consumer-root",
       failures: [error.message],
+      errorCode: errorCodeOf(error),
     };
   }
   let discovered;
@@ -1235,6 +1238,7 @@ export function inspectDesignSystemUsage({
       boundary: "installed",
       reason: "installed-unverified",
       failures: [`The selected design system could not be verified: ${error.message}`],
+      errorCode: errorCodeOf(error),
     };
   }
   let usage;
@@ -1341,6 +1345,7 @@ export async function switchDesignSystem({
       boundary: "consumer-root",
       reason: "invalid-consumer-root",
       failures: [error.message],
+      errorCode: errorCodeOf(error),
       dryRun,
     };
   }
@@ -1401,6 +1406,7 @@ export async function switchDesignSystem({
       boundary: "registry",
       reason: "target-unresolved",
       failures: [error.message],
+      errorCode: errorCodeOf(error),
       dryRun,
     };
   }
@@ -1463,6 +1469,7 @@ export async function switchDesignSystem({
       boundary: "installed",
       reason: "installed-unverified",
       failures: [`The selected design system could not be verified: ${error.message}`],
+      errorCode: errorCodeOf(error),
       to,
       dryRun,
     };
@@ -1892,7 +1899,7 @@ export async function switchDesignSystem({
       ok: false,
       boundary: "manager",
       reason: "manager-failed",
-      failures: [`${detection.manager} exited with code ${spawnResult.status ?? "unknown"}.`],
+      failures: describeManagerFailure(detection.manager, spawnResult),
       note:
         "The package manager exited non-zero before any file writes. No files were changed; " +
         "the previous design system remains selected. No rollback was attempted.",
@@ -2496,6 +2503,7 @@ export function removeDesignSystem({
       boundary: "consumer-root",
       reason: "invalid-consumer-root",
       failures: [error.message],
+      errorCode: errorCodeOf(error),
       dryRun,
     };
   }
@@ -2544,6 +2552,7 @@ export function removeDesignSystem({
       boundary: "selection",
       reason: "not-installed",
       failures: [error.message],
+      errorCode: errorCodeOf(error),
       dryRun,
     };
   }
@@ -2986,7 +2995,7 @@ export function removeDesignSystem({
       ok: false,
       boundary: "manager",
       reason: "manager-failed",
-      failures: [`${detection.manager} exited with code ${spawnResult.status ?? "unknown"}.`],
+      failures: describeManagerFailure(detection.manager, spawnResult),
       note:
         "The package manager exited non-zero before any file writes. No files were changed. " +
         "No rollback was attempted.",

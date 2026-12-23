@@ -70,6 +70,7 @@ import {
   toPackageName,
 } from "./constants.mjs";
 import { collectManifestFailures, detectManifestContract } from "./manifest.mjs";
+import { ERROR_CODES, codedError, errorCodeOf } from "./outcome.mjs";
 
 /**
  * Optional project-local extension directory, relative to the consumer root.
@@ -154,14 +155,18 @@ export function normalizeRequestedPackage(value) {
 /** Resolve an explicit consumer root; never falls back to a repository root. */
 export function resolveConsumerRoot({ cwd } = {}) {
   if (typeof cwd !== "string" || cwd.trim().length === 0) {
-    throw new Error(
+    throw codedError(
+      ERROR_CODES.cwdRequired,
       "The consumer command requires an explicit --cwd <path> consumer root; it never falls " +
         "back to the design-system repository root.",
     );
   }
   const resolved = resolve(cwd);
   if (!existsSync(resolved) || !statSync(resolved).isDirectory()) {
-    throw new Error(`Consumer root does not exist or is not a directory: ${resolved}.`);
+    throw codedError(
+      ERROR_CODES.cwdInvalid,
+      `Consumer root does not exist or is not a directory: ${resolved}.`,
+    );
   }
   return resolved;
 }
@@ -555,7 +560,8 @@ export function discoverConsumerPackage({
 
   const packageJsonPath = resolveConsumerPath(consumerRoot, "package.json");
   if (!existsSync(packageJsonPath)) {
-    throw new Error(
+    throw codedError(
+      ERROR_CODES.noDesignSystem,
       `Cannot discover a design system: no consumer package.json and no ${CONSUMER_DIRECTORY}/` +
         `${LEGACY_CONSUMER_CONFIG_FILENAME} at ${packageJsonPath}.`,
     );
@@ -568,13 +574,15 @@ export function discoverConsumerPackage({
   };
   const candidates = Object.keys(dependencies).filter(isSupportedPackageName);
   if (candidates.length === 0) {
-    throw new Error(
+    throw codedError(
+      ERROR_CODES.noDesignSystem,
       "No supported @prism-system/ui-* package found in consumer dependencies; install one and " +
         `re-run the consumer command, or declare "${CONSUMER_CONFIG_KEY}" in package.json.`,
     );
   }
   if (candidates.length > 1) {
-    throw new Error(
+    throw codedError(
+      ERROR_CODES.multipleDesignSystems,
       `Multiple supported @prism-system/ui-* packages found (${candidates.join(
         ", ",
       )}); select one explicitly or declare "${CONSUMER_CONFIG_KEY}" in package.json.`,
@@ -653,7 +661,8 @@ function resolveInstalledPackageLocation(consumerRoot, packageName) {
   try {
     manifestPath = requireFromConsumer.resolve(manifestSpecifier);
   } catch {
-    throw new Error(
+    throw codedError(
+      ERROR_CODES.notInstalled,
       `Design system package "${packageName}" is not installed at ` +
         `${join(consumerRoot, "node_modules", ...packageName.split("/"))}. ` +
         "Install it in the consumer before running the consumer tooling; it never installs.",
@@ -1378,6 +1387,7 @@ export function connectDesignSystem({
       check,
       dryRun,
       failures: [error.message],
+      errorCode: errorCodeOf(error),
       plan: null,
       changes: [],
     };

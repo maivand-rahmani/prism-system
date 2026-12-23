@@ -8,6 +8,8 @@
 
 import { readFileSync } from "node:fs";
 
+import { COMMANDS, COMMAND_GROUPS } from "../command-catalog.mjs";
+
 export const CLI_NAME = "prism-ds";
 
 function readPackageVersion() {
@@ -19,6 +21,22 @@ function readPackageVersion() {
   }
 }
 
+const NAME_COLUMN = 16;
+
+/** Root commands of one goal; `skills` subcommands share a single line. */
+function groupLines(group) {
+  const entries = Object.entries(COMMANDS).filter(([, entry]) => entry.group === group.id);
+  const lines = entries
+    .filter(([name]) => !name.startsWith("skills "))
+    .map(([name, entry]) => `  ${name.padEnd(NAME_COLUMN)}${entry.summary}`);
+  if (entries.some(([name]) => name.startsWith("skills "))) {
+    lines.unshift(
+      `  ${"skills".padEnd(NAME_COLUMN)}List, add, update, or remove agent instructions.`,
+    );
+  }
+  return [`${group.title}:`, ...lines, ""];
+}
+
 export function helpText() {
   return [
     `${CLI_NAME} ${readPackageVersion()} — @prism-system design-system tools`,
@@ -26,54 +44,28 @@ export function helpText() {
     "Find, inspect, install, configure, and validate @prism-system design systems.",
     "",
     "Usage:",
-    `  ${CLI_NAME} search [query...] [--registry <url>] [--size <1..250>] [--json]`,
-    `  ${CLI_NAME} info <package-or-id> [version] [--registry <url>] [--json]`,
-    `  ${CLI_NAME} install <package-or-id> [version] --cwd <root> [options]`,
-    `  ${CLI_NAME} use <package-or-id> [version] --cwd <root> [options]`,
-    `  ${CLI_NAME} connect [package] --cwd <root> [options]`,
-    `  ${CLI_NAME} config [package-json|design-system] --cwd <root> [--check] [--dry-run] [--json]`,
-    `  ${CLI_NAME} check-usage --cwd <root> [options]`,
-    `  ${CLI_NAME} doctor [package] --cwd <root>`,
-    `  ${CLI_NAME} components [name] --cwd <root> [--json]`,
-    `  ${CLI_NAME} icons [name] --cwd <root> [--json]`,
-    `  ${CLI_NAME} tokens [group] --cwd <root> [--json]`,
-    `  ${CLI_NAME} check --cwd <root> [--css <file>] [--json]`,
-    `  ${CLI_NAME} setup-tailwind --cwd <root> --css <file> [--dry-run] [--check] [--json]`,
-    `  ${CLI_NAME} upgrade <package-or-id> <exact-version> --cwd <root> [options]`,
-    `  ${CLI_NAME} switch <target> [version] --cwd <root> [options]`,
-    `  ${CLI_NAME} remove [package] --cwd <root> [--css <file>] [--dry-run] [--yes] [--json]`,
-    `  ${CLI_NAME} skills list --cwd <root> [--global] [--json]`,
-    `  ${CLI_NAME} skills add|update|remove <catalog-id> --cwd <root> --agent <id> [options]`,
-    `  ${CLI_NAME} self-update [--check] [--cwd <root>] [--global] [--manager npm|pnpm]`,
-    `                       [--registry <url>] [--dry-run] [--yes] [--json]`,
-    `  ${CLI_NAME} recover [package] --cwd <root> [--css <file>] [--entry <entry>]`,
-    `                    [--action <id>] [--dry-run] [--yes] [--json]`,
-    `  ${CLI_NAME} --help`,
+    `  ${CLI_NAME}                       Open the interactive terminal UI in this project.`,
+    `  ${CLI_NAME} <command> [options]   Run one command; add --help for its options.`,
+    `  ${CLI_NAME} help --json           Describe every command for agents and scripts.`,
     "",
-    "Commands:",
-    "  search          Search or list supported @prism-system/ui-* styles.",
-    "  info            Inspect a published style's manifest from the registry.",
-    "  install         Explicitly install a style into a consumer (npm or pnpm).",
-    "  use             Install, verify, connect a style; optional strict usage check.",
-    "  connect         Configure an already-installed style in a consumer.",
-    "  config          Show or move where the consumer stores its design-system",
-    "                  configuration (package.json or .design-system/config.json).",
-    "  check-usage     Deterministically validate strict usage with the TypeScript AST.",
-    "  doctor          Read-only diagnostics: containment, discovery, manifest, config.",
-    "  components      Offline component catalog of the installed style.",
-    "  icons           Offline icon catalog of the installed style.",
-    "  tokens          Offline token catalog of the installed style.",
-    "  check           One offline read-only health report for a connected consumer.",
-    "  setup-tailwind  Write the Tailwind v4 bridge imports into one explicit CSS file.",
-    "  upgrade         Explicitly upgrade an installed style to an exact version.",
-    "  switch          Preview/apply an exact, usage-checked design-system switch.",
-    "  remove          Explicitly remove one selected design system and its unchanged",
-    "                  generated integration.",
-    "  skills          Offline catalog/inventory plus consent-gated instruction installs.",
-    "  self-update     Check for and explicitly update the prism-ds tooling itself",
-    "                  (@prism-system/tools), never a design system.",
-    "  recover         Diagnose project state read-only; run one explicit, suggested",
-    "                  connect/setup-tailwind repair only with --action <id> --yes.",
+    "New project:",
+    `  ${CLI_NAME} search`,
+    `  ${CLI_NAME} use <system-id> --cwd . --dry-run`,
+    `  ${CLI_NAME} use <system-id> --cwd .`,
+    `  ${CLI_NAME} check --cwd .`,
+    "",
+    ...COMMAND_GROUPS.flatMap(groupLines),
+    "Common options:",
+    "  --cwd <path>    The project to work on; always explicit.",
+    "  --dry-run       Plan the change and write nothing.",
+    "  --diff          Also print the exact file changes of the plan.",
+    "  --yes           Apply a reviewed plan (switch, remove, recover, skills, self-update).",
+    '  --json          Print one JSON object; "outcome" holds the result code and next steps.',
+    "",
+    "Exit codes:",
+    "  0 done   1 failed or check found problems   2 wrong command line",
+    "  3 confirmation required, nothing changed    4 registry unreachable, retry",
+    "  5 change started but not finished, run recover",
     "",
     "Boundaries:",
     "  search/info                      explicit network, read-only.",
@@ -107,8 +99,6 @@ export function helpText() {
     "                                   setup-tailwind repair; --dry-run never writes.",
     "  No postinstall, no source copying, no publishing, no hidden package selection.",
     "",
-    "Run a command with --help for its options.",
-    "",
   ].join("\n");
 }
 
@@ -137,6 +127,8 @@ export function connectHelpText() {
     "  --no-strict           Disable strict mode.",
     "  --check               Report whether the consumer contract is up to date; write nothing.",
     "  --dry-run             Show planned writes without writing.",
+    "  --diff                Also print the exact file changes of the plan.",
+    "  --json                Emit one JSON object with the plan and the outcome.",
     "  -h, --help            Show this help.",
     "",
     "Exit code is non-zero for every failed discovery, verification, or write.",
@@ -168,6 +160,7 @@ export function configHelpText() {
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
     "  --check               Report whether the target location is active; write nothing.",
     "  --dry-run             Show the planned writes/removals without writing.",
+    "  --diff                Also print the exact file changes of the plan.",
     "  --json                Emit the result as JSON.",
     "  -h, --help            Show this help.",
     "",
@@ -289,6 +282,7 @@ export function helpTextForUse() {
     "  --no-skills           Skip the default consumer skill setup entirely (exactly the",
     "                        previous use behavior).",
     "  --dry-run             Resolve and plan without spawning or writing.",
+    "  --diff                Also print the exact file changes of the plan.",
     "  --json                Emit the stable structured result.",
     "  -h, --help            Show this help.",
     "",
@@ -316,6 +310,8 @@ export function componentsHelpText() {
     "",
     "Options:",
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
+    "  --search <text>       Show only entries that contain every given word.",
+    "  --available           Hide names this system does not ship.",
     "  --json                Emit stable JSON.",
     "  -h, --help            Show this help.",
     "",
@@ -338,6 +334,8 @@ export function iconsHelpText() {
     "",
     "Options:",
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
+    "  --search <text>       Show only entries that contain every given word.",
+    "  --available           Hide names this system does not ship.",
     "  --json                Emit stable JSON.",
     "  -h, --help            Show this help.",
     "",
@@ -360,6 +358,7 @@ export function tokensHelpText() {
     "",
     "Options:",
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
+    "  --search <text>       Show only entries that contain every given word.",
     "  --json                Emit stable JSON.",
     "  -h, --help            Show this help.",
     "",
@@ -418,6 +417,7 @@ export function setupTailwindHelpText() {
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
     "  --css <file>          The one existing CSS file to update (required; must stay",
     "                        inside --cwd).",
+    "  --diff                Also print the exact file changes of the plan.",
     '  --json                Emit stable JSON with a "mode" of "write" | "dry-run" |',
     '                        "check"; --check still exits non-zero on pending changes.',
     "  -h, --help            Show this help.",
@@ -444,6 +444,7 @@ export function upgradeHelpText() {
     "Options:",
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
     "  --dry-run             Resolve and preview without spawning or writing.",
+    "  --diff                Also print the exact file changes of the plan.",
     "  --json                Emit stable JSON.",
     "  --registry <url>      Registry base URL used for resolution and install.",
     "  --strict              Enable strict mode for the reconnect.",
@@ -486,6 +487,7 @@ export function switchHelpText() {
     "  --peer <name@version> Exact version for a missing selected peer (repeatable;",
     "                        must satisfy the declared requirement range).",
     "  --dry-run             Resolve and print the exact plan; never spawns or writes.",
+    "  --diff                Also print the exact file changes of the plan.",
     "  --yes                 Explicit confirmation for the real switch.",
     "  --json                Emit the stable structured result.",
     "  -h, --help            Show this help.",
@@ -529,6 +531,7 @@ export function removeHelpText() {
     "                        imports (never deleted or rewritten); when omitted, no",
     "                        CSS file is inspected.",
     "  --dry-run             Print the exact plan; never spawns or writes.",
+    "  --diff                Also print the exact file changes of the plan.",
     "  --yes                 Explicit confirmation for the real removal.",
     "  --json                Emit the stable structured result.",
     "  -h, --help            Show this help.",
@@ -634,6 +637,7 @@ export function recoverHelpText() {
     "  --action <id>         Preview one exact suggested action; only executable",
     "                        suggestions can run. Without --yes nothing is written.",
     "  --dry-run             Preview the selected action and write nothing.",
+    "  --diff                Also print the exact file changes of the plan.",
     "  --yes                 Execute the previewed action through the reviewed",
     "                        connect or setup-tailwind repair. Requires --action.",
     "  --json                Emit the stable structured result.",

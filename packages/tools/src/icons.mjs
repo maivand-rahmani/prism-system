@@ -25,6 +25,8 @@ import {
   iconNameFromExportName,
 } from "./constants.mjs";
 import { entrypointImportPath } from "./components.mjs";
+import { ERROR_CODES, codedError } from "./outcome.mjs";
+import { didYouMean } from "./suggest.mjs";
 import {
   discoverConsumerPackage,
   resolveConsumerRoot,
@@ -98,7 +100,12 @@ function resolveRequestedName(requested) {
   const caseInsensitive = ICON_NAMES.filter((name) => name.toLowerCase() === value.toLowerCase());
   if (caseInsensitive.length === 1) return caseInsensitive[0];
   const known = ICON_NAMES.map((name) => `${name} (${iconExportName(name)})`).join(", ");
-  throw new Error(`Unknown icon ${JSON.stringify(value)}; known icons are: ${known}.`);
+  const suggestion = didYouMean(value, ICON_NAMES);
+  throw codedError(
+    ERROR_CODES.unknownName,
+    `Unknown icon ${JSON.stringify(value)}` +
+      (suggestion === "" ? `; known icons are: ${known}.` : `.${suggestion}`),
+  );
 }
 
 /**

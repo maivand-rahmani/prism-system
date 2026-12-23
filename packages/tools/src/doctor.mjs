@@ -25,6 +25,7 @@ import { CONTRACT_VERSION, ICON_ENTRYPOINT, assertWithin } from "./constants.mjs
 import { collectEntryPrerequisites } from "./entry-scan.mjs";
 import { buildIconCatalog } from "./icons.mjs";
 import { detectManifestContract } from "./manifest.mjs";
+import { errorCodeOf } from "./outcome.mjs";
 import {
   CONSUMER_CONFIG_LABEL,
   CONSUMER_DIRECTORY,
@@ -196,7 +197,7 @@ export function collectDoctorReport({ cwd, package: explicitPackage, entry } = {
     consumerRoot = resolveConsumerRoot({ cwd });
   } catch (error) {
     checks.push(failure("consumer root", error.message));
-    return { ok: false, consumerRoot: null, checks };
+    return { ok: false, consumerRoot: null, errorCode: errorCodeOf(error), checks };
   }
   checks.push(info("consumer root", consumerRoot));
 
@@ -247,7 +248,7 @@ export function collectDoctorReport({ cwd, package: explicitPackage, entry } = {
     );
   } catch (error) {
     checks.push(failure("package discovery", error.message));
-    return { ok: false, consumerRoot, checks };
+    return { ok: false, consumerRoot, errorCode: errorCodeOf(error), checks };
   }
 
   // Installed package through Node package resolution.
@@ -265,7 +266,7 @@ export function collectDoctorReport({ cwd, package: explicitPackage, entry } = {
     );
   } catch (error) {
     checks.push(failure("installed package", error.message));
-    return { ok: false, consumerRoot, checks };
+    return { ok: false, consumerRoot, errorCode: errorCodeOf(error), checks };
   }
 
   // Public manifest export.
@@ -383,6 +384,7 @@ export function doctorHelpText() {
     "  --cwd <path>          Consumer root (required; never defaults to a repo root).",
     "  --entry <path-or-extension>  Optional extension name, declared entrypoint, or",
     "                        consumer-relative source file to scan for prerequisites.",
+    "  --json                Emit one JSON object with every check and the outcome.",
     "  -h, --help            Show this help.",
     "",
     "Doctor writes nothing, installs nothing, and exits non-zero when any check fails.",

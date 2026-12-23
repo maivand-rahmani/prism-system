@@ -35,6 +35,9 @@ const cliModules = () => {
 const staticImports = (source) =>
   [...source.matchAll(/^import\s[^;]*?from\s+["']([^"']+)["']/gmu)].map((match) => match[1]);
 
+/** Import-free data and string modules that never load a backend. */
+const PURE_MODULES = ["command-catalog.mjs", "outcome.mjs", "suggest.mjs", "text-diff.mjs"];
+
 const EXPECTED_FACADE_EXPORTS = [
   "CLI_NAME",
   "checkHelpText",
@@ -89,8 +92,8 @@ test("the facade composes command families without eager backend imports", () =>
   for (const specifier of imports) {
     assert.match(
       specifier,
-      /^\.\/cli\/(?:args|help|output)\.mjs$|^\.\/cli\/commands\/[a-z-]+\.mjs$/u,
-      `facade static import must stay inside ./cli/: ${specifier}`,
+      /^\.\/cli\/(?:args|command|help|output)\.mjs$|^\.\/cli\/commands\/[a-z-]+\.mjs$|^\.\/(?:command-catalog|outcome|suggest)\.mjs$/u,
+      `facade static import must stay inside ./cli/ or a pure module: ${specifier}`,
     );
   }
   assert.match(cli, /await import\("\.\/tui\.mjs"\)/u, "the TUI stays dynamically imported");
@@ -100,7 +103,11 @@ test("command families stay acyclic and keep backends dynamically imported", () 
   const modules = cliModules();
   assert.ok(modules.length >= 10, "the command families are split into cohesive modules");
 
-  const allowedEagerBackends = new Set(["../../consumer.mjs", "../../doctor.mjs"]);
+  const allowedEagerBackends = new Set([
+    "../../consumer.mjs",
+    "../../doctor.mjs",
+    ...PURE_MODULES.flatMap((name) => [`../${name}`, `../../${name}`]),
+  ]);
   for (const module of modules) {
     const modulePath = join(SRC_ROOT, module);
     const source = readFileSync(modulePath, "utf8");
@@ -122,6 +129,12 @@ test("command families stay acyclic and keep backends dynamically imported", () 
       /^import\s[^;]*from\s+["'][^"']*cli\.mjs["']/mu,
       `${module} must not import the facade (cycle)`,
     );
+  }
+});
+
+test("the pure modules shared by every front end import nothing", () => {
+  for (const module of PURE_MODULES) {
+    assert.deepEqual(staticImports(readFileSync(join(SRC_ROOT, module), "utf8")), [], module);
   }
 });
 

@@ -47,6 +47,8 @@ import {
   collectExtensionsFailures,
   detectManifestContract,
 } from "./manifest.mjs";
+import { ERROR_CODES, codedError } from "./outcome.mjs";
+import { didYouMean } from "./suggest.mjs";
 
 /** Optional per-component metadata fields passed through when declared. */
 const OPTIONAL_METADATA_FIELDS = Object.freeze(["description", "docs", "example"]);
@@ -138,7 +140,10 @@ export function buildExtensionCatalogEntries(manifest) {
   });
 }
 
-/** Resolve a requested name against canonical components, then extensions. */
+/**
+ * Resolve a requested name against canonical components, then extensions. A
+ * unique match that differs only in letter case is accepted.
+ */
 function selectRequestedEntry({ requested, names, catalog, extensions }) {
   const entryName = requireNonEmptyString(requested, "component name");
   const component = catalog.find((entry) => entry.name === entryName);
@@ -146,8 +151,15 @@ function selectRequestedEntry({ requested, names, catalog, extensions }) {
   const extension = extensions.find((entry) => entry.name === entryName);
   if (extension !== undefined) return extension;
   const known = [...names, ...extensions.map((entry) => entry.name)];
-  throw new Error(
-    `Unknown component ${JSON.stringify(entryName)}; known components are: ${known.join(", ")}.`,
+  const sameLetters = known.filter((name) => name.toLowerCase() === entryName.toLowerCase());
+  if (sameLetters.length === 1) {
+    return [...catalog, ...extensions].find((entry) => entry.name === sameLetters[0]);
+  }
+  const suggestion = didYouMean(entryName, known);
+  throw codedError(
+    ERROR_CODES.unknownName,
+    `Unknown component ${JSON.stringify(entryName)}` +
+      (suggestion === "" ? `; known components are: ${known.join(", ")}.` : `.${suggestion}`),
   );
 }
 

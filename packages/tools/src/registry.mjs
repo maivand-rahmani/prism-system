@@ -20,6 +20,7 @@ import {
 import { buildExtensionCatalogEntries } from "./components.mjs";
 import { isSupportedPackageName, normalizeRequestedPackage } from "./consumer.mjs";
 import { validateDesignSystemManifest } from "./manifest.mjs";
+import { ERROR_CODES, codedError, errorCodeOf } from "./outcome.mjs";
 import { assertExactSemver, compareSemverDesc, isExactSemver } from "./semver.mjs";
 import { extractTarballFile } from "./tarball.mjs";
 
@@ -176,14 +177,25 @@ export async function fetchLimited(url, options = {}) {
     });
   } catch (error) {
     if (error?.name === "AbortError") {
-      throw new Error(`Registry request timed out after ${timeoutMs}ms: ${target.href}.`);
+      throw codedError(
+        ERROR_CODES.registryUnreachable,
+        `Registry request timed out after ${timeoutMs}ms: ${target.href}.`,
+      );
     }
-    throw new Error(`Registry request failed for ${target.href}: ${error.message}`);
+    throw codedError(
+      ERROR_CODES.registryUnreachable,
+      `Registry request failed for ${target.href}: ${error.message}`,
+    );
   } finally {
     clearTimeout(timer);
   }
   if (!response.ok) {
-    throw new Error(`Registry responded ${response.status} for ${target.href}.`);
+    const message = `Registry responded ${response.status} for ${target.href}.`;
+    if (response.status === 404) throw codedError(ERROR_CODES.registryNotFound, message);
+    if (response.status >= 500 || response.status === 429) {
+      throw codedError(ERROR_CODES.registryUnreachable, message);
+    }
+    throw new Error(message);
   }
   const body = await readLimitedBody(response, maxBytes, target.href);
   return { body, response, url: target };
@@ -520,7 +532,8 @@ export async function searchRegistry({
           maxBytes,
         });
       } catch (searchError) {
-        throw new Error(
+        throw codedError(
+          errorCodeOf(searchError),
           `Scope listing failed (${listingError.message}); fallback ranked search also failed ` +
             `(${searchError.message}).`,
         );
@@ -609,7 +622,7 @@ export function resolvePackumentVersion(packument, requestedVersion) {
   }
   const metadata = versions[version];
   if (!isPlainObject(metadata)) {
-    throw new Error(`Registry has no published version ${version}.`);
+    throw codedError(ERROR_CODES.registryNotFound, `Registry has no published version ${version}.`);
   }
   if (metadata.version !== version) {
     throw new Error(

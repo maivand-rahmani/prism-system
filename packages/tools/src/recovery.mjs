@@ -92,6 +92,14 @@ function addState(states, id, status, detail, extra = {}) {
   states.push({ id, status, detail, ...extra });
 }
 
+/** A check that never ran is `not_checked`, not a second report of its cause. */
+function addCheckState(states, id, check) {
+  if (check.status === CHECK_STATUS.PASSED) addState(states, id, "ok", check.detail);
+  else if (check.status === CHECK_STATUS.NOT_CHECKED) {
+    addState(states, id, "not_checked", check.detail);
+  } else addState(states, id, "issue", check.detail, { severity: "blocker", kind: id });
+}
+
 function makeDiagnosis() {
   return {
     config: {
@@ -141,6 +149,7 @@ function finalizeReport({ consumerRoot, states, diagnosis, doctor, check }) {
   const summary =
     `prism-ds recover: ${issues.length} issue(s) at ${consumerRoot ?? "unknown root"}` +
     (remaining.length > 0 ? ` — ${remaining.join(", ")}.` : " — healthy.");
+  const errorCode = doctor?.errorCode ?? check?.errorCode ?? null;
   return {
     ok: issues.length === 0,
     generated: "recovery-report",
@@ -152,6 +161,7 @@ function finalizeReport({ consumerRoot, states, diagnosis, doctor, check }) {
     doctor,
     check,
     summary,
+    ...(errorCode ? { errorCode } : {}),
   };
 }
 
@@ -590,26 +600,12 @@ export function collectRecoveryReport({
     const styles = findCheck(check, CHECK_IDS.stylesExport);
     if (styles) {
       diagnosis.stylesExport = { status: styles.status, detail: styles.detail };
-      addState(
-        states,
-        "styles-export",
-        styles.status === CHECK_STATUS.PASSED ? "ok" : "issue",
-        styles.detail,
-        styles.status === CHECK_STATUS.PASSED ? {} : { severity: "blocker", kind: "styles-export" },
-      );
+      addCheckState(states, "styles-export", styles);
     }
     const bridge = findCheck(check, CHECK_IDS.tailwindBridge);
     if (bridge) {
       diagnosis.tailwindBridge = { status: bridge.status, detail: bridge.detail };
-      addState(
-        states,
-        "tailwind-bridge",
-        bridge.status === CHECK_STATUS.PASSED ? "ok" : "issue",
-        bridge.detail,
-        bridge.status === CHECK_STATUS.PASSED
-          ? {}
-          : { severity: "blocker", kind: "tailwind-bridge" },
-      );
+      addCheckState(states, "tailwind-bridge", bridge);
     }
     const cssCheck = findCheck(check, CHECK_IDS.cssImports);
     if (cssCheck) {

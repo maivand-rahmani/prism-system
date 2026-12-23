@@ -7,16 +7,62 @@
  * is ever written, and only by `setup-tailwind` in write mode.
  */
 
-import { parseOptions } from "../args.mjs";
+import { commandLine } from "../../outcome.mjs";
+import { failUsage, finish, finishError, readArguments } from "../command.mjs";
 import {
-  CLI_NAME,
   checkHelpText,
   componentsHelpText,
   iconsHelpText,
   setupTailwindHelpText,
   tokensHelpText,
 } from "../help.mjs";
-import { reportCommandFailure } from "../output.mjs";
+
+function requirementLines(requirements) {
+  return requirements.map(
+    (requirement) =>
+      `  ${requirement.name}  [${requirement.kind}] ${requirement.range}` +
+      `${requirement.optional ? " optional" : ""}`,
+  );
+}
+
+/** One line that says what the filter kept, or nothing without a filter. */
+function filterLines(filter) {
+  if (filter === undefined) return [];
+  const terms = [
+    ...(filter.search ? [`search ${JSON.stringify(filter.search)}`] : []),
+    ...(filter.available ? ["available only"] : []),
+  ];
+  return [`  filter: ${terms.join(", ")}; ${filter.matched} match(es)`];
+}
+
+/** One requested component or extension, without the rest of the catalog. */
+function reportRequestedComponent(result) {
+  const requested = result.requested;
+  const lines = [`${result.package}@${result.version}`];
+  if (requested.kind === "extension") {
+    lines.push(
+      `Requested ${requested.name}: extension → ${requested.importPath} (api v${requested.apiVersion})`,
+      ...requirementLines(requested.requirements),
+    );
+    return `${lines.join("\n")}\n`;
+  }
+  lines.push(
+    `Requested ${requested.name}: ${requested.required ? "required" : "optional"}, ` +
+      `${requested.available ? "available" : "unavailable"}`,
+  );
+  if (requested.available) {
+    lines.push(
+      `  import:   import { ${requested.name} } from "${result.package}";`,
+      `  variants: ${requested.variants.join(", ") || "(none)"}`,
+      `  sizes:    ${requested.sizes.join(", ") || "(none)"}`,
+      `  members:  ${requested.members.join(", ") || "(none)"}`,
+      `  example:  ${result.showcase.route}`,
+    );
+  } else {
+    lines.push("  This system does not ship it; do not import it or write a replacement for it.");
+  }
+  return `${lines.join("\n")}\n`;
+}
 
 function reportComponentCatalog(result) {
   const lines = [
@@ -33,7 +79,7 @@ function reportComponentCatalog(result) {
         (entry.unavailable.length > 0 ? `; unavailable: ${entry.unavailable.join(", ")}` : ""),
     );
   }
-  lines.push("");
+  lines.push(...filterLines(result.filter), "");
   for (const component of result.components) {
     const kind = component.required ? "required" : "optional";
     const state = component.available ? "available" : "unavailable";
@@ -50,69 +96,36 @@ function reportComponentCatalog(result) {
       lines.push(`      ${extension.requirements.length} requirement(s)${effect}`);
     }
   }
-  if (result.requested) {
-    const requested = result.requested;
-    lines.push("");
-    if (requested.kind === "extension") {
-      lines.push(
-        `Requested ${requested.name}: extension → ${requested.importPath} (api v${requested.apiVersion})`,
-      );
-      for (const requirement of requested.requirements) {
-        lines.push(
-          `  ${requirement.name}  [${requirement.kind}] ${requirement.range}` +
-            `${requirement.optional ? " optional" : ""}`,
-        );
-      }
-      lines.push("");
-      return lines.join("\n");
-    }
-    lines.push(
-      `Requested ${requested.name}: ${requested.required ? "required" : "optional"}, ` +
-        `${requested.available ? "available" : "unavailable"}`,
-    );
-    if (requested.available) {
-      lines.push(`  variants: ${requested.variants.join(", ") || "(none)"}`);
-      lines.push(`  sizes:    ${requested.sizes.join(", ") || "(none)"}`);
-      lines.push(`  members:  ${requested.members.join(", ") || "(none)"}`);
-    }
-  }
   lines.push("");
   return lines.join("\n");
 }
 
+/** Apply `--search`/`--available` only when asked, so plain JSON is unchanged. */
+async function filterCatalog(filterName, catalog, { search, available }) {
+  if (search === undefined && !available) return catalog;
+  const filters = await import("../../catalog-query.mjs");
+  return filters[filterName](catalog, { search: search ?? "", available });
+}
+
 export async function runComponentsCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["json"],
-      values: ["cwd"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(componentsHelpText());
-    return;
-  }
+  const input = readArguments("components", argv, componentsHelpText);
+  if (input === null) return;
+  const { options, positionals } = input;
   let result;
   try {
     const { listDesignSystemComponents } = await import("../../components.mjs");
-    result = listDesignSystemComponents({
-      cwd: parsed.options.cwd,
-      name: parsed.positionals[0],
-    });
+    const catalog = listDesignSystemComponents({ cwd: options.cwd, name: positionals[0] });
+    result = await filterCatalog("filterComponentCatalog", catalog, options);
   } catch (error) {
-    reportCommandFailure("Component catalog failed", error);
+    finishError("components", input, "Component catalog failed", error);
     return;
   }
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    return;
-  }
-  process.stdout.write(`${reportComponentCatalog(result)}\n`);
+  finish("components", input, result, {
+    report: () =>
+      process.stdout.write(
+        result.requested ? reportRequestedComponent(result) : `${reportComponentCatalog(result)}\n`,
+      ),
+  });
 }
 
 function reportTokenCatalog(result) {
@@ -122,8 +135,11 @@ function reportTokenCatalog(result) {
   lines.push(`  css prefix:      ${result.prefixes.css}`);
   lines.push(`  tailwind prefix: ${result.prefixes.tailwind}`);
   lines.push(`  ${result.counts.groups} group(s), ${result.counts.tokens} token(s)`);
-  lines.push("");
-  for (const group of result.groups) {
+  lines.push(...filterLines(result.filter), "");
+  const groups = result.requested
+    ? result.groups.filter((entry) => entry.group === result.requested.group)
+    : result.groups;
+  for (const group of groups) {
     lines.push(`  ${group.group} (${group.tokens.length})`);
     for (const token of group.tokens) {
       const mapped = token.tailwind
@@ -143,38 +159,43 @@ function reportTokenCatalog(result) {
 }
 
 export async function runTokensCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["json"],
-      values: ["cwd"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(tokensHelpText());
-    return;
-  }
+  const input = readArguments("tokens", argv, tokensHelpText);
+  if (input === null) return;
+  const { options, positionals } = input;
   let result;
   try {
     const { listDesignSystemTokens } = await import("../../tokens.mjs");
-    result = listDesignSystemTokens({
-      cwd: parsed.options.cwd,
-      group: parsed.positionals[0],
-    });
+    const catalog = listDesignSystemTokens({ cwd: options.cwd, group: positionals[0] });
+    result = await filterCatalog("filterTokenCatalog", catalog, options);
   } catch (error) {
-    reportCommandFailure("Token catalog failed", error);
+    finishError("tokens", input, "Token catalog failed", error);
     return;
   }
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    return;
+  finish("tokens", input, result, {
+    report: () => process.stdout.write(`${reportTokenCatalog(result)}\n`),
+  });
+}
+
+/** One requested icon with everything needed to import it. */
+function reportRequestedIcon(result) {
+  const requested = result.requested;
+  const reasons = {
+    "no-icon-catalog": " (this system declares no icon catalog)",
+    "not-declared": " (known canonical name, but this system does not publish it)",
+  };
+  const lines = [
+    `${result.package}@${result.version}`,
+    `Requested ${requested.name}: ${requested.available ? "available" : "unavailable"}` +
+      (reasons[requested.reason] ?? ""),
+  ];
+  if (requested.available) {
+    lines.push(
+      `  export: ${requested.exportName}`,
+      `  import: ${requested.importStatement}`,
+      ...requirementLines(requested.requirements),
+    );
   }
-  process.stdout.write(`${reportTokenCatalog(result)}\n`);
+  return `${lines.join("\n")}\n`;
 }
 
 function reportIconCatalog(result) {
@@ -185,97 +206,54 @@ function reportIconCatalog(result) {
     lines.push(
       "  no icon catalog declared; absence means unavailable " +
         `(0 available, ${result.counts.unavailable} canonical names undefined by this system)`,
+      "",
     );
-  } else {
-    lines.push(`  entrypoint: ${result.entrypoint} → ${result.importPath}`);
-    lines.push(
-      `  ${result.counts.available} available, ${result.counts.unavailable} unavailable ` +
-        `of ${result.counts.total} canonical icons`,
-    );
-    lines.push("");
-    for (const [category, entry] of Object.entries(result.categories)) {
-      if (entry.names.length === 0) continue;
-      lines.push(`  ${category} (${entry.available.length}/${entry.names.length})`);
-      for (const icon of result.icons) {
-        if (icon.category !== category || !icon.available) continue;
-        lines.push(`    ${icon.name}  ${icon.exportName}`);
-      }
-    }
-    if (result.unavailable.length > 0) {
-      lines.push("");
-      lines.push(`  unavailable: ${result.unavailable.join(", ")}`);
-    }
-    const requirements = result.icons.find((icon) => icon.available)?.requirements ?? [];
-    if (requirements.length > 0) {
-      lines.push("");
-      lines.push("  entrypoint requirements:");
-      for (const requirement of requirements) {
-        lines.push(
-          `    ${requirement.name}  [${requirement.kind}] ${requirement.range}` +
-            `${requirement.optional ? " optional" : ""}`,
-        );
-      }
-    }
+    return lines.join("\n");
   }
-  if (result.requested) {
-    const requested = result.requested;
-    lines.push("");
-    lines.push(
-      `Requested ${requested.name}: ${requested.available ? "available" : "unavailable"}` +
-        (requested.reason === "no-icon-catalog"
-          ? " (this system declares no icon catalog)"
-          : requested.reason === "not-declared"
-            ? " (known canonical name, but this system does not publish it)"
-            : ""),
-    );
-    if (requested.available) {
-      lines.push(`  export: ${requested.exportName}`);
-      lines.push(`  import: ${requested.importStatement}`);
-      for (const requirement of requested.requirements) {
-        lines.push(
-          `  ${requirement.name}  [${requirement.kind}] ${requirement.range}` +
-            `${requirement.optional ? " optional" : ""}`,
-        );
-      }
-    }
+  lines.push(
+    `  entrypoint: ${result.entrypoint} → ${result.importPath}`,
+    `  ${result.counts.available} available, ${result.counts.unavailable} unavailable ` +
+      `of ${result.counts.total} canonical icons`,
+    ...filterLines(result.filter),
+    "",
+  );
+  for (const [category, entry] of Object.entries(result.categories)) {
+    const shown = result.icons.filter((icon) => icon.category === category && icon.available);
+    if (shown.length === 0) continue;
+    lines.push(`  ${category} (${entry.available.length}/${entry.names.length})`);
+    for (const icon of shown) lines.push(`    ${icon.name}  ${icon.exportName}`);
+  }
+  if (result.unavailable.length > 0 && result.filter === undefined) {
+    lines.push("", `  unavailable: ${result.unavailable.join(", ")}`);
+  }
+  const requirements = result.icons.find((icon) => icon.available)?.requirements ?? [];
+  if (requirements.length > 0) {
+    lines.push("", "  entrypoint requirements:");
+    lines.push(...requirementLines(requirements).map((line) => `  ${line}`));
   }
   lines.push("");
   return lines.join("\n");
 }
 
 export async function runIconsCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 1,
-      booleans: ["json"],
-      values: ["cwd"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(iconsHelpText());
-    return;
-  }
+  const input = readArguments("icons", argv, iconsHelpText);
+  if (input === null) return;
+  const { options, positionals } = input;
   let result;
   try {
     const { listDesignSystemIcons } = await import("../../icons.mjs");
-    result = listDesignSystemIcons({
-      cwd: parsed.options.cwd,
-      name: parsed.positionals[0],
-    });
+    const catalog = listDesignSystemIcons({ cwd: options.cwd, name: positionals[0] });
+    result = await filterCatalog("filterIconCatalog", catalog, options);
   } catch (error) {
-    reportCommandFailure("Icon catalog failed", error);
+    finishError("icons", input, "Icon catalog failed", error);
     return;
   }
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    return;
-  }
-  process.stdout.write(`${reportIconCatalog(result)}\n`);
+  finish("icons", input, result, {
+    report: () =>
+      process.stdout.write(
+        result.requested ? reportRequestedIcon(result) : `${reportIconCatalog(result)}\n`,
+      ),
+  });
 }
 
 function reportCheck(result) {
@@ -288,111 +266,40 @@ function reportCheck(result) {
 }
 
 export async function runCheckCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 0,
-      booleans: ["json"],
-      values: ["cwd", "css", "entry"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(checkHelpText());
-    return;
-  }
+  const input = readArguments("check", argv, checkHelpText);
+  if (input === null) return;
+  const { options } = input;
   let result;
   try {
     const { checkDesignSystem } = await import("../../check.mjs");
-    result = checkDesignSystem({
-      cwd: parsed.options.cwd,
-      cssPath: parsed.options.css,
-      entry: parsed.options.entry,
-    });
+    result = checkDesignSystem({ cwd: options.cwd, cssPath: options.css, entry: options.entry });
   } catch (error) {
-    reportCommandFailure("Check failed", error);
+    finishError("check", input, "Check failed", error);
     return;
   }
-  if (parsed.options.json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-    if (!result.ok) process.exitCode = 1;
-    return;
-  }
-  process.stdout.write(`${reportCheck(result)}`);
-  if (result.ok) {
-    process.stdout.write("Check passed.\n");
-  } else {
-    process.stdout.write("Check failed.\n");
-    const root = result.cwd ?? parsed.options.cwd ?? "<consumer-root>";
-    process.stdout.write(
-      `Run "${CLI_NAME} recover --cwd ${root}" for applicable recovery suggestions.\n`,
-    );
-    process.exitCode = 1;
-  }
+  finish("check", input, result, {
+    message: result.checks.find((check) => check.required && check.status === "failed")?.detail,
+    report: () => {
+      process.stdout.write(reportCheck(result));
+      process.stdout.write(result.ok ? "Check passed.\n" : "Check failed.\n");
+    },
+  });
 }
 
-export async function runSetupTailwindCommand(argv) {
-  let parsed;
-  try {
-    parsed = parseOptions(argv, {
-      maxPositionals: 0,
-      booleans: ["dry-run", "check", "json"],
-      values: ["cwd", "css"],
-    });
-  } catch (error) {
-    process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (parsed.options.help) {
-    process.stdout.write(setupTailwindHelpText());
-    return;
-  }
-  if (parsed.options.check && parsed.options.dryRun) {
-    process.stderr.write("--check and --dry-run are mutually exclusive.\n");
-    process.exitCode = 1;
-    return;
-  }
-  const mode = parsed.options.check ? "check" : parsed.options.dryRun ? "dry-run" : "write";
-  const { setupTailwind } = await import("../../tailwind-setup.mjs");
-  const result = setupTailwind({
-    cwd: parsed.options.cwd,
-    cssPath: parsed.options.css,
-    dryRun: mode !== "write",
-  });
-  // `--check` passes iff the planner would change nothing; a plain `--dry-run`
-  // is only a preview and never fails on pending changes; the dry run itself
-  // never writes, so `result.changed` is always false.
-  const pending = result.ok && (result.plan?.changed === true || result.changes.length > 0);
-  const passed = result.ok && (mode !== "check" || !pending);
-  if (parsed.options.json) {
-    // `mode` makes the read-only gate (`--check`) distinguishable from the
-    // preview (`--dry-run`) and the write mode, whose helper result is otherwise
-    // identical. `--check` still exits non-zero when changes are pending.
-    process.stdout.write(`${JSON.stringify({ mode, ...result }, null, 2)}\n`);
-    if (!passed) process.exitCode = 1;
-    return;
-  }
+/** `--dry-run`/`--check`/write reports for one planned CSS file. */
+function reportTailwindSetup(result, { mode, pending }) {
   if (!result.ok) {
     process.stdout.write("Tailwind setup failed\n\n");
     for (const failure of result.failures) process.stdout.write(`  ${failure}\n`);
-    process.exitCode = 1;
     return;
   }
+  const cssPath = result.plan.cssPath;
   if (mode === "check") {
-    if (pending) {
-      process.stdout.write(
-        `Tailwind setup check failed: CSS imports need adding or reordering in ` +
-          `${result.plan.cssPath} (this check changed nothing).\n`,
-      );
-      process.exitCode = 1;
-      return;
-    }
     process.stdout.write(
-      `Tailwind setup check passed: ${result.plan.cssPath} already loads the required imports.\n`,
+      pending
+        ? `Tailwind setup check failed: CSS imports need adding or reordering in ` +
+            `${cssPath} (this check changed nothing).\n`
+        : `Tailwind setup check passed: ${cssPath} already loads the required imports.\n`,
     );
     return;
   }
@@ -400,8 +307,8 @@ export async function runSetupTailwindCommand(argv) {
     process.stdout.write(
       pending
         ? `Tailwind setup dry run: CSS imports need adding or reordering in ` +
-            `${result.plan.cssPath}; a --check would fail and exit non-zero.\n`
-        : `Tailwind setup dry run: no changes needed; ${result.plan.cssPath} already ` +
+            `${cssPath}; a --check would fail and exit non-zero.\n`
+        : `Tailwind setup dry run: no changes needed; ${cssPath} already ` +
             "loads the required imports.\n",
     );
     process.stdout.write("Dry run: nothing was written (preview only; exit 0).\n");
@@ -409,7 +316,48 @@ export async function runSetupTailwindCommand(argv) {
   }
   process.stdout.write(
     result.changed
-      ? `Updated ${result.plan.cssPath} to load the required imports.\n`
-      : `No changes needed; ${result.plan.cssPath} already loads the required imports.\n`,
+      ? `Updated ${cssPath} to load the required imports.\n`
+      : `No changes needed; ${cssPath} already loads the required imports.\n`,
+  );
+}
+
+export async function runSetupTailwindCommand(argv) {
+  const input = readArguments("setup-tailwind", argv, setupTailwindHelpText);
+  if (input === null) return;
+  const { options } = input;
+  if (options.check && options.dryRun) {
+    failUsage("setup-tailwind", "--check and --dry-run are mutually exclusive.", input);
+    return;
+  }
+  const mode = options.check ? "check" : options.dryRun ? "dry-run" : "write";
+  const { setupTailwind } = await import("../../tailwind-setup.mjs");
+  const result = setupTailwind({
+    cwd: options.cwd,
+    cssPath: options.css,
+    dryRun: mode !== "write",
+  });
+  // `--check` passes iff the planner would change nothing; a plain `--dry-run`
+  // is only a preview and never fails on pending changes; the dry run itself
+  // never writes, so `result.changed` is always false.
+  const pending = result.ok && (result.plan?.changed === true || result.changes.length > 0);
+  finish(
+    "setup-tailwind",
+    input,
+    { mode, ...result },
+    {
+      ...(mode === "check" && pending
+        ? {
+            code: "failed",
+            message: "CSS imports need adding or reordering.",
+            nextSteps: [
+              {
+                label: "Write the managed imports",
+                command: commandLine("setup-tailwind", "--cwd", options.cwd, "--css", options.css),
+              },
+            ],
+          }
+        : {}),
+      report: () => reportTailwindSetup(result, { mode, pending }),
+    },
   );
 }

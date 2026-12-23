@@ -63,6 +63,8 @@ import {
   verifyConsumerDesignSystem,
 } from "./consumer.mjs";
 import { detectManifestContract, isUniqueStringArray } from "./manifest.mjs";
+import { ERROR_CODES, codedError } from "./outcome.mjs";
+import { didYouMean } from "./suggest.mjs";
 
 function isPlainObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -317,11 +319,12 @@ function buildTokenEntry({ group, path, cssPrefix, twPrefix }) {
 
 /** Select a requested group, or throw a clear unknown-group error. */
 function selectRequestedGroup({ requested, groups }) {
-  const group = requireNonEmptyString(requested, "token group");
+  const group = requireNonEmptyString(requested, "token group").toLowerCase();
   if (!TOKEN_GROUP_KEYS.includes(group)) {
-    throw new Error(
+    throw codedError(
+      ERROR_CODES.unknownName,
       `Unknown token group ${JSON.stringify(group)}; known groups are: ` +
-        `${TOKEN_GROUP_KEYS.join(", ")}.`,
+        `${TOKEN_GROUP_KEYS.join(", ")}.${didYouMean(group, TOKEN_GROUP_KEYS)}`,
     );
   }
   const found = groups.find((entry) => entry.group === group);

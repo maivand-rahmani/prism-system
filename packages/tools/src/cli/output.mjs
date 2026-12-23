@@ -2,14 +2,8 @@
  * Human-readable reporters shared by more than one command family.
  *
  * Package-internal and output-only: these helpers format the result they are
- * given and write to stdout; they never mutate files, state, or exit codes
- * beyond the failure reporter's established behavior.
+ * given and write to stdout; they never mutate files, state, or exit codes.
  */
-
-function reportCommandFailure(label, error) {
-  process.stdout.write(`${label}\n\n  ${error.message}\n`);
-  process.exitCode = 1;
-}
 
 /** Write the selected entry's peer plan as human-readable lines. */
 function writePeerPlan(peers, label = "peer plan") {
@@ -24,4 +18,4 @@ function writePeerPlan(peers, label = "peer plan") {
   }
 }
 
-export { reportCommandFailure, writePeerPlan };
+export { writePeerPlan };

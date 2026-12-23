@@ -298,23 +298,23 @@ test("switch/remove validate required arguments before any work", async (t) => {
   const { root } = createConsumer(t);
 
   const switchNoCwd = await runBin(["switch", SYSTEM_B.package]);
-  assert.equal(switchNoCwd.exitCode, 1);
+  assert.equal(switchNoCwd.exitCode, 2);
   assert.match(switchNoCwd.stderr, /switch requires an explicit --cwd/);
 
   const switchNoTarget = await runBin(["switch", "--cwd", root]);
-  assert.equal(switchNoTarget.exitCode, 1);
+  assert.equal(switchNoTarget.exitCode, 2);
   assert.match(switchNoTarget.stderr, /switch requires a target/);
 
   const removeNoCwd = await runBin(["remove"]);
-  assert.equal(removeNoCwd.exitCode, 1);
+  assert.equal(removeNoCwd.exitCode, 2);
   assert.match(removeNoCwd.stderr, /remove requires an explicit --cwd/);
 
   const unknown = await runBin(["switch", "x", "--cwd", root, "--bogus"]);
-  assert.equal(unknown.exitCode, 1);
+  assert.equal(unknown.exitCode, 2);
   assert.match(unknown.stderr, /Unknown option: --bogus/);
 
   const extra = await runBin(["remove", "one", "two", "--cwd", root]);
-  assert.equal(extra.exitCode, 1);
+  assert.equal(extra.exitCode, 2);
   assert.match(extra.stderr, /at most 1 positional/);
 });
 
@@ -336,7 +336,7 @@ test("switch without --yes prints the exact preview and changes nothing", async 
     { env: managerEnv(dir) },
   );
 
-  assert.equal(result.exitCode, 1);
+  assert.equal(result.exitCode, 3);
   assert.match(result.stdout, /Switch preview \(confirmation required\)/);
   assert.match(result.stdout, /requires --yes; nothing was changed/);
   assert.match(result.stdout, /dependency: npm install/);
@@ -395,7 +395,7 @@ test("switch --yes reaches only the fixed command and fails closed on verificati
     { env: managerEnv(dir) },
   );
 
-  assert.equal(result.exitCode, 1);
+  assert.equal(result.exitCode, 5);
   const report = JSON.parse(result.stdout);
   assert.equal(report.ok, false);
   assert.equal(report.boundary, "verify");
@@ -485,7 +485,7 @@ test("switch preview with an exact --peer shows the auto-selected extension and 
     { env },
   );
 
-  assert.equal(preview.exitCode, 1);
+  assert.equal(preview.exitCode, 3);
   assert.match(preview.stdout, /Switch preview \(confirmation required\)/);
   assert.match(
     preview.stdout,
@@ -542,7 +542,7 @@ test("remove without --yes prints the exact preview and changes nothing", async 
 
   const result = await runBin(["remove", "--cwd", root], { env: managerEnv(dir) });
 
-  assert.equal(result.exitCode, 1);
+  assert.equal(result.exitCode, 3);
   assert.match(result.stdout, /Remove preview \(confirmation required\)/);
   assert.match(result.stdout, /requires --yes; nothing was changed/);
   assert.match(result.stdout, /dependency: npm uninstall/);
@@ -727,7 +727,7 @@ test("remove --yes runs the fixed command and reports the residual dependency ho
     env: managerEnv(dir),
   });
 
-  assert.equal(result.exitCode, 1);
+  assert.equal(result.exitCode, 5);
   const report = JSON.parse(result.stdout);
   assert.equal(report.ok, false);
   assert.equal(report.boundary, "verify");

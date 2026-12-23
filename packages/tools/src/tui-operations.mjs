@@ -87,6 +87,8 @@ import { getSkillCatalogEntry, listSkillCatalog } from "./skill-catalog.mjs";
 import { listInstalledSkills, SKILL_AGENT_IDS, SKILL_SCOPE_VALUES } from "./skill-inventory.mjs";
 import { planSkillOperation, executeSkillOperation } from "./skills.mjs";
 import { checkCliUpdate, selfUpdate } from "./self-update.mjs";
+import { describeOutcome, errorCodeOf } from "./outcome.mjs";
+import { CAPTURED_MANAGER_STDIO } from "./package-manager.mjs";
 import {
   buildRecoverySuggestions,
   collectRecoveryReport,
@@ -180,15 +182,14 @@ function errorMessage(error) {
 
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-/**
- * TUI-only stdio for the CLI self-update manager. Ink owns the terminal, so the
- * npm/pnpm child must never inherit the screen or stdin. Output is captured with
- * Node's bounded spawn buffer and only a bounded tail is surfaced on failure.
- */
-const TUI_UPDATE_STDIO = Object.freeze(["ignore", "pipe", "pipe"]);
-
 function failure(boundary, error) {
-  return { ok: false, boundary, failures: [errorMessage(error)] };
+  const errorCode = errorCodeOf(error);
+  return {
+    ok: false,
+    boundary,
+    failures: [errorMessage(error)],
+    ...(errorCode === null ? {} : { errorCode }),
+  };
 }
 
 /** Reject unknown or non-function operation overrides at construction. */
@@ -630,6 +631,7 @@ function buildPreview(cwd, request, result) {
     dryRun: true,
     boundary: typeof result?.boundary === "string" ? result.boundary : null,
     failures: Array.isArray(result?.failures) ? [...result.failures] : [],
+    errorCode: typeof result?.errorCode === "string" ? result.errorCode : null,
     packageName: material.package ?? request.packageName,
     version: material.version ?? request.version,
     manager: material.manager,
@@ -1130,7 +1132,7 @@ export function createTuiOperations({
       spawnImpl,
       // Ink owns the terminal: never inherit the TUI's stdin/stdout for the
       // package-manager child. The CLI keeps its own default `inherit`.
-      stdio: [...TUI_UPDATE_STDIO],
+      stdio: [...CAPTURED_MANAGER_STDIO],
     };
   }
 
@@ -1451,6 +1453,8 @@ export function createTuiOperations({
   }
 
   function invokeMutation(request, dryRun, precondition = null, acceptedResult = null) {
+    // The caller owns the terminal or its own stdout, so npm/pnpm never inherits it.
+    const stdio = [...CAPTURED_MANAGER_STDIO];
     if (request.kind === "install") {
       return ops.install({
         cwd: resolvedCwd,
@@ -1463,6 +1467,7 @@ export function createTuiOperations({
         peers: [...request.peers],
         fetchImpl,
         spawnImpl,
+        stdio,
         dryRun,
       });
     }
@@ -1483,6 +1488,7 @@ export function createTuiOperations({
         peers: [...request.peers],
         fetchImpl,
         spawnImpl,
+        stdio,
         dryRun,
       };
       if (request.skills) {
@@ -1529,6 +1535,7 @@ export function createTuiOperations({
         ignore: [...request.ignore],
         fetchImpl,
         spawnImpl,
+        stdio,
         dryRun,
         confirmed: dryRun !== true,
         ...(acceptedResult !== null ? { expectedPlan: acceptedResult } : {}),
@@ -1540,6 +1547,7 @@ export function createTuiOperations({
         package: request.packageName,
         cssPath: request.cssPath ?? undefined,
         spawnImpl,
+        stdio,
         dryRun,
         confirmed: dryRun !== true,
         ...(acceptedResult !== null ? { expectedPlan: acceptedResult } : {}),
@@ -1555,6 +1563,7 @@ export function createTuiOperations({
       peers: [...request.peers],
       fetchImpl,
       spawnImpl,
+      stdio,
       ...(precondition !== null ? { expectedConnectPlan: precondition } : {}),
       dryRun,
     });
@@ -1688,6 +1697,8 @@ export function createTuiOperations({
   return {
     cwd: resolvedCwd,
     skillAgentIds: SKILL_AGENT_IDS,
+    /** Outcome code and next steps for any result this facade returned. */
+    describeOutcome: (command, result) => describeOutcome({ command, result, cwd: resolvedCwd }),
     getProjectState,
     searchSystems,
     inspectSystem,

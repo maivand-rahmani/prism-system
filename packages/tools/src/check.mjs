@@ -33,7 +33,7 @@
  *      public API and package export target.
  *
  * Every check is captured independently: a failure in one never aborts the
- * report, and each returns a stable status — `passed`, `failed`, `not_checked`,
+ * report, checks that depend on an unresolved package are `not_checked`, and each returns a stable status — `passed`, `failed`, `not_checked`,
  * or `not_applicable`. The top-level `ok` is false only when a required check
  * `failed`. The result is JSON-ready and deterministic.
  */
@@ -58,6 +58,7 @@ import { buildComponentCatalog } from "./components.mjs";
 import { buildIconCatalog } from "./icons.mjs";
 import { TAILWIND_PACKAGE, setupTailwind } from "./tailwind-setup.mjs";
 import { detectManifestContract } from "./manifest.mjs";
+import { ERROR_CODES, errorCodeOf } from "./outcome.mjs";
 import { parseExactSemver } from "./semver.mjs";
 
 /** Stable check statuses. */
@@ -89,6 +90,13 @@ export const STYLES_EXPORT_SUBPATH = "./styles.css";
 export const TAILWIND_REQUIRED_MAJOR = 4;
 
 const CONNECT_HINT = `Run "prism-ds connect --cwd <root>" to configure or repair this consumer.`;
+const INSTALL_HINT =
+  'Install a design system first; "prism-ds use <system-id> --cwd <root>" installs and ' +
+  "connects one.";
+
+/** Checks that need the installed package point at the one check that explains it. */
+const UNRESOLVED_DETAIL =
+  "Not checked: the installed design system could not be resolved; see doctor diagnostics.";
 
 function isPlainObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -281,7 +289,7 @@ function checkConfig(state, rootErrorMessage) {
         detail:
           `Missing ${CONSUMER_CONFIG_LABEL}. ` +
           "`prism-ds check` requires a connected consumer. " +
-          CONNECT_HINT,
+          (state.errorCode === ERROR_CODES.noDesignSystem ? INSTALL_HINT : CONNECT_HINT),
       });
     }
     state.config = config;
@@ -354,6 +362,7 @@ function resolveInstalled(state) {
     }
   } catch (error) {
     state.resolveError = error.message;
+    state.errorCode = errorCodeOf(error);
   }
 }
 
@@ -366,11 +375,10 @@ function checkStylesExport(state) {
     });
   }
   if (state.installed === null) {
-    return failed({
+    return notChecked({
       id: CHECK_IDS.stylesExport,
       label: "stylesheet export",
-      required: true,
-      detail: state.resolveError ?? "The installed design system could not be resolved.",
+      detail: UNRESOLVED_DETAIL,
     });
   }
   try {
@@ -399,7 +407,10 @@ function checkTailwindBridge(state) {
     return notChecked({
       id: CHECK_IDS.tailwindBridge,
       label: "tailwind bridge",
-      detail: state.resolveError ?? "The manifest contract could not be determined.",
+      detail:
+        state.resolveError === null
+          ? "The manifest contract could not be determined."
+          : UNRESOLVED_DETAIL,
     });
   }
   const bridge = state.doctorReport?.checks?.find((check) => check.label === "tailwind bridge");
@@ -424,7 +435,10 @@ function checkTailwindPrerequisite(state) {
     return notChecked({
       id: CHECK_IDS.tailwindPrerequisite,
       label: "tailwind prerequisite",
-      detail: state.resolveError ?? "The manifest contract could not be determined.",
+      detail:
+        state.resolveError === null
+          ? "The manifest contract could not be determined."
+          : UNRESOLVED_DETAIL,
     });
   }
 
@@ -558,6 +572,13 @@ function checkUsageCheck(state) {
       detail: "Consumer root could not be resolved.",
     });
   }
+  if (state.installed === null) {
+    return notChecked({
+      id: CHECK_IDS.usage,
+      label: "strict usage",
+      detail: UNRESOLVED_DETAIL,
+    });
+  }
   try {
     const report = checkUsage({ cwd: state.consumerRoot, strict: true });
     return makeCheck({
@@ -587,11 +608,10 @@ function checkComponents(state) {
     });
   }
   if (state.installed === null) {
-    return failed({
+    return notChecked({
       id: CHECK_IDS.components,
       label: "component availability",
-      required: true,
-      detail: state.resolveError ?? "The installed design system could not be resolved.",
+      detail: UNRESOLVED_DETAIL,
     });
   }
   try {
@@ -636,11 +656,10 @@ function checkIcons(state) {
     });
   }
   if (state.installed === null) {
-    return failed({
+    return notChecked({
       id: CHECK_IDS.icons,
       label: "icon availability",
-      required: true,
-      detail: state.resolveError ?? "The installed design system could not be resolved.",
+      detail: UNRESOLVED_DETAIL,
     });
   }
   try {
@@ -696,11 +715,10 @@ function checkEntryPrerequisites(state, entry) {
     });
   }
   if (state.installed === null) {
-    return failed({
+    return notChecked({
       id: CHECK_IDS.entry,
       label: "entry prerequisites",
-      required: true,
-      detail: state.resolveError ?? "The installed design system could not be resolved.",
+      detail: UNRESOLVED_DETAIL,
     });
   }
   const result = collectEntryPrerequisites({
@@ -751,7 +769,9 @@ function checkEntryPrerequisites(state, entry) {
  *   counts: { passed: number, failed: number, not_checked: number, not_applicable: number },
  *   checks: object[],
  *   summary: string,
- * }}
+ *   errorCode?: string,
+ * }} A package that cannot be resolved fails `doctor` once; the checks that need it
+ *   are `not_checked` instead of repeating the same failure.
  */
 export function checkDesignSystem({ cwd, cssPath, entry } = {}) {
   const state = {
@@ -764,6 +784,7 @@ export function checkDesignSystem({ cwd, cssPath, entry } = {}) {
     installed: null,
     doctorReport: null,
     resolveError: null,
+    errorCode: null,
   };
 
   let rootErrorMessage = null;
@@ -771,12 +792,13 @@ export function checkDesignSystem({ cwd, cssPath, entry } = {}) {
     state.consumerRoot = resolveConsumerRoot({ cwd });
   } catch (error) {
     rootErrorMessage = error.message;
+    state.errorCode = errorCodeOf(error);
   }
+  resolveInstalled(state);
 
   const checks = [];
   checks.push(checkConfig(state, rootErrorMessage));
   checks.push(checkDoctor(state, rootErrorMessage));
-  resolveInstalled(state);
   checks.push(checkStylesExport(state));
   checks.push(checkTailwindBridge(state));
   checks.push(checkTailwindPrerequisite(state));
@@ -814,6 +836,7 @@ export function checkDesignSystem({ cwd, cssPath, entry } = {}) {
     counts,
     checks,
     summary,
+    ...(state.errorCode === null ? {} : { errorCode: state.errorCode }),
   };
 }
 

@@ -399,7 +399,7 @@ test("self-update --check conflicts with mutation flags before any network", asy
     const result = await runBin(["self-update", "--check", flag, "--registry", registry.registry], {
       env,
     });
-    assert.equal(result.exitCode, 1, `--check ${flag} fails closed`);
+    assert.equal(result.exitCode, 2, `--check ${flag} fails closed`);
     assert.match(result.stderr, /--check is read-only and cannot be combined/);
   }
   assert.equal(registry.requests.length, 0, "the conflict is rejected before the registry read");
@@ -415,7 +415,7 @@ test("self-update refuses to mutate without --yes and never spawns", async (t) =
     ["self-update", "--global", "--manager", "npm", "--registry", registry.registry, "--json"],
     { env },
   );
-  assert.equal(json.exitCode, 1);
+  assert.equal(json.exitCode, 3);
   const report = JSON.parse(json.stdout);
   assert.equal(report.ok, false);
   assert.equal(report.boundary, "consent");
@@ -430,9 +430,9 @@ test("self-update refuses to mutate without --yes and never spawns", async (t) =
     ["self-update", "--global", "--manager", "npm", "--registry", registry.registry],
     { env },
   );
-  assert.equal(human.exitCode, 1);
+  assert.equal(human.exitCode, 3);
   assert.match(human.stdout, /Self-update requires explicit confirmation/);
-  assert.match(human.stdout, /Re-run with --yes/);
+  assert.match(human.stdout, /Next:\n {2}Apply this exact plan\n {4}prism-ds self-update .* --yes/);
   assert.match(human.stdout, /planned command: npm install --global/);
   assert.match(human.stdout, /Nothing was spawned or written\./);
   assert.equal(existsSync(marker), false);
@@ -650,15 +650,15 @@ test("recover requires --cwd and validates conflicting options", async (t) => {
   const { root } = createConsumer(t, { connected: false });
 
   const missing = await runBin(["recover"]);
-  assert.equal(missing.exitCode, 1);
+  assert.equal(missing.exitCode, 2);
   assert.match(missing.stderr, /requires an explicit --cwd/);
 
   const yesAlone = await runBin(["recover", "--cwd", root, "--yes"]);
-  assert.equal(yesAlone.exitCode, 1);
+  assert.equal(yesAlone.exitCode, 2);
   assert.match(yesAlone.stderr, /require --action/);
 
   const dryAlone = await runBin(["recover", "--cwd", root, "--dry-run"]);
-  assert.equal(dryAlone.exitCode, 1);
+  assert.equal(dryAlone.exitCode, 2);
   assert.match(dryAlone.stderr, /require --action/);
 
   const bothPackages = await runBin([
@@ -669,11 +669,11 @@ test("recover requires --cwd and validates conflicting options", async (t) => {
     SYSTEM_A.package,
     "@prism-system/ui-other",
   ]);
-  assert.equal(bothPackages.exitCode, 1);
+  assert.equal(bothPackages.exitCode, 2);
   assert.match(bothPackages.stderr, /either positionally or with --package/);
 
   const unknown = await runBin(["recover", "--cwd", root, "--bogus"]);
-  assert.equal(unknown.exitCode, 1);
+  assert.equal(unknown.exitCode, 2);
   assert.match(unknown.stderr, /Unknown option: --bogus/);
 });
 
@@ -682,7 +682,7 @@ test("recover previews a connect action and requires --yes for any write", async
   const before = snapshot(root);
 
   const previewJson = await runBin(["recover", "--cwd", root, "--action", "connect", "--json"]);
-  assert.equal(previewJson.exitCode, 1);
+  assert.equal(previewJson.exitCode, 3);
   const preview = JSON.parse(previewJson.stdout);
   assert.equal(preview.mode, "preview");
   assert.equal(preview.ok, true);
@@ -693,9 +693,9 @@ test("recover previews a connect action and requires --yes for any write", async
   assert.deepEqual(snapshot(root), before, "preview must not write");
 
   const previewHuman = await runBin(["recover", "--cwd", root, "--action", "connect"]);
-  assert.equal(previewHuman.exitCode, 1);
+  assert.equal(previewHuman.exitCode, 3);
   assert.match(previewHuman.stdout, /requires --yes; nothing was written/);
-  assert.match(previewHuman.stdout, /next: prism-ds recover --cwd .* --action connect --yes/);
+  assert.match(previewHuman.stdout, /prism-ds recover --cwd .* --action connect --yes/);
   assert.deepEqual(snapshot(root), before);
 
   const dryRun = await runBin([
@@ -875,12 +875,12 @@ test("failed doctor and check point at recover without writing", async (t) => {
   const doctor = await runBin(["doctor", "--cwd", root]);
   assert.equal(doctor.exitCode, 1);
   assert.match(doctor.stdout, /Doctor found \d+ problem\(s\)/);
-  assert.match(doctor.stdout, /recover --cwd .* for applicable recovery suggestions/);
+  assert.match(doctor.stdout, /Next:\n {2}See which repairs apply\n {4}prism-ds recover --cwd /);
 
   const check = await runBin(["check", "--cwd", root]);
   assert.equal(check.exitCode, 1);
   assert.match(check.stdout, /Check failed\./);
-  assert.match(check.stdout, /recover --cwd .* for applicable recovery suggestions/);
+  assert.match(check.stdout, /Next:\n {2}See which repairs apply\n {4}prism-ds recover --cwd /);
 
   assert.deepEqual(snapshot(root), before, "the pointer must not mutate the consumer");
 });

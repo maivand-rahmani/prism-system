@@ -256,6 +256,36 @@ export function buildSpawnPlan({
 }
 
 /**
+ * Stdio for callers whose own output must stay intact: the TUI owns the terminal
+ * and `--json` owns stdout, so npm/pnpm must write to neither. The output is kept
+ * in the spawn result and only a bounded tail is reported, on failure.
+ */
+export const CAPTURED_MANAGER_STDIO = Object.freeze(["ignore", "pipe", "pipe"]);
+
+/** Captured output is discarded on success, so a large install must not be killed by it. */
+const CAPTURE_BUFFER_BYTES = 64 * 1024 * 1024;
+
+/** Lines of captured manager output worth repeating in a failure. */
+const FAILURE_TAIL_LINES = 12;
+
+/**
+ * Human-readable failures for a manager that did not exit with zero: how it
+ * ended, then the end of its captured output when there is any.
+ */
+export function describeManagerFailure(manager, result) {
+  const ended =
+    typeof result?.signal === "string" && result.signal !== ""
+      ? `${manager} was stopped by ${result.signal} before it finished.`
+      : `${manager} exited with code ${result?.status ?? "unknown"}.`;
+  const output = [result?.stderr, result?.stdout]
+    .map((stream) => (Buffer.isBuffer(stream) ? stream.toString("utf8") : stream))
+    .find((stream) => typeof stream === "string" && stream.trim() !== "");
+  if (output === undefined) return [ended];
+  const tail = output.trim().split(/\r?\n/).slice(-FAILURE_TAIL_LINES);
+  return [ended, `${manager} reported:\n${tail.join("\n")}`];
+}
+
+/**
  * Run a fixed install command. Returns the spawn result. The default spawn is
  * `spawnSync`; tests may inject `spawnImpl`.
  */
@@ -272,6 +302,7 @@ export function spawnInstall({
   const result = spawnImpl(plan.command, plan.args, {
     cwd,
     stdio,
+    ...(Array.isArray(stdio) && stdio.includes("pipe") ? { maxBuffer: CAPTURE_BUFFER_BYTES } : {}),
     ...plan.options,
   });
   if (result.error) {

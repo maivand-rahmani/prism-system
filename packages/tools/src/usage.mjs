@@ -1266,6 +1266,7 @@ export function helpText() {
     "  --ignore <glob>       Additional root-relative ignore glob (repeatable).",
     "  --strict              Force strict mode (overrides consumer config).",
     "  --no-strict           Force non-strict mode (overrides consumer config).",
+    "  --json                Emit one JSON object with every finding and the outcome.",
     "  -h, --help            Show this help.",
     "",
     "Strict-mode findings exit non-zero; non-strict findings are warnings and exit",
