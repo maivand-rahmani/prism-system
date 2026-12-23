@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 import { expect, overflowing, systems, test } from "./harness";
 import { isReady, openRecipe, recipes, type RecipeOptions } from "./recipe-harness";
 
@@ -14,6 +15,14 @@ const VIEWS: (RecipeOptions & { width: number })[] = [
   { width: 390, theme: "light", locale: "fa" },
   { width: 1280, theme: "dark", locale: "fa" },
 ];
+
+/** Presses the tab until it answers: a press before the page is hydrated does nothing. */
+const openCode = (page: Page) =>
+  expect(async () => {
+    const tab = page.getByRole("tab", { name: "Code" });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
 
 for (const system of systems) {
   for (const recipe of recipes.filter((entry) => isReady(entry, system))) {
@@ -71,7 +80,7 @@ test.describe("Showcase section", () => {
     await page.getByRole("option", { name: "Plan Like Rahmani" }).click();
     await expect(frame.locator(".maivand-plr-button").first()).toBeVisible();
 
-    await page.getByRole("tab", { name: "Code" }).click();
+    await openCode(page);
     const source = page.getByLabel("Source of contact-form.tsx");
     await expect(source).toContainText('from "@prism-system/ui-system-plr"');
     await expect(source).not.toContainText("prism:system");
@@ -79,7 +88,7 @@ test.describe("Showcase section", () => {
 
   test("a recipe for two platforms offers both sources", async ({ page }) => {
     await page.goto("/recipes/contact-form?system=system-plr&platform=native");
-    await page.getByRole("tab", { name: "Code" }).click();
+    await openCode(page);
     const source = page.getByLabel("Source of contact-form.tsx");
     await expect(source).toContainText('from "@prism-system/ui-system-plr-native"');
     await page.getByRole("combobox", { name: "Design system" }).click();
