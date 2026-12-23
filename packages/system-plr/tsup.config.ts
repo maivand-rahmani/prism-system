@@ -3,7 +3,7 @@ import { defineConfig, type Options } from "tsup";
 
 type PluginBuild = Parameters<NonNullable<Options["esbuildPlugins"]>[number]["setup"]>[0];
 
-/** One ES module per component and icon, so an application ships only what it imports. */
+/** One ES module per component, icon, and product file, so an application ships only what it imports. */
 const componentEntries = Object.fromEntries(
   readdirSync("src/components", { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -14,6 +14,12 @@ const iconEntries = Object.fromEntries(
   readdirSync("src/icons")
     .filter((file) => /^[A-Z]\w*\.tsx$/.test(file))
     .map((file) => [`icons/${file.slice(0, -4)}`, `src/icons/${file}`]),
+);
+
+const productEntries = Object.fromEntries(
+  readdirSync("src/custom/product")
+    .filter((file) => /\.tsx?$/.test(file) && file !== "index.ts")
+    .map((file) => [`product/${file.replace(/\.tsx?$/, "")}`, `src/custom/product/${file}`]),
 );
 
 /** The stylesheet is built once, with the CommonJS bundle; the modules leave it out. */
@@ -58,7 +64,7 @@ const withoutStyles = {
  * added to this array together with the matching `package.json` exports entry
  * and the `design-system.source.json` `entrypoints` declaration. Client
  * entrypoints keep the banner; server-safe data subpaths build without it. The
- * root entry, `./tokens`, and the icon catalog are the built entries.
+ * root entry, `./tokens`, the icon catalog, and `./product` are the built entries.
  */
 export default defineConfig([
   {
@@ -75,6 +81,8 @@ export default defineConfig([
       ...componentEntries,
       "icons/index": "src/icons/index.ts",
       ...iconEntries,
+      "product/index": "src/custom/product/index.ts",
+      ...productEntries,
     },
     format: ["esm"],
     splitting: true,
@@ -94,6 +102,13 @@ export default defineConfig([
   },
   {
     entry: { "icons/index": "src/icons/index.ts" },
+    format: ["cjs"],
+    dts: true,
+    clean: false,
+    banner: { js: '"use client";' },
+  },
+  {
+    entry: { "product/index": "src/custom/product/index.ts" },
     format: ["cjs"],
     dts: true,
     clean: false,

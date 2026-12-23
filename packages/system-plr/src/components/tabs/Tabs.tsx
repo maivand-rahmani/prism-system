@@ -12,11 +12,14 @@ import {
   type TabsProps as CoreTabsProps,
   type TabsTriggerProps as CoreTabsTriggerProps,
 } from "@prism-system/ui-core";
+import { useOwnDirection } from "../../direction/index.js";
 
 export type TabsProps = CoreTabsProps;
-function TabsRoot({ className, orientation = "horizontal", ...props }: TabsProps) {
+function TabsRoot({ className, orientation = "horizontal", dir, ...props }: TabsProps) {
+  const direction = useOwnDirection(dir);
   return (
     <TabsPrimitive
+      dir={direction}
       orientation={orientation}
       className={cn("maivand-plr-ui maivand-plr-tabs", className)}
       {...props}

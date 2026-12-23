@@ -10,7 +10,10 @@ ToggleGroup, and Toolbar no longer write `dir="ltr"` into a right-to-left page; 
 keys and popups use the direction around them and react when it changes. An explicit `dir`
 still wins. TreeView swaps its horizontal arrow keys in right-to-left content.
 
-The ES module build is split per component and icon, so an application ships only what it
+In System PLR, `DirectionProvider` still sets the direction for everything inside it, and
+without it a component also follows a `dir` set on a part of the page.
+
+The ES module build is split per component, icon, and System PLR product file, so an application ships only what it
 imports: one `Button` costs about 2 KB of compressed JavaScript instead of 83 KB. Every
 public import, the CommonJS build, and the stylesheet stay the same.
 

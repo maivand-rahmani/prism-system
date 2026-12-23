@@ -58,8 +58,9 @@ export const AlertDialogTrigger = React.forwardRef<
     <AlertDialogPrimitive.Trigger
       ref={ref}
       className={cn(
-        "maivand-plr-ui maivand-plr-button maivand-plr-button-md",
-        `maivand-plr-button-${variant}`,
+        "maivand-plr-ui",
+        !props.asChild && "maivand-plr-button maivand-plr-button-md",
+        !props.asChild && `maivand-plr-button-${variant}`,
         "maivand-plr-alert-dialog-trigger",
         className,
       )}
@@ -143,7 +144,8 @@ export const AlertDialogCancel = React.forwardRef<
     <AlertDialogPrimitive.Cancel
       ref={ref}
       className={cn(
-        "maivand-plr-ui maivand-plr-button maivand-plr-button-outline maivand-plr-button-md maivand-plr-alert-dialog-cancel",
+        "maivand-plr-ui maivand-plr-alert-dialog-cancel",
+        !props.asChild && "maivand-plr-button maivand-plr-button-outline maivand-plr-button-md",
         className,
       )}
       {...props}
@@ -159,8 +161,9 @@ export const AlertDialogAction = React.forwardRef<
     <AlertDialogPrimitive.Action
       ref={ref}
       className={cn(
-        "maivand-plr-ui maivand-plr-button maivand-plr-button-md",
-        `maivand-plr-button-${variant}`,
+        "maivand-plr-ui",
+        !props.asChild && "maivand-plr-button maivand-plr-button-md",
+        !props.asChild && `maivand-plr-button-${variant}`,
         "maivand-plr-alert-dialog-action",
         className,
       )}

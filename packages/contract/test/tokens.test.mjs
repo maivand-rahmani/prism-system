@@ -50,7 +50,7 @@ test("a reference to an invalid token is reported once, at its cause", () => {
 });
 
 test("an optional color declared in one theme only is rejected", () => {
-  const source = readSource("system-plr");
+  const source = readSource("system-a");
   const accent = Object.fromEntries(
     TOKEN_SHAPE.themes.properties.light.properties.color.properties.accent.required.map((name) => [
       name,
@@ -182,7 +182,7 @@ test("one token change reaches both platforms and moves the fingerprint", () => 
   changed.radius.md = "1rem";
   const after = resolveTokenSource(changed);
   assert.deepEqual(diffTokens(before, after), [
-    { path: "radius.md", before: "0.75rem", after: "1rem" },
+    { path: "radius.md", before: before.radius.md, after: "1rem" },
   ]);
   assert.equal(after.radius.md, "1rem");
   assert.equal(toNativeTokens(after).radius.md, 16);

@@ -8,8 +8,8 @@ appearance.
 ## Visual direction
 
 - Summary: Plan Like Rahmani — A responsive planning diary for shaping each day, reflecting each evening, and setting weekly goals with progress reports.
-- Direction: warm and editorial, grounded in nature, history, paper, and oak, tactile and quietly dimensional, clear modern actions, calm, readable, and reflective
-- Avoid: generic SaaS dashboard styling, decorative historical ornament that competes with writing or actions, low-contrast text or focus indicators, heavy shadows, glass effects, or glossy wood imitation, pill-heavy controls and overly rounded cards, page-level zoom transitions or application-specific compositions in the package, color-only status communication, language-specific layouts that fail with Russian or English content
+- Direction: warm and editorial, a bookmark in a paper diary: white pages on a warm canvas, forest green, one color family per activity, tactile and quietly dimensional, clear modern actions, calm, readable, and reflective
+- Avoid: generic SaaS dashboard styling, decorative historical ornament that competes with writing or actions, low-contrast text or focus indicators, wood or paper grain textures, heavy shadows, glossy effects, page-level zoom transitions, or product text and routing in the package, color-only status communication, language-specific layouts that fail with Russian or English content
 
 ## Available components
 
@@ -35,8 +35,11 @@ Availability is determined only by the generated manifest's `components` keys. K
 implementations, runtime exports, styles, and descriptor entries aligned; the source
 descriptor stays `schemaVersion: 4` and never declares `capabilities`. The generated
 `schemaVersion: 5` manifest carries the canonical `capabilities.categories` inventory,
-which describes category membership rather than availability. This system ships no
-custom extensions; do not add them without a separate request and complete implementation.
+which describes category membership rather than availability. Product components, such as
+`SkyScene` and `PageFlip`, are custom extensions behind `./product`; their source is
+`src/custom/product` and their contract is [docs/extensions/product.md](./docs/extensions/product.md).
+Declare every new one in `extensions` of the source descriptor. Product-only icons live there too,
+because the `./icons` vocabulary is shared by every Prism system.
 
 ## Icons
 

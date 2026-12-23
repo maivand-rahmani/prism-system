@@ -6,7 +6,7 @@
   "id": "system-plr",
   "name": "Plan Like Rahmani",
   "package": "@prism-system/ui-system-plr",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -24,6 +24,11 @@
       "types": "./dist/icons/index.d.ts",
       "import": "./dist/icons/index.mjs",
       "require": "./dist/icons/index.js"
+    },
+    "./product": {
+      "types": "./dist/product/index.d.ts",
+      "import": "./dist/product/index.mjs",
+      "require": "./dist/product/index.js"
     },
     "./manifest": "./design-system.json"
   },
@@ -144,6 +149,86 @@
       "UserIcon",
       "UsersIcon",
       "WarningIcon"
+    ],
+    "./product": [
+      "ACCENTS",
+      "AccentTile",
+      "AnimatedNumber",
+      "AppBar",
+      "ArchiveIcon",
+      "BedIcon",
+      "BoardIcon",
+      "BookCover",
+      "BookIcon",
+      "BookmarkIcon",
+      "BrandLogo",
+      "BrandMark",
+      "BriefcaseIcon",
+      "Calendar",
+      "CalendarPopover",
+      "Celebration",
+      "ChartIcon",
+      "ChartLegend",
+      "ChecklistIcon",
+      "CodeIcon",
+      "ColumnChart",
+      "DayPattern",
+      "DayStrip",
+      "DumbbellIcon",
+      "FlagIcon",
+      "FlameIcon",
+      "GripIcon",
+      "Heatmap",
+      "Illustration",
+      "LanguageIcon",
+      "LibraryIcon",
+      "ListRow",
+      "Mascot",
+      "MealIcon",
+      "MoonIcon",
+      "MusicIcon",
+      "NavItem",
+      "NavList",
+      "PageFlip",
+      "PaletteIcon",
+      "Paper",
+      "PaperBleed",
+      "PenIcon",
+      "PinIcon",
+      "ProgressRing",
+      "PuzzleIcon",
+      "RepeatIcon",
+      "Reveal",
+      "Ribbon",
+      "SaveBar",
+      "SendIcon",
+      "Sheet",
+      "SheetClose",
+      "SheetContent",
+      "SheetTrigger",
+      "SkyScene",
+      "SproutIcon",
+      "Steps",
+      "StudyIcon",
+      "SunIcon",
+      "SunMoonIcon",
+      "SunriseIcon",
+      "TabBar",
+      "TabBarAction",
+      "TabBarItem",
+      "TargetIcon",
+      "Tilt",
+      "TimeBar",
+      "TrophyIcon",
+      "UndoIcon",
+      "WeekIcon",
+      "accentFor",
+      "accentVars",
+      "estimateSkyHours",
+      "getMoonPhase",
+      "getSkyPosition",
+      "minutesInTimeZone",
+      "useSky"
     ]
   },
   "entrypoints": {
@@ -154,6 +239,16 @@
       "requirements": []
     },
     "./icons": {
+      "requirements": [
+        {
+          "name": "lucide-react",
+          "kind": "dependency",
+          "range": "1.70.0",
+          "optional": false
+        }
+      ]
+    },
+    "./product": {
       "requirements": [
         {
           "name": "lucide-react",
@@ -1011,9 +1106,10 @@
     "theme": "dual",
     "radius": "medium",
     "keywords": [
-      "paper",
-      "oak",
-      "botanical green",
+      "bookmark",
+      "white pages",
+      "forest green",
+      "activity colors",
       "editorial",
       "tactile",
       "readable",
@@ -1051,6 +1147,30 @@
         "light.color.status.success",
         "light.color.status.warning",
         "light.color.status.danger",
+        "light.color.accent.forest",
+        "light.color.accent.forestVivid",
+        "light.color.accent.forestSoft",
+        "light.color.accent.sky",
+        "light.color.accent.skyVivid",
+        "light.color.accent.skySoft",
+        "light.color.accent.clay",
+        "light.color.accent.clayVivid",
+        "light.color.accent.claySoft",
+        "light.color.accent.honey",
+        "light.color.accent.honeyVivid",
+        "light.color.accent.honeySoft",
+        "light.color.accent.plum",
+        "light.color.accent.plumVivid",
+        "light.color.accent.plumSoft",
+        "light.color.accent.teal",
+        "light.color.accent.tealVivid",
+        "light.color.accent.tealSoft",
+        "light.color.accent.rose",
+        "light.color.accent.roseVivid",
+        "light.color.accent.roseSoft",
+        "light.color.accent.slate",
+        "light.color.accent.slateVivid",
+        "light.color.accent.slateSoft",
         "dark.color.text.primary",
         "dark.color.text.secondary",
         "dark.color.text.muted",
@@ -1071,10 +1191,35 @@
         "dark.color.status.info",
         "dark.color.status.success",
         "dark.color.status.warning",
-        "dark.color.status.danger"
+        "dark.color.status.danger",
+        "dark.color.accent.forest",
+        "dark.color.accent.forestVivid",
+        "dark.color.accent.forestSoft",
+        "dark.color.accent.sky",
+        "dark.color.accent.skyVivid",
+        "dark.color.accent.skySoft",
+        "dark.color.accent.clay",
+        "dark.color.accent.clayVivid",
+        "dark.color.accent.claySoft",
+        "dark.color.accent.honey",
+        "dark.color.accent.honeyVivid",
+        "dark.color.accent.honeySoft",
+        "dark.color.accent.plum",
+        "dark.color.accent.plumVivid",
+        "dark.color.accent.plumSoft",
+        "dark.color.accent.teal",
+        "dark.color.accent.tealVivid",
+        "dark.color.accent.tealSoft",
+        "dark.color.accent.rose",
+        "dark.color.accent.roseVivid",
+        "dark.color.accent.roseSoft",
+        "dark.color.accent.slate",
+        "dark.color.accent.slateVivid",
+        "dark.color.accent.slateSoft"
       ],
       "typography": [
         "family.sans",
+        "family.display",
         "family.mono",
         "family.handwriting",
         "size.xs",
@@ -1125,7 +1270,8 @@
         "duration.reduced",
         "easing.standard",
         "easing.entrance",
-        "easing.exit"
+        "easing.exit",
+        "easing.spring"
       ]
     },
     "artifacts": {
@@ -1143,5 +1289,325 @@
     "agents": "./AGENTS.md",
     "usage": "./USAGE.md",
     "components": "./docs/components.md"
+  },
+  "extensions": {
+    "Mascot": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "The Rahmani character in one of eleven animated moods, at rest under reduced motion.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "DayPattern": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A panel on the brand pattern, where every block of 24 cells is one day.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "BrandMark": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "The brand mark: Rahmani, an R with eyes, a scarf, and a pencil for a leg, drawn for small sizes.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "BrandLogo": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "The mark with the drawn product name.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "AccentTile": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A colored tile for an activity's icon or initial.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "Ribbon": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A bookmark ribbon that hangs from a card and can drop into place.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "AppBar": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A sticky top bar that lifts off the page on scroll.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "NavList": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A sideways-scrolling row of navigation items.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "NavItem": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A navigation link with an icon and current state.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "TabBar": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "The phone's bottom navigation bar.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "TabBarItem": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "One destination or button in the bottom bar.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "TabBarAction": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "The raised round action in the bottom bar.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "Steps": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Progress through a short ordered flow.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "DayStrip": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A row of days with a completion ring for each.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "TimeBar": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "One bar split into colored parts of a whole.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "ChartLegend": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "The key for a chart's colors.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "ColumnChart": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Upright stacked bars over time.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "ProgressRing": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A round measure with content in the middle.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "Heatmap": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Small squares that show how regular something has been.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "Sheet": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A panel that slides up on phones and in from the side on wide screens.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "ListRow": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "One line of a day with a leading tile and trailing value.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "Paper": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A page, an open two-page book, or a small note.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "PaperBleed": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Runs a picture to the edges of the page it sits on.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "SaveBar": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A floating bar shown while changes wait to be saved.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "Tilt": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Leans its content toward the pointer.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["depth", "motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "BookCover": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A standing 3D book with a ribbon at the reader's place.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["depth", "motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "PageFlip": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Turns its content like a page in a book when the key changes.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["depth", "motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "Reveal": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Eases content in when it first appears.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "AnimatedNumber": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Counts from the previous number to the new one.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "Celebration": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A short burst of paper slips.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["depth", "motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "Calendar": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A keyboard-accessible month grid.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "CalendarPopover": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A calendar that opens from a button.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    },
+    "Illustration": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "Small scenes for empty, first-use, and finished states.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md"
+    },
+    "SkyScene": {
+      "apiVersion": 1,
+      "entrypoint": "./product",
+      "description": "A landscape whose sun and moon follow the local clock.",
+      "docs": "./docs/extensions/product.md",
+      "example": "./examples/product.md",
+      "effects": {
+        "features": ["depth", "motion"],
+        "rendering": "dom",
+        "reducedMotion": true
+      }
+    }
   }
 }

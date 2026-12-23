@@ -72,6 +72,49 @@ JavaScript React Native без экрана. Симулятор и эмулят�
 | `Spinner`         | по желанию; System A, Plan Like Rahmani | типы, тесты поведения | как в вебе                                                                                                          |
 | `FileDropzone`    | по желанию; System A, Plan Like Rahmani | нет по замыслу        | Files cannot be dragged onto a phone screen from another application. Use FileUpload.                               |
 
+## Дополнительные компоненты систем
+
+Их поставляет одна система сверх общего контракта.
+
+| Компонент                | Система           | Веб  | Native   |
+| ------------------------ | ----------------- | ---- | -------- |
+| `InteractiveWorkflowMap` | System B          | есть | пока нет |
+| `KeyboardScene`          | System B          | есть | пока нет |
+| `AccentTile`             | Plan Like Rahmani | есть | пока нет |
+| `AnimatedNumber`         | Plan Like Rahmani | есть | пока нет |
+| `AppBar`                 | Plan Like Rahmani | есть | пока нет |
+| `BookCover`              | Plan Like Rahmani | есть | пока нет |
+| `BrandLogo`              | Plan Like Rahmani | есть | пока нет |
+| `BrandMark`              | Plan Like Rahmani | есть | пока нет |
+| `Calendar`               | Plan Like Rahmani | есть | пока нет |
+| `CalendarPopover`        | Plan Like Rahmani | есть | пока нет |
+| `Celebration`            | Plan Like Rahmani | есть | пока нет |
+| `ChartLegend`            | Plan Like Rahmani | есть | пока нет |
+| `ColumnChart`            | Plan Like Rahmani | есть | пока нет |
+| `DayPattern`             | Plan Like Rahmani | есть | пока нет |
+| `DayStrip`               | Plan Like Rahmani | есть | пока нет |
+| `Heatmap`                | Plan Like Rahmani | есть | пока нет |
+| `Illustration`           | Plan Like Rahmani | есть | пока нет |
+| `ListRow`                | Plan Like Rahmani | есть | пока нет |
+| `Mascot`                 | Plan Like Rahmani | есть | пока нет |
+| `NavItem`                | Plan Like Rahmani | есть | пока нет |
+| `NavList`                | Plan Like Rahmani | есть | пока нет |
+| `PageFlip`               | Plan Like Rahmani | есть | пока нет |
+| `Paper`                  | Plan Like Rahmani | есть | пока нет |
+| `PaperBleed`             | Plan Like Rahmani | есть | пока нет |
+| `ProgressRing`           | Plan Like Rahmani | есть | пока нет |
+| `Reveal`                 | Plan Like Rahmani | есть | пока нет |
+| `Ribbon`                 | Plan Like Rahmani | есть | пока нет |
+| `SaveBar`                | Plan Like Rahmani | есть | пока нет |
+| `Sheet`                  | Plan Like Rahmani | есть | пока нет |
+| `SkyScene`               | Plan Like Rahmani | есть | пока нет |
+| `Steps`                  | Plan Like Rahmani | есть | пока нет |
+| `TabBar`                 | Plan Like Rahmani | есть | пока нет |
+| `TabBarAction`           | Plan Like Rahmani | есть | пока нет |
+| `TabBarItem`             | Plan Like Rahmani | есть | пока нет |
+| `Tilt`                   | Plan Like Rahmani | есть | пока нет |
+| `TimeBar`                | Plan Like Rahmani | есть | пока нет |
+
 ## Компоненты проектов
 
 | Компонент    | Владелец    | Веб                   | Native                |

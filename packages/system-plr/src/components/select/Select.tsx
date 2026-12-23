@@ -20,11 +20,14 @@ import {
   type SelectTriggerProps as CoreSelectTriggerProps,
   type SelectValueProps as CoreSelectValueProps,
 } from "@prism-system/ui-core";
+import { useOwnDirection, type TextDirection } from "../../direction/index.js";
 
 export interface SelectProps extends CoreSelectProps {
   label?: React.ReactNode;
   hint?: React.ReactNode;
   error?: React.ReactNode;
+  /** Reading direction of the menu. Follows the page when omitted. */
+  dir?: TextDirection;
   size?: "sm" | "md" | "lg";
   className?: string;
   id?: string;
@@ -46,8 +49,10 @@ const SelectRoot = function Select({
   invalid: _invalid,
   placeholder,
   children,
+  dir,
   ...props
 }: SelectProps) {
+  const direction = useOwnDirection(dir);
   const generatedId = React.useId();
   const id = providedId || `maivand-plr-select-${generatedId.replace(/:/g, "")}`;
   const messageId = `${id}-message`;
@@ -69,7 +74,9 @@ const SelectRoot = function Select({
         </label>
       )}
       <SelectFieldContext.Provider value={fieldState}>
-        <SelectPrimitive {...props}>{children}</SelectPrimitive>
+        <SelectPrimitive dir={direction} {...props}>
+          {children}
+        </SelectPrimitive>
       </SelectFieldContext.Provider>
       {(error || hint) && (
         <span

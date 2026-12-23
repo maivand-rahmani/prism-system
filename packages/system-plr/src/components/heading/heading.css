@@ -1,79 +1,76 @@
 :where(.maivand-plr-ui).maivand-plr-heading {
   color: var(--maivand-plr-color-text-primary);
-  font-family: Literata, Georgia, serif;
+  font-family: var(--maivand-plr-typography-family-display);
   font-weight: var(--maivand-plr-typography-weight-semibold);
   line-height: var(--maivand-plr-typography-line-height-tight);
   margin: 0;
   text-wrap: balance;
 }
-:where(.maivand-plr-ui).maivand-plr-heading::after {
-  background-image:
-    radial-gradient(circle, var(--maivand-plr-color-action-primary) 0 2px, transparent 2.5px),
-    linear-gradient(
-      to right,
-      var(--maivand-plr-color-border-strong),
-      var(--maivand-plr-color-border-default)
-    );
-  background-position:
-    0 0,
-    6px 3px;
-  background-repeat: no-repeat;
-  background-size:
-    8px 8px,
-    calc(100% - 6px) 1px;
-  content: "";
-  display: block;
-  height: var(--maivand-plr-spacing-scale-2);
-  margin-block-start: var(--maivand-plr-spacing-scale-2);
-  transform-origin: left center;
-  width: var(--maivand-plr-spacing-scale-12);
-}
 :where(.maivand-plr-ui).maivand-plr-heading-1 {
-  font-size: var(--maivand-plr-typography-size-4xl);
+  font-size: clamp(
+    var(--maivand-plr-typography-size-3xl),
+    1.5rem + 2vw,
+    var(--maivand-plr-typography-size-4xl)
+  );
+  font-weight: var(--maivand-plr-typography-weight-bold);
   letter-spacing: var(--maivand-plr-typography-letter-spacing-tight);
-}
-:where(.maivand-plr-ui).maivand-plr-heading-1::after {
-  width: var(--maivand-plr-spacing-scale-16);
 }
 :where(.maivand-plr-ui).maivand-plr-heading-2 {
-  font-size: var(--maivand-plr-typography-size-3xl);
-  letter-spacing: var(--maivand-plr-typography-letter-spacing-tight);
-}
-:where(.maivand-plr-ui).maivand-plr-heading-2::after {
-  width: var(--maivand-plr-spacing-scale-12);
+  font-size: var(--maivand-plr-typography-size-2xl);
+  letter-spacing: -0.02em;
 }
 :where(.maivand-plr-ui).maivand-plr-heading-3 {
-  font-size: var(--maivand-plr-typography-size-2xl);
-}
-:where(.maivand-plr-ui).maivand-plr-heading-3::after {
-  width: var(--maivand-plr-spacing-scale-8);
+  font-size: var(--maivand-plr-typography-size-xl);
+  letter-spacing: -0.015em;
 }
 :where(.maivand-plr-ui).maivand-plr-heading-4 {
-  font-size: var(--maivand-plr-typography-size-xl);
-}
-:where(.maivand-plr-ui).maivand-plr-heading-4::after {
-  width: var(--maivand-plr-spacing-scale-6);
+  font-size: var(--maivand-plr-typography-size-lg);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 :where(.maivand-plr-ui).maivand-plr-heading-5 {
-  font-size: var(--maivand-plr-typography-size-lg);
-}
-:where(.maivand-plr-ui).maivand-plr-heading-5::after,
-:where(.maivand-plr-ui).maivand-plr-heading-6::after {
-  width: var(--maivand-plr-spacing-scale-3);
+  font-size: var(--maivand-plr-typography-size-md);
+  line-height: 1.3;
 }
 :where(.maivand-plr-ui).maivand-plr-heading-6 {
+  font-size: var(--maivand-plr-typography-size-sm);
+  line-height: 1.35;
+}
+:where(.maivand-plr-ui).maivand-plr-heading[data-size="display"] {
+  font-size: clamp(var(--maivand-plr-typography-size-4xl), 1.6rem + 4.4vw, 4.75rem);
+  font-weight: var(--maivand-plr-typography-weight-bold);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+:where(.maivand-plr-ui).maivand-plr-heading[data-size="xl"] {
+  font-size: clamp(
+    var(--maivand-plr-typography-size-3xl),
+    1.5rem + 2vw,
+    var(--maivand-plr-typography-size-4xl)
+  );
+  letter-spacing: var(--maivand-plr-typography-letter-spacing-tight);
+}
+:where(.maivand-plr-ui).maivand-plr-heading[data-size="lg"] {
+  font-size: var(--maivand-plr-typography-size-2xl);
+  letter-spacing: -0.02em;
+}
+:where(.maivand-plr-ui).maivand-plr-heading[data-size="md"] {
+  font-size: var(--maivand-plr-typography-size-xl);
+  letter-spacing: -0.015em;
+}
+:where(.maivand-plr-ui).maivand-plr-heading[data-size="sm"] {
+  font-size: var(--maivand-plr-typography-size-lg);
+  letter-spacing: -0.01em;
+}
+:where(.maivand-plr-ui).maivand-plr-heading[data-size="xs"] {
   font-size: var(--maivand-plr-typography-size-md);
+  line-height: 1.3;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :where(.maivand-plr-ui).maivand-plr-heading::after {
-    animation: maivand-plr-heading-daybreak 480ms var(--maivand-plr-motion-easing-entrance) both;
-  }
+:where(.maivand-plr-ui).maivand-plr-heading:is(:lang(fa), :lang(ar), :lang(ps)) {
+  letter-spacing: 0;
+  line-height: 1.35;
 }
-@keyframes maivand-plr-heading-daybreak {
-  from {
-    transform: scaleX(0.12);
-  }
-  to {
-    transform: scaleX(1);
-  }
+/* A heading focused by code after a step changes is read aloud; it is not a control to outline. */
+:where(.maivand-plr-ui).maivand-plr-heading[tabindex="-1"]:focus {
+  outline: none;
 }

@@ -1,45 +1,42 @@
 :where(.maivand-plr-ui).maivand-plr-file-dropzone {
-  gap: var(--maivand-plr-spacing-scale-2);
+  gap: 7px;
   min-inline-size: 0;
 }
-
 :where(.maivand-plr-ui) .maivand-plr-file-dropzone-label {
   color: var(--maivand-plr-color-text-primary);
   font-size: var(--maivand-plr-typography-size-sm);
   font-weight: var(--maivand-plr-typography-weight-semibold);
 }
-
 :where(.maivand-plr-ui) .maivand-plr-file-dropzone-target {
   align-items: center;
-  background-color: var(--maivand-plr-color-surface-raised);
-  background-image: var(--maivand-plr-material-paper-fiber), var(--maivand-plr-material-oak-grain);
+  background-color: color-mix(
+    in srgb,
+    var(--maivand-plr-color-action-secondary) 35%,
+    var(--maivand-plr-color-surface-raised)
+  );
   border: 2px dashed var(--maivand-plr-color-border-strong);
-  border-radius: var(--maivand-plr-radius-md);
-  box-shadow: inset 0 1px 2px
-    color-mix(in srgb, var(--maivand-plr-color-text-primary) 8%, transparent);
+  border-radius: var(--maivand-plr-radius-lg);
   color: var(--maivand-plr-color-text-secondary);
   display: flex;
   justify-content: center;
-  min-block-size: 4.5rem;
+  min-block-size: 7rem;
   overflow-wrap: anywhere;
-  padding: var(--maivand-plr-spacing-scale-3) var(--maivand-plr-spacing-scale-4);
+  padding: var(--maivand-plr-spacing-scale-4) var(--maivand-plr-spacing-scale-6);
   position: relative;
   text-align: center;
   transition:
     background-color var(--maivand-plr-motion-duration-fast)
       var(--maivand-plr-motion-easing-standard),
     border-color var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    box-shadow var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard),
-    transform var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-entrance);
+    transform var(--maivand-plr-motion-duration-fast) var(--maivand-plr-motion-easing-standard);
 }
-
 :where(.maivand-plr-ui) .maivand-plr-file-dropzone-prompt {
-  font-size: var(--maivand-plr-typography-size-sm);
+  font-size: 0.9375rem;
+  font-weight: var(--maivand-plr-typography-weight-medium);
   line-height: var(--maivand-plr-typography-line-height-normal);
   max-inline-size: 100%;
   pointer-events: none;
 }
-
 :where(.maivand-plr-ui) .maivand-plr-file-dropzone-input {
   block-size: 100%;
   border: 0;
@@ -52,54 +49,36 @@
   padding: 0;
   position: absolute;
 }
-
-:where(.maivand-plr-ui) .maivand-plr-file-dropzone-input:focus-visible {
-  box-shadow: none;
+:where(.maivand-plr-ui)
+  .maivand-plr-file-dropzone-target:has(.maivand-plr-file-dropzone-input:focus-visible) {
   outline: 3px solid var(--maivand-plr-color-border-focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
-
 :where(.maivand-plr-ui):not(.maivand-plr-file-dropzone-disabled)
   .maivand-plr-file-dropzone-target:hover {
-  border-color: var(--maivand-plr-color-border-focus);
-  box-shadow: var(--maivand-plr-shadow-sm);
+  background-color: color-mix(
+    in srgb,
+    var(--maivand-plr-color-action-secondary) 60%,
+    var(--maivand-plr-color-surface-raised)
+  );
+  border-color: var(--maivand-plr-color-accent-forest);
 }
-
 :where(.maivand-plr-ui).maivand-plr-file-dropzone-dragging .maivand-plr-file-dropzone-target {
   background-color: var(--maivand-plr-color-action-secondary);
-  border-color: var(--maivand-plr-color-action-primary);
+  border-color: var(--maivand-plr-color-accent-forest);
   border-style: solid;
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--maivand-plr-color-action-primary) 25%, transparent),
-    var(--maivand-plr-shadow-sm);
   color: var(--maivand-plr-color-action-secondary-text);
-  transform: translateY(-1px);
+  transform: scale(1.015);
 }
-
 :where(.maivand-plr-ui).maivand-plr-file-dropzone-error .maivand-plr-file-dropzone-target {
   border-color: var(--maivand-plr-color-status-danger);
 }
-
 :where(.maivand-plr-ui).maivand-plr-file-dropzone-disabled .maivand-plr-file-dropzone-target {
   background-color: var(--maivand-plr-color-surface-sunken);
   border-color: var(--maivand-plr-color-border-default);
-  box-shadow: none;
   color: var(--maivand-plr-color-text-muted);
   cursor: not-allowed;
 }
-
 :where(.maivand-plr-ui) .maivand-plr-file-dropzone-input:disabled {
   cursor: not-allowed;
-}
-
-:where(.maivand-plr-ui)
-  .maivand-plr-file-dropzone-input:focus-visible
-  ~ .maivand-plr-file-dropzone-prompt {
-  color: var(--maivand-plr-color-action-primary-hover);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :where(.maivand-plr-ui) .maivand-plr-file-dropzone-target {
-    transition-duration: var(--maivand-plr-motion-duration-reduced);
-  }
 }

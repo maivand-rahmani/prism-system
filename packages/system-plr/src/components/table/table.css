@@ -1,42 +1,53 @@
 :where(.maivand-plr-ui).maivand-plr-table {
-  background-color: var(--maivand-plr-color-surface-raised);
-  background-image: var(--maivand-plr-material-paper-fiber);
   border-collapse: separate;
   border-spacing: 0;
-  border-block-start: 3px solid var(--maivand-plr-color-border-strong);
-  border-inline-start: 1px solid var(--maivand-plr-color-border-default);
   color: var(--maivand-plr-color-text-primary);
-  font-size: var(--maivand-plr-typography-size-sm);
+  font-size: 0.9375rem;
   max-width: 100%;
-  table-layout: auto;
   width: 100%;
 }
 :where(.maivand-plr-ui) .maivand-plr-table-caption {
-  color: var(--maivand-plr-color-text-secondary);
-  font-family: var(--maivand-plr-typography-family-sans);
+  color: var(--maivand-plr-color-text-muted);
   font-size: var(--maivand-plr-typography-size-sm);
-  font-weight: var(--maivand-plr-typography-weight-medium);
-  line-height: var(--maivand-plr-typography-line-height-normal);
-  padding-block: 0 var(--maivand-plr-spacing-scale-3);
+  line-height: 1.45;
+  padding-block-end: var(--maivand-plr-spacing-scale-2);
   text-align: start;
 }
 :where(.maivand-plr-ui) .maivand-plr-table-head {
-  background-color: var(--maivand-plr-color-surface-sunken);
-  background-image: var(--maivand-plr-material-oak-grain);
-  color: var(--maivand-plr-color-text-primary);
-  font-weight: var(--maivand-plr-typography-weight-semibold);
+  color: var(--maivand-plr-color-text-muted);
+  font-size: var(--maivand-plr-typography-size-xs);
+  font-weight: var(--maivand-plr-typography-weight-medium);
   text-align: start;
 }
 :where(.maivand-plr-ui) .maivand-plr-table-head,
 :where(.maivand-plr-ui) .maivand-plr-table-cell {
   border-bottom: 1px solid var(--maivand-plr-color-border-default);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  padding: var(--maivand-plr-spacing-scale-3) var(--maivand-plr-spacing-scale-3);
-  vertical-align: top;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: break-word;
+  padding: var(--maivand-plr-spacing-scale-3) var(--maivand-plr-spacing-scale-2);
+  vertical-align: middle;
 }
-:where(.maivand-plr-ui) .maivand-plr-table-head {
-  border-block-end: 2px solid var(--maivand-plr-color-border-strong);
+:where(.maivand-plr-ui) .maivand-plr-table-head:first-child,
+:where(.maivand-plr-ui) .maivand-plr-table-cell:first-child {
+  padding-inline-start: 0;
+}
+:where(.maivand-plr-ui) .maivand-plr-table-head:last-child,
+:where(.maivand-plr-ui) .maivand-plr-table-cell:last-child {
+  padding-inline-end: 0;
+}
+:where(.maivand-plr-ui) .maivand-plr-table-head[data-align="end"],
+:where(.maivand-plr-ui) .maivand-plr-table-cell[data-align="end"] {
+  text-align: end;
+}
+:where(.maivand-plr-ui) .maivand-plr-table-head[data-align="center"],
+:where(.maivand-plr-ui) .maivand-plr-table-cell[data-align="center"] {
+  text-align: center;
+}
+:where(.maivand-plr-ui)
+  .maivand-plr-table-body
+  .maivand-plr-table-row:last-child
+  > .maivand-plr-table-cell {
+  border-bottom: 0;
 }
 /* A row header names its row, so it reads like the cells beside it. */
 :where(.maivand-plr-ui) .maivand-plr-table-head[scope="row"] {
@@ -44,64 +55,12 @@
   border-block-end: 1px solid var(--maivand-plr-color-border-default);
 }
 :where(.maivand-plr-ui) .maivand-plr-table-footer .maivand-plr-table-cell {
-  background: color-mix(
-    in srgb,
-    var(--maivand-plr-color-action-secondary) 30%,
-    var(--maivand-plr-color-surface-raised)
-  );
   border-bottom: 0;
-  border-top: 1px solid var(--maivand-plr-color-border-strong);
-  color: var(--maivand-plr-color-text-secondary);
-  font-weight: var(--maivand-plr-typography-weight-medium);
-}
-:where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row {
-  transition: background-color var(--maivand-plr-motion-duration-fast)
-    var(--maivand-plr-motion-easing-standard);
-}
-:where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row > :first-child {
-  transition: box-shadow var(--maivand-plr-motion-duration-fast)
-    var(--maivand-plr-motion-easing-standard);
-}
-:where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row:nth-child(even) {
-  background-color: color-mix(
-    in srgb,
-    var(--maivand-plr-color-surface-sunken) 30%,
-    var(--maivand-plr-color-surface-raised)
-  );
-}
-:where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row:hover {
-  background-color: color-mix(
-    in srgb,
-    var(--maivand-plr-color-action-secondary) 58%,
-    var(--maivand-plr-color-surface-raised)
-  );
-}
-:where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row:hover > :first-child {
-  box-shadow: inset 3px 0 0 var(--maivand-plr-color-action-primary);
-}
-:where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row:focus-within {
-  background-color: color-mix(
-    in srgb,
-    var(--maivand-plr-color-action-secondary) 68%,
-    var(--maivand-plr-color-surface-raised)
-  );
-}
-:where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row:focus-within > :first-child {
-  box-shadow: inset 3px 0 0 var(--maivand-plr-color-border-focus);
+  border-top: 1px solid var(--maivand-plr-color-border-default);
+  font-weight: var(--maivand-plr-typography-weight-semibold);
 }
 @media (max-width: 40rem) {
   :where(.maivand-plr-ui).maivand-plr-table {
-    font-size: var(--maivand-plr-typography-size-xs);
-    table-layout: fixed;
-  }
-  :where(.maivand-plr-ui) .maivand-plr-table-head,
-  :where(.maivand-plr-ui) .maivand-plr-table-cell {
-    padding: var(--maivand-plr-spacing-scale-2);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row,
-  :where(.maivand-plr-ui) .maivand-plr-table-body .maivand-plr-table-row > :first-child {
-    transition-duration: var(--maivand-plr-motion-duration-reduced);
+    font-size: var(--maivand-plr-typography-size-sm);
   }
 }

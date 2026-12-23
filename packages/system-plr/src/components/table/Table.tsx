@@ -3,9 +3,9 @@ import {
   cn,
   type TableBodyProps,
   type TableCaptionProps,
-  type TableCellProps,
+  type TableCellProps as CoreTableCellProps,
   type TableFooterProps,
-  type TableHeadProps,
+  type TableHeadProps as CoreTableHeadProps,
   type TableHeaderProps,
   type TableProps,
   type TableRowProps,
@@ -18,9 +18,15 @@ export type {
   TableBodyProps,
   TableFooterProps,
   TableRowProps,
-  TableHeadProps,
-  TableCellProps,
 };
+/** `start` and `end` follow the reading direction, so columns mirror in right-to-left layouts. */
+export type TableAlign = "start" | "center" | "end";
+export interface TableHeadProps extends Omit<CoreTableHeadProps, "align"> {
+  align?: TableAlign | CoreTableHeadProps["align"];
+}
+export interface TableCellProps extends Omit<CoreTableCellProps, "align"> {
+  align?: TableAlign | CoreTableCellProps["align"];
+}
 
 const TableRoot = React.forwardRef<HTMLTableElement, TableProps>(function Table(
   { className, ...props },
@@ -69,18 +75,32 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(fun
 TableRow.displayName = "TableRow";
 
 export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(function TableHead(
-  { className, ...props },
+  { className, align, ...props },
   ref,
 ) {
-  return <th ref={ref} className={cn("maivand-plr-table-head", className)} {...props} />;
+  return (
+    <th
+      ref={ref}
+      data-align={align}
+      className={cn("maivand-plr-table-head", className)}
+      {...props}
+    />
+  );
 });
 TableHead.displayName = "TableHead";
 
 export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(function TableCell(
-  { className, ...props },
+  { className, align, ...props },
   ref,
 ) {
-  return <td ref={ref} className={cn("maivand-plr-table-cell", className)} {...props} />;
+  return (
+    <td
+      ref={ref}
+      data-align={align}
+      className={cn("maivand-plr-table-cell", className)}
+      {...props}
+    />
+  );
 });
 TableCell.displayName = "TableCell";
 

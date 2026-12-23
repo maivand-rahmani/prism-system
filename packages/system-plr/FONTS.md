@@ -8,8 +8,12 @@ The build copies these files from `src/fonts/` into `dist/`:
 
 - `literata-*.woff2` — Literata variable (optical size and weight 400–700),
   Latin, Latin Extended, Cyrillic, and Cyrillic Extended subsets.
-- `manrope-*.woff2` — Manrope variable (weight 400–700), Latin, Latin
-  Extended, Cyrillic, and Cyrillic Extended subsets.
+- `onest-*.woff2` — Onest variable (weight 100–900), Latin, Latin Extended,
+  Cyrillic, and Cyrillic Extended subsets. The interface family.
+- `vazirmatn-arabic.woff2` — Vazirmatn variable (weight 100–900), Arabic script.
+  It completes the interface and display stacks for Dari and Persian.
+- `playpen-sans-arabic.woff2` — Playpen Sans Arabic variable (weight
+  100–800), Arabic script. It completes the handwriting stack.
 - `caveat-*.woff2` — Caveat variable (weight 400–700), Latin, Latin Extended,
   Cyrillic, and Cyrillic Extended subsets. Used only by
   `Text variant="handwriting"` and the `typography.family.handwriting` token;
@@ -21,8 +25,12 @@ All files are licensed under the SIL Open Font License, Version 1.1.
 
 - Literata: Copyright 2017 The Literata Project Authors
   (https://github.com/googlefonts/literata)
-- Manrope: Copyright 2018 The Manrope Project Authors
-  (https://github.com/googlefonts/manrope)
+- Onest: Copyright 2021 The Onest Project Authors
+  (https://github.com/simpals/onest)
+- Vazirmatn: Copyright 2015 The Vazirmatn Project Authors
+  (https://github.com/rastikerdar/vazirmatn)
+- Playpen Sans Arabic: Copyright 2023 The Playpen Sans Project Authors
+  (https://github.com/TypeTogether/Playpen-Sans)
 - Caveat: Copyright 2014 The Caveat Project Authors
   (https://github.com/googlefonts/caveat)
 

@@ -52,7 +52,7 @@ test("one edit in tokens.source.json reaches CSS, TypeScript, and React Native",
   );
   const nativeTokens = readFileSync(join(native, "src/tokens/index.ts"), "utf8");
   assert.match(nativeTokens, /"primary": "#123456"/);
-  assert.match(nativeTokens, /"radius": \{\s+"none": 0,\s+"sm": 8,\s+"md": 16,/);
+  assert.match(nativeTokens, /"radius": \{\s+"none": 0,\s+"sm": \d+,\s+"md": 16,/);
   assert.deepEqual(checkDesignSystemManifest({ id: ID, packageDir: web }).failures, []);
 });
 

@@ -66,6 +66,26 @@ function nativeStatus({ native, availability }) {
   return entries.map(({ declaration }) => verified(declaration.verified)).join("; ");
 }
 
+/** One row per component that a single system ships, joined over its platform packages. */
+function listSystemRows(catalog) {
+  const rows = new Map();
+  for (const component of catalog.components.filter(({ origin }) => origin === "system")) {
+    for (const { system, platform } of component.availability) {
+      const key = `${system}#${component.name}`;
+      const entry = rows.get(key) ?? { name: component.name, system, platforms: new Set() };
+      entry.platforms.add(platform);
+      rows.set(key, entry);
+    }
+  }
+  const names = new Map(catalog.systems.map(({ id, name }) => [id, name]));
+  return [...rows.values()].map(({ name, system, platforms }) => [
+    `\`${name}\``,
+    names.get(system),
+    platforms.has("web") ? "есть" : "нет",
+    platforms.has("native") ? "есть" : "пока нет",
+  ]);
+}
+
 export function renderSupport(catalog) {
   const contract = catalog.components.filter(({ origin }) => origin === "contract");
   const additional = catalog.components.filter(({ origin }) => origin === "kit");
@@ -93,6 +113,12 @@ ${table(
     component.native.note ?? "как в вебе",
   ]),
 )}
+
+## Дополнительные компоненты систем
+
+Их поставляет одна система сверх общего контракта.
+
+${table(["Компонент", "Система", "Веб", "Native"], listSystemRows(catalog))}
 
 ## Компоненты проектов
 

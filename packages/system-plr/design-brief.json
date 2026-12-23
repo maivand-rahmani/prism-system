@@ -4,19 +4,18 @@
     "generic SaaS dashboard styling",
     "decorative historical ornament that competes with writing or actions",
     "low-contrast text or focus indicators",
-    "heavy shadows, glass effects, or glossy wood imitation",
-    "pill-heavy controls and overly rounded cards",
-    "page-level zoom transitions or application-specific compositions in the package",
+    "wood or paper grain textures, heavy shadows, glossy effects",
+    "page-level zoom transitions, or product text and routing in the package",
     "color-only status communication",
     "language-specific layouts that fail with Russian or English content"
   ],
   "componentTreatments": {
-    "Button": "Tactile paper-and-oak depth with a clear, short pressed response; retain clear hover, focus, disabled, and loading states.",
-    "Card": "Layered paper surfaces and restrained oak-like shadow; interactive cards lift subtly and press clearly.",
+    "Button": "Solid forest green with soft depth with a clear, short pressed response; retain clear hover, focus, disabled, and loading states.",
+    "Card": "White page surfaces with a soft layered shadow; interactive cards lift subtly and press clearly.",
     "Checkbox": "Distinctive tactile state change with an unmistakable checked mark and keyboard focus.",
     "Dialog": "Layered paper surface with restrained entrance feedback and reliable focus handling.",
     "FileUpload": "A tactile native file-selection surface with clear hover, focus, disabled, and error states; preserve browser file semantics.",
-    "Input": "Paper-like inset surface, legible placeholder and value, and a strong accessible focus ring.",
+    "Input": "White field with a clear edge, legible placeholder and value, and a strong accessible focus ring.",
     "Select": "Tactile trigger and readable menu surfaces with a clear active and focused option.",
     "Slider": "Readable track, tactile thumb, and strong keyboard and focus feedback.",
     "Switch": "Clear thumb movement and state contrast without relying on motion or color alone.",
@@ -36,17 +35,17 @@
       "topic": "product context and language"
     },
     {
-      "note": "The user approved warm paper, oak, muted green, tactile depth, and dark wood in dark mode, while requiring modern, readable actions.",
+      "note": "The user approved the Bookmark direction: white pages, forest green, a color per activity, handwriting, moving sky, 3D, and transitions, while requiring modern, readable actions.",
       "status": "confirmed",
       "topic": "material direction"
     },
     {
-      "note": "The user delegated the precise shade selection within the approved warm paper, oak, muted green, and dark-wood direction; contrast and focus remain mandatory.",
+      "note": "The user delegated the precise shade selection within the approved Bookmark direction; contrast and focus remain mandatory.",
       "status": "delegated",
       "topic": "palette refinement"
     },
     {
-      "note": "The user selected Literata for diary character and Manrope for interface and numbers, both with Cyrillic support.",
+      "note": "The user selected Literata for diary character and Onest for interface and numbers, both with Cyrillic support.",
       "status": "confirmed",
       "topic": "typography"
     },
@@ -56,28 +55,28 @@
       "topic": "motion ownership"
     },
     {
-      "note": "Implement all required and optional shared contracts in one visual language and do not add custom extensions.",
+      "note": "Implement all required and optional shared contracts in one visual language and add product components as declared extensions.",
       "status": "confirmed",
       "topic": "capability scope"
     }
   ],
   "direction": [
     "warm and editorial",
-    "grounded in nature, history, paper, and oak",
+    "a bookmark in a paper diary, close to nature",
     "tactile and quietly dimensional",
     "clear modern actions",
     "calm, readable, and reflective"
   ],
   "foundations": {
-    "accentDirection": "muted leafy green for primary actions, supported by warm oak and paper; dark wood in dark theme",
+    "accentDirection": "forest green for primary actions, supported by eight activity color families on white pages; deep green-black in dark theme",
     "borders": "quiet, warm hairlines with stronger edges for focus and state",
     "colorTemperature": "warm",
-    "contrast": "legible, high-contrast text and clear keyboard focus against nuanced paper and wood surfaces",
+    "contrast": "legible, high-contrast text and clear keyboard focus against page surfaces",
     "dominantRadius": "small-to-medium, natural corners without pill-heavy styling",
     "elevation": "soft tactile separation, pressed depth on controls, and no heavy floating shadows",
     "motionIntensity": "short, restrained tactile interaction feedback; reduced-motion aware",
-    "surfaceModel": "layered paper and oak surfaces with restrained material grain and a dark-wood counterpart in dark theme",
-    "typographyCharacter": "Literata for diary-like editorial headings and reflective copy; Manrope for interface controls, labels, and numerals; both with Cyrillic support"
+    "surfaceModel": "plain white pages with soft layered shadows and a deep green-black counterpart in dark theme",
+    "typographyCharacter": "Literata for diary-like editorial headings and reflective copy; Onest for interface controls, labels, and numerals; both with Cyrillic support"
   },
   "interfaceType": "personal planning diary",
   "motionScenarios": [
@@ -127,7 +126,7 @@
   ],
   "typographyRequirements": [
     "Use Literata for distinctive journal-like headings while preserving clear line lengths and hierarchy.",
-    "Use Manrope for controls, labels, utility copy, and aligned tabular numerals.",
+    "Use Onest for controls, labels, utility copy, and aligned tabular numerals.",
     "Support Russian and English text, including Cyrillic glyphs and natural wrapping."
   ]
 }

@@ -35,10 +35,12 @@ import {
   type DropdownMenuSubTriggerProps as CoreDropdownMenuSubTriggerProps,
   type DropdownMenuTriggerProps as CoreDropdownMenuTriggerProps,
 } from "@prism-system/ui-core";
+import { useOwnDirection } from "../../direction/index.js";
 
 export type DropdownMenuProps = CoreDropdownMenuProps;
-function DropdownMenuRoot(props: DropdownMenuProps) {
-  return <DropdownMenuPrimitive {...props} />;
+function DropdownMenuRoot({ dir, ...props }: DropdownMenuProps) {
+  const direction = useOwnDirection(dir);
+  return <DropdownMenuPrimitive dir={direction} {...props} />;
 }
 export const DropdownMenuTrigger = React.forwardRef<
   HTMLButtonElement,
@@ -49,9 +51,8 @@ export const DropdownMenuTrigger = React.forwardRef<
       ref={ref}
       className={cn(
         "maivand-plr-ui",
-        "maivand-plr-button",
-        "maivand-plr-button-outline",
-        "maivand-plr-button-sm",
+        // A child brought by the product keeps its own look.
+        !props.asChild && "maivand-plr-button maivand-plr-button-outline maivand-plr-button-sm",
         className,
       )}
       {...props}

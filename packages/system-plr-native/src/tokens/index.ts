@@ -8,70 +8,122 @@ export const systemPlrNativeTokens = {
     "light": {
       "color": {
         "text": {
-          "primary": "#2d261d",
-          "secondary": "#514431",
-          "muted": "#72624d",
-          "inverse": "#faf3e7"
+          "primary": "#1c2721",
+          "secondary": "#465047",
+          "muted": "#5d6658",
+          "inverse": "#fffefa"
         },
         "surface": {
-          "canvas": "#ece1d0",
-          "raised": "#f7f0e4",
-          "sunken": "#e0cfb7",
-          "inverse": "#2d261d"
+          "canvas": "#efeade",
+          "raised": "#fffefa",
+          "sunken": "#f4f0e4",
+          "inverse": "#14201a"
         },
         "border": {
-          "default": "#cbb99c",
-          "strong": "#907650",
-          "focus": "#31583a"
+          "default": "#e2dccb",
+          "strong": "#7a826f",
+          "focus": "#1f6b4c"
         },
         "action": {
-          "primary": "#415d3c",
-          "primaryHover": "#334b31",
+          "primary": "#1d4a37",
+          "primaryHover": "#163b2b",
           "primaryText": "#ffffff",
-          "secondary": "#dce3d3",
-          "secondaryHover": "#cbd8c1",
-          "secondaryText": "#2f442f"
+          "secondary": "#dcecdf",
+          "secondaryHover": "#cbe2d0",
+          "secondaryText": "#184532"
         },
         "status": {
-          "info": "#426477",
-          "success": "#426c49",
-          "warning": "#86591f",
-          "danger": "#a74436"
+          "info": "#2b6290",
+          "success": "#1f6b4c",
+          "warning": "#8a5a00",
+          "danger": "#b23a26"
+        },
+        "accent": {
+          "forest": "#1f6b4c",
+          "forestVivid": "#2f8a63",
+          "forestSoft": "#dcecdf",
+          "sky": "#2b6290",
+          "skyVivid": "#3d84bb",
+          "skySoft": "#dce8f1",
+          "clay": "#b03e28",
+          "clayVivid": "#df6649",
+          "claySoft": "#fae3da",
+          "honey": "#855700",
+          "honeyVivid": "#dd9b1c",
+          "honeySoft": "#fbecc9",
+          "plum": "#7c4a78",
+          "plumVivid": "#99609a",
+          "plumSoft": "#efe0ee",
+          "teal": "#186b68",
+          "tealVivid": "#2a9992",
+          "tealSoft": "#d6eeeb",
+          "rose": "#a83560",
+          "roseVivid": "#d4557d",
+          "roseSoft": "#fbe0e8",
+          "slate": "#545f58",
+          "slateVivid": "#828d84",
+          "slateSoft": "#e7ebe4"
         }
       }
     },
     "dark": {
       "color": {
         "text": {
-          "primary": "#f1e5d2",
-          "secondary": "#d2bea0",
-          "muted": "#ad9675",
-          "inverse": "#1d1711"
+          "primary": "#eef1e8",
+          "secondary": "#c3cdc1",
+          "muted": "#9dab9d",
+          "inverse": "#10231a"
         },
         "surface": {
-          "canvas": "#201810",
-          "raised": "#2c2117",
-          "sunken": "#19120c",
-          "inverse": "#f1e5d2"
+          "canvas": "#0f1713",
+          "raised": "#18231d",
+          "sunken": "#213028",
+          "inverse": "#eef1e8"
         },
         "border": {
-          "default": "#58432d",
-          "strong": "#856949",
-          "focus": "#c5d9a0"
+          "default": "#2c3b32",
+          "strong": "#6f8074",
+          "focus": "#a9d6a0"
         },
         "action": {
-          "primary": "#b5cc92",
-          "primaryHover": "#c5d9a2",
-          "primaryText": "#29341e",
-          "secondary": "#403326",
-          "secondaryHover": "#51412d",
-          "secondaryText": "#efe3d0"
+          "primary": "#a9d6a0",
+          "primaryHover": "#bfe3b7",
+          "primaryText": "#10231a",
+          "secondary": "#1f3d2f",
+          "secondaryHover": "#284c3b",
+          "secondaryText": "#c9ebc2"
         },
         "status": {
-          "info": "#a6c7d8",
-          "success": "#a7c99a",
-          "warning": "#e4c18b",
-          "danger": "#ef9c8c"
+          "info": "#8fc0e6",
+          "success": "#7cc79a",
+          "warning": "#ecc062",
+          "danger": "#f49a84"
+        },
+        "accent": {
+          "forest": "#7cc79a",
+          "forestVivid": "#5cb584",
+          "forestSoft": "#1f3d2f",
+          "sky": "#8fc0e6",
+          "skyVivid": "#6aa8d6",
+          "skySoft": "#20364a",
+          "clay": "#f49a84",
+          "clayVivid": "#ea7a5f",
+          "claySoft": "#472a22",
+          "honey": "#ecc062",
+          "honeyVivid": "#e0ab3f",
+          "honeySoft": "#43361a",
+          "plum": "#d3a5ce",
+          "plumVivid": "#bd86b8",
+          "plumSoft": "#3b2a3c",
+          "teal": "#74cfc6",
+          "tealVivid": "#48b3aa",
+          "tealSoft": "#17403e",
+          "rose": "#f29bb8",
+          "roseVivid": "#e2799b",
+          "roseSoft": "#48232f",
+          "slate": "#aab6ab",
+          "slateVivid": "#87948a",
+          "slateSoft": "#29352e"
         }
       }
     }
@@ -80,9 +132,18 @@ export const systemPlrNativeTokens = {
     "family": {
       "sans": {
         "names": [
-          "Manrope"
+          "Onest",
+          "Vazirmatn"
         ],
         "generic": "system"
+      },
+      "display": {
+        "names": [
+          "Literata",
+          "Vazirmatn",
+          "Georgia"
+        ],
+        "generic": "serif"
       },
       "mono": {
         "names": [],
@@ -91,20 +152,21 @@ export const systemPlrNativeTokens = {
       "handwriting": {
         "names": [
           "Caveat",
+          "Playpen Sans Arabic",
           "Segoe Print"
         ],
         "generic": "cursive"
       }
     },
     "size": {
-      "xs": 12,
-      "sm": 13,
-      "md": 15,
-      "lg": 17,
-      "xl": 20,
+      "xs": 13,
+      "sm": 14,
+      "md": 16,
+      "lg": 18,
+      "xl": 21,
       "2xl": 26,
       "3xl": 34,
-      "4xl": 44
+      "4xl": 46
     },
     "weight": {
       "light": 300,
@@ -116,7 +178,7 @@ export const systemPlrNativeTokens = {
     "lineHeight": {
       "tight": {
         "unit": "ratio",
-        "value": 1.15
+        "value": 1.12
       },
       "normal": {
         "unit": "ratio",
@@ -124,7 +186,7 @@ export const systemPlrNativeTokens = {
       },
       "relaxed": {
         "unit": "ratio",
-        "value": 1.65
+        "value": 1.6
       }
     },
     "letterSpacing": {
@@ -185,37 +247,58 @@ export const systemPlrNativeTokens = {
   },
   "radius": {
     "none": 0,
-    "sm": 8,
-    "md": 12,
-    "lg": 14,
+    "sm": 10,
+    "md": 14,
+    "lg": 22,
     "full": 999
   },
   "shadow": {
     "sm": [
       {
         "offsetX": 0,
-        "offsetY": 2,
-        "blurRadius": 5,
+        "offsetY": 1,
+        "blurRadius": 2,
         "spreadDistance": 0,
-        "color": "rgba(54, 40, 25, 0.1)"
+        "color": "rgba(20, 40, 28, 0.07)"
+      },
+      {
+        "offsetX": 0,
+        "offsetY": 2,
+        "blurRadius": 6,
+        "spreadDistance": 0,
+        "color": "rgba(20, 40, 28, 0.05)"
       }
     ],
     "md": [
       {
         "offsetX": 0,
-        "offsetY": 10,
-        "blurRadius": 24,
+        "offsetY": 2,
+        "blurRadius": 4,
         "spreadDistance": 0,
-        "color": "rgba(54, 40, 25, 0.13)"
+        "color": "rgba(20, 40, 28, 0.06)"
+      },
+      {
+        "offsetX": 0,
+        "offsetY": 14,
+        "blurRadius": 30,
+        "spreadDistance": -10,
+        "color": "rgba(20, 40, 28, 0.2)"
       }
     ],
     "lg": [
       {
         "offsetX": 0,
-        "offsetY": 18,
-        "blurRadius": 36,
+        "offsetY": 4,
+        "blurRadius": 8,
         "spreadDistance": 0,
-        "color": "rgba(54, 40, 25, 0.16)"
+        "color": "rgba(20, 40, 28, 0.06)"
+      },
+      {
+        "offsetX": 0,
+        "offsetY": 32,
+        "blurRadius": 64,
+        "spreadDistance": -20,
+        "color": "rgba(20, 40, 28, 0.34)"
       }
     ],
     "focus": [
@@ -223,16 +306,16 @@ export const systemPlrNativeTokens = {
         "offsetX": 0,
         "offsetY": 0,
         "blurRadius": 0,
-        "spreadDistance": 3,
-        "color": "rgba(87, 119, 67, 0.28)"
+        "spreadDistance": 4,
+        "color": "rgba(47, 138, 99, 0.26)"
       }
     ]
   },
   "motion": {
     "duration": {
-      "fast": 140,
-      "normal": 190,
-      "slow": 280,
+      "fast": 150,
+      "normal": 240,
+      "slow": 420,
       "reduced": 0
     },
     "easing": {
@@ -252,6 +335,12 @@ export const systemPlrNativeTokens = {
         0.4,
         0,
         1,
+        1
+      ],
+      "spring": [
+        0.3,
+        1.45,
+        0.55,
         1
       ]
     }

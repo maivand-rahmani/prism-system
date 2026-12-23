@@ -35,7 +35,7 @@ Every icon accepts the shared `IconProps` from `@prism-system/ui-core`:
 Color is inherited with `currentColor`. The system never requires a color prop: in a
 PLR scope the icon uses the system's ink, and status icons can inherit a status color
 from their surrounding text or component. The default stroke is `1.75`, chosen to sit
-quietly beside Literata and Manrope; a consumer may override `strokeWidth` for a
+quietly beside Literata and Onest; a consumer may override `strokeWidth` for a
 specific composition.
 
 Icons render no focus stop and have `focusable="false"`. A purely decorative icon is

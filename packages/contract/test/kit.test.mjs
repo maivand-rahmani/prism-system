@@ -137,11 +137,20 @@ test("a component is available only where the system has its parts", () => {
   component.platforms.web.tokens = ["color.accent.sky"];
   const catalog = createCatalog({ manifests: [...webManifests, nativePlr], kits: [kit] });
   const timer = catalog.components.find(({ owner }) => owner === "focus-kit");
-  assert.deepEqual(timer.availability, []);
-  const statusOf = (platform) =>
-    timer.compatibility.filter((entry) => entry.platform === platform).map(({ status }) => status);
-  assert.deepEqual(statusOf("native"), ["no-implementation"]);
-  assert.ok(statusOf("web").every((status) => status === "missing-parts"));
+  // Only Plan Like Rahmani has both the component and the optional accent colors.
+  assert.deepEqual(
+    timer.compatibility.map(({ system, platform, status }) => [system, platform, status]),
+    [
+      ["system-a", "web", "missing-parts"],
+      ["system-b", "web", "missing-parts"],
+      ["system-plr", "web", "ready"],
+      ["system-plr", "native", "no-implementation"],
+    ],
+  );
+  assert.deepEqual(
+    timer.availability.map(({ package: name }) => name),
+    ["@prism-system/ui-system-plr"],
+  );
   assert.ok(timer.compatibility[0].missingTokens.includes("color.accent.sky"));
 });
 

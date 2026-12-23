@@ -24,7 +24,32 @@
   --color-prism-status-success: var(--maivand-plr-color-status-success);
   --color-prism-status-warning: var(--maivand-plr-color-status-warning);
   --color-prism-status-danger: var(--maivand-plr-color-status-danger);
+  --color-prism-accent-forest: var(--maivand-plr-color-accent-forest);
+  --color-prism-accent-forest-vivid: var(--maivand-plr-color-accent-forest-vivid);
+  --color-prism-accent-forest-soft: var(--maivand-plr-color-accent-forest-soft);
+  --color-prism-accent-sky: var(--maivand-plr-color-accent-sky);
+  --color-prism-accent-sky-vivid: var(--maivand-plr-color-accent-sky-vivid);
+  --color-prism-accent-sky-soft: var(--maivand-plr-color-accent-sky-soft);
+  --color-prism-accent-clay: var(--maivand-plr-color-accent-clay);
+  --color-prism-accent-clay-vivid: var(--maivand-plr-color-accent-clay-vivid);
+  --color-prism-accent-clay-soft: var(--maivand-plr-color-accent-clay-soft);
+  --color-prism-accent-honey: var(--maivand-plr-color-accent-honey);
+  --color-prism-accent-honey-vivid: var(--maivand-plr-color-accent-honey-vivid);
+  --color-prism-accent-honey-soft: var(--maivand-plr-color-accent-honey-soft);
+  --color-prism-accent-plum: var(--maivand-plr-color-accent-plum);
+  --color-prism-accent-plum-vivid: var(--maivand-plr-color-accent-plum-vivid);
+  --color-prism-accent-plum-soft: var(--maivand-plr-color-accent-plum-soft);
+  --color-prism-accent-teal: var(--maivand-plr-color-accent-teal);
+  --color-prism-accent-teal-vivid: var(--maivand-plr-color-accent-teal-vivid);
+  --color-prism-accent-teal-soft: var(--maivand-plr-color-accent-teal-soft);
+  --color-prism-accent-rose: var(--maivand-plr-color-accent-rose);
+  --color-prism-accent-rose-vivid: var(--maivand-plr-color-accent-rose-vivid);
+  --color-prism-accent-rose-soft: var(--maivand-plr-color-accent-rose-soft);
+  --color-prism-accent-slate: var(--maivand-plr-color-accent-slate);
+  --color-prism-accent-slate-vivid: var(--maivand-plr-color-accent-slate-vivid);
+  --color-prism-accent-slate-soft: var(--maivand-plr-color-accent-slate-soft);
   --font-prism-sans: var(--maivand-plr-typography-family-sans);
+  --font-prism-display: var(--maivand-plr-typography-family-display);
   --font-prism-mono: var(--maivand-plr-typography-family-mono);
   --font-prism-handwriting: var(--maivand-plr-typography-family-handwriting);
   --text-prism-xs: var(--maivand-plr-typography-size-xs);
@@ -76,6 +101,7 @@
   --ease-prism-standard: var(--maivand-plr-motion-easing-standard);
   --ease-prism-entrance: var(--maivand-plr-motion-easing-entrance);
   --ease-prism-exit: var(--maivand-plr-motion-easing-exit);
+  --ease-prism-spring: var(--maivand-plr-motion-easing-spring);
 }
 
 @theme {
