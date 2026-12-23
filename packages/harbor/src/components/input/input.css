@@ -1,4 +1,5 @@
 :where(.maivand-harbor-ui).maivand-harbor-field {
+  min-width: 0;
   display: grid;
   gap: var(--maivand-harbor-spacing-scale-2);
 }
@@ -19,6 +20,7 @@
   color: var(--maivand-harbor-color-status-danger);
 }
 :where(.maivand-harbor-ui) .maivand-harbor-control {
+  min-width: 0;
   align-items: center;
   background: var(--maivand-harbor-color-surface-raised);
   border: 1px solid var(--maivand-harbor-color-border-default);

@@ -1,4 +1,5 @@
 :where(.maivand-harbor-ui).maivand-harbor-card {
+  min-width: 0;
   background: var(--maivand-harbor-color-surface-raised);
   border: 1px solid var(--maivand-harbor-color-border-default);
   border-radius: var(--maivand-harbor-radius-lg);
