@@ -125,14 +125,14 @@ function StepsScene({ product: { Steps } }: SceneProps) {
   );
 }
 
-function PageFlipScene({ product: { PageFlip, Paper }, ui: { Button, Text } }: SceneProps) {
+function PageFlipScene({ product: { PageFlip, Paper }, ui: { Button, Input, Text } }: SceneProps) {
   const [page, setPage] = useState(1);
   return (
     <div style={column}>
       <PageFlip pageKey={page}>
         <Paper>
           <Text>Page {page}</Text>
-          <input aria-label={`Note on page ${page}`} />
+          <Input aria-label={`Note on page ${page}`} />
         </Paper>
       </PageFlip>
       <div style={row}>
@@ -222,10 +222,12 @@ export const productScenarios: Readonly<Record<string, Scene>> = {
   AnimatedNumber: AnimatedNumberScene,
   AppBar: ({ product: { AppBar, BrandLogo }, ui: { Button } }) => (
     <AppBar>
-      <BrandLogo size="sm" />
-      <Button size="sm" type="button">
-        Sign in
-      </Button>
+      <div style={{ ...row, justifyContent: "space-between" }}>
+        <BrandLogo size="sm" />
+        <Button size="sm" type="button">
+          Sign in
+        </Button>
+      </div>
     </AppBar>
   ),
   BookCover: ({ product: { BookCover } }) => (
@@ -322,10 +324,10 @@ export const productScenarios: Readonly<Record<string, Scene>> = {
       ))}
     </div>
   ),
-  PaperBleed: ({ product: { Illustration, Paper, PaperBleed }, ui: { Text } }) => (
+  PaperBleed: ({ product: { Paper, PaperBleed, SkyScene }, ui: { Text } }) => (
     <Paper>
       <PaperBleed edge="top">
-        <Illustration name="morning" width="100%" />
+        <SkyScene minutes={600} size="band" sunrise={420} sunset={1140} />
       </PaperBleed>
       <Text>The picture reaches the edges of the page.</Text>
     </Paper>
