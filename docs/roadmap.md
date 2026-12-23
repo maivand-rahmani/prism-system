@@ -12,13 +12,13 @@
 
 | Проблема | Последствие | Что сделано |
 | --- | --- | --- |
-| Список компонентов повторён в `ui-core`, скрипте манифеста, `packages/tools/src/constants.mjs` и схемах | Новое имя легко добавить не везде | Один список в `@prism-system/contract`; `ui-core` и скрипты читают его. `packages/tools` ещё держит копию |
+| Список компонентов повторён в `ui-core`, скрипте манифеста, `packages/tools/src/constants.mjs` и схемах | Новое имя легко добавить не везде | Один список в `@prism-system/contract`; `ui-core` и скрипты и `packages/tools` читают его |
 | Имена и типы приходили только вместе с `ui-core`, то есть с DOM, Radix и peer `react-dom` | React Native, Studio и CLI не могли взять контракт | Нейтральный пакет без runtime-зависимостей |
 | Проверка токенов жила в Node-скрипте и называла только первую ошибку | Studio пришлось бы писать вторую проверку | Движок токенов работает в браузере и отдаёт все ошибки с путями |
 | Нативных значений токенов не было | Приложение копировало бы цвета вручную | Веб и native собираются из одного `tokens.source.json` |
 | Расширение могла объявить только сама система; ни вариантов, ни native, ни проверки проекта | Компонент одного продукта требовал правки чужого пакета и не был виден инструментам | `prism.components.json`, единый каталог, заготовка и проверка |
 | CSS-переменные названы по системе (`--maivand-plr-*`) | Компонент проекта ломался при смене системы | Псевдонимы `--prism-*` в стилях каждой системы |
-| Проверка манифеста реализована дважды: `scripts` и `packages/tools` | Правила могут разойтись | Открыто, поток CLI |
+| Проверка манифеста реализована дважды: `scripts` и `packages/tools` | Правила разошлись: скрипт пропускал манифест, который `prism-ds` отказался бы ставить | Одна проверка в `@prism-system/contract/catalog`; её используют генератор и CLI |
 | `text.muted` на `surface.sunken` в светлой теме ниже AA: System A 4.07, System PLR 3.85 | Недостаточный контраст | Открыто; в ветке бренда System PLR уже исправлено |
 
 Сильные стороны сохранены: контракт v4, форма веб-манифеста 5 и публичные экспорты
@@ -44,9 +44,9 @@
 | Поток | Статус | Доказательство | Открыто |
 | --- | --- | --- | --- |
 | Общая основа | готово | `pnpm test`, типы, lint, `pnpm ds:check-all`; упакованные пакеты: `pnpm quality:artifacts`, `quality:next`, `quality:expo` (Expo SDK 58, сборка Metro для iOS и Android) | |
-| Компоненты проектов | готово для веба, native проверен типами и сборкой Metro | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Команда для потребителей в `prism-ds`; запуск на устройстве |
+| Компоненты проектов | готово для веба, native проверен типами и сборкой Metro | `examples/habit-kit`: компонент `WeekStreak`, `scripts/component-kit.test.mjs`, `packages/contract/test/kit.test.mjs` | Запуск на устройстве |
 | React Native | основа готова, компонентов ноль | `packages/native-core`, `packages/system-plr-native`, `pnpm quality:expo` | Все 31 компонент базового набора и галерея |
-| CLI и TUI | в работе | `packages/tools` | Читать `@prism-system/contract`, нативный манифест и `prism.components.json` |
+| CLI и TUI | готово | `packages/tools`: контракт, нативный манифест, `prism.components.json`, команды и экран для компонентов проекта; вход для MCP: `createPrismOperations` | Рецепты читаются по `schemas/recipes.schema.json`, пока без реального пакета; Windows-терминал и экранный диктор не проверены |
 | Качество | в работе | `quality/`, [quality.md](v4/quality.md) | Остаток находок браузерных наборов, эталоны снимков |
 | Studio | не начато | | |
 | Рецепты | не начато | Форма: `schemas/recipes.schema.json` | |

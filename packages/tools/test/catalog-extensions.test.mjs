@@ -275,7 +275,7 @@ test("extension linkage and metadata fail closed", () => {
   badMeta.extensions.KeyboardScene.docs = "";
   const failures = collectManifestFailures(badMeta);
   assert.ok(failures.some((failure) => failure.includes("apiVersion must be a positive integer")));
-  assert.ok(failures.some((failure) => failure.includes("docs must be a non-empty string")));
+  assert.ok(failures.some((failure) => failure.includes("docs must be a package-relative path")));
 });
 
 test("effects are closed and never inferred", () => {

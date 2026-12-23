@@ -21,7 +21,9 @@ Predictable results for people, CI, and agents.
   system; `check` compares the pair, and `check-usage` reports literal colors, type sizes,
   radii, and shadows in native source instead of web style rules.
 - `recipes` lists the recipes of an installed Prism recipe package and what each one needs.
-- Shared names come from `@prism-system/contract`, a new runtime dependency.
+- Shared names and the manifest rules come from `@prism-system/contract`, a new runtime
+  dependency. An extension whose `docs` or `example` is not a `./` path is now refused, as
+  the manifest schema already said.
 - `components`, `icons`, and `tokens` accept `--search`; `components` and `icons` accept
   `--available`. Typos in commands, options, and names get a suggestion.
 - `help <command>` and `help --json` describe one command or the whole command catalog.

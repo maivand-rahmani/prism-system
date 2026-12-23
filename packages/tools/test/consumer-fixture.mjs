@@ -58,12 +58,12 @@ export function installSystem(root, manifest) {
     },
   });
   writeJson(root, join(base, "design-system.json"), manifest);
+  const icons = manifest.exports?.["./icons"];
+  const iconTarget = typeof icons === "string" ? icons : (icons?.import ?? icons?.default);
+  if (iconTarget) writeFile(root, join(base, iconTarget), "/* icons */\n");
   if (manifest.platform === "native") return;
   writeFile(root, join(base, "dist/tailwind.css"), "/* tailwind bridge */\n");
   writeFile(root, join(base, "dist/index.css"), "/* styles */\n");
-  const icons = manifest.exports?.["./icons"];
-  const iconTarget = typeof icons === "string" ? icons : icons?.import;
-  if (iconTarget) writeFile(root, join(base, iconTarget), "/* icons */\n");
 }
 
 /**

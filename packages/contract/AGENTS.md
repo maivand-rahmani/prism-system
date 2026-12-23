@@ -6,7 +6,7 @@ Package-local instructions. Read the repository root `AGENTS.md` first.
 
 This package is the single source for: component names and order, icon names, platform
 expectations, shared semantic props, the token source shape and its validation, token
-rendering for every platform, the native manifest shape, the component-kit and recipe
+rendering for every platform, the shipped manifest shape and its rules for both platforms, the component-kit and recipe
 metadata shapes, and the joined catalog. Do not copy any of these lists or checks into another package.
 
 It must never contain a component (text templates in `src/kit/scaffold.js` are not one), a token value, a hook, or an import of `react-dom`,

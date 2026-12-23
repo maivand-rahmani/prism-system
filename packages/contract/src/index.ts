@@ -1,8 +1,8 @@
 /**
  * @prism-system/contract — the platform-neutral half of Prism.
  *
- * Component and icon vocabulary, platform expectations, and shared semantic
- * props. It has no runtime dependency and imports neither the DOM, CSS, Radix,
+ * Component and icon vocabulary, platform expectations, shared semantic props,
+ * and exact versions. It has no runtime dependency and imports neither the DOM, CSS, Radix,
  * nor React Native, so web packages, native packages, the CLI, MCP, Studio, and
  * maintainer scripts can all read the same definitions.
  *
@@ -13,3 +13,4 @@ export * from "./components.js";
 export * from "./icons.js";
 export * from "./platforms.js";
 export * from "./props.js";
+export * from "./semver.js";

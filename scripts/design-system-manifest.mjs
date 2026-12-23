@@ -57,6 +57,7 @@ import {
 // The vocabulary and the token engine are owned by the platform-neutral
 // contract package. Its runtime modules are plain JavaScript, so these scripts
 // read them from source and need no prior build.
+import { collectManifestFailures } from "../packages/contract/src/catalog/manifest.js";
 import {
   CAPABILITY_CATEGORIES,
   CAPABILITY_CATEGORY_KEYS,
@@ -178,26 +179,6 @@ const SOURCE_ROOT_FIELDS = Object.freeze([
   "extensions",
   "docs",
 ]);
-const MANIFEST_ROOT_FIELDS = Object.freeze([
-  "$schema",
-  "schemaVersion",
-  "generated",
-  "contractVersion",
-  "id",
-  "name",
-  "package",
-  "version",
-  "exports",
-  "publicApi",
-  "entrypoints",
-  "components",
-  "capabilities",
-  "design",
-  "rules",
-  "tokens",
-  "extensions",
-  "docs",
-]);
 const COMPONENT_FIELDS = Object.freeze([
   "variants",
   "sizes",
@@ -216,7 +197,6 @@ const DOC_FIELDS = Object.freeze([
   "components",
   "usage",
 ]);
-const TOKEN_ARTIFACT_FIELDS = Object.freeze(["typescript", "css", "tailwind"]);
 
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
@@ -708,82 +688,6 @@ function normalizeComponents(raw, label) {
   return components;
 }
 
-/**
- * Validate the generated manifest's canonical capability-category inventory.
- * The categories must be exactly the canonical keys; each category must declare
- * both classes; every name must be unique, a known component, and of the class
- * its array represents; and each array must equal the canonical sequence
- * exactly (same membership and same order). Availability itself is never
- * determined here: it stays a question about the per-system `components` map.
- */
-function normalizeCapabilities(raw) {
-  const label = `${DESIGN_SYSTEM_MANIFEST_FILENAME} "capabilities"`;
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  assertKnownFields(raw, ["categories"], label);
-
-  const categoriesLabel = `${label} "categories"`;
-  const categories = raw.categories;
-  if (!isPlainObject(categories)) {
-    throw new Error(`${categoriesLabel} must be an object.`);
-  }
-  const declaredKeys = Object.keys(categories);
-  const missing = CAPABILITY_CATEGORY_KEYS.filter((key) => !declaredKeys.includes(key));
-  const unknown = declaredKeys.filter((key) => !CAPABILITY_CATEGORY_KEYS.includes(key));
-  if (missing.length > 0 || unknown.length > 0) {
-    throw new Error(
-      `${categoriesLabel} must declare exactly the canonical capability categories.` +
-        `${missing.length > 0 ? ` Missing: ${missing.join(", ")}.` : ""}${
-          unknown.length > 0 ? ` Unknown: ${unknown.join(", ")}.` : ""
-        }`,
-    );
-  }
-
-  const normalized = {};
-  for (const key of CAPABILITY_CATEGORY_KEYS) {
-    const categoryLabel = `${categoriesLabel}["${key}"]`;
-    const category = categories[key];
-    if (!isPlainObject(category)) {
-      throw new Error(`${categoryLabel} must be an object.`);
-    }
-    assertKnownFields(category, ["required", "optional"], categoryLabel);
-    normalized[key] = {};
-    for (const [className, members] of [
-      ["required", REQUIRED_COMPONENTS],
-      ["optional", OPTIONAL_COMPONENTS],
-    ]) {
-      const classLabel = `${categoryLabel}.${className}`;
-      if (!(className in category)) {
-        throw new Error(`${categoryLabel} is missing required field "${className}".`);
-      }
-      const names = requireStringArray(category[className], classLabel);
-      const unknownNames = names.filter((name) => !COMPONENT_NAMES.includes(name));
-      if (unknownNames.length > 0) {
-        throw new Error(
-          `${classLabel} contains unknown component name(s): ${unknownNames.join(", ")}.`,
-        );
-      }
-      const wrongClass = names.filter((name) => !members.includes(name));
-      if (wrongClass.length > 0) {
-        throw new Error(
-          `${classLabel} must list only ${className} components; wrong class: ` +
-            `${wrongClass.join(", ")}.`,
-        );
-      }
-      const canonical = CAPABILITY_CATEGORIES[key][className];
-      if (JSON.stringify(names) !== JSON.stringify([...canonical])) {
-        throw new Error(
-          `${classLabel} must be exactly ${JSON.stringify([...canonical])} in canonical order ` +
-            `(received ${JSON.stringify(names)}).`,
-        );
-      }
-      normalized[key][className] = names;
-    }
-  }
-  return { categories: normalized };
-}
-
 /** A fresh, mutable copy of the canonical capability inventory for generation. */
 export function buildCapabilityCategories() {
   const categories = {};
@@ -820,47 +724,6 @@ function normalizeDocs(raw, label, requireCore) {
   return docs;
 }
 
-/** Validate the generated manifest's token group names, artifacts, and naming. */
-function normalizeTokenManifest(raw) {
-  const label = `${DESIGN_SYSTEM_MANIFEST_FILENAME} "tokens"`;
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  assertKnownFields(raw, ["groups", "artifacts", "names"], label);
-
-  const groupsLabel = `${label} "groups"`;
-  if (!isPlainObject(raw.groups)) {
-    throw new Error(`${groupsLabel} must be an object.`);
-  }
-  assertKnownFields(raw.groups, TOKEN_GROUP_KEYS, groupsLabel);
-  const groups = {};
-  for (const key of TOKEN_GROUP_KEYS) {
-    if (!(key in raw.groups)) {
-      throw new Error(`${groupsLabel} is missing required group "${key}".`);
-    }
-    groups[key] = requireStringArray(raw.groups[key], `${groupsLabel}.${key}`);
-  }
-
-  const artifactsLabel = `${label} "artifacts"`;
-  if (!isPlainObject(raw.artifacts)) {
-    throw new Error(`${artifactsLabel} must be an object.`);
-  }
-  assertKnownFields(raw.artifacts, TOKEN_ARTIFACT_FIELDS, artifactsLabel);
-  const artifacts = {};
-  for (const key of TOKEN_ARTIFACT_FIELDS) {
-    const value = raw.artifacts[key];
-    if (typeof value !== "string" || !value.startsWith("./") || value.length <= 2) {
-      throw new Error(
-        `${artifactsLabel}.${key} must be a package-relative path starting with "./" ` +
-          `(received ${JSON.stringify(value ?? null)}).`,
-      );
-    }
-    artifacts[key] = value;
-  }
-
-  return { groups, artifacts, names: normalizeTokenNames(raw.names, label) };
-}
-
 /**
  * Validate the manifest `tokens.names` block: exactly the two required naming
  * fields, each a safe lower-kebab namespace. Missing, unknown, or malformed
@@ -888,168 +751,6 @@ function normalizeTokenNames(raw, tokensLabel) {
     names[key] = value;
   }
   return names;
-}
-
-function normalizePublicApi(raw, label) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  const publicApi = {};
-  for (const [subpath, members] of Object.entries(raw)) {
-    publicApi[subpath] = requireStringArray(members, `${label}["${subpath}"]`);
-  }
-  return publicApi;
-}
-
-/**
- * Validate the manifest's required `entrypoints` map: "." and "./tokens" are
- * always present, declared code entries are additional lower-kebab subpaths,
- * and every entry carries an explicit requirements list whose records use the
- * exact `dependency`/`peer` kinds and package.json-derived ranges.
- */
-function normalizeManifestEntrypoints(raw, label) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${label} must be an object.`);
-  }
-  const keys = Object.keys(raw);
-  for (const required of [".", "./tokens"]) {
-    if (!(required in raw))
-      throw new Error(`${label} is missing required entrypoint "${required}".`);
-  }
-  const entrypoints = {};
-  for (const key of keys) {
-    const entryLabel = `${label}["${key}"]`;
-    if (!ENTRYPOINT_KEY_PATTERN.test(key)) {
-      throw new Error(
-        `${entryLabel} must be "." or a concrete lower-kebab "./subpath" ` +
-          `(received ${JSON.stringify(key)}).`,
-      );
-    }
-    const value = raw[key];
-    if (!isPlainObject(value)) {
-      throw new Error(`${entryLabel} must be an object.`);
-    }
-    assertKnownFields(value, ["requirements"], entryLabel);
-    if (!("requirements" in value)) {
-      throw new Error(`${entryLabel} is missing required field "requirements".`);
-    }
-    if (!Array.isArray(value.requirements)) {
-      throw new Error(`${entryLabel}.requirements must be an array.`);
-    }
-    const seen = new Set();
-    entrypoints[key] = {
-      requirements: value.requirements.map((record, index) => {
-        const recordLabel = `${entryLabel}.requirements[${index}]`;
-        if (!isPlainObject(record)) throw new Error(`${recordLabel} must be an object.`);
-        assertKnownFields(record, ["name", "kind", "range", "optional"], recordLabel);
-        for (const field of ["name", "kind", "range", "optional"]) {
-          if (!(field in record)) {
-            throw new Error(`${recordLabel} is missing required field "${field}".`);
-          }
-        }
-        const name = requireNonEmptyString(record.name, `${recordLabel}.name`);
-        if (seen.has(name)) {
-          throw new Error(`${entryLabel}.requirements contains duplicate name "${name}".`);
-        }
-        seen.add(name);
-        if (record.kind !== "dependency" && record.kind !== "peer") {
-          throw new Error(
-            `${recordLabel}.kind must be exactly "dependency" or "peer" ` +
-              `(received ${JSON.stringify(record.kind ?? null)}).`,
-          );
-        }
-        if (typeof record.range !== "string" || record.range.trim().length === 0) {
-          throw new Error(`${recordLabel}.range must be a non-empty string.`);
-        }
-        if (typeof record.optional !== "boolean") {
-          throw new Error(`${recordLabel}.optional must be a boolean.`);
-        }
-        return { name, kind: record.kind, range: record.range, optional: record.optional };
-      }),
-    };
-  }
-  return entrypoints;
-}
-
-/**
- * Validate the relationship between `entrypoints`, `publicApi`, and the
- * optional `extensions` map, plus the reserved `./icons` entrypoint convention:
- * every entrypoint has exactly one publicApi member list, every extension names
- * a declared entrypoint that publicly exports it, extension names are never
- * canonical component names, and an icon entrypoint's public API is exactly the
- * canonical `${Name}Icon` exports (never mixed with another entrypoint).
- */
-function validateManifestCatalog({ entrypoints, publicApi, extensions }) {
-  const entrypointKeys = Object.keys(entrypoints);
-  const publicApiKeys = Object.keys(publicApi);
-  const missing = entrypointKeys.filter((key) => !publicApiKeys.includes(key));
-  const unknown = publicApiKeys.filter((key) => !entrypointKeys.includes(key));
-  if (missing.length > 0 || unknown.length > 0) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "publicApi" must declare exactly the entrypoints.` +
-        `${missing.length > 0 ? ` Missing: ${missing.join(", ")}.` : ""}${
-          unknown.length > 0 ? ` Unknown: ${unknown.join(", ")}.` : ""
-        }`,
-    );
-  }
-  if (extensions !== undefined) {
-    for (const [name, extension] of Object.entries(extensions)) {
-      if (extension.entrypoint === "./tokens") {
-        throw new Error(
-          `${DESIGN_SYSTEM_MANIFEST_FILENAME} extension "${name}" must not use the ` +
-            `server-only token entrypoint.`,
-        );
-      }
-      if (!(extension.entrypoint in entrypoints)) {
-        throw new Error(
-          `${DESIGN_SYSTEM_MANIFEST_FILENAME} extension "${name}" entrypoint ` +
-            `${JSON.stringify(extension.entrypoint)} is not declared in "entrypoints".`,
-        );
-      }
-      if (!publicApi[extension.entrypoint]?.includes(name)) {
-        throw new Error(
-          `${DESIGN_SYSTEM_MANIFEST_FILENAME} extension "${name}" is not listed in ` +
-            `"publicApi" for ${JSON.stringify(extension.entrypoint)}.`,
-        );
-      }
-    }
-  }
-  validateIconEntrypoint({ entrypoints, publicApi });
-}
-
-/**
- * Validate the reserved `./icons` catalog convention in a manifest: the
- * entrypoint is optional, but when present its public API must be a nonempty
- * list of canonical `${Name}Icon` exports, and those exports may not appear on
- * any other entrypoint. The manifest stays schema 5: availability is the real
- * public API, never a second declaration.
- */
-function validateIconEntrypoint({ entrypoints, publicApi }) {
-  for (const [key, names] of Object.entries(publicApi)) {
-    if (key === "./icons") continue;
-    const misplaced = names.filter((name) => isCanonicalIconExportName(name));
-    if (misplaced.length > 0) {
-      throw new Error(
-        `${DESIGN_SYSTEM_MANIFEST_FILENAME} publishes canonical icon export(s) ` +
-          `${misplaced.join(", ")} from ${JSON.stringify(key)}; every icon export must come ` +
-          `from the single reserved "./icons" entrypoint.`,
-      );
-    }
-  }
-  if (!("./icons" in entrypoints)) return;
-  const names = publicApi["./icons"] ?? [];
-  if (names.length === 0) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} entrypoint "./icons" must publish at least one icon.`,
-    );
-  }
-  const invalid = names.filter((name) => !isCanonicalIconExportName(name));
-  if (invalid.length > 0) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} publicApi["./icons"] must contain only canonical ` +
-        `"${ICON_EXPORT_SUFFIX}"-suffixed icon exports; invalid: ${invalid.join(", ")}.`,
-    );
-  }
 }
 
 /** Read and validate a package-owned `design-system.source.json`. */
@@ -1130,79 +831,16 @@ function buildTokenManifest(tokens, uiClass) {
   };
 }
 
-/** Validate a generated `design-system.json` manifest. */
+/**
+ * Validate a generated `design-system.json` manifest and return it. The rules
+ * are the ones `prism-ds` applies, so what is written here can be installed.
+ */
 export function parseManifest(raw) {
-  if (!isPlainObject(raw)) {
-    throw new Error(`${DESIGN_SYSTEM_MANIFEST_FILENAME} must be a JSON object.`);
+  const failures = collectManifestFailures(raw);
+  if (failures.length > 0) {
+    throw new Error(`${DESIGN_SYSTEM_MANIFEST_FILENAME} is invalid: ${failures.join(" ")}`);
   }
-  assertKnownFields(raw, MANIFEST_ROOT_FIELDS, DESIGN_SYSTEM_MANIFEST_FILENAME);
-  assertContractMetadata(
-    raw,
-    DESIGN_SYSTEM_MANIFEST_FILENAME,
-    DESIGN_SYSTEM_MANIFEST_SCHEMA_VERSION,
-  );
-  if (raw.generated !== GENERATED_MARKER) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "generated" must be ${JSON.stringify(
-        GENERATED_MARKER,
-      )} (received ${JSON.stringify(raw.generated ?? null)}).`,
-    );
-  }
-  const id = assertSystemId(raw.id);
-  const name = requireNonEmptyString(raw.name, "name");
-  if (typeof raw.package !== "string" || !/^@prism-system\/ui-[a-z0-9-]+$/.test(raw.package)) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "package" must be an @prism-system/ui-* name ` +
-        `(received ${JSON.stringify(raw.package ?? null)}).`,
-    );
-  }
-  const version = requireNonEmptyString(raw.version, "version");
-  if (!SEMVER_PATTERN.test(version)) {
-    throw new Error(
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "version" ${JSON.stringify(version)} is not a valid ` +
-        `semantic version.`,
-    );
-  }
-  if (!isPlainObject(raw.exports) || Object.keys(raw.exports).length === 0) {
-    throw new Error(`${DESIGN_SYSTEM_MANIFEST_FILENAME} "exports" must be a non-empty object.`);
-  }
-  const entrypoints = normalizeManifestEntrypoints(
-    raw.entrypoints,
-    `${DESIGN_SYSTEM_MANIFEST_FILENAME} "entrypoints"`,
-  );
-  const publicApi = normalizePublicApi(
-    raw.publicApi,
-    `${DESIGN_SYSTEM_MANIFEST_FILENAME} "publicApi"`,
-  );
-  const extensions =
-    raw.extensions === undefined
-      ? undefined
-      : normalizeExtensions(raw.extensions, `${DESIGN_SYSTEM_MANIFEST_FILENAME} "extensions"`);
-  validateManifestCatalog({ entrypoints, publicApi, extensions });
-  const manifest = {
-    $schema: raw.$schema,
-    schemaVersion: DESIGN_SYSTEM_MANIFEST_SCHEMA_VERSION,
-    generated: GENERATED_MARKER,
-    contractVersion: CONTRACT_VERSION,
-    id,
-    name,
-    package: raw.package,
-    version,
-    exports: raw.exports,
-    publicApi,
-    entrypoints,
-    components: normalizeComponents(
-      raw.components,
-      `${DESIGN_SYSTEM_MANIFEST_FILENAME} "components"`,
-    ),
-    capabilities: normalizeCapabilities(raw.capabilities),
-    design: normalizeDesign(raw.design, "design"),
-    rules: normalizeRules(raw.rules, "rules"),
-    tokens: normalizeTokenManifest(raw.tokens),
-    docs: normalizeDocs(raw.docs, `${DESIGN_SYSTEM_MANIFEST_FILENAME} "docs"`, true),
-  };
-  if (extensions !== undefined) manifest.extensions = extensions;
-  return manifest;
+  return raw;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -2303,7 +1941,7 @@ export function buildManifest({ id, packageDir }) {
     docs: { readme: "./README.md", agents: "./AGENTS.md", ...(source.docs ?? {}) },
   };
   if (Object.keys(extensions).length > 0) manifest.extensions = extensions;
-  return manifest;
+  return parseManifest(manifest);
 }
 
 function canonicalize(value) {

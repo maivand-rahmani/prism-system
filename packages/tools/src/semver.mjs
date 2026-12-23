@@ -7,8 +7,7 @@
  * network or manager work.
  */
 
-const EXACT_SEMVER_PATTERN =
-  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
+import { EXACT_SEMVER_PATTERN } from "@prism-system/contract";
 
 /**
  * Lossless numeric-identifier comparison.

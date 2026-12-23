@@ -178,7 +178,7 @@ export function addSyntheticExtension(
     target = "./dist/keyboard-scene/index.mjs",
     description = "Procedural keyboard scene",
     docs = "./docs/keyboard-scene.md",
-    example = "<KeyboardScene />",
+    example = "./examples/keyboard-scene.tsx",
     requirements = [],
     effects,
   } = {},

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { createCatalog } from "../src/catalog/catalog.js";
+import { collectManifestFailures } from "../src/catalog/manifest.js";
 import { inspectNativeManifest, parseNativeManifest } from "../src/catalog/native-manifest.js";
 import { inspectRecipeIndex } from "../src/catalog/recipes.js";
 import { COMPONENT_NAMES, REQUIRED_COMPONENTS } from "../src/components.js";
@@ -98,6 +99,20 @@ test("every component has one native expectation, and adapted ones explain why",
     assert.equal(level === "none", parity === "none", name);
     assert.equal(Boolean(note), parity !== "shared", name);
   }
+});
+
+test("one check covers the shipped manifests of both platforms", () => {
+  for (const manifest of [readManifest("system-a"), readManifest("system-b"), nativeManifest()]) {
+    assert.deepEqual(collectManifestFailures(manifest), []);
+  }
+  const web = readManifest("system-a");
+  delete web.exports["./tokens"];
+  web.rules.allowAnything = true;
+  assert.deepEqual(collectManifestFailures(web), [
+    'exports["./tokens"] is required for the declared entrypoint.',
+    "rules.allowAnything is not allowed.",
+  ]);
+  assert.match(collectManifestFailures({ ...web, schemaVersion: 4 })[0], /Unsupported manifest/);
 });
 
 test("a complete native manifest is accepted", () => {
