@@ -27,7 +27,9 @@ on:
 
 concurrency:
   group: native-${{ github.ref }}
-  cancel-in-progress: true
+  # A device run is longer than the pause between pushes, so it is let finish;
+  # GitHub keeps only the newest waiting run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
