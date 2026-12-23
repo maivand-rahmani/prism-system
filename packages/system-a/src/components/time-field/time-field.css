@@ -8,6 +8,15 @@
   min-width: 0;
 }
 
+/* `:focus`, because Safari does not match `:focus-visible` while a time segment has it. */
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-time-field:focus {
+  outline: var(--maivand-a-focus-ring-width) solid var(--maivand-a-color-focus-ring);
+  outline-offset: var(--maivand-a-focus-ring-offset);
+}
+:where(.maivand-a-ui) .maivand-a-native-control.maivand-a-time-field[aria-invalid="true"]:focus {
+  outline-color: var(--maivand-a-color-status-danger);
+}
+
 /* The native time picker follows the paper theme, so dark mode opens a dark
    picker sheet instead of a light one. */
 :root[data-prism-theme="dark"]

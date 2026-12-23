@@ -15,8 +15,9 @@ Fix defects found by the first browser run of the component suites.
 - System B: `Toast.Close` dismisses its toast, an icon button is 40px tall, `Input` no
   longer overflows at 320px, `Switch`, `Timeline`, `RadioGroup` and the toast close button
   follow RTL, and reduced motion stops the endless spinner and skeleton animations and
-  reaches portaled surfaces. A focused `DatePicker` shows its ring in Safari. Destructive `Button` text and a plain `Tooltip.Trigger` are
+  reaches portaled surfaces. Destructive `Button` text and a plain `Tooltip.Trigger` are
   readable.
-- Systems A and B: a focused tab panel shows a focus ring.
+- Systems A and B: a focused tab panel shows a focus ring, and in Safari so do the date and
+  time fields.
 - All systems: a named `Avatar` is exposed as an image and `Toast.Viewport` as a region,
   so their labels are valid ARIA.
