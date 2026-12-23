@@ -1,12 +1,6 @@
 {
-  "system-a": {
-    "gate": false,
-    "reason": "Baselines are not recorded yet. They must come from the CI container; the screenshots are in its report."
-  },
-  "system-b": {
-    "gate": false,
-    "reason": "Baselines are not recorded yet. They must come from the CI container; the screenshots are in its report."
-  },
+  "system-a": { "gate": true },
+  "system-b": { "gate": true },
   "system-plr": {
     "gate": false,
     "reason": "The look is being redesigned on feature/plr-bookmark-brand. Screenshots are attached to the report; baselines are recorded after that branch is merged."
