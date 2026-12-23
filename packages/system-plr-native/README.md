@@ -43,7 +43,9 @@ moves to another system.
 ## What to know
 
 - **Availability.** `design-system.json` lists every component, its variants and parts, and
-  the environments that really verified it. The whole native base set is implemented.
+  the environments that really verified it. The whole native base set is implemented. The
+  `ios-simulator` mark comes from commit `e55e79e`, before a small change of the color code in
+  `Checkbox`, `RadioGroup`, and `Switch`; this version has not been run on iOS yet.
 - **Icons.** The fifty shared names live in `@prism-system/ui-system-plr-native/icons`. Only
   that entry needs `react-native-svg` and `lucide-react-native`; install both to use it. An
   icon takes the ink of the control around it and grows with the text size.
