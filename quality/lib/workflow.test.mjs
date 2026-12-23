@@ -15,7 +15,7 @@ test("the CI browser image matches the installed Playwright version", () => {
 });
 
 test("only the job that commits screenshots can write, and only to the integration branch", () => {
-  const [record, save] = read(".github/workflows/visual-baselines.yml").split(/^  save:$/m);
+  const [record, save] = read(".github/workflows/visual-baselines.yml").split(/^ {2}save:$/m);
   assert.ok(!record.includes("contents: write"));
   assert.ok(!/pnpm|npm |node /.test(save), "the writing job runs no project code");
   const pushes = save.match(/git push .*/g);
