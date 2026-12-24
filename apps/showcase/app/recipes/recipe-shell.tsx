@@ -1,15 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AppNav } from "../app-nav";
 import { getRegisteredSystem, registeredSystems, type RegisteredSystem } from "../registry";
-import {
-  hasDarkTheme,
-  shellThemeStyle,
-  withParts,
-  type ThemeMode,
-} from "../showcase-ui/system-theme";
-import { applyTheme, readThemeFromDocument } from "../theme";
+import { AppShell, useShowcaseTheme } from "../showcase-ui/header";
+import type { ThemeMode } from "../showcase-ui/system-theme";
 
 /** Read a choice from the address, so a page can be shared as it looks. */
 export function useAddressChoice(name: string, allowed: readonly string[], fallback: string) {
@@ -34,63 +28,32 @@ export function useAddressChoice(name: string, allowed: readonly string[], fallb
 
 const systemIds = registeredSystems.map(({ id }) => id);
 
-/** The frame shared by the recipe list and one recipe: system, theme, and the way back. */
+/** The frame shared by the recipe list and one recipe: system, theme, and the rail. */
 export function RecipeShell({
+  rail,
+  railLabel,
   children,
 }: {
+  rail: (system: RegisteredSystem) => React.ReactNode;
+  railLabel: string;
   children: (context: { system: RegisteredSystem; mode: ThemeMode }) => React.ReactNode;
 }) {
   const [systemId, setSystemId] = useAddressChoice("system", systemIds, systemIds[0]!);
-  const [mode, setMode] = React.useState<ThemeMode>("light");
   const system = getRegisteredSystem(systemId);
-  const Select = withParts(system.components.Select, "Trigger", "Value", "Content", "Item");
-  const { Button } = system.components;
-
-  // The boot script already applied the saved or system theme before paint.
-  React.useEffect(() => setMode(readThemeFromDocument()), []);
+  const theme = useShowcaseTheme(system);
 
   return (
-    <div
-      className={`showcase-shell recipe-shell ${system.uiClass}`}
-      data-system={system.id}
-      style={shellThemeStyle(system)}
+    <AppShell
+      place="recipes"
+      className="recipe-shell"
+      system={system}
+      systemLabel="Design system"
+      onSystem={setSystemId}
+      theme={theme}
+      rail={rail(system)}
+      railLabel={railLabel}
     >
-      <header className="showcase-header">
-        <AppNav current="recipes" systemId={system.id} />
-        <div className="showcase-actions">
-          <div className="system-picker-label">
-            <span id="recipe-system-label">Design system</span>
-            <Select value={system.id} onValueChange={setSystemId}>
-              <Select.Trigger aria-labelledby="recipe-system-label" size="lg">
-                <Select.Value>{system.name}</Select.Value>
-              </Select.Trigger>
-              <Select.Content>
-                {registeredSystems.map((item) => (
-                  <Select.Item key={item.id} value={item.id}>
-                    {item.name}
-                  </Select.Item>
-                ))}
-              </Select.Content>
-            </Select>
-          </div>
-          {hasDarkTheme(system) && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="lg"
-              aria-pressed={mode === "dark"}
-              onClick={() => {
-                const next = mode === "dark" ? "light" : "dark";
-                setMode(next);
-                applyTheme(next);
-              }}
-            >
-              Dark theme
-            </Button>
-          )}
-        </div>
-      </header>
-      {children({ system, mode })}
-    </div>
+      {children({ system, mode: theme.mode })}
+    </AppShell>
   );
 }

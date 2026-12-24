@@ -22,6 +22,9 @@ system.
 - **Components:** every specimen is resolved from the active package's public API. The
   app owns only layout, placement, and reference scenarios; it never restyles, copies, or
   reimplements package components.
+- **Frame:** components, recipes, and Studio share one frame: a slim top bar, a rail, and the
+  work beside it (`app/showcase-ui/header.tsx`). The frame is always System A; the chosen
+  system colors only the specimens, the framed canvas, and the recipe screens.
 - **Icons:** the Icons tab reads real availability from the active manifest's
   `publicApi["./icons"]` and loads the declared `./icons` entrypoint lazily through the
   generated `app/icon-loaders.ts`. A system without an icon entrypoint shows a neutral

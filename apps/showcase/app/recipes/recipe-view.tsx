@@ -1,12 +1,23 @@
 "use client";
 
+import { Button, Heading, Select, Stack, Tabs, Text } from "@prism-system/ui-system-a";
+import Link from "next/link";
 import * as React from "react";
 import type { Platform } from "@prism-system/contract";
+import { RECIPE_CATEGORIES } from "@prism-system/contract/catalog";
 import type { CatalogRecipe } from "@prism-system/contract/catalog";
 import type { RecipeFile } from "@prism-system/recipes";
 import { registeredSystems, type RegisteredSystem } from "../registry";
-import { withParts, type ThemeMode } from "../showcase-ui/system-theme";
-import { getRecipe, loadFiles, missingParts, packageOn, recipeOwner } from "./recipe-library";
+import type { ThemeMode } from "../showcase-ui/system-theme";
+import { categoryTitles } from "./recipe-list";
+import {
+  getRecipe,
+  loadFiles,
+  missingParts,
+  packageOn,
+  recipeOwner,
+  recipes,
+} from "./recipe-library";
 import { RecipeShell, useAddressChoice } from "./recipe-shell";
 
 const widths = [
@@ -28,11 +39,49 @@ const stateLabels: Record<string, string> = {
 };
 const valuesOf = (options: { value: string }[]) => options.map(({ value }) => value);
 
+const groups = RECIPE_CATEGORIES.map((category) => ({
+  category,
+  title: categoryTitles[category],
+  entries: recipes.filter((recipe) => recipe.category === category),
+})).filter(({ entries }) => entries.length > 0);
+
+/** Every recipe, one press away from the one on screen. */
+function RecipeIndex({ system, current }: { system: RegisteredSystem; current: string }) {
+  return (
+    <nav className="app-index" aria-label="All recipes">
+      <Link className="app-item" href={`/recipes?system=${system.id}`}>
+        All recipes
+      </Link>
+      {groups.map(({ category, title, entries }) => (
+        <div key={category}>
+          <p className="app-group">{title}</p>
+          <ul className="app-list">
+            {entries.map((recipe) => (
+              <li key={recipe.id}>
+                <Link
+                  className="app-item"
+                  href={`/recipes/${recipe.id}?system=${system.id}`}
+                  aria-current={recipe.id === current ? "page" : undefined}
+                >
+                  {recipe.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 export function RecipeView({ id }: { id: string }) {
   const recipe = getRecipe(id);
   if (!recipe) return null;
   return (
-    <RecipeShell>
+    <RecipeShell
+      railLabel="Recipes"
+      rail={(system) => <RecipeIndex system={system} current={id} />}
+    >
       {({ system, mode }) => <RecipePage recipe={recipe} system={system} mode={mode} />}
     </RecipeShell>
   );
@@ -47,15 +96,15 @@ function RecipePage({
   system: RegisteredSystem;
   mode: ThemeMode;
 }) {
-  const { Heading, Text } = system.components;
-  const Tabs = withParts(system.components.Tabs, "List", "Trigger", "Content");
   const missing = missingParts(recipe, system);
   // Every system has its own Tabs, so the open tab must outlive a switch.
   const [tab, setTab] = useAddressChoice("tab", ["preview", "code", "details"], "preview");
   return (
-    <main className="recipe-page">
-      <Heading level={1}>{recipe.title}</Heading>
-      <Text as="span">{recipe.summary}</Text>
+    <div className="recipe-page is-single">
+      <div className="recipe-head">
+        <Heading level={1}>{recipe.title}</Heading>
+        <Text>{recipe.summary}</Text>
+      </div>
       <Tabs value={tab} onValueChange={setTab}>
         <Tabs.List aria-label="Recipe">
           <Tabs.Trigger value="preview">Preview</Tabs.Trigger>
@@ -73,33 +122,30 @@ function RecipePage({
           <Code recipe={recipe} system={system} />
         </Tabs.Content>
         <Tabs.Content value="details">
-          <Details recipe={recipe} system={system} />
+          <Details recipe={recipe} />
         </Tabs.Content>
       </Tabs>
-    </main>
+    </div>
   );
 }
 
 function Choice({
-  system,
   label,
   value,
   options,
   onChange,
 }: {
-  system: RegisteredSystem;
   label: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 }) {
   const id = React.useId();
-  const Select = withParts(system.components.Select, "Trigger", "Value", "Content", "Item");
   return (
     <div className="recipe-choice">
       <span id={id}>{label}</span>
       <Select value={value} onValueChange={onChange}>
-        <Select.Trigger aria-labelledby={id}>
+        <Select.Trigger size="sm" aria-labelledby={id}>
           <Select.Value />
         </Select.Trigger>
         <Select.Content>
@@ -133,33 +179,29 @@ function Preview({
     <div className="recipe-preview">
       <div className="recipe-toolbar">
         {states.length > 1 && (
-          <Choice
-            system={system}
-            label="State"
-            value={state}
-            options={states}
-            onChange={setState}
-          />
+          <Choice label="State" value={state} options={states} onChange={setState} />
         )}
-        <Choice system={system} label="Width" value={width} options={widths} onChange={setWidth} />
-        <Choice
-          system={system}
-          label="Language"
-          value={locale}
-          options={locales}
-          onChange={setLocale}
-        />
-        <system.components.Link href={address} target="_blank">
+        <Choice label="Width" value={width} options={widths} onChange={setWidth} />
+        <Choice label="Language" value={locale} options={locales} onChange={setLocale} />
+        <Link className="recipe-open" href={address} target="_blank">
           Open on its own page
-        </system.components.Link>
+        </Link>
       </div>
-      {/* A frame gives the recipe a real viewport, so its own media queries answer. */}
-      <iframe
-        className="recipe-frame"
-        title={`${recipe.title}, live example`}
-        src={address}
-        style={{ width: widths.find(({ value }) => value === width)?.width }}
-      />
+      <div className="app-stage">
+        <p className="app-caption">
+          <span>{system.name}</span>
+          <span className="app-caption-note">
+            {widths.find(({ value }) => value === width)?.label}
+          </span>
+        </p>
+        {/* A frame gives the recipe a real viewport, so its own media queries answer. */}
+        <iframe
+          className="recipe-frame"
+          title={`${recipe.title}, live example`}
+          src={address}
+          style={{ width: widths.find(({ value }) => value === width)?.width }}
+        />
+      </div>
     </div>
   );
 }
@@ -174,7 +216,6 @@ function MissingParts({
   missing: string[];
 }) {
   // `Alert` may be the very part that is missing, so only required components appear here.
-  const { Heading, Stack, Text } = system.components;
   const ready = registeredSystems.filter((item) => missingParts(recipe, item).length === 0);
   return (
     <Stack>
@@ -188,7 +229,6 @@ function MissingParts({
 }
 
 function Code({ recipe, system }: { recipe: CatalogRecipe; system: RegisteredSystem }) {
-  const { Button, Heading, Text } = system.components;
   const platforms = Object.keys(recipe.platforms).map((value) => ({
     value,
     label: platformLabels[value as Platform],
@@ -214,13 +254,7 @@ function Code({ recipe, system }: { recipe: CatalogRecipe; system: RegisteredSys
   return (
     <div className="recipe-code">
       {platforms.length > 1 && (
-        <Choice
-          system={system}
-          label="Platform"
-          value={platform}
-          options={platforms}
-          onChange={setPlatform}
-        />
+        <Choice label="Platform" value={platform} options={platforms} onChange={setPlatform} />
       )}
       {systemPackage ? (
         <Text as="span">
@@ -284,8 +318,7 @@ function Facts({ facts }: { facts: Fact[] }) {
   );
 }
 
-function Details({ recipe, system }: { recipe: CatalogRecipe; system: RegisteredSystem }) {
-  const { Heading } = system.components;
+function Details({ recipe }: { recipe: CatalogRecipe }) {
   const owner = recipeOwner(recipe.id);
   return (
     <div className="recipe-details">

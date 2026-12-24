@@ -1,3 +1,5 @@
+/* The frame of every catalog page. It has the same measures as Studio, reads
+   System A's tokens, and never restyles a package component. */
 * {
   box-sizing: border-box;
 }
@@ -6,21 +8,11 @@ html {
   scroll-behavior: smooth;
 }
 
-/* The document canvas follows the active system and theme, so the notch area
-   and the overscroll rubber band never show a default white sheet. */
+/* The document canvas follows the frame and theme, so the notch area and the
+   overscroll rubber band never show a default white sheet. */
 html,
 body {
   background-color: var(--maivand-a-color-surface-canvas, #f3f1ea);
-}
-
-html:has(.showcase-shell[data-system="system-b"]),
-body:has(.showcase-shell[data-system="system-b"]) {
-  background-color: var(--maivand-b-color-surface-canvas, #111016);
-}
-
-html:has(.showcase-shell[data-system="system-plr"]),
-body:has(.showcase-shell[data-system="system-plr"]) {
-  background-color: var(--maivand-plr-color-surface-canvas, #ece1d0);
 }
 
 body {
@@ -28,6 +20,176 @@ body {
 }
 
 .showcase-shell {
+  --app-bar: 2.75rem;
+  --app-line: 1px solid var(--prism-color-border-default);
+  --app-pad: var(--prism-spacing-scale-3);
+
+  background: var(--prism-color-surface-canvas);
+  color: var(--prism-color-text-primary);
+  display: grid;
+  font-family: var(--prism-typography-family-sans);
+  font-size: 0.8125rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  line-height: 1.4;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-top {
+  align-items: center;
+  background: var(--prism-color-surface-canvas);
+  border-block-end: var(--app-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2) var(--prism-spacing-scale-3);
+  min-height: var(--app-bar);
+  padding: 0.375rem max(var(--app-pad), env(safe-area-inset-right)) 0.375rem
+    max(var(--app-pad), env(safe-area-inset-left));
+  padding-block-start: max(0.375rem, env(safe-area-inset-top));
+  position: sticky;
+  top: 0;
+  z-index: var(--prism-layers-sticky);
+}
+
+.brand-mark {
+  align-items: center;
+  border-radius: var(--prism-radius-sm);
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 750;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+.app-gap {
+  flex: 1;
+}
+
+.app-body {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  min-width: 0;
+}
+
+.app-rail {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--prism-spacing-scale-3);
+  height: calc(100dvh - var(--app-bar));
+  overflow-y: auto;
+  padding: var(--app-pad) var(--prism-spacing-scale-2);
+  position: sticky;
+  top: var(--app-bar);
+}
+
+.app-rail > * {
+  flex: none;
+  min-width: 0;
+}
+
+.app-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-item {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--prism-radius-sm);
+  color: var(--prism-color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--prism-spacing-scale-2);
+  justify-content: space-between;
+  min-height: 1.875rem;
+  padding: 0 var(--prism-spacing-scale-2);
+  text-align: start;
+  text-decoration: none;
+  width: 100%;
+}
+
+.app-item:hover {
+  background: var(--prism-color-surface-sunken);
+  color: var(--prism-color-text-primary);
+}
+
+.app-item[aria-pressed="true"],
+.app-item[aria-selected="true"],
+.app-item[aria-current="page"] {
+  background: var(--prism-color-surface-sunken);
+  color: var(--prism-color-text-primary);
+  font-weight: 600;
+}
+
+.app-item:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+  outline-offset: -2px;
+}
+
+.app-count {
+  font-family: var(--prism-typography-family-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.app-index {
+  display: flex;
+  flex-direction: column;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.app-group {
+  color: var(--prism-color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--prism-spacing-scale-1);
+  padding-inline: var(--prism-spacing-scale-2);
+  text-transform: uppercase;
+}
+
+.app-content {
+  border-inline-start: var(--app-line);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-stage {
+  background: var(--prism-color-surface-sunken);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--prism-spacing-scale-2);
+  min-width: 0;
+  padding: var(--app-pad);
+}
+
+.app-caption {
+  color: var(--prism-color-text-secondary);
+  display: flex;
+  font-size: 0.8125rem;
+  gap: var(--prism-spacing-scale-3);
+  justify-content: space-between;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.app-caption-note {
+  font-family: var(--prism-typography-family-mono);
+  font-size: 0.75rem;
+}
+
+/* Inside the canvas everything speaks the chosen system. */
+.showcase-theme {
   --showcase-canvas: var(--showcase-light-canvas, #f6f5f1);
   --showcase-surface: var(--showcase-light-surface, #fff);
   --showcase-surface-soft: var(--showcase-light-surface-soft, #eeeee8);
@@ -39,20 +201,11 @@ body {
   --showcase-font: system-ui, sans-serif;
   --showcase-mono: ui-monospace, monospace;
   --showcase-radius-small: 6px;
-  min-height: 100vh;
-  min-height: 100svh;
-  min-height: 100dvh;
-  padding: max(6px, env(safe-area-inset-top))
-    max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
-    max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-left));
-  background: var(--showcase-canvas);
-  color: var(--showcase-ink);
-  font-family: var(--showcase-font);
 }
 
-/* Both palettes are emitted on the shell; the same pre-paint attribute that
-   themes the packages selects the Showcase chrome, so there is no flash. */
-:root[data-prism-theme="dark"] .showcase-shell {
+/* Both palettes are emitted on the canvas; the same pre-paint attribute that
+   themes the packages selects the Showcase's use of them, so there is no flash. */
+:root[data-prism-theme="dark"] .showcase-theme {
   --showcase-canvas: var(--showcase-dark-canvas, #0f1210);
   --showcase-surface: var(--showcase-dark-surface, #161a17);
   --showcase-surface-soft: var(--showcase-dark-surface-soft, #0a0c0b);
@@ -63,81 +216,433 @@ body {
   --showcase-accent-soft: var(--showcase-dark-accent-soft, #1a241f);
 }
 
-.showcase-header,
-.showcase-tabs,
+.app-canvas {
+  background: var(--showcase-canvas);
+  border: var(--app-line);
+  border-radius: var(--prism-radius-sm);
+  color: var(--showcase-ink);
+  font-family: var(--showcase-font);
+  min-width: 0;
+  padding: clamp(12px, 1.6vw, 24px);
+}
+
 .showcase-panel {
   margin-inline: auto;
   max-width: 1680px;
   width: 100%;
 }
 
-.showcase-header,
-.showcase-actions,
-.system-picker-label {
+.showcase-panel .component-view > .view-heading {
+  margin: 0 0 var(--prism-spacing-scale-4);
+}
+
+/* Specimens: one even grid, each in its own framed cell. */
+.specimen-grid {
+  display: grid;
+  gap: 12px;
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+}
+
+.component-view {
+  container-type: inline-size;
+}
+
+.specimen-tile {
+  background: var(--showcase-surface);
+  border: 1px solid var(--showcase-line);
+  border-radius: var(--showcase-radius-small);
+  display: flex;
+  min-width: 0;
+}
+
+@container (min-width: 32rem) {
+  .specimen-tile.is-wide {
+    grid-column: span 2;
+  }
+}
+
+.specimen-tile-layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.specimen-tile-heading {
+  align-items: center;
+  border-block-end: 1px solid var(--showcase-line);
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-inline: 12px 4px;
+}
+
+.specimen-tile-heading h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
+  min-width: 0;
+}
+
+.specimen-tile-heading a,
+.extension-entry-heading a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.specimen-tile-heading a:hover,
+.extension-entry-heading a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.specimen-tile-heading a:focus-visible,
+.extension-entry-heading a:focus-visible,
+.foundation-system-label a:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+  outline-offset: 2px;
+}
+
+.specimen-preview {
+  align-content: center;
   align-items: center;
   display: flex;
-}
-
-.showcase-header {
-  justify-content: space-between;
-  min-height: 30px;
-  gap: 18px;
-}
-
-.brand-mark {
-  align-items: center;
-  background: var(--showcase-accent);
-  border-radius: var(--showcase-radius-small);
-  color: var(--showcase-surface);
-  display: inline-flex;
-  font-size: 14px;
-  font-weight: 750;
-  height: 28px;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
   justify-content: center;
-  width: 28px;
+  min-height: 8.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  /* A preview owns inline fixed specimens (for example a toast viewport) so a
+     catalog tile never paints over its neighbours. Portaled overlays are
+     unaffected because they render at the document root. */
+  transform: translateZ(0);
 }
 
-.showcase-actions {
-  gap: 10px;
-  justify-content: flex-end;
+/* A toast stands inside its own cell and needs the room to do it. */
+.specimen-tile[data-specimen="Toast"] .specimen-preview {
+  min-height: 12rem;
 }
 
-.system-picker-label {
-  gap: 9px;
-  font-size: 12px;
-  font-weight: 650;
+/* Component page ----------------------------------------------------------- */
+
+.component-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.system-picker-label > span {
-  color: var(--showcase-ink-muted);
-  white-space: nowrap;
+.component-page > * {
+  min-width: 0;
 }
 
-.system-picker-label > div {
-  min-width: 12.5rem;
+.component-page p {
+  margin: 0;
 }
 
-.showcase-actions > button {
-  flex: none;
+.component-page-head {
+  border-block-end: var(--app-line);
+  display: grid;
+  gap: var(--prism-spacing-scale-2);
+  justify-items: start;
+  padding: var(--prism-spacing-scale-4);
 }
 
-.showcase-tabs {
-  margin-top: 4px;
+.component-page-link a,
+.foundation-system-label a {
+  color: var(--prism-color-text-primary);
+  text-underline-offset: 3px;
 }
 
-.showcase-tabs [role="tablist"] {
+.foundation-system-label a {
+  color: var(--showcase-ink);
+}
+
+.component-page-title {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.component-page-title h1,
+.recipe-head h1 {
+  font-family: var(--prism-typography-family-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.component-page-section {
+  border-block-end: var(--app-line);
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--prism-spacing-scale-4);
+}
+
+.component-page-section > * {
+  min-width: 0;
+}
+
+.component-page-section h2 {
+  color: var(--prism-color-text-secondary);
+  font-family: var(--prism-typography-family-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.component-page-section ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.component-page-section .component-page-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--prism-spacing-scale-2);
+  list-style: none;
+  padding: 0;
+}
+
+.component-page-chips li {
+  border: var(--app-line);
+  border-radius: var(--prism-radius-sm);
+  padding: 2px var(--prism-spacing-scale-2);
+}
+
+.component-page-chips a {
+  text-decoration: none;
+}
+
+.component-page-chips a:hover {
+  text-decoration: underline;
+}
+
+.component-page-tokens {
+  font-family: var(--prism-typography-family-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* The canvas of the example is already on the floor of its section. */
+.component-page-section .app-stage {
+  background: none;
+  padding: 0;
+}
+
+.component-page-examples {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
+.component-page-example {
+  align-content: start;
+  background: var(--showcase-surface);
+  border: 1px solid var(--showcase-line);
+  border-radius: var(--showcase-radius-small);
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  justify-items: start;
+  margin: 0;
+  min-width: 0;
+  padding: 16px;
+  /* An inline fixed specimen, such as a toast, stays inside its own box. */
+  transform: translateZ(0);
+}
+
+.component-page-example.is-main {
+  grid-column: 1 / -1;
+  justify-items: center;
+  min-height: 10rem;
+  align-content: center;
+}
+
+.component-page-example.is-main > * {
+  max-width: min(44rem, 100%);
+}
+
+.component-page-example.is-main > :is(div, nav, section, fieldset, table) {
   width: 100%;
 }
 
-.showcase-tab-spacer {
-  flex: 1;
+.component-page-example.is-main :is(.specimen-inline-pair, .specimen-radio-options) {
+  justify-content: center;
 }
 
-.system-version {
+.component-page-example figcaption {
   color: var(--showcase-ink-muted);
-  font-family: var(--showcase-mono);
-  font-size: 12px;
-  padding-inline: 8px;
+  font-size: 0.75rem;
+}
+
+.component-page-facts {
+  display: grid;
+  gap: var(--prism-spacing-scale-3);
+  grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr);
+  margin: 0;
+}
+
+.component-page-facts dt {
+  color: var(--prism-color-text-secondary);
+}
+
+.component-page-facts dd {
+  margin: 0;
+}
+
+.component-page-code {
+  background: var(--prism-color-surface-sunken);
+  border: var(--app-line);
+  border-radius: var(--prism-radius-sm);
+  font-family: var(--prism-typography-family-mono);
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--prism-spacing-scale-3);
+}
+
+@media (max-width: 52rem) {
+  .showcase-shell {
+    display: block;
+  }
+
+  /* A phone keeps one scrolling layer: the bar and rail stay in flow. */
+  .app-top {
+    position: static;
+  }
+
+  .app-body {
+    display: block;
+  }
+
+  .app-content {
+    border-inline-start: 0;
+  }
+
+  .app-rail {
+    border-block-end: var(--app-line);
+    height: auto;
+    position: static;
+  }
+
+  .app-rail .app-list {
+    flex-direction: row;
+    gap: var(--prism-spacing-scale-1);
+    overflow-x: auto;
+  }
+
+  .app-rail .app-list .app-item {
+    white-space: nowrap;
+    width: auto;
+  }
+
+  /* The long indexes would bury the page; its own links lead back instead. */
+  .app-rail:has(> .app-index) {
+    display: none;
+  }
+}
+
+/* A narrow phone gives the system and theme their own row, whatever its name. */
+@media (max-width: 30rem) {
+  .app-gap {
+    flex-basis: 100%;
+    height: 0;
+    order: 1;
+  }
+
+  .app-top > :not(.app-nav, .app-gap) {
+    order: 2;
+  }
+
+  .app-top > button[aria-pressed] {
+    margin-inline-start: auto;
+  }
+
+  .app-top {
+    row-gap: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .app-item {
+    min-height: 2.75rem;
+  }
+}
+
+/* Site navigation, shared by the catalog and Studio headers. It reads the
+   neutral token names, so it follows whichever system surrounds it. */
+.app-nav,
+.app-nav ul {
+  align-items: center;
+  display: flex;
+  gap: var(--prism-spacing-scale-3);
+}
+
+.app-nav ul {
+  gap: var(--prism-spacing-scale-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav a {
+  align-items: center;
+  border-radius: var(--prism-radius-sm);
+  color: var(--prism-color-text-secondary);
+  display: inline-flex;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  min-height: 2rem;
+  padding-inline: var(--prism-spacing-scale-2);
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  color: var(--prism-color-text-primary);
+}
+
+.app-nav a[aria-current] {
+  color: var(--prism-color-text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+
+.app-nav a:focus-visible {
+  outline: 2px solid var(--prism-color-border-focus);
+}
+
+.app-nav .brand-mark {
+  background: var(--prism-color-action-primary);
+  color: var(--prism-color-action-primary-text);
+}
+
+@media (pointer: coarse) {
+  .app-nav a {
+    min-height: 2.75rem;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.showcase-panel {
+  margin-inline: auto;
+  max-width: 1680px;
+  width: 100%;
 }
 
 .view-heading {
@@ -171,97 +676,20 @@ body {
   font-size: 14px;
 }
 
-.specimen-grid {
-  align-items: stretch;
-  display: grid;
-  gap: 5px;
-  grid-auto-flow: row;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-}
-
-.specimen-tile {
-  display: flex;
-  grid-column: span var(--specimen-span, 3);
-  min-height: var(--specimen-min-height, 88px);
-  min-width: 0;
-}
-
-.specimen-tile--width-compact {
-  --specimen-span: 2;
-}
-.specimen-tile--width-standard {
-  --specimen-span: 3;
-}
-.specimen-tile--width-wide {
-  --specimen-span: 4;
-}
-.specimen-tile--width-feature {
-  --specimen-span: 6;
-}
-
-.specimen-tile--height-compact {
-  --specimen-min-height: 54px;
-}
-.specimen-tile--height-standard {
-  --specimen-min-height: 64px;
-}
-.specimen-tile--height-roomy {
-  --specimen-min-height: 76px;
-}
-
-.specimen-tile > :first-child {
-  display: flex;
-  flex: 1;
-}
-
-.specimen-tile-layout {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  padding: 2px 7px;
-}
-
-.specimen-tile-heading {
-  align-items: center;
-  display: flex;
-  gap: 4px;
-  justify-content: space-between;
-  min-height: 44px;
-}
-
-.specimen-tile-heading h2 {
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  margin: 0;
-  min-width: 0;
-}
-
-.specimen-tile-heading a,
 .extension-entry-heading a {
   color: inherit;
   text-decoration: none;
 }
 
-.specimen-tile-heading a:hover,
 .extension-entry-heading a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.specimen-tile-heading a:focus-visible,
 .extension-entry-heading a:focus-visible,
-.component-page-link a:focus-visible,
 .foundation-system-label a:focus-visible {
   outline: 2px solid var(--prism-color-border-focus);
   outline-offset: 2px;
-}
-
-.specimen-tile-heading > button {
-  flex: none;
 }
 
 .specimen-variant-button {
@@ -795,89 +1223,24 @@ body {
 }
 
 @media (min-width: 1100px) {
-  .showcase-tabs {
-    margin-top: 2px;
-  }
   .view-heading {
     margin-block: 3px;
-  }
-  .specimen-grid {
-    gap: 4px;
-    grid-template-columns: repeat(16, minmax(0, 1fr));
-  }
-  .optional-grid .specimen-tile--width-feature {
-    grid-column: span 8;
-  }
-  .specimen-tile-layout {
-    padding-block: 1px;
-  }
-  .specimen-tile-heading {
-    min-height: 32px;
-  }
-}
-
-@media (max-width: 1099px) {
-  .specimen-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 839px) {
-  .specimen-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .specimen-tile--width-wide {
-    grid-column: span 4;
-  }
-  .specimen-tile--width-feature {
-    grid-column: span 6;
-  }
   .foundation-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 619px) {
-  .showcase-shell {
-    padding: 13px 14px 24px;
-  }
-  .showcase-header {
-    align-items: flex-start;
-  }
-  .showcase-actions {
-    align-items: flex-end;
-  }
-  .system-picker-label {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .system-picker-label > div {
-    min-width: 132px;
-  }
-  .showcase-tabs {
-    margin-top: 12px;
-  }
-  .showcase-tabs [role="tablist"] {
-    column-gap: clamp(6px, 1.8vw, 12px);
-  }
   .view-heading {
     align-items: flex-start;
     margin-top: 15px;
   }
   .catalog-hint {
     white-space: normal;
-  }
-  .specimen-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .specimen-tile--width-compact {
-    grid-column: span 1;
-  }
-  .specimen-tile--width-standard,
-  .specimen-tile--width-wide,
-  .specimen-tile--width-feature {
-    grid-column: span 2;
   }
   .foundation-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -888,29 +1251,11 @@ body {
   .extension-card-grid {
     grid-template-columns: 1fr;
   }
-  .system-version {
-    display: none;
-  }
 }
 
 @media (max-width: 410px) {
-  .showcase-actions {
-    gap: 5px;
-  }
-  .system-picker-label > div {
-    min-width: 116px;
-  }
-  .showcase-tabs [role="tablist"] {
-    column-gap: 6px;
-  }
   .foundation-grid {
     grid-template-columns: 1fr;
-  }
-  .specimen-grid {
-    grid-template-columns: 1fr;
-  }
-  .specimen-tile {
-    grid-column: span 1;
   }
   .variant-gallery {
     grid-template-columns: 1fr;
@@ -918,11 +1263,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .motion-orbit,
-  .specimen-tile > :first-child {
+  .motion-orbit {
     animation: none;
     transition: none;
   }
@@ -1048,11 +1389,6 @@ body {
   .icon-catalog-toolbar {
     grid-template-columns: 1fr;
   }
-  /* The package Tabs list owns the narrow horizontal rail; an app-level wrap
-     would stack the showcase sections into three rows at 320. */
-  .showcase-tabs [role="tablist"] {
-    align-items: center;
-  }
 }
 
 @media (max-width: 410px) {
@@ -1070,75 +1406,30 @@ body {
 /* ------------------------------------------------------------------------- */
 
 @media (max-width: 40rem) {
-  .showcase-shell {
-    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-      max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  }
-
-  /* The header stays in flow on purpose: a two-row control bar pinned to the
-     top would take most of a short phone viewport, and the tab list is already
-     the navigation layer. Keeping one scrolling layer also keeps safe areas
-     simple. */
-  .showcase-header {
-    align-items: center;
-    display: grid;
-    gap: 6px 10px;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .showcase-actions {
-    align-items: center;
-    flex-wrap: nowrap;
-    gap: 6px;
-    justify-content: flex-end;
-  }
-
-  .system-picker-label {
-    align-items: center;
-    flex-direction: row;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .system-picker-label > div {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .showcase-tabs {
-    margin-top: 10px;
-  }
-
   .variant-gallery {
     gap: 4px;
     grid-template-columns: 1fr;
   }
-
   .variant-gallery-item {
     flex-wrap: wrap;
     gap: 4px 10px;
     overflow-wrap: anywhere;
     padding: 7px 0;
   }
-
   .variant-gallery-item > span {
     font-size: 12px;
     min-width: 0;
   }
-
   .extension-entry-heading {
     flex-wrap: wrap;
     gap: 6px;
   }
-
   .extension-entry-heading > * {
     min-width: 0;
   }
-
   .extension-scenario-controls {
     gap: 8px;
   }
-
   .extension-scenario-toggle,
   .extension-status-copy {
     font-size: 12px;
@@ -1146,34 +1437,9 @@ body {
 }
 
 @media (max-width: 30rem) {
-  .showcase-header {
-    gap: 9px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .showcase-actions {
-    grid-column: 1;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .system-picker-label {
-    flex: 1 1 auto;
-  }
-
-  .system-picker-label > div {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .showcase-theme-toggle {
-    flex: none;
-  }
-
   .view-heading {
     gap: 10px;
   }
-
   /* Raise the app-owned label floor without touching package typography. */
   .catalog-hint,
   .capability-heading > span,
@@ -1198,7 +1464,6 @@ body {
   .foundation-containers code {
     font-size: 12px;
   }
-
   .foundation-shadows small {
     font-size: 12px;
   }
@@ -1213,188 +1478,7 @@ body {
   }
 }
 
-/* Site navigation, shared by the catalog and Studio headers. It reads the
-   neutral token names, so it follows whichever system surrounds it. */
-.app-nav,
-.app-nav ul {
-  align-items: center;
-  display: flex;
-  gap: var(--prism-spacing-scale-3);
-}
-
-.app-nav ul {
-  gap: var(--prism-spacing-scale-1);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.app-nav a {
-  align-items: center;
-  border-radius: var(--prism-radius-sm);
-  color: var(--prism-color-text-secondary);
-  display: inline-flex;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  min-height: 2rem;
-  padding-inline: var(--prism-spacing-scale-2);
-  text-decoration: none;
-}
-
-.app-nav a:hover {
-  color: var(--prism-color-text-primary);
-}
-
-.app-nav a[aria-current] {
-  color: var(--prism-color-text-primary);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.45em;
-}
-
-.app-nav a:focus-visible {
-  outline: 2px solid var(--prism-color-border-focus);
-}
-
-.app-nav .brand-mark {
-  background: var(--prism-color-action-primary);
-  color: var(--prism-color-action-primary-text);
-}
-
-@media (pointer: coarse) {
-  .app-nav a {
-    min-height: 2.75rem;
-  }
-}
-
-/* Component page ---------------------------------------------------------- */
-
-.showcase-search {
-  width: 12rem;
-}
-
-.component-page {
-  display: grid;
-  gap: var(--prism-spacing-scale-3);
-  max-width: 68rem;
-  padding-block: var(--prism-spacing-scale-4) var(--prism-spacing-scale-12);
-}
-
-.component-page > * {
-  min-width: 0;
-}
-
-.component-page p {
-  margin: 0;
-}
-
-.component-page-link a,
 .foundation-system-label a {
   color: var(--prism-color-text-primary);
   text-underline-offset: 3px;
-}
-
-.component-page-link {
-  font-size: 0.8125rem;
-}
-
-.component-page-title {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--prism-spacing-scale-3);
-}
-
-.component-page-section {
-  border-block-start: 1px solid var(--showcase-line);
-  display: grid;
-  font-size: 0.875rem;
-  gap: var(--prism-spacing-scale-3);
-  line-height: 1.5;
-  margin-block-start: var(--prism-spacing-scale-4);
-  padding-block-start: var(--prism-spacing-scale-4);
-}
-
-.component-page-section > * {
-  min-width: 0;
-}
-
-.component-page-section h2 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin: 0;
-}
-
-.component-page-section ul {
-  margin: 0;
-  padding-inline-start: 1.25rem;
-}
-
-.component-page-examples {
-  display: grid;
-  gap: var(--prism-spacing-scale-6);
-  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
-}
-
-.component-page-example {
-  align-content: start;
-  display: grid;
-  gap: var(--prism-spacing-scale-2);
-  justify-items: start;
-  margin: 0;
-  min-width: 0;
-  /* An inline fixed specimen, such as a toast, stays inside its own box. */
-  transform: translateZ(0);
-}
-
-.component-page-example.is-main {
-  grid-column: 1 / -1;
-  justify-items: stretch;
-  max-width: 44rem;
-}
-
-.component-page-example figcaption {
-  color: var(--showcase-ink-muted);
-  font-size: 0.75rem;
-}
-
-.component-page-facts {
-  display: grid;
-  gap: var(--prism-spacing-scale-3);
-  grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr);
-  margin: 0;
-}
-
-.component-page-facts dt {
-  color: var(--showcase-ink-muted);
-}
-
-.component-page-facts dd {
-  margin: 0;
-}
-
-.component-page-code {
-  background: var(--showcase-surface-soft);
-  border-radius: var(--showcase-radius-small);
-  font-family: var(--showcase-mono);
-  margin: 0;
-  overflow-x: auto;
-  padding: var(--prism-spacing-scale-3);
-}
-
-.component-page-tokens {
-  font-family: var(--showcase-mono);
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 48rem) {
-  .showcase-search {
-    flex: 1 1 100%;
-    width: auto;
-  }
-
-  .showcase-actions {
-    flex-wrap: wrap;
-  }
 }

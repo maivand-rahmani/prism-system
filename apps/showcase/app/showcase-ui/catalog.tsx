@@ -13,73 +13,15 @@ import { runtimeComponent, withParts } from "./system-theme";
 export type ComponentName =
   (typeof REQUIRED_COMPONENTS)[number] | (typeof OPTIONAL_COMPONENTS)[number];
 
-type SpecimenFootprint = {
-  width: "compact" | "standard" | "wide" | "feature";
-  height: "compact" | "standard" | "roomy";
-};
-
-const specimenFootprints: Record<ComponentName, SpecimenFootprint> = {
-  Button: { width: "compact", height: "compact" },
-  Input: { width: "wide", height: "standard" },
-  Textarea: { width: "wide", height: "standard" },
-  Card: { width: "compact", height: "compact" },
-  Badge: { width: "compact", height: "compact" },
-  Checkbox: { width: "compact", height: "compact" },
-  RadioGroup: { width: "wide", height: "standard" },
-  Switch: { width: "compact", height: "compact" },
-  Select: { width: "compact", height: "standard" },
-  Tabs: { width: "wide", height: "standard" },
-  Dialog: { width: "wide", height: "standard" },
-  DropdownMenu: { width: "compact", height: "standard" },
-  Tooltip: { width: "compact", height: "standard" },
-  Separator: { width: "compact", height: "compact" },
-  Heading: { width: "standard", height: "compact" },
-  Text: { width: "standard", height: "compact" },
-  Link: { width: "compact", height: "compact" },
-  Container: { width: "compact", height: "compact" },
-  Stack: { width: "standard", height: "compact" },
-  FormField: { width: "wide", height: "standard" },
-  Center: { width: "compact", height: "compact" },
-  Cluster: { width: "standard", height: "compact" },
-  Sidebar: { width: "wide", height: "standard" },
-  AspectRatio: { width: "compact", height: "standard" },
-  Combobox: { width: "wide", height: "standard" },
-  DatePicker: { width: "compact", height: "standard" },
-  NumberField: { width: "compact", height: "standard" },
-  Slider: { width: "compact", height: "standard" },
-  FileUpload: { width: "wide", height: "standard" },
-  Grid: { width: "standard", height: "compact" },
-  Section: { width: "standard", height: "roomy" },
-  Fieldset: { width: "wide", height: "roomy" },
-  Alert: { width: "wide", height: "roomy" },
-  Progress: { width: "compact", height: "compact" },
-  Skeleton: { width: "compact", height: "compact" },
-  Toast: { width: "wide", height: "roomy" },
-  Accordion: { width: "wide", height: "roomy" },
-  Avatar: { width: "compact", height: "compact" },
-  Breadcrumbs: { width: "wide", height: "compact" },
-  Pagination: { width: "wide", height: "standard" },
-  Table: { width: "feature", height: "roomy" },
-  Metric: { width: "standard", height: "standard" },
-  DescriptionList: { width: "standard", height: "roomy" },
-  Timeline: { width: "feature", height: "roomy" },
-  Meter: { width: "standard", height: "compact" },
-  EmptyState: { width: "feature", height: "roomy" },
-  Popover: { width: "standard", height: "standard" },
-  AlertDialog: { width: "standard", height: "standard" },
-  ToggleGroup: { width: "standard", height: "compact" },
-  Toolbar: { width: "standard", height: "compact" },
-  TagGroup: { width: "standard", height: "compact" },
-  ListBox: { width: "standard", height: "standard" },
-  TreeView: { width: "standard", height: "roomy" },
-  TimeField: { width: "standard", height: "standard" },
-  SearchField: { width: "standard", height: "standard" },
-  CheckboxGroup: { width: "standard", height: "roomy" },
-  RangeSlider: { width: "standard", height: "standard" },
-  DateRangePicker: { width: "wide", height: "roomy" },
-  Spinner: { width: "compact", height: "compact" },
-  FileDropzone: { width: "wide", height: "standard" },
-};
+/** Specimens that need two columns; every other tile takes one. */
+const WIDE_SPECIMENS: ReadonlySet<ComponentName> = new Set([
+  "Toast",
+  "RadioGroup",
+  "Table",
+  "Timeline",
+  "EmptyState",
+  "DateRangePicker",
+]);
 
 /** `DropdownMenu` may break before a hump, never inside a word. */
 export function ComponentTitle({ name }: { name: string }) {
@@ -108,43 +50,44 @@ function SpecimenTile({
   const Button = system.components.Button;
   const Card = system.components.Card;
   const available = runtimeComponent(system, name) !== null;
-  const footprint = specimenFootprints[name];
   return (
     <article
-      className={`specimen-tile specimen-tile--width-${footprint.width} specimen-tile--height-${footprint.height}${available ? "" : " is-unavailable"}`}
+      data-specimen={name}
+      className={`specimen-tile${WIDE_SPECIMENS.has(name) ? " is-wide" : ""}${available ? "" : " is-unavailable"}`}
     >
-      <Card variant={name === "Card" ? "muted" : "default"} padding="none">
-        <div className="specimen-tile-layout">
-          <header className="specimen-tile-heading">
-            <h2>
-              <Link href={componentHref(system.id, name)}>
-                <ComponentTitle name={name} />
-              </Link>
-            </h2>
-            <Button
-              type="button"
-              className="specimen-variant-button"
-              variant="link"
-              size="md"
-              disabled={!available}
-              aria-label={`Open all ${name} variants`}
-              onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-                event.stopPropagation();
-                onOpenVariants(name);
-              }}
-            >
-              <span aria-hidden="true">↗</span>
-            </Button>
-          </header>
-          <div className="specimen-preview">
-            {available ? (
-              children
-            ) : (
-              <span className="specimen-unavailable">Not declared by this package</span>
-            )}
-          </div>
+      <div className="specimen-tile-layout">
+        <header className="specimen-tile-heading">
+          <h2>
+            <Link href={componentHref(system.id, name)}>
+              <ComponentTitle name={name} />
+            </Link>
+          </h2>
+          <Button
+            type="button"
+            className="specimen-variant-button"
+            variant="link"
+            size="md"
+            disabled={!available}
+            aria-label={`Open all ${name} variants`}
+            onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+              event.stopPropagation();
+              onOpenVariants(name);
+            }}
+          >
+            <span aria-hidden="true">↗</span>
+          </Button>
+        </header>
+        <div className="specimen-preview">
+          {!available ? (
+            <span className="specimen-unavailable">Not declared by this package</span>
+          ) : name === "Card" ? (
+            // The tile is the app's own frame, so the Card shows its own surface.
+            <Card padding="sm">{children}</Card>
+          ) : (
+            children
+          )}
         </div>
-      </Card>
+      </div>
     </article>
   );
 }

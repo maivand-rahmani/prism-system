@@ -1,21 +1,22 @@
 "use client";
 
 import { SEMANTIC_TOKENS } from "@prism-system/contract/tokens";
-import { REQUIRED_COMPONENTS } from "@prism-system/ui-core";
+import { OPTIONAL_COMPONENTS, REQUIRED_COMPONENTS } from "@prism-system/ui-core";
+import { Badge, Heading, Text } from "@prism-system/ui-system-a";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import type { ComponentPageData, ComponentRecord } from "../component-data";
-import { KitExamples, followStylesheets } from "../kit-catalog";
+import { KitExamples, followStylesheets, projectComponentIds } from "../kit-catalog";
 import { getRegisteredSystem, type RegisteredSystem } from "../registry";
 import { documentRules, findRootRules } from "../studio/preview/live-tokens";
 import { kebab, readTokenUsage } from "../studio/preview/token-usage";
-import { VariantExample, type ComponentName } from "./catalog";
-import { ShowcaseHeader, useShowcaseTheme } from "./header";
+import { componentHref, VariantExample, type ComponentName } from "./catalog";
+import { AppShell, SystemCanvas, useShowcaseTheme } from "./header";
 import { OptionalSpecimen, type OptionalName } from "./optional-specimens";
 import { RequiredSpecimen } from "./required-specimens";
 import { states } from "./states";
-import { runtimeComponent, shellThemeStyle } from "./system-theme";
+import { runtimeComponent } from "./system-theme";
 
 const isRequired = (name: string) => (REQUIRED_COMPONENTS as readonly string[]).includes(name);
 
@@ -33,46 +34,48 @@ export function ComponentPage({
   const system = getRegisteredSystem(systemId);
   const theme = useShowcaseTheme(system);
   const { component, packages, recipes } = data;
-  const { Badge, Heading, Text } = system.components;
   const shipped = component.availability.some((entry) => entry.platform === "web");
   return (
-    <main
-      className={`showcase-shell ${system.uiClass}`}
-      data-system={system.id}
-      style={shellThemeStyle(system)}
+    <AppShell
+      place="components"
+      system={system}
+      systemLabel="Active system"
+      theme={theme}
+      onSystem={(id) => router.push(`/showcase/${id}/components/${segment}`)}
+      rail={<ComponentIndex system={system} segment={segment} />}
+      railLabel="Components"
     >
-      <ShowcaseHeader
-        system={system}
-        theme={theme}
-        onSystem={(id) => router.push(`/showcase/${id}/components/${segment}`)}
-      />
-      <div className="showcase-panel component-page">
-        <p className="component-page-link">
-          <Link href={`/showcase/${system.id}`}>All components of {system.name}</Link>
-        </p>
-        <div className="component-page-title">
-          <Heading level={1}>{component.name}</Heading>
-          <Badge variant="outline">
-            {component.origin === "kit"
-              ? `Project component, ${component.owner}`
-              : component.web === "required"
-                ? "Required"
-                : "Optional"}
-          </Badge>
+      <div className="component-page">
+        <div className="component-page-head">
+          <p className="component-page-link">
+            <Link href={`/showcase/${system.id}`}>All components of {system.name}</Link>
+          </p>
+          <div className="component-page-title">
+            <Heading level={1}>{component.name}</Heading>
+            <Badge variant="outline">
+              {component.origin === "kit"
+                ? `Project component, ${component.owner}`
+                : component.web === "required"
+                  ? "Required"
+                  : "Optional"}
+            </Badge>
+          </div>
+          {component.summary && <Text>{component.summary}</Text>}
         </div>
-        {component.summary && <Text>{component.summary}</Text>}
 
         <Section title="Example">
-          {component.origin === "kit" ? (
-            <KitExamples
-              system={system}
-              id={component.id}
-              examples={shipped ? (component.component.platforms.web?.examples ?? []) : []}
-            />
-          ) : (
-            <ContractExamples system={system} name={component.name} />
-          )}
-          {!shipped && <Text>{system.name} does not offer it on the web.</Text>}
+          <SystemCanvas system={system} caption={system.name} note={`v${system.version}`}>
+            {component.origin === "kit" ? (
+              <KitExamples
+                system={system}
+                id={component.id}
+                examples={shipped ? (component.component.platforms.web?.examples ?? []) : []}
+              />
+            ) : (
+              <ContractExamples system={system} name={component.name} />
+            )}
+            {!shipped && <p>{system.name} does not offer it on the web.</p>}
+          </SystemCanvas>
         </Section>
 
         <Platforms system={system} component={component} packages={packages} />
@@ -82,7 +85,7 @@ export function ComponentPage({
         )}
         {recipes.length > 0 && (
           <Section title="Recipes that use it">
-            <ul className="component-page-link">
+            <ul className="component-page-chips component-page-link">
               {recipes.map(({ id, title }) => (
                 <li key={id}>
                   <Link href={`/recipes/${id}?system=${system.id}`}>{title}</Link>
@@ -101,7 +104,50 @@ export function ComponentPage({
           </Section>
         )}
       </div>
-    </main>
+    </AppShell>
+  );
+}
+
+/** Every component of this system, one press away from the one on screen. */
+function ComponentIndex({ system, segment }: { system: RegisteredSystem; segment: string }) {
+  const shipped = (name: string) => runtimeComponent(system, name) !== null;
+  const groups = [
+    { title: "Required", ids: [...REQUIRED_COMPONENTS] as string[] },
+    { title: "Optional", ids: OPTIONAL_COMPONENTS.filter(shipped) as string[] },
+    { title: "Project", ids: projectComponentIds },
+  ].filter(({ ids }) => ids.length > 0);
+  const current = React.useRef<HTMLAnchorElement>(null);
+  // The index is long; keep the open component in sight without moving the page.
+  React.useEffect(() => {
+    const link = current.current;
+    const rail = link?.closest<HTMLElement>(".app-rail");
+    if (link && rail) rail.scrollTop = link.offsetTop - rail.clientHeight / 2;
+  }, [segment]);
+  return (
+    <nav className="app-index" aria-label="All components">
+      {groups.map(({ title, ids }) => (
+        <div key={title}>
+          <p className="app-group">{title}</p>
+          <ul className="app-list">
+            {ids.map((id) => {
+              const here = id.replace("#", ".") === segment;
+              return (
+                <li key={id}>
+                  <Link
+                    className="app-item"
+                    ref={here ? current : undefined}
+                    href={componentHref(system.id, id)}
+                    aria-current={here ? "page" : undefined}
+                  >
+                    {id.split("#").pop()}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
   );
 }
 
@@ -178,7 +224,6 @@ function Platforms({
   component: ComponentRecord;
   packages: ComponentPageData["packages"];
 }) {
-  const { Badge } = system.components;
   const on = (platform: "web" | "native") =>
     component.availability.find((entry) => entry.platform === platform);
   const native = on("native");
@@ -270,7 +315,13 @@ function Tokens({
   }, [isKit, name, system]);
   return (
     <Section title="Tokens it reads">
-      {tokens && tokens.length > 0 && <p className="component-page-tokens">{tokens.join(", ")}</p>}
+      {tokens && tokens.length > 0 && (
+        <ul className="component-page-chips component-page-tokens">
+          {tokens.map((token) => (
+            <li key={token}>{token}</li>
+          ))}
+        </ul>
+      )}
       {tokens?.length === 0 && <p>It reads no token directly.</p>}
       <p className="component-page-link">
         <Link href={`/studio?system=${system.id}`}>Change them in Studio</Link>
