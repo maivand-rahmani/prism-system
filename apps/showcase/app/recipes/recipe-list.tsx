@@ -138,7 +138,9 @@ function RecipeCard({
       <div className="recipe-card-body">
         <p className="recipe-kind">{kind}</p>
         <h2>
-          <Link href={`/recipes/${recipe.id}?system=${system.id}`}>{recipe.title}</Link>
+          <Link prefetch={false} href={`/recipes/${recipe.id}?system=${system.id}`}>
+            {recipe.title}
+          </Link>
         </h2>
         <p>{recipe.summary}</p>
         {missing.length > 0 && <p>Needs {missing.join(", ")}</p>}

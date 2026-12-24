@@ -49,7 +49,7 @@ const groups = RECIPE_CATEGORIES.map((category) => ({
 function RecipeIndex({ system, current }: { system: RegisteredSystem; current: string }) {
   return (
     <nav className="app-index" aria-label="All recipes">
-      <Link className="app-item" href={`/recipes?system=${system.id}`}>
+      <Link prefetch={false} className="app-item" href={`/recipes?system=${system.id}`}>
         All recipes
       </Link>
       {groups.map(({ category, title, entries }) => (
@@ -59,6 +59,7 @@ function RecipeIndex({ system, current }: { system: RegisteredSystem; current: s
             {entries.map((recipe) => (
               <li key={recipe.id}>
                 <Link
+                  prefetch={false}
                   className="app-item"
                   href={`/recipes/${recipe.id}?system=${system.id}`}
                   aria-current={recipe.id === current ? "page" : undefined}

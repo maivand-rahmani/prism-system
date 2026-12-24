@@ -58,7 +58,7 @@ function SpecimenTile({
       <div className="specimen-tile-layout">
         <header className="specimen-tile-heading">
           <h2>
-            <Link href={componentHref(system.id, name)}>
+            <Link href={componentHref(system.id, name)} prefetch={false}>
               <ComponentTitle name={name} />
             </Link>
           </h2>

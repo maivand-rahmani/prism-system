@@ -134,6 +134,8 @@ function ComponentIndex({ system, segment }: { system: RegisteredSystem; segment
               return (
                 <li key={id}>
                   <Link
+                    // A long index would fetch every page at once.
+                    prefetch={false}
                     className="app-item"
                     ref={here ? current : undefined}
                     href={componentHref(system.id, id)}

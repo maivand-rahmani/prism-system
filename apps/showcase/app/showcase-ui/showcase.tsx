@@ -90,6 +90,7 @@ export function Showcase({
         onChange={(event) => setQuery(event.currentTarget.value)}
       />
       <div
+        id="showcase-tabs"
         className="app-list"
         role="tablist"
         aria-label="Showcase sections"
