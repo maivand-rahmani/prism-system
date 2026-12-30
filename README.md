@@ -332,3 +332,10 @@ npx prism-ds recover --cwd . --action <id> --dry-run
 - **Архив истории:** [`docs/archive/README.md`](docs/archive/README.md)
 - **Пример продукта-потребителя:**
   [`fixtures/consumer-product/README.md`](fixtures/consumer-product/README.md)
+
+## Author
+
+Built by **[Maivand Rahmani](https://maivand.dev)**.
+
+- Portfolio: [maivand.dev](https://maivand.dev)
+- GitHub: [@maivand-rahmani](https://github.com/maivand-rahmani)
